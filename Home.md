@@ -1,0 +1,9 @@
+Welcome to the GoGi wiki!
+
+The wiki provides lots of background on design, notes, plans, links to other projects, etc.
+
+See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
+
+* [[Design|Design]] -- discussion of overall design issues
+* [[Links|Links]] -- links to other Go code for graphics, guis, etc
+
