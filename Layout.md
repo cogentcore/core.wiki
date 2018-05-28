@@ -20,6 +20,8 @@
 	sg.SetMaxStretchWidth()
 ```  
 
+* Use a `Frame` instead of a plain `Layout` for anything that is designed to scroll -- it is important to repaint the background after scrolling, otherwise you'll see a big mess of old and new rendering.
+
 # Layout implementation logic
 
 Two layout passes:
