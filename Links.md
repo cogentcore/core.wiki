@@ -25,6 +25,7 @@
 * https://godoc.org/golang.org/x/image/vector
 * https://godoc.org/github.com/golang/freetype/raster
 * https://github.com/fogleman/gg -- key lib using above -- 2D rendering!
+* https://github.com/srwiley/rasterx -- GoGi now using this -- see also https://github.com/srwiley/oksvg
 
 # 3D
 
