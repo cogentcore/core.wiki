@@ -5,6 +5,8 @@ The wiki provides lots of background on design, notes, plans, links to other pro
 See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 
 * [[Layout|Layout]] -- design and help on `Layout` logic
+* [[Style|Style]] -- help with styling
+* [[Color|Color]] -- all the ways to specify colors (CSS + special cases)
 * [[Design|Design]] -- discussion of overall design issues
 * [[Links|Links]] -- links to other Go code for graphics, guis, etc
 
