@@ -11,6 +11,18 @@ In Go code, you set a style using the `ki.SetProp` method,  with the style name 
 * `SetProp("border-width", units.NewValue(1, units.Px))` instead of `SetProp("border-width", "1px")`
 * `SetProp("vertical-align", gi.AlignTop)` instead of `SetProp("vertical-align", "top")`
 
+# CSS
+
+There is also a `CSS` field on all nodes, which is a `ki.Props` field, containing properties that obey the standard CSS naming conventions and are inherited along the hierarchy.  Create a property with a value of `ki.Props` to define a list of properties that apply to a given identifier:
+
+* `#name` applies to elements with the given Name
+* `.class` applies to elements with the given Class
+* `type` applies to elements of the given type
+
+See the `examples/widgets` example for usage.
+
+These CSS properties are also parsed from relevant input files, e.g., SVG `<script>` tags
+
 # Units
 
 The `units` package provides a the core ability to transform the various standard CSS units into underlying device-specific DPI "dots" -- strings like "4px" are translated into a units.Value of 4 and units.Px units:
