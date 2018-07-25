@@ -8,5 +8,6 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 * [[Style|Style]] -- help with styling
 * [[Color|Color]] -- all the ways to specify colors (CSS + special cases)
 * [[Design|Design]] -- discussion of overall design issues
+* [[Icons|Icons]] -- organization, sources, etc for icons
 * [[Links|Links]] -- links to other Go code for graphics, guis, etc
 
