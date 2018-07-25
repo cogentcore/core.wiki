@@ -1,4 +1,6 @@
-# Current status
+Icons are SVG files.  SVG is split out as a sub-package, so Icon in gi is a wrapper around SVGIcon that is created as a child.
+
+# Default Icons
 
 There are a very small set of widget* icons hard-coded and always available.
 
