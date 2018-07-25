@@ -8,9 +8,9 @@ These were selected from https://leungwensen.github.io/svg-icon/
 
 # SVG Icon collections
 
+* https://leungwensen.github.io/svg-icon/ -- this is a great resource -- strongly recommend
 * https://fontawesome.com/
 * https://joekuan.wordpress.com/2015/09/23/list-of-qt-icons/
-* https://leungwensen.github.io/svg-icon/
 * golang.org/x/exp/shiny/materialdesign/icons/ -- material encoded icons
 * https://community.kde.org/KDE_Visual_Design_Group/HIG/IconDesign https://github.com/KDE/breeze-icons -- these are pretty messy as SVG files
 
