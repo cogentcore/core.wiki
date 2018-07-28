@@ -1,0 +1,26 @@
+GoGi makes use of `struct` field tags to influence the GUI behavior.  This is a very powerful paradigm for customizing the display and behavior of your structs.
+
+Per https://github.com/asaskevich/govalidator, we adopt the convention of separating elements within a single tag with commas, and no spaces.
+
+The `ValueView` framework in the `giv` sub-package is the primary place where these tags are used.  All ValueView types can access the tag of the element they are representing via the `ViewFieldTag` method (`FieldTag` is a method on `ki.Ki` for accessing the field tag of the Ki elements directly -- the View version accesses the type information for the viewed struct).
+
+# General
+
+* `desc` -- used by StructView to display a tooltip for that element -- all GoKi code uses `desc` to document `struct` fields.  Content is just raw text -- can include HTML-style formatting tags for special effect.
+* `view` -- general tag for controlling the display -- can be used for more specific cases as shown below, for options that specifically control how an item is displayed
+    + "-" -- don't display this field
+* `inactive` -- the widget for this field is set to Inactive (i.e., read-only, display-only, non-interactive)
+
+# Validation, limits in `TextField` and `SpinBox`
+
+* `valid` -- https://github.com/asaskevich/govalidator
+* `min`, `max`, `step` -- used by `IntValueView` and `FloatValueView` to set those parameters of the `SpinBox` widget
+
+# IconName
+
+* `view:"show-name"` -- shows the name of the Icon in addition to the actual icon itself.
+
+
+# reflect.Type
+
+* `type-embeds:"TypeName"` -- specifies the minimum type, and shows a chooser with all types that embed that type.
