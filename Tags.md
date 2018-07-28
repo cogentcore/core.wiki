@@ -15,6 +15,7 @@ The `ValueView` framework in the `giv` sub-package is the primary place where th
 
 * `valid` -- https://github.com/asaskevich/govalidator
 * `min`, `max`, `step` -- used by `IntValueView` and `FloatValueView` to set those parameters of the `SpinBox` widget
+* `width:"chars"` -- sets the minimum and preferred width for text field editor of item, in "ex" character width units
 
 # IconName
 
