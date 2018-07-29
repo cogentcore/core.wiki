@@ -14,6 +14,7 @@ In addition, GoGi supports various special cases that are particularly convenien
 
 There are several color strings that transform a "base" color in various ways, using a percent specifier, shown as -20 in the examples for 20%, to indicate how much of the transformation to apply.
 * `lighter-20` `darker-20` -- use HSL to transform the L component up/down
+* `highlight-20` `samelight-20` -- for consistent effects across dark and light overall styles, highlight moves in opposite direction of current L component (i.e., if dark, makes lighter, if light, makes darker), while samelight moves more extreme along same lightness (typicaly need larger numbers here to have visible effects).  These are preferred for generic styling.
 * `saturate-20` `pastel-10` -- use HSL to transform the S component up/down
 * `clearer-20` `opaquer-20` -- transform the alpha component to be more / less transparent
 * `blend-20-red` -- computes a blend between base color and specified color (pct is amount to move toward specified color)
