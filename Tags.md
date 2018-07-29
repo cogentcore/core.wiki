@@ -8,7 +8,7 @@ The `ValueView` framework in the `giv` sub-package is the primary place where th
 
 * `desc` -- used by StructView to display a tooltip for that element -- all GoKi code uses `desc` to document `struct` fields.  Content is just raw text -- can include HTML-style formatting tags for special effect.
 * `view` -- general tag for controlling the display -- can be used for more specific cases as shown below, for options that specifically control how an item is displayed
-    + "-" -- don't display this field
+    + `"-"` -- don't display this field
 * `inactive:"+"` -- the widget for this field is set to Inactive (i.e., read-only, display-only, non-interactive)
 
 # Validation, limits in `TextField` and `SpinBox`
@@ -21,6 +21,12 @@ The `ValueView` framework in the `giv` sub-package is the primary place where th
 
 * `view:"show-name"` -- shows the name of the Icon in addition to the actual icon itself.
 
+# TableView
+
+* `tableview`
+    + `"-"` -- don't show this field in TableView
+    + `"-select"` -- don't show field when viewed in select-only (Inactive) mode
+    + `"-edit"` -- don't show field when in edit (non-Inactive, normal) mode
 
 # reflect.Type
 
