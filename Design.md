@@ -11,6 +11,8 @@ This page has info on overall design.  See:
 
 * Very little hiding of fields, methods (lowercase): the implementation is designed to be the "obvious" way to implement it using ideomatic, standard Go elements.  We do not anticipate it ever changing significantly, and there is no need to obsess about binary compatibility, which seems to completely hamstring projects such as Qt, causing an insane amount of extra work and code obfuscation.  Furthermore, everything is designed to be easily subclassed and re-implemented to suit custom needs, with a conscious effort to provide functionality in elemental components that can easily be modified and recombined.
 
+* A corollary of the above is minimizing the use of setter / getter methods.  This may be somewhat controversial, but most fields are used during the next render update, which is controlled with the UpdateStart / End mechanism from GoKi, and do not need any kind of further action.  Only when there is a specific case when a setter or getter is actually required is it implemented.  This does mean that the programmer must remember to look for those cases -- following example code typically makes this clear. 
+
 * Efficient scenegraph-based design: the full extent of everything is represented "behind the scenes" in the scenegraph, and the relevant portion of that graph is actually visible.  For example, in a `TableView` or `TreeView` with 1000's of elements, the `Layout` just provides an offset based on (automatic) scrollbar(s), and visible elements render themselves and receive window events, while invisible elements do neither.  This results in high efficiency scrolling and visualization of even very large, complex scenes.
 
 # Overall structure of 2D and 3D
