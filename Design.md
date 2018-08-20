@@ -11,7 +11,7 @@ This page has info on overall design.  See:
 
 * Leverage existing dominant standards for all arbitrary things like names of style parameters, etc.  HTML / CSS / SVG standards used to maximize ease of porting existing web apps.
 
-* Very little hiding of fields, methods (i.e., lowercase names): the implementation is designed to be the "obvious" way to implement it using ideomatic, standard Go elements.  We do not anticipate it ever changing significantly, and there is no need in Go to obsess about binary compatibility, which seems to completely hamstring projects such as Qt, causing an insane amount of extra work and code obfuscation.  Furthermore, everything is designed to be easily subclassed and re-implemented to suit custom needs, with a conscious effort to provide functionality in elemental components that can easily be modified and recombined.
+* Very little hiding of fields, methods (i.e., lowercase names): the implementation is designed to be the "obvious" way to implement it using idiomatic, standard Go elements.  We do not anticipate it ever changing significantly, and there is no need in Go to obsess about binary compatibility, which seems to completely hamstring projects such as Qt, causing an insane amount of extra work and code obfuscation.  Furthermore, everything is designed to be easily subclassed and re-implemented to suit custom needs, with a conscious effort to provide functionality in elemental components that can easily be modified and recombined.
     + *"Only hacks need to be hidden"*
     + ...therefore, keep it clean and public as much as possible!
 
