@@ -4,7 +4,7 @@
 
 * Use `min-width` `width` `max-width` and `min-height`, `height`, `max-height` styles when this default doesn't work.
 
-* `min-` ensures that the size is at least some basic size -- the default min- size of all widgets is 2 pixels.  Use this if the element's concrete content is not sufficiently constraining to drive the correct minimum size.  Generally using a font-based unit for this will ensure proper scaling as a function of font and DPI sizes, e.g., `units.NewValue(N, units.Em)`
+* `min-` ensures that the size is at least some basic size -- the default min- size of all widgets is 2 pixels.  Set a larger value for min- size if the element's concrete content is not sufficiently constraining to drive the correct minimum size.  Generally using a font-based unit for this will ensure proper scaling as a function of font and DPI sizes, e.g., `units.NewValue(N, units.Em)`
 
 * `width` or `height` define a specific "preferred" size -- generally not needed, **except** in the critical case of variable-sized elements that may exceed a reasonable size when driven strictly based on content (e.g., `StructTableView`, `SliceView` etc).  Setting a smallish but reasonable preferred size prevents these elements from driving the size of the outer elements containing them to some large unreasonable size, and forces scrollbars to associated directly with these inner elements instead of the outer elements.  In addition, it typically works best to then give these elements a "stretch" max value (see below), so they can take up all the space that is actually available to them.  There is a convenience function for setting both min and pref in one call, which is typically sensible for these cases:
 
@@ -20,21 +20,24 @@
 	sg.SetMaxStretchWidth()
 ```  
 
-* Use a `Frame` instead of a plain `Layout` for anything that is designed to scroll -- it is important to repaint the background after scrolling, otherwise you'll see a big mess of old and new rendering.
+* Use a `Frame` instead of a plain `Layout` for anything that is designed to scroll -- it is important to repaint the background after scrolling, otherwise you'll see a big mess of old and new rendering.  You can set `border-width` to 0 to get rid of the lines around frames.
 
 # Layout implementation logic
 
-Two layout passes:
+There are two main layout passes:
 
-	2. Size2D: DepthFirst downward pass, each node first calls
+	1. Size2D: DepthFirst downward pass, each node first calls
 	g.Layout.Reset(), then sets their LayoutSize according to their own
 	intrinsic size parameters, and/or those of its children if it is a Layout
 
-	3. Layout2D: MeFirst downward pass (each node calls on its children at
+	2. Layout2D: MeFirst downward pass (each node calls on its children at
 	appropriate point) with relevant parent BBox that the children are
 	constrained to render within -- they then intersect this BBox with their
 	own BBox (from BBox2D) -- typically just call Layout2DBase for default
-	behavior -- and add parent position to AllocPos -- Layout does all its
+	behavior -- and add parent position to AllocPos. Layout does all its
 	sizing and positioning of children in this pass, based on the Size2D data
-	gathered bottom-up and constraints applied top-down from higher levels
+	gathered bottom-up and constraints applied top-down from higher levels.
+	Typically only a single iteration is required but multiple are supported
+	(needed for word-wrapped text or flow layouts).
 
+The Layout2D stack passes back up a bool return value indicating if an additional iteration is required (and it also receives an iteration counter, passed throughout the stack).  Re-layout is triggered by word-wrapped text or flow layouts, and is otherwise not needed.
