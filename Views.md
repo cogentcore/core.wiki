@@ -44,6 +44,8 @@ Each method should be entered with the property name that is the exact name of t
 
 * `label: string` -- provides an alternative label instead of the method name
 * `shortcut: string` -- defines a key chord shortcut
+* `desc: string` -- when a prompt dialog is needed to fill in the argument values for a method, or a confirmation dialog is requested, this description provides info to the user about what the method will do.  The description given in the source code, shown in goDoc, is *not* available in `reflect`, so you'll have to provide this separately here.  Probably you want end-users to see something different from the programmer-level comment anyway :)  Full HTML styling is, as always, supported.
+* `confirm: bool` -- for methods with no arguments, pop up an Ok / Cancel dialog to confirm the execution of this method (in general using Undo vs. confirm is preferred, except for truly irreversible actions).
 * `update-after: bool` -- an `UpdateSig` will be called after the method is called, causing re-render of widget.
 * `full-update-after: bool` -- an `SetFullReRender` followed by `UpdateSig` will be called after method, causing full rebuild and restyling of tree from the element.
 * `arg-names: ki.Props{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.
