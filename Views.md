@@ -6,6 +6,20 @@ The `GiEditor` for example combines a `TreeView` with a `StructView` to show a K
 
 The `dialogs.go` file defines functions that pop up a window with each of the major types of views (`StructViewDialog`, `SliceViewDialog`, `MapViewDialog`, etc).  So if you need a quick way for someone to edit one of your data elements, these can be very handy.
 
+# ValueView
+
+The `ValueView` interface provides a manager that mediates between the `reflect` system and specific widgets that provide a GUI interface to a particular value.  For example, the `StructView` iterates through its fields and gets a `ValueView` type for each field, and then just calls the generic API there to create an appropriate widget etc.
+
+Each specific type that implements the ValueView interface manages a particular type of object.  To create a new custom interface for something, just create a corresponding ValueView type for that type.  For example, there is an `IconValueView` for the `IconName` type, which shows an `Action` widget whose action is to pull up the `IconChooserDialog` to select an icon.
+
+The `ValueViewer` interface is a simple `Stringer`-like interface that returns the appropriate `ValueView` type for a given other type.  You just define its `ValueView()` method to return the appropriate type of `ValueView`.
+
+The `ToValueView` function handles the process of finding the best value view for each type -- because you cannot define new methods on types from other packages, and you can't have cyclic dependencies between the gi and giv packages, this function handles all those cases and the basic types, but other packages that use gi/giv can just use the ValueViewer interface.  The `FieldToValueView` is a special front-end pass on ToValueView for struct fields.
+
+# `struct` field Tags
+
+See [[Tags|Tags]] for tags that can be added to fields in `struct`s to affect view display.
+
 # Methods
 
 There is also support for automatically creating an interface to the methods on a type, by defining a set of `ki.Props` properties associated with the type (used for all [[Style|Style]] settings in GoGi), through the `kit` package `AddType` type registration mechanism.
