@@ -2,7 +2,7 @@ GoGi makes use of `struct` field tags to influence the GUI behavior.  This is a 
 
 Per https://github.com/asaskevich/govalidator, we adopt the convention of separating elements within a single tag with commas, and no spaces.
 
-The `ValueView` framework in the `giv` sub-package is the primary place where these tags are used.  All ValueView types can access the tag of the element they are representing via the `ViewFieldTag` method (`FieldTag` is a method on `ki.Ki` for accessing the field tag of the Ki elements directly -- the View version accesses the type information for the viewed struct).
+The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the primary place where these tags are used.  All ValueView types can access the tag of the element they are representing via the `ViewFieldTag` method (`FieldTag` is a method on `ki.Ki` for accessing the field tag of the Ki elements directly -- the View version accesses the type information for the viewed struct).
 
 # General
 
