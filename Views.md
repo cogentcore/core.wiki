@@ -1,0 +1,44 @@
+The `ValueView` system uses the GoGi widgets to provide automatic GUI interfaces for all standard Go types.
+
+See the [giv package docs](https://godoc.org/github.com/goki/gi/giv) for details on all the code.
+
+The `GiEditor` for example combines a `TreeView` with a `StructView` to show a Ki tree on the left panel and a view of the selected struct on the right.  There are also: `MapView`, `SliceView` and `TableView` (which provides an interface for a slice of a struct, with the columns of a table as the fields of the struct, and a row for each such struct in the slice).
+
+The `dialogs.go` file defines functions that pop up a window with each of the major types of views (`StructViewDialog`, `SliceViewDialog`, `MapViewDialog`, etc).  So if you need a quick way for someone to edit one of your data elements, these can be very handy.
+
+# Methods
+
+There is also support for automatically creating an interface to the methods on a type, by defining a set of `ki.Props` properties associated with the type (used for all [[Style|Style]] settings in GoGi), through the `kit` package `AddType` type registration mechanism.
+
+Two top-level property names are recognized:
+
+* `"ToolBar": ki.Props {...}` --- defines a toolbar for the element, which will be shown above the the content of that type in all standard views.  This should contain a select subset of the most important methods, each of which is defined by a sub-property listing within this overall property, as described below.
+
+* `"MainMenu": ki.Props {...}` -- defines a main menu for the element.  This will be shown in dialogs where the entire window is devoted to that type of element (e.g., a `StructViewDialog` showing a `StructView`).  This can contain less-frequently-used methods, in addition to menu versions of methods available in the toolbar.  The immediate sub-properties here should be the separate menu entries in the `MenuBar`, and then within those the method properties as described below.
+
+## Method Properties
+
+Each method should be entered with the property name that is the exact name of the method -- this is what will be looked up in the type to find the method to call.  It should be of type `ki.Props` and have any appropriate sub-properties as defined below.  E.g.:
+
+```Go
+"MainMenu":     ki.Props{
+	"File": ki.Props {
+		"SaveJSON": ki.Props {
+			"shortcut": "Command+U",
+
+```
+
+* `label: string` -- provides an alternative label instead of the method name
+* `shortcut: string` -- defines a key chord shortcut
+* `update-after: bool` -- an `UpdateSig` will be called after the method is called, causing re-render of widget.
+* `full-update-after: bool` -- an `SetFullReRender` followed by `UpdateSig` will be called after method, causing full rebuild and restyling of tree from the element.
+* `arg-names: ki.Props{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.
+* `file-view: ki.Props{...}` -- causes a FileViewDialog to be opened with properties defined in given sub-props, and result of that passed as the one string argument to the method.
+    + `field: string` -- get string value of this field on a struct type to pass in as initial file name / path value to FileView
+    + `ext: string` -- extension(s) (comma separated if multiple, with leading .) for file type
+
+### General Arg Properties
+
+The name of the arg property provides the label to show for the argument when it is prompted.
+
+* `default: value` -- provides a default initial value for the argument.
