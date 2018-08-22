@@ -19,6 +19,8 @@ This page has info on overall design.  See:
 
 * Efficient scenegraph-based design: the full extent of everything is represented "behind the scenes" in the scenegraph, and only the relevant portion of that graph that is actually visible is rendered.  For example, in a `TableView` or `TreeView` with 1000's of elements, the `Layout` just provides an offset based on (automatic) scrollbar(s), and visible elements render themselves and receive window events, while invisible elements do neither.  This results in high efficiency scrolling and visualization of even very large, complex scenes.
 
+* *Code it once* principle: the [[Views|Views]] system provides an "automatic" GUI interface that handles a lot of common tasks, so you don't have to write a bunch of repetitive boilerplate code for many common use-cases.  The Go `reflect` system is used extensively here.
+
 # Overall structure of 2D and 3D
 
 Rendering in the 2D Gi is based on the SVG2 spec: https://www.w3.org/TR/SVG2/Overview.html, and renders directly to an Image struct (`Viewport2D`).
