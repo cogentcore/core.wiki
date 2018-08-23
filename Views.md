@@ -48,7 +48,7 @@ Each method should be entered with the property name that is the exact name of t
 * `confirm: bool` -- for methods with no arguments, pop up an Ok / Cancel dialog to confirm the execution of this method (in general using Undo vs. confirm is preferred, except for truly irreversible actions).
 * `update-after: bool` -- an `UpdateSig` will be called after the method is called, causing re-render of widget.
 * `full-update-after: bool` -- an `SetFullReRender` followed by `UpdateSig` will be called after method, causing full rebuild and restyling of tree from the element.
-* `arg-names: ki.Props{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.
+* `Args: ki.PropSlice{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.
 * `FileView: ki.Props{...}` -- causes a FileViewDialog to be opened with properties defined in given sub-props, and result of that passed as the one string argument to the method.
     + `default: string` -- initial filename to pass into FileView
     + `field: string` -- get string value of this field on a struct type to pass in as initial file name / path value to FileView
