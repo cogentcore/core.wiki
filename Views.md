@@ -22,24 +22,35 @@ See [[Tags|Tags]] for tags that can be added to fields in `struct`s to affect vi
 
 # Methods
 
-There is also support for automatically creating an interface to the methods on a type, by defining a set of `ki.Props` properties associated with the type (used for all [[Style|Style]] settings in GoGi), through the `kit` package `AddType` type registration mechanism.
+There is also support for automatically creating an interface to the methods on a type, by defining a set of `ki.Props` properties associated with the type (used for all [[Style|Style]] settings in GoGi), through the `kit` package `AddType` type registration mechanism.  The top-level properties actually require a `ki.PropSlice` which maintains the order of the elements -- `ki.Props` is a `map` which does not maintain order.
 
 Two top-level property names are recognized:
 
-* `"ToolBar": ki.Props {...}` --- defines a toolbar for the element, which will be shown above the the content of that type in all standard views.  This should contain a select subset of the most important methods, each of which is defined by a sub-property listing within this overall property, as described below.
+* `"ToolBar": ki.PropSlice {...}` --- defines a toolbar for the element, which will be shown above the the content of that type in all standard views.  This should contain a select subset of the most important methods, each of which is defined by a sub-property listing within this overall property, as described below.
 
-* `"MainMenu": ki.Props {...}` -- defines a main menu for the element.  This will be shown in dialogs where the entire window is devoted to that type of element (e.g., a `StructViewDialog` showing a `StructView`).  This can contain less-frequently-used methods, in addition to menu versions of methods available in the toolbar.  The immediate sub-properties here should be the separate menu entries in the `MenuBar`, and then within those the method properties as described below.
+* `"MainMenu": ki.PropSlice {...}` -- defines a main menu for the element.  This will be shown in dialogs where the entire window is devoted to that type of element (e.g., a `StructViewDialog` showing a `StructView`).  This can contain less-frequently-used methods, in addition to menu versions of methods available in the toolbar.  The immediate sub-properties here should be the separate menu entries in the `MenuBar`, and then within those the method properties as described below.
 
 ## Method Properties
 
 Each method should be entered with the property name that is the exact name of the method -- this is what will be looked up in the type to find the method to call.  It should be of type `ki.Props` and have any appropriate sub-properties as defined below.  E.g.:
 
 ```Go
-"MainMenu":     ki.Props{
-	"File": ki.Props {
-		"SaveJSON": ki.Props {
-			"shortcut": "Command+U",
-
+"ToolBar": ki.PropSlice{
+	{"Update", ki.Props{
+		"shortcut": "Command+U",
+	}},
+	{"sep-file", ki.BlankProp{}},
+	{"Save", ki.Props{
+		"shortcut": "Command+O",
+	}},
+	{"sep-color", ki.BlankProp{}},
+	{"LoadColors", ki.Props{
+		"FileView": ki.Props{
+			"field": "ColorFilename",
+			"ext":   ".json",
+		},
+	}},
+	...
 ```
 
 * `label: string` -- provides an alternative label instead of the method name.  Note that CamelCase names will be rendered with space separation by default, so a label is not needed for that, and depending on the application, it may be beneficial to keep the GUI method names the same as the code, so that they can be more easily remembered and used in programs.
