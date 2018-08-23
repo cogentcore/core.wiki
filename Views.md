@@ -42,7 +42,7 @@ Each method should be entered with the property name that is the exact name of t
 
 ```
 
-* `label: string` -- provides an alternative label instead of the method name
+* `label: string` -- provides an alternative label instead of the method name.  Note that CamelCase names will be rendered with space separation by default, so a label is not needed for that, and depending on the application, it may be beneficial to keep the GUI method names the same as the code, so that they can be more easily remembered and used in programs.
 * `shortcut: string` -- defines a key chord shortcut
 * `desc: string` -- when a prompt dialog is needed to fill in the argument values for a method, or a confirmation dialog is requested, this description provides info to the user about what the method will do.  The description given in the source code, shown in goDoc, is *not* available in `reflect`, so you'll have to provide this separately here.  Probably you want end-users to see something different from the programmer-level comment anyway :)  Full HTML styling is, as always, supported.
 * `confirm: bool` -- for methods with no arguments, pop up an Ok / Cancel dialog to confirm the execution of this method (in general using Undo vs. confirm is preferred, except for truly irreversible actions).
