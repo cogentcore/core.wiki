@@ -44,13 +44,23 @@ Each method should be entered with the property name that is the exact name of t
 		"shortcut": "Command+O",
 	}},
 	{"sep-color", ki.BlankProp{}},
-	{"LoadColors", ki.Props{
-		"Args": ki.PropSlice{
-			{"Color File Name", ki.Props{
-				"default-field": "ColorFilename",
-				"ext":           ".json",
-			}},
-		},
+	{"Colors", ki.PropSlice{ // sub-menu
+		{"LoadColors", ki.Props{
+			"Args": ki.PropSlice{
+				{"Color File Name", ki.Props{
+					"default-field": "ColorFilename",
+					"ext":           ".json",
+				}},
+			},
+		}},
+		{"SaveColors", ki.Props{
+			"Args": ki.PropSlice{
+				{"Color File Name", ki.Props{
+					"default-field": "ColorFilename",
+					"ext":           ".json",
+				}},
+			},
+		}},
 	}},
 	...
 ```
@@ -59,8 +69,6 @@ Each method should be entered with the property name that is the exact name of t
 * `shortcut: string` -- defines a key chord shortcut
 * `desc: string` -- when a prompt dialog is needed to fill in the argument values for a method, or a confirmation dialog is requested, this description provides info to the user about what the method will do.  The description given in the source code, shown in goDoc, is *not* available in `reflect`, so you'll have to provide this separately here.  Probably you want end-users to see something different from the programmer-level comment anyway :)  Full HTML styling is, as always, supported.
 * `confirm: bool` -- for methods with no arguments, pop up an Ok / Cancel dialog to confirm the execution of this method (in general using Undo vs. confirm is preferred, except for truly irreversible actions).
-* `update-after: bool` -- an `UpdateSig` will be called after the method is called, causing re-render of widget.
-* `full-update-after: bool` -- a `SetFullReRender` followed by `UpdateSig` will be called after method, causing full rebuild and restyling of tree from the element.
 * `show-return: bool` -- the return value(s) of the method will be shown in a dialog after it runs.
 * `Args: ki.PropSlice{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.  A dialog will pop up to prompt for all the argument values, and only if the user hits Ok will the method run with those values.
     + Important special case: if a method has 1 arg, and the `ValueView` for that arg has an "action" associated with it (e.g., choosing item from list, opening an edit dialog for that type, or a `gi.FileName` from FileView), then that action is performed directly instead of opening the arg dialog.  For example, a method taking a single `gi.FileName` arg (which has an associated special `FileValueView` type that opens the `FileViewDialog` to choose a filename) will directly open the dialog, which is the natural and immediate behavior one would expect. If your method has more than one method along with the filename, then the user can just click on the button to get the fileview dialog within the arg dialog that comes up, along with filling in the other args values.  The bottom line is that if you need any kind of special gui selection tool etc for an arg, you should give it a special type (if it doesn't already have it) and then associate a ValueView with that, and copy the template from e.g., `FileValueView` in `giv/filevalueview.go` for supporting your type.  It is very straightforward.
