@@ -45,9 +45,11 @@ Each method should be entered with the property name that is the exact name of t
 	}},
 	{"sep-color", ki.BlankProp{}},
 	{"LoadColors", ki.Props{
-		"FileView": ki.Props{
-			"default-field": "ColorFilename",
-			"ext":   ".json",
+		"Args": ki.PropSlice{
+			{"Color File Name", ki.Props{
+				"default-field": "ColorFilename",
+				"ext":           ".json",
+			}},
 		},
 	}},
 	...
@@ -60,11 +62,9 @@ Each method should be entered with the property name that is the exact name of t
 * `update-after: bool` -- an `UpdateSig` will be called after the method is called, causing re-render of widget.
 * `full-update-after: bool` -- a `SetFullReRender` followed by `UpdateSig` will be called after method, causing full rebuild and restyling of tree from the element.
 * `show-return: bool` -- the return value(s) of the method will be shown in a dialog after it runs.
-* `Args: ki.PropSlice{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.
-* `FileView: ki.Props{...}` -- causes a FileViewDialog to be opened with properties defined in given sub-props, and result of that passed as the one string argument to the method.  If additional args are required along with a filename, use the `gi.FileName` type for the filename arg, which has an associated ValueView that pops up the file view dialog (you can even specify the ext property for that arg).
-    + `default: string` -- initial filename to pass into FileView
-    + `default-field: string` -- get string value of this field on a struct type to pass in as initial file name / path value to FileView
-    + `ext: string` -- extension(s) (comma separated if multiple, with leading .) for file type
+* `Args: ki.PropSlice{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.  A dialog will pop up to prompt for all the argument values, and only if the user hits Ok will the method run with those values.
+    + Important special case: if a method has 1 arg, and the `ValueView` for that arg has an "action" associated with it (e.g., choosing item from list, opening an edit dialog for that type, or a `gi.FileName` from FileView), then that action is performed directly instead of opening the arg dialog.  For example, a method taking a single `gi.FileName` arg (which has an associated special `FileValueView` type that opens the `FileViewDialog` to choose a filename) will directly open the dialog, which is the natural and immediate behavior one would expect. If your method has more than one method along with the filename, then the user can just click on the button to get the fileview dialog within the arg dialog that comes up, along with filling in the other args values.  The bottom line is that if you need any kind of special gui selection tool etc for an arg, you should give it a special type (if it doesn't already have it) and then associate a ValueView with that, and copy the template from e.g., `FileValueView` in `giv/filevalueview.go` for supporting your type.  It is very straightforward.
+
 
 ### General Arg Properties
 
@@ -87,5 +87,7 @@ The name of the arg property provides the label to show for the argument when it
 * `default: value` -- provides a default initial value for the argument -- value is an `interface{}` -- could be anything that is assignable directly to the arg, using the `kit.SetRobust` method, which does a pretty good job of assigning anything to anything that is reasonable.
 * `default-field: string` -- name of field on struct val (the one with the method being called) that contains the value to use for default arg value.
 * `desc: string` -- provides a tooltip description of the argument that will show up when the user mouses over it -- good place to add arg-specific tips and help.
-* `ext: string` -- only for `gi.FileName` type arg -- specifies the extension for the FileViewDialog
+* any other properties will be set as tag values for the value view for that arg, supporting all the [[Tags|Tags]] for special types, including, e.g.:
+    + `ext: string` -- for `gi.FileName` type arg -- specifies the extension for the FileViewDialog
+
 
