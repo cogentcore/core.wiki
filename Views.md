@@ -61,15 +61,31 @@ Each method should be entered with the property name that is the exact name of t
 * `full-update-after: bool` -- a `SetFullReRender` followed by `UpdateSig` will be called after method, causing full rebuild and restyling of tree from the element.
 * `show-return: bool` -- the return value(s) of the method will be shown in a dialog after it runs.
 * `Args: ki.PropSlice{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.
-* `FileView: ki.Props{...}` -- causes a FileViewDialog to be opened with properties defined in given sub-props, and result of that passed as the one string argument to the method.
+* `FileView: ki.Props{...}` -- causes a FileViewDialog to be opened with properties defined in given sub-props, and result of that passed as the one string argument to the method.  If additional args are required along with a filename, use the `gi.FileName` type for the filename arg, which has an associated ValueView that pops up the file view dialog (you can even specify the ext property for that arg).
     + `default: string` -- initial filename to pass into FileView
-    + `field: string` -- get string value of this field on a struct type to pass in as initial file name / path value to FileView
+    + `default-field: string` -- get string value of this field on a struct type to pass in as initial file name / path value to FileView
     + `ext: string` -- extension(s) (comma separated if multiple, with leading .) for file type
 
 ### General Arg Properties
+
+Here is an example specifying arg properties:
+
+```Go
+{"StdKeyMap", ki.Props{
+	"desc": "Please enter standard key map name here -- will also set your default keymap settings to this",
+	"Args": ki.PropSlice{
+		{"Map Name", ki.Props{
+			"default": "MacEmacsKeyMap",
+			"desc":    "name of standard keymap to use",
+		}},
+	}},
+},
+```
 
 The name of the arg property provides the label to show for the argument when it is prompted.
 
 * `default: value` -- provides a default initial value for the argument -- value is an `interface{}` -- could be anything that is assignable directly to the arg, using the `kit.SetRobust` method, which does a pretty good job of assigning anything to anything that is reasonable.
 * `default-field: string` -- name of field on struct val (the one with the method being called) that contains the value to use for default arg value.
 * `desc: string` -- provides a tooltip description of the argument that will show up when the user mouses over it -- good place to add arg-specific tips and help.
+* `ext: string` -- only for `gi.FileName` type arg -- specifies the extension for the FileViewDialog
+
