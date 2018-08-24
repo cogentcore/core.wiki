@@ -46,7 +46,7 @@ Each method should be entered with the property name that is the exact name of t
 	{"sep-color", ki.BlankProp{}},
 	{"LoadColors", ki.Props{
 		"FileView": ki.Props{
-			"field": "ColorFilename",
+			"default-field": "ColorFilename",
 			"ext":   ".json",
 		},
 	}},
