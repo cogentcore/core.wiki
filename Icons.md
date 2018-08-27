@@ -1,5 +1,11 @@
 Icons are SVG files.  SVG is split out as a sub-package, so Icon in gi is a wrapper around SVGIcon that is created as a child.
 
+# When to use, and not use, icons
+
+* In general, seems like icons in menus are too small and not useful, and not widely used.
+* Icons work best in toolbars, but only as an adjunct to text generally (rarely are icons so clear as to stand on their own).
+* Given this, one may legitimately wonder what the point of icons are.. I mean, nobody uses true pictographic languages.  Just eye candy presumably.
+
 # Default Icons
 
 There are a very small set of widget* icons hard-coded and always available.
