@@ -37,15 +37,17 @@ Each method should be entered with the property name that is the exact name of t
 ```Go
 "ToolBar": ki.PropSlice{
 	{"Update", ki.Props{
-		"shortcut": "Command+U",
+		"icon": "update",
 	}},
 	{"sep-file", ki.BlankProp{}},
 	{"Save", ki.Props{
-		"shortcut": "Command+O",
+		"icon": "file-save",
 	}},
 	{"sep-color", ki.BlankProp{}},
 	{"Colors", ki.PropSlice{ // sub-menu
 		{"LoadColors", ki.Props{
+			"label": "Open Colors",
+			"icon":  "file-open",
 			"Args": ki.PropSlice{
 				{"Color File Name", ki.Props{
 					"default-field": "ColorFilename",
@@ -54,6 +56,7 @@ Each method should be entered with the property name that is the exact name of t
 			},
 		}},
 		{"SaveColors", ki.Props{
+			"icon": "file-save",
 			"Args": ki.PropSlice{
 				{"Color File Name", ki.Props{
 					"default-field": "ColorFilename",
@@ -66,7 +69,8 @@ Each method should be entered with the property name that is the exact name of t
 ```
 
 * `label: string` -- provides an alternative label instead of the method name.  Note that CamelCase names will be rendered with space separation by default, so a label is not needed for that, and depending on the application, it may be beneficial to keep the GUI method names the same as the code, so that they can be more easily remembered and used in programs.
-* `shortcut: string` -- defines a key chord shortcut
+* `shortcut: string` -- defines a key chord shortcut -- generally put shortcuts in menus, not toolbars.  Don't put in both places.
+* `icon: string` -- name of icon for action -- generally put icons in toolbars, not menus.
 * `desc: string` -- when a prompt dialog is needed to fill in the argument values for a method, or a confirmation dialog is requested, this description provides info to the user about what the method will do.  The description given in the source code, shown in goDoc, is *not* available in `reflect`, so you'll have to provide this separately here.  Probably you want end-users to see something different from the programmer-level comment anyway :)  Full HTML styling is, as always, supported.
 * `confirm: bool` -- for methods with no arguments, pop up an Ok / Cancel dialog to confirm the execution of this method (in general using Undo vs. confirm is preferred, except for truly irreversible actions).
 * `show-return: bool` -- the return value(s) of the method will be shown in a dialog after it runs.
@@ -80,11 +84,10 @@ Here is an example specifying arg properties:
 
 ```Go
 {"StdKeyMap", ki.Props{
-	"desc": "Please enter standard key map name here -- will also set your default keymap settings to this",
+	"desc": "sets StdKeyMapName to selected standard keymap and installs it as the current custom keymap, as a starting point for further customization.",
 	"Args": ki.PropSlice{
 		{"Map Name", ki.Props{
-			"default": "MacEmacsKeyMap",
-			"desc":    "name of standard keymap to use",
+			"default-field": "StdKeyMapName",
 		}},
 	}},
 },
