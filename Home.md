@@ -13,6 +13,7 @@ Help for major GUI elements:
 * [[Views|Views]] -- the `ValueView` system in `giv` sub-package
 
 Info for developers:
+* [[Naming|Naming|| -- Naming conventions.
 * [[Tags|Tags]] -- `struct` field tags that affect GUI behavior
 * [[Design|Design]] -- discussion of overall design issues
 * [[Links|Links]] -- links to other Go code for graphics, guis, etc
