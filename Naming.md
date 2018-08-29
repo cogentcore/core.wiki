@@ -25,3 +25,7 @@ However, only some methods should send a signal indicating some important event 
 + `SetValueAction` calls SetValue and emits the signal
 
 A somewhat tricky case are accessor methods that might need to apply changes before returning a valid value.  In particular, the `TextField` has a `Text()` method that is designed to be used by the "end user" to obtain the edited text value -- *it does an "apply" of any changes, and therefore sends a signal associated with that*.  This overall seems better than having to call TextAction() or something like that, and internal methods can avoid calling Text() when they need to access the current edited text without signaling.
+
+# `Name` types (`IconName`, `FontName`, `FileName`)
+
+Whenever you need a special type that drives a special `ValueView` for editing that type, the convention is to use *Name where the Name is then uppercase.  This violates the general principle of using Filename instead of FileName but to keep it consistent and clear that this is that kind of special type, we do that.
