@@ -98,6 +98,7 @@ The name of the arg property provides the label to show for the argument when it
 
 * `default: value` -- provides a default initial value for the argument -- value is an `interface{}` -- could be anything that is assignable directly to the arg, using the `kit.SetRobust` method, which does a pretty good job of assigning anything to anything that is reasonable.
 * `default-field: string` -- name of field on struct val (the one with the method being called) that contains the value to use for default arg value.
+* `value: value` -- directly sets the value for this argument to the given value -- user is not prompted for this value, and if all such args are set, the method is run directly with these args (except if confirm flag is set).
 * `desc: string` -- provides a tooltip description of the argument that will show up when the user mouses over it -- good place to add arg-specific tips and help.
 * any other properties will be set as tag values for the value view for that arg, supporting all the [[Tags|Tags]] for special types, including, e.g.:
     + `ext: string` -- for `gi.FileName` type arg -- specifies the extension for the FileViewDialog
