@@ -24,11 +24,13 @@ See [[Tags|Tags]] for tags that can be added to fields in `struct`s to affect vi
 
 There is also support for automatically creating an interface to the methods on a type, by defining a set of `ki.Props` properties associated with the type (used for all [[Style|Style]] settings in GoGi), through the `kit` package `AddType` type registration mechanism.  The top-level properties actually require a `ki.PropSlice` which maintains the order of the elements -- `ki.Props` is a `map` which does not maintain order.
 
-Two top-level property names are recognized:
+Three top-level property names are recognized:
 
-* `"ToolBar": ki.PropSlice {...}` --- defines a toolbar for the element, which will be shown above the the content of that type in all standard views.  This should contain a select subset of the most important methods, each of which is defined by a sub-property listing within this overall property, as described below.
+* `"ToolBar": ki.PropSlice {...}` --- defines a toolbar, which will be shown above the the content of that type in all standard views.  This should contain a select subset of the most important methods, each of which is defined by a sub-property listing within this overall property, as described below.
 
-* `"MainMenu": ki.PropSlice {...}` -- defines a main menu for the element.  This will be shown in dialogs where the entire window is devoted to that type of element (e.g., a `StructViewDialog` showing a `StructView`).  This can contain less-frequently-used methods, in addition to menu versions of methods available in the toolbar.  The immediate sub-properties here should be the separate menu entries in the `MenuBar`, and then within those the method properties as described below.
+* `"MainMenu": ki.PropSlice {...}` -- defines a main menu.  This will be shown in dialogs where the entire window is devoted to that type of element (e.g., a `StructViewDialog` showing a `StructView`).  This can contain less-frequently-used methods, in addition to menu versions of methods available in the toolbar.  The immediate sub-properties here should be the separate menu entries in the `MenuBar`, and then within those the method properties as described below.
+
+* `"CtxtMenu*": ki.PropSlice {...}` -- defines a context menu.  For `gi` GUI types (e.g., `Widgets`), this will be shown whenever someone right-clicks on that element, assuming the right mouse button release is calls the `ContextMenu()` method (e.g., `WidgetMouseEvents` does this).  For other types, the `TableView` will call the context menu on rows, if the widget does not steal the event.  e.g., `FileView` calls the context menu on `FileInfo` elements.  `TreeView` also attempts to create a context menu on the objects it is viewing.  The immediate sub-properties here are the actions in the menu.  You can create different menus for active vs. inactive gui views, using `CtxtMenuActive` or `CtxtMenuInactive` properties -- the plain `CtxtMenu` will be used by default if these special cases are not present.
 
 ## Method Properties
 
@@ -69,15 +71,22 @@ Each method should be entered with the property name that is the exact name of t
 ```
 
 * `label: string` -- provides an alternative label instead of the method name.  Note that CamelCase names will be rendered with space separation by default, so a label is not needed for that, and depending on the application, it may be beneficial to keep the GUI method names the same as the code, so that they can be more easily remembered and used in programs.
-* `shortcut: string` -- defines a key chord shortcut -- generally put shortcuts in menus, not toolbars.  Don't put in both places.
+* `shortcut: string or gi.KeyFuns` -- defines a key chord shortcut -- generally put shortcuts in menus, not toolbars.  Don't put in both places.  In context menus it can display shortcuts that are in effect to inform the user, but does not establish new shortcuts -- passing a `gi.KeyFuns` (e.g., `gi.KeyFunCopy` for a "Copy" method) will automatically show (one of the) key commands that activates that key function.
 * `icon: string` -- name of icon for action -- generally put icons in toolbars, not menus.
 * `desc: string` -- when a prompt dialog is needed to fill in the argument values for a method, or a confirmation dialog is requested, this description provides info to the user about what the method will do.  The description given in the source code, shown in goDoc, is *not* available in `reflect`, so you'll have to provide this separately here.  Probably you want end-users to see something different from the programmer-level comment anyway :)  Full HTML styling is, as always, supported.
 * `confirm: bool` -- for methods with no arguments, pop up an Ok / Cancel dialog to confirm the execution of this method (in general using Undo vs. confirm is preferred, except for truly irreversible actions).
 * `show-return: bool` -- the return value(s) of the method will be shown in a dialog after it runs.
 * `no-update-after: bool` -- do *not* automatically update the window after running the method -- by default it updates the window, but if the method itself does things to update the display, then this may need to be set to prevent conflicting updates.
+* `updtfunc:  func(iv interface{}, act *gi.Action)` -- defines an update function (typically specified right there) that can update the active / inactive status of the action.  The `interface{}` should be converted to the type of the element on which the type properties are defined.  For example, here's one from TreeView:
+```Go
+	"updtfunc": func(tvi interface{}, act *gi.Action) {
+		tv := tvi.(*TreeView)
+		act.SetInactiveStateUpdt(tv.IsRootOrField(""))
+	},
+```
+
 * `Args: ki.PropSlice{...}` -- provides names and other properties for each of the arguments -- arg names are not stored in the `reflect` system and must be provided here, along with any other (optional) special properties for each arg.  A dialog will pop up to prompt for all the argument values, and only if the user hits Ok will the method run with those values.
     + Important special case: if a method has 1 arg, and the `ValueView` for that arg has an "action" associated with it (e.g., choosing item from list, opening an edit dialog for that type, or a `gi.FileName` from FileView), then that action is performed directly instead of opening the arg dialog.  For example, a method taking a single `gi.FileName` arg (which has an associated special `FileValueView` type that opens the `FileViewDialog` to choose a filename) will directly open the dialog, which is the natural and immediate behavior one would expect. If your method has more than one method along with the filename, then the user can just click on the button to get the fileview dialog within the arg dialog that comes up, along with filling in the other args values.  The bottom line is that if you need any kind of special gui selection tool etc for an arg, you should give it a special type (if it doesn't already have it) and then associate a ValueView with that, and copy the template from e.g., `FileValueView` in `giv/filevalueview.go` for supporting your type.  It is very straightforward.
-
 
 ### General Arg Properties
 
