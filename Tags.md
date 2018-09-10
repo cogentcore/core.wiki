@@ -29,6 +29,9 @@ The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the 
     + `"-select"` -- don't show field when viewed in select-only (Inactive) mode
     + `"-edit"` -- don't show field when in edit (non-Inactive, normal) mode
 
+# StructView
+    + `"changeflag:"+"` -- marks field, which must be a bool type, as being set whenever any of the other fields in the struct are edited (i.e., that field serves as a change flag).
+
 # reflect.Type
 
 * `type-embeds:"TypeName"` -- specifies the minimum type, and shows a chooser with all types that embed that type.
