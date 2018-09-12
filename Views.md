@@ -24,13 +24,17 @@ See [[Tags|Tags]] for tags that can be added to fields in `struct`s to affect vi
 
 There is also support for automatically creating an interface to the methods on a type, by defining a set of `ki.Props` properties associated with the type (used for all [[Style|Style]] settings in GoGi), through the `kit` package `AddType` type registration mechanism.  The top-level properties actually require a `ki.PropSlice` which maintains the order of the elements -- `ki.Props` is a `map` which does not maintain order.
 
-Three top-level property names are recognized:
+You can also use this system to directly call a method using the `giv.CallMethod` function, and it will automatically provide the full GUI support for user-entry of the args to that method.  This is very useful for arbitrary code-initiated method calling when the gui is needed for filling in args (e.g., if a method takes a gi.FileName, calling it via giv.CallMethod will automatically pull up the `FileViewDialog` and set the arg from the results).
+
+Four top-level property names are recognized:
 
 * `"ToolBar": ki.PropSlice {...}` --- defines a toolbar, which will be shown above the the content of that type in all standard views.  This should contain a select subset of the most important methods, each of which is defined by a sub-property listing within this overall property, as described below.
 
 * `"MainMenu": ki.PropSlice {...}` -- defines a main menu.  This will be shown in dialogs where the entire window is devoted to that type of element (e.g., a `StructViewDialog` showing a `StructView`).  This can contain less-frequently-used methods, in addition to menu versions of methods available in the toolbar.  The immediate sub-properties here should be the separate menu entries in the `MenuBar`, and then within those the method properties as described below.
 
 * `"CtxtMenu*": ki.PropSlice {...}` -- defines a context menu.  For `gi` GUI types (e.g., `Widgets`), this will be shown whenever someone right-clicks on that element, assuming the right mouse button release is calls the `ContextMenu()` method (e.g., `WidgetMouseEvents` does this).  For other types, the `TableView` will call the context menu on rows, if the widget does not steal the event.  e.g., `FileView` calls the context menu on `FileInfo` elements.  `TreeView` also attempts to create a context menu on the objects it is viewing.  The immediate sub-properties here are the actions in the menu.  You can create different menus for active vs. inactive gui views, using `CtxtMenuActive` or `CtxtMenuInactive` properties -- the plain `CtxtMenu` will be used by default if these special cases are not present.
+
+* `"CallMethods": ki.PropSlice {...}` -- any method that is not otherwise configured on any of the above lists can be added here for use via the `giv.CallMethod` function.  CallMethod creates a cache of all registered methods and actually looks in CallMethods first, so you can also override the behavior of a method when called via CallMethod as compared to the main menu or toolbar, etc.
 
 ## Method Properties
 
