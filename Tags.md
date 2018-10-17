@@ -9,9 +9,8 @@ The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the 
 * `desc` -- used by StructView to display a tooltip for that element -- all GoKi code uses `desc` to document `struct` fields.  Content is just raw text -- can include HTML-style formatting tags for special effect.
 * `view` -- general tag for controlling the display -- can be used for more specific cases as shown below, for options that specifically control how an item is displayed
     + `"-"` -- don't display this field
-    + `"no-inline"` -- prevent this field from being inlined -- for `map` types, prevents inlining of the map 
-    + `"inline"` -- force the field to be inlined, regardless of number of elements (if > 6 fields / elements then not inlined by default)
-representation (e.g., for CSSAgg which typically has a small number of top-level map entries, each of which then contain many more properties.  todo: count number of "leaf" elements in map instead.
+    + `"no-inline"` -- prevent this field from being inlined -- can also set this as a type property using kit type registry: "no-inline": true
+    + `"inline"` -- force the field to be inlined, regardless of number of elements (if > 6 fields / elements then not inlined by default) -- can also set this as a type property using kit type registry: "inline": true
 * `inactive:"+"` -- the widget for this field is set to Inactive (i.e., read-only, display-only, non-interactive)
 
 # Validation, limits in `TextField` and `SpinBox`
