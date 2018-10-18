@@ -83,11 +83,11 @@ Each method should be entered with the property name that is the exact name of t
 * `submenu: field or slice` -- for methods that have a single argument, this presents user with a sub-menu with the list of options from the given slice literal or field name on object that contains a slice.
 * `submenu-func: giv.SubMenuFunc` -- a function that takes an `interface{}` and `*gi.Viewport2D` and returns `[]string` slice of options for the submenu.  called right when the user clicks on the menu item to create the menu ("jit").
 * `no-update-after: bool` -- do *not* automatically update the window after running the method -- by default it updates the window, but if the method itself does things to update the display, then this may need to be set to prevent conflicting updates.
-* `updtfunc:  func(iv interface{}, act *gi.Action)` -- defines an update function (typically specified right there) that can update the active / inactive status of the action.  The `interface{}` should be converted to the type of the element on which the type properties are defined.  For example, here's one from TreeView:
+* `updtfunc:  func(iv interface{}, act *gi.Action)` -- defines an update function (typically specified right there) that can update the active / inactive status of the action.  The `interface{}` should be converted to the type of the element on which the type properties are defined.  __Important:__ use `Set[In]ActiveStateUpdt` method in *toolbars*, but *NOT* in menus, which require the plain `Set[In]ActiveState` version.  For example, here's one from TreeView context menu:
 ```Go
 	"updtfunc": func(tvi interface{}, act *gi.Action) {
 		tv := tvi.(*TreeView)
-		act.SetInactiveStateUpdt(tv.IsRootOrField(""))
+		act.SetInactiveState(tv.IsRootOrField(""))
 	},
 ```
 
