@@ -30,6 +30,11 @@ The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the 
     + `"-"` -- don't show this field in TableView
     + `"-select"` -- don't show field when viewed in select-only (Inactive) mode
     + `"-edit"` -- don't show field when in edit (non-Inactive, normal) mode
+* `fixed-len:"true"` -- don't show + / add buttons
+
+# SliceView 
+
+* `fixed-len:"true"` -- don't show + / add buttons
 
 # StructView
     + `"changeflag:"+"` -- marks field, which must be a bool type, as being set whenever any of the other fields in the struct are edited (i.e., that field serves as a change flag).
