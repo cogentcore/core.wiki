@@ -37,3 +37,10 @@ It is ideal if the font file names follow this convention, but the `FontLib` cod
 # Go Font
 
 The special Go font: https://blog.golang.org/go-fonts is compiled in and always available on all platforms, in all variants.  Specify `Go` or `GoMono` as the `Family` name.
+
+# Unicode support
+
+On Windows and Linux, Unicode support for things like the keyboard symbols (shift, etc) is not great.  Mac has it in one arial unicode font that we specifically use for symbol characters.  Here's some notes on this issue:
+
+* https://unix.stackexchange.com/questions/14027/what-fonts-are-good-for-unicode-glyphs
+* windows: arialuni.ttf  https://docs.microsoft.com/en-us/typography/font-list/arial-unicode-ms -- this does not appear to be installed by default, so extra step to get it installed..
