@@ -29,3 +29,28 @@
 	+ SetValue kinds of methods are wrapped in updates, but do NOT emit a signal
 	+ SetValueAction calls SetValue and emits the signal
 	+ this allows other users of the widget that also recv the signal to not trigger themselves, but typically you want the update, so it makes sense to have that in the basic version.  ValueView in particular requires this kind of behavior.  todo: go back and make this more consistent.
+
+# Five Rendering Passes
+
+The Five Steps of rendering, defined in the `Node2D` interface API, are:
+
+0. `Init2D`: In a MeFirst downward pass, Viewport pointer is set, styles are initialized, and any other widget-specific init is done.
+
+1. `Style2D`: In a MeFirst downward pass, all properties are cached out in an inherited manner, and incorporating any css styles, into either the	Paint (SVG) or Style (Widget) object for each Node.  Only done once after structural changes -- styles are not for dynamic changes.
+
+2. `Size2D`: DepthFirst downward pass, each node first calls g.Layout.Reset(), then sets their LayoutSize according to their own intrinsic size parameters, and/or those of its children if it is a Layout.
+
+3. `Layout2D`: MeFirst downward pass (each node calls on its children at appropriate point) with relevant parent BBox that the children are constrained to render within -- they then intersect this BBox with their own BBox (from BBox2D) -- typically just call Layout2DBase for default behavior -- and add parent position to AllocPos. Layout does all its sizing and positioning of children in this pass, based on the Size2D data gathered bottom-up and constraints applied top-down from higher levels. Typically only a single iteration is required but multiple are supported	(needed for word-wrapped text or flow layouts).
+
+4. `Render2D`: Final rendering pass, each node is fully responsible for	rendering its own children, to provide maximum flexibility (see `Render2DChildren`) -- bracket the render calls in `PushBounds` / `PopBounds` and a false from PushBounds indicates that VpBBox is empty and no rendering should occur.  Nodes typically connect / disconnect to receive	events from the window based on this visibility here (using `ConnectEvents2D` method, which can be overridden to customize behavior).
+
+Some additional non-standard cases:
+
+* `Move2D`: optional pass invoked by scrollbars to move elements relative to their previously-assigned positions.
+
+* SVG nodes skip the Size and Layout passes, and render directly into parent SVG viewport
+
+* Anyone wanting to add new nodes etc should definitely be familiar with `gi/node2d.go` and as usual, choose the closest existing case and just copy / paste / modify until it works :)
+
+* See `giv.TextView` for a highly interactive rendering dynamic -- the above passes provide an initial setup, but then lots of on-demand rendering happens beyond that scope.  In addition, it interacts extensively with its parent `Layout` as it changes size and for scrolling etc.
+
