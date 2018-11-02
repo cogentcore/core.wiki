@@ -5,8 +5,8 @@ The wiki provides lots of background on design, notes, plans, links to other pro
 See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 
 Help for major GUI elements:
-* [[Layout|Layout]] -- details and tips on `Layout`s
-* [[Style|Style]] -- common style elements for all `Widget`s
+* [[Layout|Layout]] -- details and tips on `Layout`
+* [[Style|Style]] -- common style elements for all `Widget`
 * [[Color|Color]] -- all the ways to specify colors (CSS + special cases)
 * [[Fonts|Fonts]] -- all about fonts, font names, where to get good fonts, etc.
 * [[Icons|Icons]] -- organization, sources, etc for icons
