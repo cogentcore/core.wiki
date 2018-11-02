@@ -1,6 +1,8 @@
 # Layout Tips
 
-* Layout is designed to be driven "bottom-up" by the actual sizes of the basic widget elements, typically driven by text elements
+* Layout is designed to be driven "bottom-up" by the actual sizes of the basic widget elements, typically driven by text elements, so typically no additional sizing hints are needed.
+
+* The `horizontal-align` property *only* applies to items in a *vertical* layout (specifying their relative horizontal alignments), and vice-versa for `vertical-align`.  If you want an element in a horizontal layout to show up on the right, you need to insert a `gi.Stretch` element, which will insert just the right amount of space to push everything after it over to the right side.
 
 * Use `min-width` `width` `max-width` and `min-height`, `height`, `max-height` styles when this default doesn't work.
 
