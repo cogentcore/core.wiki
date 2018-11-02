@@ -8,6 +8,7 @@ This page has info on overall design.  See:
 * Simply stated, the design principles of GoGi are those of Go itself: simplicity, elegance, power, speed, friendliness, ease-of-use.  The overall goal was to create a GUI framework that leverages the unique strengths of Go, and create a fun and exciting new domain where Go can proliferate.
 
 * As much as possible is common across platforms, using a single simple, coherent codebase, with well-defined event inputs and rendering results on a generic image structure -- could easily render offscreen or in tests with simulated events etc.  Also allows 2D to be easily embedded in 3D or anything else.
+    + Adapted the [shiny](https://github.com/golang/exp/tree/master/shiny) driver code for handling all the OS-specific "backend" parts, contained in `gi/oswin` directory (15k LOC total) -- __pure Go__ for Linux and Windows, and an unavoidable 1k lines of (painful) objective-C code for interfacing with cocoa on MacOs.  Sends mouse, keyboard, gesture, window events to gi.Window, and provides basic bitmap (framebuffer) for rendering onto.  Originally used [go.wde](https://github.com/skelterjohn/go.wde) and some elements retained from that design.
 
 * Leverage existing dominant standards for all arbitrary things like names of style parameters, etc.  HTML / CSS / SVG standards used to maximize ease of porting existing web apps.
 
