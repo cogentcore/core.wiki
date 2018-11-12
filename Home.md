@@ -4,6 +4,8 @@ The wiki provides lots of background on design, notes, plans, links to other pro
 
 See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 
+[[Install|Install]] -- how to install the toolkit (standard `go get ...` but must be done in an example dir)
+
 Help for major GUI elements:
 * [[Layout|Layout]] -- details and tips on `Layout`
 * [[Style|Style]] -- common style elements for all `Widget`
