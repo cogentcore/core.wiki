@@ -1,0 +1,29 @@
+The GoGi toolkit can be installed entirely using standard go procedures.  Here's some info:
+
+*IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
+
+* Install Go itself:  https://golang.org/doc/install
+
+* get the source overall:
+```bash
+> go get github.com/goki/gide    # ignore warnings about no go files, etc.
+```
+
+* Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
+```bash
+> cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
+> go get [-u] ./ ...    # the -u may be needed but will take a lot longer -- try without first..
+```
+
+* *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
+
+* Build the app:
+```bash
+> go build
+```
+
+* There is also a `Makefile` with `build` `install` targets
+
+# Mac
+
+* You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
