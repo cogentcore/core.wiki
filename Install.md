@@ -12,7 +12,7 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 * Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
 ```bash
 > cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
-> go get [-u] ./ ...    # the -u may be needed but will take a lot longer -- try without first..
+> go get [-u] ./...    # the -u may be needed but will take a lot longer -- try without first..
 ```
 
 * *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
