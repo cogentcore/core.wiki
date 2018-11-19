@@ -27,3 +27,8 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 # Mac
 
 * You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
+
+# Linux
+
+* Currently, GoGi only works on X11, not Wayland.  You should use the X server under Wayland to run it.  Here is the issue tracking this: https://github.com/goki/gi/issues/208
+
