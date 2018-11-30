@@ -32,3 +32,4 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 
 * Currently, GoGi only works on X11, not Wayland.  You should use the X server under Wayland to run it.  Here is the issue tracking this: https://github.com/goki/gi/issues/208
 
+* this is how you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu
