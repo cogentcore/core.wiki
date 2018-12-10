@@ -6,7 +6,7 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 
 * get the source overall:
 ```bash
-> go get github.com/goki/gide    # ignore warnings about no go files, etc.
+> go get github.com/goki/gi    # ignore warnings about no go files, etc.
 ```
 
 * Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
@@ -23,6 +23,16 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 ```
 
 * There is also a `Makefile` with `build` `install` targets
+
+# Dependencies and `go mod`
+
+We are now supporting the `go mod` [modules](https://github.com/golang/go/wiki/Modules) -- all the dependencies are listed in the [go.mod](https://github.com/goki/gi/blob/master/go.mod) file.
+
+So far, our dependencies are not doing anything incompatible with non-mod Go (we eliminated one that was) so it should work without explicit go mod support (in version 1.11+).
+
+## GoPi
+
+`giv.TextBuf` and `giv.TextView` support syntax highlighting, which now uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  The core code in GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type).  There is also a `PiView` GUI defined in the `piv` sub-package, which depends on all of GoGi and [Gide](https://github.com/goki/gide), that is used for creating and editing parsers / lexers.
 
 # Mac
 
