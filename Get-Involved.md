@@ -1,0 +1,15 @@
+We welcome contributors to the GoGi project (and all the other related GoKi projects)!  See the https://github.com/goki/gi/issues for current bugs that need attention, and an important form of contribution is just filing new issues when you come across something, or have an idea for improvements, etc.
+
+# Getting Push Notifications
+
+If you click the GitHub "watch" button at the top of the page, you'll get notifications about releases, pull requests, and issues, but NOT about the regular Push activity, which can often be the most informative way to stay on top of developments in the code.  Unfortunately, GitHub does not make it particularly easy to get these notifications.  It looks like the easiest way is to use the RSS / Atom feed associated with each repository, and then use some kind of RSS reader, or a service that sends those RSS updates to your email.  It all seems rather indirect and a lot of overhead for something so basic!
+
+Anyway, here are the commit feeds for the various GoKi projects, for your convenience:
+
+* GoKi: https://github.com/goki/ki/commits/master.atom
+* GoGi: https://github.com/goki/gi/commits/master.atom
+* GoPi: https://github.com/goki/pi/commits/master.atom
+* Gide: https://github.com/goki/gide/commits/master.atom
+
+* Here are some freemium / ad supported RSS to email services: https://blogtrottr.com https://ifttt.com/feed
+
