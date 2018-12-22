@@ -11,5 +11,7 @@ Anyway, here are the commit feeds for the various GoKi projects, for your conven
 * GoPi: https://github.com/goki/pi/commits/master.atom
 * Gide: https://github.com/goki/gide/commits/master.atom
 
-* Here are some freemium / ad supported RSS to email services: https://blogtrottr.com https://ifttt.com/feed
+* Here are some freemium / ad supported RSS to email services:
+* https://blogtrottr.com (annoying ads, only checks once per hour)
+* https://ifttt.com/feed -- add an applet called "Subscribe to any RSS Feed" or "Custom RSS URL to Email" -- you'll have to make new versions of the applet for each different url you want to get notifications from!  also it seems like it doesn't run very often.
 
