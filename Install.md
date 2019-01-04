@@ -32,7 +32,7 @@ So far, our dependencies are not doing anything incompatible with non-mod Go (we
 
 ## GoPi
 
-`giv.TextBuf` and `giv.TextView` support syntax highlighting, which now uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  The core code in GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type).  There is also a `PiView` GUI defined in the `piv` sub-package, which depends on all of GoGi and [Gide](https://github.com/goki/gide), that is used for creating and editing parsers / lexers.
+`giv.TextBuf` and `giv.TextView` support syntax highlighting, which now uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type), and to prevent circular module-level dependencies, it hosts the `filecat` mimetype and supported file type package, and the core `complete` completion code.  There is also a `PiView` GUI for creating / editing GoPi parsers, which is in the `gide/piv` sub-package, and depends on all of GoGi and [Gide](https://github.com/goki/gide).
 
 # Mac
 
