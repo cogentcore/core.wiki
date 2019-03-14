@@ -36,6 +36,8 @@ So far, our dependencies are not doing anything incompatible with non-mod Go (we
 
 # Mac
 
+* Must use MacOS version 10.12 (Sierra) or higher!
+
 * You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
 
 # Linux
