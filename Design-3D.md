@@ -15,6 +15,8 @@ $ cd vulkansdk-macos-1.1.101.0/
 $ sudo cp -av MoltenVK/macOS/framework/MoltenVK.framework /Library/Frameworks/
 $ sudo cp -av macOS/Frameworks/vulkan.framework /Library/Frameworks/
 ```
+* `brew install glslang`
+    + not needed: https://github.com/KhronosGroup/glslang/releases/tag/master-tot -- get glslangValidator that compiles glsl shader language in to vulkan SPIRV byte-code
 
 * MoltenVK maps Vulkan onto Apple's Metal -- just a few things missing.
 * https://github.com/KhronosGroup/MoltenVK
