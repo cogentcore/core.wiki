@@ -42,6 +42,12 @@ So far, our dependencies are not doing anything incompatible with non-mod Go (we
 
 # Linux
 
+As of 4/2019 (3D and glfw update), you need to install these dependencies:
+
+```bash
+sudo apt-get install libgl1-mesa-dev xorg-dev
+```
+
 * Currently, GoGi only works on X11, not Wayland.  You should use the X server under Wayland to run it.  Here is the issue tracking this: https://github.com/goki/gi/issues/208
 
 * this is how you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu
