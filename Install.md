@@ -48,6 +48,47 @@ As of 4/2019 (3D and glfw update), you need to install these dependencies:
 sudo apt-get install libgl1-mesa-dev xorg-dev
 ```
 
-* Currently, GoGi only works on X11, not Wayland.  You should use the X server under Wayland to run it.  Here is the issue tracking this: https://github.com/goki/gi/issues/208
+The good news is that this now works on Wayland! :)
 
-* this is how you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu
+## Installing Go itself
+
+The [standard install](https://golang.org/doc/install) involves a tar file and also requires setting a custom PATH variable.
+
+On Ubuntu, you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu -- but this still requires a custom PATH, and actually seems like more work and complexity than using the standard tar install.
+
+Here's a way to install so you don't need to add a custom PATH:
+```bash
+$ sudo su
+$ cd /usr/lib
+$ rm go  # in case you've done this already and have a symlink
+$ tar -xzf <path-to-downloaded-go-tar-file>  # creates /usr/lib/go 
+$ mv go go-1.12  # replace 1.12 with current version
+$ ln -s go-1.12 go   # keep it flexible and allow multiple versions to be there
+```
+
+The first time you do this, you can link the go bins to /usr/bin -- don't need to do again when updating version:
+```bash
+$ sudo su
+$ cd /usr/bin
+$ rm go gofmt godoc  # just in case
+$ ln -s ../lib/go/bin/* .
+```
+
+# Windows
+
+Because we're now using cgo on Windows to get 3D working, you need a mingw compatible `gcc` installed.  If the standard installation instructions work, then you're good to go!
+
+If you get the following error during build:
+
+```bash
+cc1.exe: sorry, unimplemented: 64-bit mode not compiled in
+```
+
+Then installing this: http://tdm-gcc.tdragon.net/  seems to work, per this [reddit thread](https://www.reddit.com/r/golang/comments/60xr8t/how_to_get_cgo_to_work_on_windows_64_bit/).  After install, you may need to run this to set the path variables to use this version of gcc:
+
+```bash
+$ cd C:\TDM-GCC-64
+$ mingwvars.bat
+```
+
+ 
