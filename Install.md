@@ -40,6 +40,8 @@ So far, our dependencies are not doing anything incompatible with non-mod Go (we
 
 * You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
 
+* For Mojave 10.14, you may get a bunch of warnings about OpenGL being obsolete -- super annoying and just ignore.  At some point we'll switch to Vulkan / MoltenVK which uses Metal, and these will go away.
+
 # Linux
 
 As of 4/2019 (3D and glfw update), you need to install these dependencies:
