@@ -38,6 +38,26 @@ So far, our dependencies are not doing anything incompatible with non-mod Go (we
 
 * Must use MacOS version 10.12 (Sierra) or higher!
 
+## MacOs Mojave (10.14)
+
+If you get any errors about not being able to find include files such as `gl3.h` or `stdlib.h`, e.g.,:
+```
+In file included from ../../../../../golang.org/x/mobile/gl/work.go:28:
+./work.h:22:10: fatal error: 'OpenGL/gl3.h' file not found
+#include <OpenGL/gl3.h>
+```
+
+Then first make sure you have xcode installed:
+```
+> xcode-select --install
+```
+
+and then you need to run this to install the header files in standard places:
+
+```
+> open /Library/Developer/CommandLineTools/Packages/macOS_SDK_headers_for_macOS_10.14.pkg
+```
+
 # Linux
 
 As of 4/2019 (3D and glfw update), you need to install these dependencies:
