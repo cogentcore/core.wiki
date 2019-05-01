@@ -94,10 +94,10 @@ $ ln -s ../lib/go/bin/* .
 
 ## VirtualBox VM Mesa OpenGL Driver
 
-As of 4/2019, VirtualBox 6.0 on a Mac host with an Ubuntu VM only supports OpenGL version 2.1, whereas the new 3D / glos (glfw) drivers require 3.3 (released in 2010 already!).  Thus, use on this platform requires using the Mesa software drivers, which do support 3.3.  To get the system to use these software drivers, you just need to change the library linking path to favor the standard /usr/lib location over the `/var/lib/VBoxGuestAdditions/lib/libGL.so.1` library that runs the old but hardware accelerated OpenGL.
+As of 4/2019, VirtualBox 6.0 on a Mac host with an Ubuntu VM only supports OpenGL version 2.1, whereas the new 3D / glos (glfw) drivers require 3.3 (released in 2010 already!).  Thus, use on this platform requires using the Mesa software drivers, which do support 3.3.  To get the system to use these software drivers, you just need to change the library linking path to favor the standard /usr/lib location over the `/var/lib/VBoxGuestAdditions/lib/libGL.so.1` library that runs the old but hardware accelerated OpenGL.  This runs pretty slow but is acceptable for testing.
 
 ```bash
-$ export LIBGL_ALWAYS_SOFTWARE=1
+$ export LIBGL_ALWAYS_SOFTWARE=1  # may not be needed but anyway..
 $ export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
 $ ldd gi3d  # in gi/examples/gi3d -- replace whatever app here -- should show libGL from above path
 $ glxinfo | more # should show something like below:
