@@ -33,35 +33,27 @@ How to code opengl to be vulkan-friendly:
     
     + `collada` is XML: https://en.wikipedia.org/wiki/COLLADA -- not sure how re-use works.
 
-* resolved: each node has name of material, name of geometry.  for geometry, how does it "localize" the geom for its unique transform?  and for pure colors (non-texture mats), a separate material only makes sense as a whole-object color, not for per-face (vertex) colors.
+* Resolved: follow the SVG model, where each node has its own material properties (but for textures, these are names of a central resource), its own local transform matrix that also inherits automatically the overall world transforms cumulatively from parents, and a name of the Mesh representing its shape, which is managed centrally.  The renderer always applies the MVP (model, view, projection) matrix anyway, so that allows a common vertex buffer array of Mesh info to be efficiently re-used repeatedly across many nodes.  The Mesh can also optionally have colors per vertex, which are used if present and override the material properties.
 
-    + for optimal efficiency, want to pack as many verticies etc into one draw as possible. but the limiting factor are textures.  generally rather difficult to share textures in shaders.  thus, need different strategies for each type of material -- that is major sorting factor for render passes.
+    + for optimal efficiency, want to pack as many vertexes etc into one draw as possible. but the limiting factor are textures.  generally rather difficult to share textures in shaders.  thus, need different strategies for each type of material -- that is major sorting factor for render passes.
     
-    + colors can be per group / obj, per face, per vertex.  *final drawElements render is always per vertex, so everything needs to be compiled down to that level (unless it is constant and can be put into a uniform)*  Thus, per material same color objs can all be rendered together in one pass, and likewise per-vertex colors can all be rendered together using a common shared mega-buffer of verticies..
+    + colors can be per group / obj, per face, per vertex.  *final drawElements render is always per vertex, so everything needs to be compiled down to that level (unless it is constant and can be put into a uniform)*  Although in principle it would be possible to batch larger than a single Object if they share color etc, in practice they need different MVP matricies and it is not possible.
     
-    + so each *material* drives the render order (consistent with each material requiring a different shader).  and each material compiles shared buffers across nodes.  store back-pointers to nodes from each material.
-    
-
+    + the renderer manages which shaders to use depending on the material properties (including transparency, which must be rendered last).  this is all very standard logic -- g3n definitely has it.
 
 ## Program abstraction
 
-* each program deals with a particular case: opaque, transparent, shadows, etc -- most efficient to batch everything according to these factors.  transparent comes last.  and within that, faces need to be sorted.
+* each program deals with a particular case: uniform colors, per-vertex colors, textures, and eventually shadows, etc -- most efficient to batch everything according to these factors.  transparent comes last.  and within that, faces could even be sorted.
 
 * shadows etc require multiple programs and steps and sorting..
 
 * Vertex and Fragment shaders need to use Uniform Buffer Objects (UBO) which can be shared across programs and more quickly updated.
 
-* so, probably have: Pass, which has single aggregated vertex and index list, and multiple possible programs
-
-* each object can be tagged with property flags to determine which pass it requires.
-
 ## Bounding boxes
 
 * in 2D, it was critical to maintain computed bounding boxes to optimize rendering part and event processing -- same principle.
 
-* use GPU to precompute bounding boxes: https://www.gamedev.net/articles/programming/graphics/computation-of-bounding-primitives-on-the-gpu-r2582/
-
-* and to precompute camera-based geometry -- assume relatively static camera with more dynamic scene updates, as opposed to the converse.  this allows zdepth bbox to be precomputed etc.
+* while could use GPU to precompute bounding boxes: https://www.gamedev.net/articles/programming/graphics/computation-of-bounding-primitives-on-the-gpu-r2582/ -- typically we won't actually have so many objects, and each object itself can be more complex, so easier just to do it all on the CPU.  Mesh has the original bbox info which just needs to be xformed.
 
 # Vulkan Notes
 
