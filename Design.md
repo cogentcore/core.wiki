@@ -30,7 +30,9 @@ There are nodes to embed a Viewport2D bitmap within a Viewport3D scene, and vice
 
 The overall parent Window can either provide a 2D or 3D viewport, which map directly into the underlying pixels of the window, and provide the "native" mode of the window, for efficiency.
 
-# Code-level Design Philosophy
+# Code-level "Open Source" Design Philosophy
+
+* GoKi and GoGi follow a *"Open Source"* design philosophy, which refers not to the licensing but rather to the **avoidance of unexported, hidden methods and fields**.
 
 * There is very little hiding of fields, methods (i.e., lowercase names): the implementation is designed to be the "obvious" way to implement it using idiomatic, standard Go elements.  We do not anticipate it ever changing significantly, and there is no need in Go to obsess about binary compatibility, which seems to completely hamstring projects such as Qt, causing an insane amount of extra work and code obfuscation.  Furthermore, everything is designed to be easily subclassed and re-implemented to suit custom needs, with a conscious effort to provide functionality in elemental components that can easily be modified and recombined.
     + *"Only hacks need to be hidden"*
