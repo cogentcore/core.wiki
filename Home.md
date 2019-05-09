@@ -13,6 +13,7 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 * [[Fonts]] -- all about fonts, font names, where to get good fonts, etc.
 * [[Icons]] -- organization, sources, etc for icons
 * [[Views]] -- the `ValueView` system in `giv` sub-package
+* [[Events]] -- how event processing works
 
 **Info for developers:**
 * [[Naming]] -- Naming conventions.
