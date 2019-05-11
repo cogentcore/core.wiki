@@ -11,8 +11,8 @@
 * `width` or `height` define a specific "preferred" size -- generally not needed, **except** in the critical case of variable-sized elements that may exceed a reasonable size when driven strictly based on content (e.g., `StructTableView`, `SliceView` etc).  Setting a smallish but reasonable preferred size prevents these elements from driving the size of the outer elements containing them to some large unreasonable size, and forces scrollbars to associated directly with these inner elements instead of the outer elements.  In addition, it typically works best to then give these elements a "stretch" max value (see below), so they can take up all the space that is actually available to them.  There is a convenience function for setting both min and pref in one call, which is typically sensible for these cases:
 
 ```Go
-	sg.SetMinPrefHeight(units.NewValue(10, units.Em))
-	sg.SetMinPrefWidth(units.NewValue(10, units.Em))
+	sg.SetMinPrefHeight(units.NewEm(10))
+	sg.SetMinPrefWidth(units.NewEm(10))
 ```  
 
 * `max-` defines a maximum size -- also generally not needed (i.e., leave at the default 0 value, which means ignore), and indeed should be avoided, unless there is a good reason.  There is an important special case: `-1` (or any negative number) means stretch the size of this element to take up any extra space available.  There is also a special function for this:
