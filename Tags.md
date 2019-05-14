@@ -16,7 +16,7 @@ The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the 
    + `ValField==val1[,val2,...]` or `ValField!=val1[,val2,...]` evaluates ValField as a string and compares literal string value with list of values -- if any match then shown (or not in case of !=)
    +  Any above expr can be combined with `&&` or `||` logical AND, OR, and prefixed with `!` to negate.
 * `inactive:"+"` -- the widget for this field is set to Inactive (i.e., read-only, display-only, non-interactive)
-* `def:"val1[,val2,...]"` -- compares string value of field to given value(s) (literal string compare) and if it doesn't match, then field label is highlighted as having a non-default value.
+* `def:"val1[,val2,...]"` *or* `def:"val1:val2"` -- First case compares string value of field to given value(s) (literal string compare) and if it doesn't match, then field label is highlighted as having a non-default value.  The second only applies to numerical inputs, where the value must be within the range defined by the two values (inclusive).
 
 # Validation, limits in `TextField` and `SpinBox`
 
