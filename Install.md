@@ -2,7 +2,7 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 
 *IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
 
-* Install Go itself:  https://golang.org/doc/install
+* Install Go itself:  https://golang.org/doc/install   --   **MUST BE version 1.11 or higher**
 
 * get the source overall:
 ```bash
