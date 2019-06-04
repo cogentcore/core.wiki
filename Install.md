@@ -2,7 +2,7 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 
 *IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
 
-* Install Go itself:  https://golang.org/doc/install
+* Install Go itself:  https://golang.org/doc/install   --   **MUST BE version 1.11 or higher**
 
 * get the source overall:
 ```bash
@@ -38,10 +38,91 @@ So far, our dependencies are not doing anything incompatible with non-mod Go (we
 
 * Must use MacOS version 10.12 (Sierra) or higher!
 
-* You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
+## MacOs Mojave (10.14)
+
+If you get any errors about not being able to find include files such as `gl3.h` or `stdlib.h`, e.g.,:
+```
+In file included from ../../../../../golang.org/x/mobile/gl/work.go:28:
+./work.h:22:10: fatal error: 'OpenGL/gl3.h' file not found
+#include <OpenGL/gl3.h>
+```
+
+Then first make sure you have xcode installed:
+```
+> xcode-select --install
+```
+
+and then you need to run this to install the header files in standard places:
+
+```
+> open /Library/Developer/CommandLineTools/Packages/macOS_SDK_headers_for_macOS_10.14.pkg
+```
 
 # Linux
 
-* Currently, GoGi only works on X11, not Wayland.  You should use the X server under Wayland to run it.  Here is the issue tracking this: https://github.com/goki/gi/issues/208
+As of 4/2019 (3D and glfw update), you need to install these dependencies:
 
-* this is how you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu
+```bash
+sudo apt-get install libgl1-mesa-dev xorg-dev
+```
+
+The good news is that this now works on Wayland! :)
+
+## Installing Go itself
+
+The [standard install](https://golang.org/doc/install) involves a tar file and also requires setting a custom PATH variable.
+
+On Ubuntu, you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu -- but this still requires a custom PATH, and actually seems like more work and complexity than using the standard tar install.
+
+Here's a way to install so you don't need to add a custom PATH:
+```bash
+$ sudo su
+$ cd /usr/lib
+$ rm go  # in case you've done this already and have a symlink
+$ tar -xzf <path-to-downloaded-go-tar-file>  # creates /usr/lib/go 
+$ mv go go-1.12  # replace 1.12 with current version
+$ ln -s go-1.12 go   # keep it flexible and allow multiple versions to be there
+```
+
+The first time you do this, you can link the go bins to /usr/bin -- don't need to do again when updating version:
+```bash
+$ sudo su
+$ cd /usr/bin
+$ rm go gofmt godoc  # just in case
+$ ln -s ../lib/go/bin/* .
+```
+
+## VirtualBox VM Mesa OpenGL Driver
+
+As of 4/2019, VirtualBox 6.0 on a Mac host with an Ubuntu VM only supports OpenGL version 2.1, whereas the new 3D / glos (glfw) drivers require 3.3 (released in 2010 already!).  Thus, use on this platform requires using the Mesa software drivers, which do support 3.3.  To get the system to use these software drivers, you just need to change the library linking path to favor the standard /usr/lib location over the `/var/lib/VBoxGuestAdditions/lib/libGL.so.1` library that runs the old but hardware accelerated OpenGL.  This runs pretty slow but is acceptable for testing.
+
+```bash
+$ export LIBGL_ALWAYS_SOFTWARE=1  # may not be needed but anyway..
+$ export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
+$ ldd gi3d  # in gi/examples/gi3d -- replace whatever app here -- should show libGL from above path
+$ glxinfo | more # should show something like below:
+...
+OpenGL renderer string: llvmpipe (LLVM 7.0, 256 bits)
+OpenGL core profile version string: 3.3 (Core Profile) Mesa 18.2.8
+OpenGL core profile shading language version string: 3.30
+...
+```
+
+# Windows
+
+Because we're now using cgo on Windows to get 3D working, you need a mingw compatible `gcc` installed.  If the standard installation instructions work, then you're good to go!
+
+If you get the following error during build:
+
+```bash
+cc1.exe: sorry, unimplemented: 64-bit mode not compiled in
+```
+
+Then installing this: http://tdm-gcc.tdragon.net/  seems to work, per this [reddit thread](https://www.reddit.com/r/golang/comments/60xr8t/how_to_get_cgo_to_work_on_windows_64_bit/).  After install, you may need to run this to set the path variables to use this version of gcc:
+
+```bash
+$ cd C:\TDM-GCC-64
+$ mingwvars.bat
+```
+
+ 

@@ -11,14 +11,19 @@ The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the 
     + `"-"` -- don't display this field
     + `"no-inline"` -- prevent this field from being inlined -- can also set this as a type property using kit type registry: "no-inline": true
     + `"inline"` -- force the field to be inlined, regardless of number of elements (if > 6 fields / elements then not inlined by default) -- can also set this as a type property using kit type registry: "inline": true
+* `viewif:"expr"` -- conditional display of field -- if expr evaluates to true, then it is shown, otherwise not.  expr is a basic expression involving other fields on the struct, e.g.:
+   + `BoolField` or `!BoolField` -- BoolField is a bool valued field
+   + `ValField==val1[,val2,...]` or `ValField!=val1[,val2,...]` evaluates ValField as a string and compares literal string value with list of values -- if any match then shown (or not in case of !=)
+   +  Any above expr can be combined with `&&` or `||` logical AND, OR, and prefixed with `!` to negate.
 * `inactive:"+"` -- the widget for this field is set to Inactive (i.e., read-only, display-only, non-interactive)
+* `def:"val1[,val2,...]"` *or* `def:"val1:val2"` -- First case compares string value of field to given value(s) (literal string compare) and if it doesn't match, then field label is highlighted as having a non-default value.  The second only applies to numerical inputs, where the value must be within the range defined by the two values (inclusive).
 
 # Validation, limits in `TextField` and `SpinBox`
 
-* `valid` -- https://github.com/asaskevich/govalidator
 * `min`, `max`, `step` -- used by `IntValueView` and `FloatValueView` to set those parameters of the `SpinBox` widget
 * `width:"chars"` -- sets the minimum and preferred width for text field editor of item, in "ex" character width units
 * `max-width:"-1 or chars"` -- sets max width -- if -1, then field will stretch to all avail space (default for basic textfield editor)
+* `valid` -- TBD: https://github.com/asaskevich/govalidator
 
 # IconName
 

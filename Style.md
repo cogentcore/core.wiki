@@ -8,7 +8,7 @@ Style settings are stored as Properties ("Props") in the overall GoKi framework,
 
 In Go code, you set a style using the `ki.SetProp` method,  with the style name as the key.  Per above, it is more efficient to use direct relevant types rather than strings, per examples:
 
-* `SetProp("border-width", units.NewValue(1, units.Px))` instead of `SetProp("border-width", "1px")`
+* `SetProp("border-width", units.NewPx(1))` instead of `SetProp("border-width", "1px")`
 * `SetProp("vertical-align", gi.AlignTop)` instead of `SetProp("vertical-align", "top")`
 
 # CSS
