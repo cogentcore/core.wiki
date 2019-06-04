@@ -13,12 +13,12 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 * [[Fonts]] -- all about fonts, font names, where to get good fonts, etc.
 * [[Icons]] -- organization, sources, etc for icons.
 * [[Views]] -- the `ValueView` system in `giv` sub-package.
+* [[Tags]] -- `struct` field tags that affect GUI behavior
 * [[Events]] -- how event processing works.
 * [[Interfaces]] -- major interfaces to support specific functions.
 
 **General Coding and Design Issues:**
 * [[Naming]] -- Naming conventions.
-* [[Tags]] -- `struct` field tags that affect GUI behavior
 * [[Design]] -- discussion of overall design issues
 * [[Code Map]] -- map of the overall code organization.
 * [[Links]] -- links to other Go code for graphics, guis, etc
