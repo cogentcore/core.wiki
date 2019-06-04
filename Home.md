@@ -7,15 +7,16 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 [[Install]] -- how to install the toolkit (standard `go get ...` but must be done in an example dir)
 
 **Help for major GUI elements:**
-* [[Layout]] -- details and tips on `Layout`
-* [[Style]] -- common style elements for all `Widget`
-* [[Color]] -- all the ways to specify colors (CSS + special cases)
+* [[Layout]] -- details and tips on `Layout`.
+* [[Style]] -- common style elements for all `Widget`.
+* [[Color]] -- all the ways to specify colors (CSS + special cases).
 * [[Fonts]] -- all about fonts, font names, where to get good fonts, etc.
-* [[Icons]] -- organization, sources, etc for icons
-* [[Views]] -- the `ValueView` system in `giv` sub-package
-* [[Events]] -- how event processing works
+* [[Icons]] -- organization, sources, etc for icons.
+* [[Views]] -- the `ValueView` system in `giv` sub-package.
+* [[Events]] -- how event processing works.
+* [[Interfaces]] -- major interfaces to support specific functions.
 
-**Info for developers:**
+**General Coding and Design Issues:**
 * [[Naming]] -- Naming conventions.
 * [[Tags]] -- `struct` field tags that affect GUI behavior
 * [[Design]] -- discussion of overall design issues
