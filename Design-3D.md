@@ -1,3 +1,31 @@
+# OpenGL design
+
+Current strategy is to start with OpenGL and get stuff working, and then migrate to Vulkan in a second step.  Key is to develop a good strategy overall that will be portable.
+
+How to code opengl to be vulkan-friendly:
+* https://developer.nvidia.com/opengl-vulkan
+* https://www.slideshare.net/CassEveritt/approaching-zero-driver-overhead
+* http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-9-vbo-indexing/
+* key overall point is to batch as much stuff as possible, combining as much junk into one big vertex and index list, and just using everything as triangles (or trianglestrip -- latter should be more efficient but need to research), using drawelements instead of arrays (i.e., use indexing)
+* in vulkan GLSL, all bindings are specified explicitly, but this is not possible in 4.1 which we need to stick with for mac os compatibility.  thus, need to abstract over bindings.
+
+
+## Program abstraction
+
+* each program deals with a particular case: opaque, transparent, shadows, etc -- most efficient to batch everything according to these factors.  transparent comes last.  and within that, faces need to be sorted.
+
+* shadows etc require multiple programs and steps and sorting..
+
+* Vertex and Fragment shaders need to use Uniform Buffer Objects (UBO) which can be shared across programs and more quickly updated.
+
+* so, probably have: Pass, which has single aggregated vertex and index list, and multiple possible programs
+
+* each object can be tagged with property flags to determine which pass it requires.
+
+* use GPU to precompute bounding boxes: https://www.gamedev.net/articles/programming/graphics/computation-of-bounding-primitives-on-the-gpu-r2582/
+
+* and to precompute camera-based geometry -- assume relatively static camera with more dynamic scene updates, as opposed to the converse.
+
 * keep all the elements separate: geometry, material, transform, etc.  Including shader programs.  Maximum combinatorial flexibility.  not clear if Qt3D really obeys this principle, but Inventor does, and probably other systems do to.
 
 # Vulkan Notes
