@@ -16,6 +16,7 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 * [[Tags]] -- `struct` field tags that affect GUI behavior
 * [[Events]] -- how event processing works.
 * [[Interfaces]] -- major interfaces to support specific functions.
+* [[Updating]] -- how nodes trigger updates to re-render.
 
 **General Coding and Design Issues:**
 * [[Naming]] -- Naming conventions.
