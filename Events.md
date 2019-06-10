@@ -58,9 +58,13 @@ func (bb *ButtonBase) Render2D() {
 
 From the end-user app perspective, everything is asynchronously event-driven through the event processing functions as shown above.  E.g., someone hits a button and that ends up calling relevant code..
 
-Under the hood, the main thread is running a standard Go select channel event loop that processes the oswin OS-driven events (you can also run code on this main thread using `oswin.TheApp.RunOnMain()`), and then each window is running its own separate goroutine for its own event loop, where it reads from its own event channel and then sends those out to the widgets.
+Under the hood, the main thread is running an event loop that processes the oswin OS-driven events (you can also run code on this main thread using `oswin.TheApp.RunOnMain()`), and then each window is running its own separate goroutine for its own event loop, where it reads from its own event channel and then sends those out to the widgets.
 
 The widget event calls are made in the same goroutine as the window event loop, so they are blocking and sequential on that thread of processing.  Thus, any more significant processing triggered by an event should generally call `go` at some point to fork off into a separate goroutine.  Once that occurs, then event processing should proceed in parallel through the go scheduler continuing to run the different event processing loops.  Also you definitely do not want to run anything long and blocking on the `oswin.TheApp.RunOnMain()` as that will block all gui events.
+
+Another alternative for longer-running functions is to periodically call `PollEvents()` on the window, which will process any currently-waiting events but will not wait for new ones.  This first calls PollEvents for the system events, and then handles any events at the `gi.Window` level.
+
+See [[Updating]] for important notes about coordinating updates from a separate go routine.
 
 When a `main` program starts up, the last call is typically `win.StartEventLoop()` which then runs until the window is closed, at which point execution will return to the next line after that call.  All other windows should be opened using `win.GoStartEventLoop()` which just runs the loop using `go` in a separate routine.
 
