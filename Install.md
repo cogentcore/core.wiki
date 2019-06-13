@@ -58,6 +58,24 @@ and then you need to run this to install the header files in standard places:
 > open /Library/Developer/CommandLineTools/Packages/macOS_SDK_headers_for_macOS_10.14.pkg
 ```
 
+## ld undefined symbols error (anaconda conflict)
+
+If you get errors like this:
+
+```bash
+ld: warning: ld: warning: ignoring file /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libpthread.tbd, file was built for unsupported file format ( 0x2D 0x2D 0x2D 0x20 0x21 0x74 0x61 0x70 0x69 0x2D 0x74 0x62 0x64 0x2D 0x76 0x33 ) which is not the architecture being linked (x86_64): /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libpthread.tbd
+ignoring file /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libSystem.tbd, file was built for unsupported file format ( 0x2D 0x2D 0x2D 0x20 0x21 0x74 0x61 0x70 0x69 0x2D 0x74 0x62 0x64 0x2D 0x76 0x33 ) which is not the architecture being linked (x86_64): /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libSystem.tbd
+Undefined symbols for architecture x86_64:
+"___stack_chk_fail", referenced from:
+ _x_cgo_init in _x004.o
+ __cgo_sys_thread_start in _x004.o
+"___stack_chk_guard", referenced from:
+ _x_cgo_init in _x004.o
+...
+```
+
+See this bug report for fixes: https://github.com/golang/go/issues/29597
+
 # Linux
 
 As of 4/2019 (3D and glfw update), you need to install these dependencies:
