@@ -31,6 +31,10 @@ Within a given rendering parent (`Viewport2D` or `gi3d.Scene`), only nodes of th
 
 The overall parent `gi.Window` always provides a 2D viewport as its base rendering element, and the window uses `gpu.Texture` objects for rendering efficiently (i.e., the viewport image is drawn to the texture using opengl).
 
+# Parts vs. Children
+
+The GoKi framework supports multiple sub-trees within a given node, by using fields that are `Ki` nodes.  This introduces a bit of extra complexity, but it pays off for e.g., the `TreeView` widget, which manages its own `Parts` for the widget itself, but also has Children which are the child nodes of the tree.  Without the `Parts`, the widget would have to manage all these different children out of a common child pool, creating lots of complexity there.  Having completely separate trees makes all of that very clear, and enables the `Config` method to work transparently.
+
 # Code-level "Open Source" Design Philosophy
 
 * GoKi and GoGi follow a *"Open Source"* design philosophy, which refers not to the licensing but rather to the **avoidance of unexported, hidden methods and fields**.
