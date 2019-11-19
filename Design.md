@@ -8,7 +8,8 @@ This page has info on overall design.  See:
 * Simply stated, the design principles of GoGi are those of Go itself: simplicity, elegance, power, speed, friendliness, ease-of-use.  The overall goal was to create a GUI framework that leverages the unique strengths of Go, and create a fun and exciting new domain where Go can proliferate.
 
 * As much as possible is common across platforms, using a single simple, coherent codebase, with well-defined event inputs and rendering results on a generic image structure -- could easily render offscreen or in tests with simulated events etc.  Also allows 2D to be easily embedded in 3D or anything else.
-    + Adapted the [shiny](https://github.com/golang/exp/tree/master/shiny) driver code for handling all the OS-specific "backend" parts, contained in `gi/oswin` directory (15k LOC total) -- __pure Go__ for Linux and Windows, and an unavoidable 1k lines of (painful) objective-C code for interfacing with cocoa on MacOs.  Sends mouse, keyboard, gesture, window events to gi.Window, and provides basic bitmap (framebuffer) for rendering onto.  Originally used [go.wde](https://github.com/skelterjohn/go.wde) and some elements retained from that design.
+    + now using the [glfw](https://github.com/go-gl/glfw) framework for backend -- provides minimalist convenient cross-platform way to access opengl and vulkan -- necessary for 3D toolkit.
+    + **old:** Adapted the [shiny](https://github.com/golang/exp/tree/master/shiny) driver code for handling all the OS-specific "backend" parts, contained in `gi/oswin` directory (15k LOC total) -- __pure Go__ for Linux and Windows, and an unavoidable 1k lines of (painful) objective-C code for interfacing with cocoa on MacOs.  Sends mouse, keyboard, gesture, window events to gi.Window, and provides basic bitmap (framebuffer) for rendering onto.  Originally used [go.wde](https://github.com/skelterjohn/go.wde) and some elements retained from that design.
 
 * Leverage existing dominant standards for all arbitrary things like names of style parameters, etc.  HTML / CSS / SVG standards used to maximize ease of porting existing web apps.
 
@@ -20,15 +21,15 @@ This page has info on overall design.  See:
 
 Rendering in the 2D Gi is based on the SVG2 spec: https://www.w3.org/TR/SVG2/Overview.html, and renders directly to an Image struct (`Viewport2D`).
 
-The 3D Gi is based on TBD (will be impl later) and renders directly into a `Viewport3D` offscreen image buffer (OpenGL for now, but with generalization to Vulkan etc).
+The 3D Gi (gi3d) is rooted in a `gi3d.Scene` node, and is based a gpu abstraction layer in `oswin/gpu` that currently has an OpenGL 3.3 implementation but we will be targeting Vulkan in a later version -- it renders onto a `gpu.Framebuffer` which is captured as a `gpu.Texture` (downsampled from multisampling) and then blitted onto the overall window in the proper order relative to the surrounding and possibly overlaying 2D content.
 
 Any number of such (nested or otherwise) Viewport nodes can be created and they are all then composted into the final underlying bitmap of the Window.
 
-Within a given rendering parent (Viewport2D or Viewport3D), only nodes of the appropriate type (`GiNode2D` or `GiNode3D`) may be used -- each has a pointer to their immediate parent viewport (indirectly through a ViewBox in 2D)
+Within a given rendering parent (`Viewport2D` or `gi3d.Scene`), only nodes of the appropriate type (`gi.Node2D` or `gi3d.Node3D`) may be used.
 
-There are nodes to embed a Viewport2D bitmap within a Viewport3D scene, and vice-versa.  For a 2D viewport in a 3D scene, it acts like a texture and can be mapped onto a plane or anything else.  For a 3D viewport in a 2D scene, it just composts into the bitmap directly.
+*Planned:* There are nodes to embed a Viewport2D bitmap within a `gi3d.Scene`.  For a 2D viewport in a 3D scene, it acts like a texture and can be mapped onto a plane or anything else.
 
-The overall parent Window can either provide a 2D or 3D viewport, which map directly into the underlying pixels of the window, and provide the "native" mode of the window, for efficiency.
+The overall parent `gi.Window` always provides a 2D viewport as its base rendering element, and the window uses `gpu.Texture` objects for rendering efficiently (i.e., the viewport image is drawn to the texture using opengl).
 
 # Code-level "Open Source" Design Philosophy
 
