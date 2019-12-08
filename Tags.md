@@ -10,7 +10,9 @@ The `ValueView` framework in the `giv` sub-package (see [[Views|Views]]) is the 
 * `view` -- general tag for controlling the display -- can be used for more specific cases as shown below, for options that specifically control how an item is displayed
     + `"-"` -- don't display this field
     + `"no-inline"` -- prevent this field from being inlined -- can also set this as a type property using kit type registry: "no-inline": true
-    + `"inline"` -- force the field to be inlined, regardless of number of elements (if > 6 fields / elements then not inlined by default) -- can also set this as a type property using kit type registry: "inline": true
+    + `"inline"` -- force the field to be inlined, regardless of number of elements (if > 6 fields / elements then not 
+inlined by default) -- can also set this as a type property using kit type registry: "inline": true
+    + `"add-fields"` -- when field is a struct, the fields of that sub-struct will be added directly into parent struct edit.
 * `viewif:"expr"` -- conditional display of field -- if expr evaluates to true, then it is shown, otherwise not.  expr is a basic expression involving other fields on the struct, e.g.:
    + `BoolField` or `!BoolField` -- BoolField is a bool valued field
    + `ValField==val1[,val2,...]` or `ValField!=val1[,val2,...]` evaluates ValField as a string and compares literal string value with list of values -- if any match then shown (or not in case of !=)
