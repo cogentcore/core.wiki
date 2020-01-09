@@ -1,4 +1,6 @@
-# Interfaces
+The core infrastructure that is common and mandatory across nodes is all defined in the `Node` and `Node2D` interfaces in `node.go` and `node2d.go` files.  These extend the `ki.Node` interface and represent somewhat of a departure from the Go philosophy of having many separate mix-n-match interfaces.  However, in this case, there is a coherent set of mutually-interdependent methods that must be defined for a node to support the core functions of the GoGi GUI, so it does not make sense to separate these out.
+
+In addition, there several more optional interfaces that are defined, which apply to a specific more narrow domain of functionality, which do make sense to break out.  These are as follows:
 
 ## gi.Labeler and gi.SliceLabeler in `gi/labeler.go`
 
