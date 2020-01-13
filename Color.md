@@ -2,6 +2,12 @@ Everything about Color documented here.
 
 The `gi.Color` object contains uint8-based RGBA values, just like standard `color.RGBA` and it implements the standard `color.Color`.  We had to make our own Color type to support a number of additional methods on it.
 
+# Alpha Premultiplied (transparency)
+
+As in the standard `color.RGBA`, the components should be **premultiplied** for alpha (transparency) values < 255: https://en.wikipedia.org/wiki/Alpha_compositing#Straight_versus_premultiplied -- this means that the R, G, B numbers should always be less-than-or-equal to the `A` alpha value.  This allows a more accurate, general form of alpha blending.  However, for colors used in the 3D `gi3d` framework, they should *not* be represented using premultiplied alpha, as the rendering process automatically converts them to premultiplied.  See [[3D]] page.
+
+See color methods `SetAlphaPreMult` `SetNotAlphaPreMult`, and `SetAlphaPreFix` to deal with this -- for performance reasons colors are assumed to be correct in the core code.
+
 # Styling 
 
 See [[Style|Style]] for general info about styling.
