@@ -1,4 +1,4 @@
-The GoGi toolkit can be installed entirely using standard go procedures.  Here's some info:
+The GoGi toolkit can be installed using standard Go procedures, but there are platform-specific dependencies listed by OS in the sections below.  Here's some info:
 
 *IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
 
@@ -6,20 +6,20 @@ The GoGi toolkit can be installed entirely using standard go procedures.  Here's
 
 * get the source overall:
 ```bash
-> go get github.com/goki/gi    # ignore warnings about no go files, etc.
+$ go get github.com/goki/gi    # ignore warnings about no go files, etc.
 ```
 
 * Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
 ```bash
-> cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
-> go get [-u] ./...    # the -u may be needed but will take a lot longer -- try without first..
+$ cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
+$ go get [-u] ./...    # the -u may be needed but will take a lot longer -- try without first..
 ```
 
 * *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
 
 * Build the app:
 ```bash
-> go build
+$ go build
 ```
 
 * There is also a `Makefile` with `build` `install` targets
@@ -78,13 +78,19 @@ See this bug report for fixes: https://github.com/golang/go/issues/29597
 
 # Linux
 
-As of 4/2019 (3D and glfw update), you need to install these dependencies:
+As of 4/2019 (3D and glfw update), you need to install these dependencies on Ubuntu / Debian:
 
 ```bash
 sudo apt-get install libgl1-mesa-dev xorg-dev
 ```
 
-The good news is that this now works on Wayland! :)
+For CentOS / Fedora:
+
+```bash
+sudo dnf install libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel
+```
+
+See https://github.com/go-gl/glfw for more info.  The good news is that this now works on Wayland! :)
 
 ## Installing Go itself
 
