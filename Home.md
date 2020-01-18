@@ -18,6 +18,7 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 * [[Interfaces]] -- major interfaces to support specific functions.
 * [[Updating]] -- how nodes trigger updates to re-render.
 * [[3D]] -- various tips and tricks for 3D.
+* [[Platforms]] -- notes about functionality on each supported platform.
 
 **General Coding and Design Issues:**
 * [[Naming]] -- Naming conventions.
