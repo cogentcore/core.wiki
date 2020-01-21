@@ -1,8 +1,31 @@
-The GoGi toolkit can be installed using standard Go procedures, but there are platform-specific dependencies listed by OS in the sections below.  Here's some info:
+The GoGi toolkit can be installed using standard Go procedures, **but there are platform-specific dependencies listed by OS in the sections below**.
+
+# Install Go
+
+To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.11 or higher**
+
+# Go Modules
+
+Recent versions of Go have switched to using the modules system by default, and you probably want to turn that back off before building.  Here's some links to information about modules:
+
+* https://blog.golang.org/using-go-modules
+* https://github.com/golang/go/wiki/Modules
+
+Basically, they provide a nice way to *guarantee* (as much as is possible) that a given version of a software package will build and work, by specifying all the versions of all of the dependencies of that package that enable it to build and work properly.  However, the downside is that this only works for a "frozen" version tagged snapshot of the package, and *not necessarily for the current GitHub version*.  Also, it installs all of the dependencies in a secret hiding location, making it hard to see and use all that other source code.  We regularly update the `go.mod` modules information for all of the `GoKi` packages, *but only when a new version is released*.  If using modules, you generally must use that tagged version and not the current HEAD version on GitHub (i.e., `git checkout <version>` e.g., `git checkout v1.0.0`)
+
+The non-module version of Go just installs all the code under the single master `~/go/src/github.com/...` (i.e., `GOPATH`) tree, and it is easy to find everything there.  However, that is always the current bleeding-edge version of the code, which generally works but sometimes may not.  The instructions etc here all assume that you've got the non-module install.
+
+To turn modules off, add this line to your `~/.bashrc` or `~/.bash_profile` or whatever is run when your shell starts:
+
+```bash
+export GO111MODULE=off
+```
+
+you can also make aliases to toggle this on and off if you want to switch between modes.
+
+# Getting and Building GoGi
 
 *IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
-
-* Install Go itself:  https://golang.org/doc/install   --   **MUST BE version 1.11 or higher**
 
 * get the source overall:
 ```bash
@@ -26,9 +49,7 @@ $ go build
 
 # Dependencies and `go mod`
 
-We are now supporting the `go mod` [modules](https://github.com/golang/go/wiki/Modules) -- all the dependencies are listed in the [go.mod](https://github.com/goki/gi/blob/master/go.mod) file.
-
-So far, our dependencies are not doing anything incompatible with non-mod Go (we eliminated one that was) so it should work without explicit go mod support (in version 1.11+).
+All the dependencies are listed in the [go.mod](https://github.com/goki/gi/blob/master/go.mod) file.
 
 ## GoPi
 
