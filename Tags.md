@@ -45,8 +45,9 @@ inlined by default) -- can also set this as a type property using kit type regis
 
 # StructView
 
-    + `"changeflag:"+"` -- marks field, which must be a bool type, as being set whenever any of the other fields in the struct are edited (i.e., that field serves as a change flag).
-    + `StructViewFields` can be set as a type property, to change the tags for fields "inherited" from embedded types, e.g., this will hide all of the `ki.Node` fields:
+* `"changeflag:"+"` -- marks field, which must be a bool type, as being set whenever any of the other fields in the struct are edited (i.e., that field serves as a change flag).
+
+* `StructViewFields` can be set as a type property, to change the tags for fields "inherited" from embedded types, e.g., this will hide all of the `ki.Node` fields:
 ```Go
 "StructViewFields": ki.Props{ // hide in view
 	"UniqueNm": `view:"-"`,
