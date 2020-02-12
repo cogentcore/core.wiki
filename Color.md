@@ -12,7 +12,7 @@ See color methods `SetAlphaPreMult` `SetNotAlphaPreMult`, and `SetAlphaPreFix` t
 
 See [[Style|Style]] for general info about styling.
 
-Standard CSS names: https://www.w3schools.com/css/css3_colors.asp https://www.w3schools.com/colors/colors_names.asp including gradients: https://www.w3schools.com/css/css3_gradients.asp are supported (gradients for background-color mainly).  This includes the HSL color space.
+Standard CSS names **in all lowercase** are supported: https://www.w3schools.com/css/css3_colors.asp https://www.w3schools.com/colors/colors_names.asp including gradients: https://www.w3schools.com/css/css3_gradients.asp (gradients for background-color mainly).  This includes the HSL color space.
 
 In addition, GoGi supports various special cases that are particularly convenient for simplifying GUI customization.
 
