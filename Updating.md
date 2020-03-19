@@ -24,7 +24,7 @@ Thus, to actually have the update do something, *someone* must be listening to t
 
 # Viewport updating
 
-That someone is typically the `Viewport2D` for standard 2D nodes (e.g., `Widget`s).  When a node is `Render2D`d, it connects to the Viewport, and if it is not visible, it disconnects from the Viewport, so that only visible nodes can trigger updates.
+The someone who is listening for updates is typically the `Viewport2D` for standard 2D nodes (e.g., `Widget`s).  When a node is `Render2D`d, it connects to the Viewport, and if it is not visible, it disconnects from the Viewport, so that only visible nodes can trigger updates.
 
 Thus, all of the logic for how to update a node is contained in the Viewport, which makes sense because nodes render into the Viewport which has shared RenderState and the image on which to render, so the viewport can regulate these updates and serialize them etc.
 
@@ -33,6 +33,8 @@ The function triggered by the update signal is: `SignalViewport2D` in `gi/viewpo
 * A full re-render of the tree for structural changes or if the node has been marked as requiring a full re-render using the NeedsFullReRender flag.  If it has an *anchor* parent flagged with `ReRenderAnchor` flag (e.g., a `Frame` or a `SplitView`) then re-rendering occurs just under the level of that anchor node -- otherwise it is the entire tree under the viewport.
 
 * Just a basic Render update of the node itself, e.g., if its state has changed.  This is what happens when you mouse over a button for example -- it is very efficient and localized.
+
+* Although most nodes should already know when they need a full re-render, you can manually call  `SetFullReRender()` to ensure a full re-render if the automatic detection is not working properly (please file an issue if this is occurring in a situation where it really *should* know).
 
 If you are likely to be driving a large number of updates ("spamming" the updates) then it is a good idea to check the `IsUpdatingNode()` method on the parent viewport, and don't do the update if it is already in the middle of an update.  This will increase the overall responsiveness of the interface.
 
@@ -48,10 +50,10 @@ The `gi.Window` has a special `ki.OnlySelfUpdate` flag set, which means that it 
 
 ## Multiple parallel-level updates: block window updating
 
-If you are doing something that will trigger multiple Update actions on different nodes at the same level, which is not covered by a higher-level UpdateStart (e.g., updating the state of multiple actions in a toolbar), then it is much faster to block the final window-level Publish updates during those individual updates, by adding an UpdateStart / End bracket around the full set of updates:
+If you are doing something that will trigger multiple Update actions on different nodes at the same level, which is not covered by a higher-level UpdateStart (e.g., updating the state of multiple actions in a toolbar), then it is much faster to block the final window-level Publish updates during those individual updates, by adding an UpdateStart / End bracket around the full set of updates at the top-level:
 
 ```Go
-	wupdt := tb.Viewport.Win.UpdateStart()
-	defer tb.Viewport.Win.UpdateEnd(wupdt)
+	wupdt := tv.TopUpdateStart()
+	defer tv.TopUpdateEnd(wupdt)
 ```
 
