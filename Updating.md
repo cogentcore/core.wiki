@@ -34,15 +34,13 @@ The function triggered by the update signal is: `SignalViewport2D` in `gi/viewpo
 
 * Just a basic `Render2D` update of the node itself, e.g., if its state has changed.  This is what happens when you mouse over a button for example -- it is very efficient and localized.
 
-* Although most nodes should already know when they need a full re-render, you can manually call  `SetFullReRender()` to ensure a full re-render if the automatic detection is not working properly (please file an issue if this is occurring in a situation where it really *should* know).
+* Although most nodes should already know when they need a full re-render, you can manually call  `SetFullReRender()` to ensure a full re-render if the automatic detection is not working properly -- after trying various more automated ways of doing this, it seems better to just manually add these `SetFullReRender()` calls in the relatively few cases where they are needed -- automation can only be so smart..
 
-If you are likely to be driving a large number of updates ("spamming" the updates) then it is a good idea to check the `IsUpdatingNode()` method on the parent viewport, and don't do the update if it is already in the middle of an update.  This will increase the overall responsiveness of the interface.
+If you are likely to be driving a large number of repeated updates in a short period of time ("spamming" the updates) then it is a good idea to check the `IsUpdatingNode()` method on the parent viewport, and don't do the update if it is already in the middle of an update.  This will increase the overall responsiveness of the interface.
 
 ## ReRenderAnchor
 
 The ReRenderAnchor flag is almost always used on a `gi.Frame` object, when it is a container of potentially dynamically-changing content that requires full re-rendering.  By default any Frame in a `SplitView` or a `TabView` frame is marked as a ReRenderAnchor.  If you have further more fine-grained areas in the display that contain dynamic content, definitely mark them with `SetReRenderAnchor()` method.
-
-An additional important benefit they have is they look for any children that have flagged that they need a full re render, and they automatically do the full update, so if you call UpdateStart / End on an anchor, it will ensure that any structural updating within it will be handled.
 
 ## Multiple goroutines
 
