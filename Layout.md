@@ -6,7 +6,7 @@
 
 * Use `min-width` `width` `max-width` and `min-height`, `height`, `max-height` styles when this default doesn't work.
 
-* `min-` ensures that the size is at least some basic size -- the default min- size of all widgets is 2 pixels.  Set a larger value for min- size if the element's concrete content is not sufficiently constraining to drive the correct minimum size.  Generally using a font-based unit for this will ensure proper scaling as a function of font and DPI sizes, e.g., `units.NewValue(N, units.Em)`
+* `min-` ensures that the size is at least some basic size -- the default min- size of all widgets is 2 pixels.  Set a larger value for min- size if the element's concrete content is not sufficiently constraining to drive the correct minimum size.  Generally using a font-based unit for this will ensure proper scaling as a function of font and DPI sizes, e.g., `units.NewEm(N)`
 
 * `width` or `height` define a specific "preferred" size -- generally not needed, **except** in the critical case of variable-sized elements that may exceed a reasonable size when driven strictly based on content (e.g., `StructTableView`, `SliceView` etc).  Setting a smallish but reasonable preferred size prevents these elements from driving the size of the outer elements containing them to some large unreasonable size, and forces scrollbars to associated directly with these inner elements instead of the outer elements.  In addition, it typically works best to then give these elements a "stretch" max value (see below), so they can take up all the space that is actually available to them.  There is a convenience function for setting both min and pref in one call, which is typically sensible for these cases:
 
@@ -43,3 +43,11 @@ There are two main layout passes:
 	(needed for word-wrapped text or flow layouts).
 
 The Layout2D stack passes back up a bool return value indicating if an additional iteration is required (and it also receives an iteration counter, passed throughout the stack).  Re-layout is triggered by word-wrapped text or flow layouts, and is otherwise not needed.
+
+The key layout data is in `LayoutData`:
+
+* `Size` is set from the min, max and "pref" `width` and `height` style properties
+
+* `AllocSize` represents the final allocated size, but *also* is used during `Size2D` for terminal nodes to specify their computed actual size needs -- the Layout2D process then puts this value into `Size.Min` (as Max relative to any style-set value).  Thus the `WidgetBase` `Size2DFromWH` sets this AllocSize value as an input to the layout process.
+
+* For any nodes that trigger a re-layout iteration, they should just stick with the AllocSize computed from last time, but layouts will typically need to recompute.
