@@ -2,28 +2,69 @@ The GoGi toolkit can be installed using standard Go procedures, **but there are 
 
 # Install Go
 
-To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.11 or higher**
+To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.13 or higher**
 
 # Go Modules
 
-Recent versions of Go have switched to using the modules system by default, and you probably want to turn that back off before building.  Here's some links to information about modules:
+Recent versions of Go have switched to using the modules system by default -- here's some links to information about modules:
 
 * https://blog.golang.org/using-go-modules
 * https://github.com/golang/go/wiki/Modules
 
-Basically, they provide a nice way to *guarantee* (as much as is possible) that a given version of a software package will build and work, by specifying all the versions of all of the dependencies of that package that enable it to build and work properly.  However, the downside is that this only works for a "frozen" version tagged snapshot of the package, and *not necessarily for the current GitHub version*.  Also, it installs all of the dependencies in a secret hiding location, making it hard to see and use all that other source code.  We regularly update the `go.mod` modules information for all of the `GoKi` packages, *but only when a new version is released*.  If using modules, you generally must use that tagged version and not the current HEAD version on GitHub (i.e., `git checkout <version>` e.g., `git checkout v1.0.0`)
+The installation and general usage differ depending on whether you're using modules.  Here's a few key notes:
 
-The non-module version of Go just installs all the code under the single master `~/go/src/github.com/...` (i.e., `GOPATH`) tree, and it is easy to find everything there.  However, that is always the current bleeding-edge version of the code, which generally works but sometimes may not.  The instructions etc here all assume that you've got the non-module install.
+* with modules, all dependencies install in `~/go/pkg/mod/...` where `...` is the path to the specific package, with a version suffix, e.g., `~/go/pkg/mod/github.com/goki/gi/gi@v1.0.1`
 
-To turn modules off, add this line to your `~/.bashrc` or `~/.bash_profile` or whatever is run when your shell starts:
+* without modules (i.e., GOPATH), all dependencies install in `~/go/src/...` e.g., `~/go/src/github.com/goki/gi` -- *no version suffix!*
+
+* with modules `go build` will *automatically* ensure that the dependencies specified in the `go.mod` modules file are all installed, at the specified versions.
+
+* with GOPATH, you have to run `go get ./...` in a `main` level directory (e.g., `gi/examples/widgets`) to ensure that all the dependencies are installed in `~/go/src/...`.  When you do this the first time, you will be getting the current github versions of everything.  If there are updates (and you want to get them), you need to do `go get -u ./...` to get those updates (this is usually pretty slow as it goes through and checks everything to find what needs updated).
+
+* There is a chance that when you update other packages in the GOPATH, they may not be compatible, and your build will break, whereas modules mode ensures that a specified, tested version is used.
+
+* So, as an *end user*, the modules mode is easier and safer.  But as a *developer*, *if* you're updating multiple interdependent packages, GOPATH is *much* more convenient, as otherwise you're constantly wrestling with the versioning, or inserting local overrides that you have to remember to remove, etc.
+
+To turn modules off, and add aliases to turn it back on or off, add these lines to your `~/.bashrc` or `~/.bash_profile` or whatever is run when your shell starts:
 
 ```bash
 export GO111MODULE=off
+
+gomod() {
+    export GO111MODULE=on
+}
+
+nogomod() {
+    export GO111MODULE=off
+}
 ```
 
-you can also make aliases to toggle this on and off if you want to switch between modes.
-
 # Getting and Building GoGi
+
+## Modules version
+
+* Get the source:
+```bash
+$ cd <anywhere you want to install>
+$ git clone https://github.com/goki/gi
+```
+
+(with modules there are no constraints on where you install the code!)
+
+* Build and run it:
+```bash
+$ cd gi/examples/widgets   # from clone directory above
+$ go build
+$ ./widgets
+```
+
+The `go build` command automatically installs everything else needed to build into `~/go/pkg/mod/...` as noted above.
+
+See the top-level `Makefile` for targets that update the go.mod file, etc -- only needed for developing.
+
+## GOPATH version
+
+First, you'll need to set `GO111MODULE=off` for this to work (see above).
 
 *IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
 
@@ -35,17 +76,18 @@ $ go get github.com/goki/gi    # ignore warnings about no go files, etc.
 * Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
 ```bash
 $ cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
-$ go get [-u] ./...    # the -u may be needed but will take a lot longer -- try without first..
+$ go get ./...    # you may need to do go get -u ./... if you have existing, out-of-date packages
 ```
 
 * *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
 
-* Build the app:
+* Build and run it:
 ```bash
 $ go build
+$ ./widgets
 ```
 
-* There is also a `Makefile` with `build` `install` targets
+* There is also a top-level `Makefile` with `install` and `build` targets
 
 # Dependencies and `go mod`
 
@@ -53,7 +95,7 @@ All the dependencies are listed in the [go.mod](https://github.com/goki/gi/blob/
 
 ## GoPi
 
-`giv.TextBuf` and `giv.TextView` support syntax highlighting, which now uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type), and to prevent circular module-level dependencies, it hosts the `filecat` mimetype and supported file type package, and the core `complete` completion code.  There is also a `PiView` GUI for creating / editing GoPi parsers, which is in the `gide/piv` sub-package, and depends on all of GoGi and [Gide](https://github.com/goki/gide).
+`giv.TextBuf` and `giv.TextView` support syntax highlighting, which uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type), and to prevent circular module-level dependencies, it hosts the `filecat` mimetype and supported file type package, and the core `complete` completion code.  There is also a `PiView` GUI for creating / editing GoPi parsers, which is in the `gide/piv` sub-package, and depends on all of GoGi and [Gide](https://github.com/goki/gide).
 
 # Mac
 
@@ -99,7 +141,7 @@ See this bug report for fixes: https://github.com/golang/go/issues/29597
 
 # Linux
 
-As of 4/2019 (3D and glfw update), you need to install these dependencies on Ubuntu / Debian:
+You need to install these dependencies on Ubuntu / Debian:
 
 ```bash
 sudo apt-get install libgl1-mesa-dev xorg-dev
