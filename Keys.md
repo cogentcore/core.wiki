@@ -17,6 +17,18 @@ The KeyMaps are typically used directly in the `key.Event` function for a given 
 
 Arbitrary shortcuts can also be assigned at a window-level, in `Action` and `Menu` items in `ToolBar` or `MenuBar` widgets.
 
+Here's an Action example, using ShortcutKey to directly access the current KeyMap value for gi.KeyFunCut:
+
+```Go
+	ac = m.AddAction(gi.ActOpts{Label: "Cut", ShortcutKey: gi.KeyFunCut},
+		tv.This(), func(recv, send ki.Ki, sig int64, data interface{}) {
+			txf := recv.Embed(KiT_TextView).(*TextView)
+			txf.Cut()
+		})
+```
+
+(using `Shortcut: "Command-C"` would specify a literal shortcut that is consistent regardless of the KeyMap)
+
 For a ToolBar that is defined via `Props`, you can set a shortcut directly via the `"shortcut"` property:
 
 ```Go
