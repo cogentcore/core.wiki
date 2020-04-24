@@ -27,7 +27,7 @@ Here's an Action example, using ShortcutKey to directly access the current KeyMa
 		})
 ```
 
-(using `Shortcut: "Command-C"` would specify a literal shortcut that is consistent regardless of the KeyMap)
+(using `Shortcut: "Command+C"` would specify a literal shortcut that is consistent regardless of the KeyMap)
 
 For a ToolBar that is defined via `Props`, you can set a shortcut directly via the `"shortcut"` property:
 
