@@ -17,6 +17,7 @@ See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 * [[Views]] -- the `ValueView` system in `giv` sub-package.
 * [[Tags]] -- `struct` field tags that affect GUI behavior
 * [[Events]] -- how event processing works.
+     + [[Keys]] -- keyboard input events, shortcuts, etc
 * [[Interfaces]] -- major interfaces to support specific functions.
 * [[Updating]] -- how nodes trigger updates to re-render.
 * [[3D]] -- various tips and tricks for 3D.
