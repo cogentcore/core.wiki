@@ -39,6 +39,12 @@ nogomod() {
 }
 ```
 
+Also, this is a particularly convenient command for seeing all the available versions of each package:
+
+```bash
+$ go list -m -versions github.com/goki...
+```
+
 # Getting and Building GoGi
 
 ## Modules version
