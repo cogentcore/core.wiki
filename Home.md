@@ -4,7 +4,7 @@ The wiki provides lots of background on design, notes, plans, links to other pro
 
 See the [Go Doc](http://godoc.org/github.com/goki/gi) for API docs.
 
-* [[Install]] -- how to install the toolkit (standard `go get ...` but must be done in an example dir).
+* [[Install]] -- how to install the toolkit (standard `go` commands, but with some platform-specific dependencies).
 
 * [[Tips]] -- end-user key tips for the few things that are not obvious / standard.
 
