@@ -18,11 +18,19 @@
 * `max-` defines a maximum size -- also generally not needed (i.e., leave at the default 0 value, which means ignore), and indeed should be avoided, unless there is a good reason.  There is an important special case: `-1` (or any negative number) means stretch the size of this element to take up any extra space available.  There is also a special function for this:
 
 ```Go
+	sg.SetMaxStretch() // for both width and height, or..
+```
+
+```Go
 	sg.SetMaxStretchHeight()
 	sg.SetMaxStretchWidth()
 ```  
 
 * Use a `Frame` instead of a plain `Layout` for anything that is designed to scroll -- it is important to repaint the background after scrolling, otherwise you'll see a big mess of old and new rendering.  You can set `border-width` to 0 to get rid of the lines around frames.
+
+* Set the `overflow` property to `"hidden"` (= `gi.OverflowHidden`) to prevent a layout from using scrollbars to grow in size.  This is rarely needed but sometimes things are just a bit off in sizing and you don't want scrollbars to be triggered under any circumstances.
+
+
 
 # Layout implementation logic
 
