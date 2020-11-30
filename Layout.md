@@ -2,9 +2,11 @@
 
 * Layout is designed to be driven "bottom-up" by the actual sizes of the basic widget elements, typically driven by text elements, so typically no additional sizing hints are needed.
 
-* The `horizontal-align` property *only* applies to items in a *vertical* layout (specifying their relative horizontal alignments), and vice-versa for `vertical-align`.  If you want an element in a horizontal layout to show up on the right, you need to insert a `gi.Stretch` element, which will insert just the right amount of space to push everything after it over to the right side.
+* Use the `horizontal-align` property to align widget elements within a *vertical* layout (specifying their relative horizontal alignments, `"left"`, `"center"` or `"right"`), and vice-versa for `vertical-align` within horizontal layout (`"top"`, `"middle"`, `"bottom"`).  If you want an element in a horizontal layout to show up on the right, you need to insert a `gi.Stretch` element, which will insert just the right amount of space to push everything after it over to the right side.  Likewise, adding Stretch elements on either side will center the element.  The same logic applies for aligning elements vertically within a vertical layout.  This is the same logic for setting `margin: auto` to achieve horizontal centering in CSS / HTML: https://www.w3schools.com/css/css_align.asp
 
-* Use `min-width` `width` `max-width` and `min-height`, `height`, `max-height` styles when this default doesn't work.
+* the `text-align` and `text-vertical-align` properties apply to text elements, typically a `gi.Label` or the `Text` within a button, *relative to their containing element*.  For a `gi.Label`, the containing element is the gi.Label itself!  Thus, for this property to have an effect, you must explicitly specify a size, because otherwise the label is sized based on the text, and thus, for single-line text, this property has no effect.  For multi-line text, `text-align` is always useful for aligning the lines.
+
+* Use `min-width` `width` `max-width` and `min-height`, `height`, `max-height` styles when the default content-based sizing is not sufficient, as follows:
 
 * `min-` ensures that the size is at least some basic size -- the default min- size of all widgets is 2 pixels.  Set a larger value for min- size if the element's concrete content is not sufficiently constraining to drive the correct minimum size.  Generally using a font-based unit for this will ensure proper scaling as a function of font and DPI sizes, e.g., `units.NewEm(N)`
 
@@ -26,9 +28,9 @@
 	sg.SetMaxStretchWidth()
 ```  
 
-* Use a `Frame` instead of a plain `Layout` for anything that is designed to scroll -- it is important to repaint the background after scrolling, otherwise you'll see a big mess of old and new rendering.  You can set `border-width` to 0 to get rid of the lines around frames.
+* Use a `Frame` instead of a plain `Layout` for anything that is designed to scroll -- it is important to repaint the background after scrolling, otherwise you'll see a big mess of old and new rendering.  You can set `border-width` to 0 to get rid of the lines around frames.  Also, a plain `Layout` does not render itself at all, so setting a border-width etc will have no effect -- you must use a `Frame` for layouts that render.
 
-* Set the `overflow` property to `"hidden"` (= `gi.OverflowHidden`) to prevent a layout from using scrollbars to grow in size.  This is rarely needed but sometimes things are just a bit off in sizing and you don't want scrollbars to be triggered under any circumstances.
+* Set the `overflow` property to `"hidden"` (= `gist.OverflowHidden`) to prevent a layout from using scrollbars to grow in size.  This is rarely needed but sometimes things are just a bit off in sizing and you don't want scrollbars to be triggered under any circumstances.
 
 
 
