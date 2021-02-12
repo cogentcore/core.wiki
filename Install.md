@@ -105,9 +105,30 @@ All the dependencies are listed in the [go.mod](https://github.com/goki/gi/blob/
 
 `giv.TextBuf` and `giv.TextView` support syntax highlighting, which uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type), and to prevent circular module-level dependencies, it hosts the `filecat` mimetype and supported file type package, and the core `complete` completion code.  There is also a `PiView` GUI for creating / editing GoPi parsers, which is in the `gide/piv` sub-package, and depends on all of GoGi and [Gide](https://github.com/goki/gide).
 
-# Stringer
+## `stringer`
 
 It is a good idea to also install our version of the `stringer` utility, which is used to generate string names for constant values that serve as "enum" types in Go (e.g., for a fixed list of options in a drop-down menu to choose among): https://github.com/goki/stringer -- this version also generates a `FromString` method that converts a string back into its corresponding numerical value.
+
+The standard go main package install should work:
+```go
+$ go get github.com/goki/stringer
+```
+
+## `go-bindata`
+
+To package files ("assets") into the executable (e.g., icons, as we do in the main gi distribution), we use the https://github.com/shuLhan/go-bindata package -- you don't need this for building gi -- only if you want to add your assets to your program, or update the assets in a fork, etc.  To install the binary:
+
+```go
+$ go get github.com/shuLhan/go-bindata/...
+```
+
+## `goimports`
+
+If your editor / IDE is not using `goimports`, you should be -- major time / hassle saver.  Required for [gide](https://github.com/goki/gide) for example.  https://pkg.go.dev/golang.org/x/tools/cmd/goimports
+
+```go
+$ go get golang.org/x/tools/cmd/goimports
+```
 
 # Mac
 
