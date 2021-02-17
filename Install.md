@@ -119,7 +119,7 @@ $ go get github.com/goki/stringer
 To package files ("assets") into the executable (e.g., icons, as we do in the main gi distribution), we use the https://github.com/shuLhan/go-bindata package -- you don't need this for building gi -- only if you want to add your assets to your program, or update the assets in a fork, etc.  To install the binary:
 
 ```go
-$ go get github.com/shuLhan/go-bindata/...
+$ go get -u github.com/shuLhan/go-bindata/...
 ```
 
 ## `goimports`
