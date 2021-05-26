@@ -53,11 +53,11 @@ $ go list -m -versions github.com/goki...
 
 * Get the source:
 ```bash
-$ cd <anywhere you want to install>
+$ cd <anywhere you want to install. although we strongly suggest installing in a folder in your user directory>
 $ git clone https://github.com/goki/gi
 ```
 
-(with modules there are no constraints on where you install the code!)
+(with modules there are no constraints on where you install the code!). However, unless you really know what you are doing, we strongly suggest you install everything in a folder at the top level in your user directory. 
 
 * Build and run it:
 ```bash
