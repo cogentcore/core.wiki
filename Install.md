@@ -11,6 +11,8 @@ Recent versions of Go have switched to using the modules system by default -- he
 * https://blog.golang.org/using-go-modules
 * https://github.com/golang/go/wiki/Modules
 
+We strongly suggest that if you are an *end user* that you use modules, as it is much easier and safer.  However, if you are a *developer* you might want to use GOPATH. The following describes the difference between them.
+
 The installation and general usage differ depending on whether you're using modules.  Here's a few key notes:
 
 * with modules, all dependencies install in `~/go/pkg/mod/...` where `...` is the path to the specific package, with a version suffix, e.g., `~/go/pkg/mod/github.com/goki/gi/gi@v1.0.1`
