@@ -72,7 +72,7 @@ The `go build` command automatically installs everything else needed to build in
 
 See the top-level `Makefile` for targets that update the go.mod file, etc -- only needed for developing.
 
-**On Windows** you need to do `$ go build -buildmode exe` if it doesn't work with just plain `go build` -- this will be fixed at some point but not sure when: https://github.com/golang/go/issues/40795
+**On Windows** you need to do `$ go build -buildmode exe` if it doesn't work with just plain `go build` -- this will be fixed at some point but not sure when: https://github.com/golang/go/issues/40795.  Also, if `./widgets` does not work, you can try `start widgets.exe`
 
 ## GOPATH version
 
