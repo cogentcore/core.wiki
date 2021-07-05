@@ -49,6 +49,8 @@ $ go list -m -versions github.com/goki...
 
 # Getting and Building GoGi
 
+**Windows Users.** You will also need to download [git](https://git-scm.com/download/win) and [TDM-GCC](https://jmeubank.github.io/tdm-gcc/) if you do not have them downloaded already. Make sure you download the appropriate TDM-GCC for your computer (instructions for checking 32 or 64 bit here). **Restart your computer after downloading.** Also see the end of this page for further information on TDM-GCC.
+
 ## Modules version
 
 * Get the source:
