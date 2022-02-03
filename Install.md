@@ -1,4 +1,4 @@
-The GoGi toolkit can be installed using standard Go procedures, **but there are platform-specific dependencies listed by OS in the sections below**.
+The GoGi toolkit can be installed using standard Go procedures, **but there are platform-specific dependencies listed by OS in the sections below**: [Mac](#Mac) | [Windows](#Windows) | [Linux](#Linux)
 
 # Install Go
 
@@ -18,7 +18,7 @@ $ go list -m -versions github.com/goki...
 
 # Getting and Building GoGi
 
-**IMPORTANT:** Install OS-specific dependencies as listed in the sections below, first!
+**IMPORTANT:** Install OS-specific dependencies as listed in the sections below, first!  [Mac](#Mac) | [Windows](#Windows) | [Linux](#Linux)
 
 These commands are run in your Terminal / Command Shell:
 
