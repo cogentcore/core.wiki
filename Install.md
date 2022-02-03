@@ -74,7 +74,7 @@ $ go install golang.org/x/tools/cmd/goimports@latest
 
 * Make sure you have xcode command-line tools installed, which are needed for compiling the little bit of objective-c code we need to support the mac environment:
 ```
-> xcode-select --install
+$ xcode-select --install
 ```
 
 # Windows
