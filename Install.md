@@ -2,56 +2,25 @@ The GoGi toolkit can be installed using standard Go procedures, **but there are 
 
 # Install Go
 
-To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.13 or higher**
+To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.15 or higher**
 
 # Go Modules
 
-Recent versions of Go have switched to using the modules system by default -- here's some links to information about modules:
+Go now uses the module versioning system by default:
 
 * https://blog.golang.org/using-go-modules
 * https://github.com/golang/go/wiki/Modules
-
-We strongly suggest that if you are an *end user* that you use modules, as it is much easier and safer.  However, if you are a *developer* you might want to use GOPATH. The following describes the difference between them.
-
-The installation and general usage differ depending on whether you're using modules.  Here's a few key notes:
-
-* with modules, all dependencies install in `~/go/pkg/mod/...` where `...` is the path to the specific package, with a version suffix, e.g., `~/go/pkg/mod/github.com/goki/gi/gi@v1.0.1`
-
-* without modules (i.e., GOPATH), all dependencies install in `~/go/src/...` e.g., `~/go/src/github.com/goki/gi` -- *no version suffix!*
-
-* with modules `go build` will *automatically* ensure that the dependencies specified in the `go.mod` modules file are all installed, at the specified versions.
-
-* with GOPATH, you have to run `go get ./...` in a `main` level directory (e.g., `gi/examples/widgets`) to ensure that all the dependencies are installed in `~/go/src/...`.  When you do this the first time, you will be getting the current github versions of everything.  If there are updates (and you want to get them), you need to do `go get -u ./...` to get those updates (this is usually pretty slow as it goes through and checks everything to find what needs updated).
-
-* There is a chance that when you update other packages in the GOPATH, they may not be compatible, and your build will break, whereas modules mode ensures that a specified, tested version is used.
-
-* So, as an *end user*, the modules mode is easier and safer.  But as a *developer*, *if* you're updating multiple interdependent packages, GOPATH is *much* more convenient, as otherwise you're constantly wrestling with the versioning, or inserting local overrides that you have to remember to remove, etc.
-
-To turn modules off, and add aliases to turn it back on or off, add these lines to your `~/.bashrc` or `~/.bash_profile` or whatever is run when your shell starts:
-
-```bash
-export GO111MODULE=off
-
-gomod() {
-    export GO111MODULE=on
-}
-
-nogomod() {
-    export GO111MODULE=off
-}
-```
-
-Also, this is a particularly convenient command for seeing all the available versions of each package:
-
+* all dependencies are specified in the [go.mod](https://github.com/goki/gi/blob/master/go.mod) file, and are automatically installed in `~/go/pkg/mod/<pkg>` where `<pkg>` is the path to the specific package, with a version suffix, e.g., `~/go/pkg/mod/github.com/goki/gi/gi@v1.0.1`
+* This is a particularly convenient command for seeing all the available versions of each package, for updating downstream `go.mod` files:
 ```bash
 $ go list -m -versions github.com/goki...
 ```
 
 # Getting and Building GoGi
 
-**Windows Users.** You will also need to download [git](https://git-scm.com/download/win) and [TDM-GCC](https://jmeubank.github.io/tdm-gcc/) if you do not have them downloaded already. Make sure you download the appropriate TDM-GCC for your computer (instructions for checking 32 or 64 bit here). **Restart your computer after downloading.** Also see the end of this page for further information on TDM-GCC.
+**IMPORTANT:** Install OS-specific dependencies as listed in the sections below, first!
 
-## Modules version
+These commands are run in your Terminal / Command Shell:
 
 * Get the source:
 ```bash
@@ -59,63 +28,28 @@ $ cd <anywhere you want to install. although we strongly suggest installing in a
 $ git clone https://github.com/goki/gi
 ```
 
-(with modules there are no constraints on where you install the code!). However, unless you really know what you are doing, we strongly suggest you install everything in a folder at the top level in your user directory. 
+* This makes a directory called `gi`, under your current directory.
 
-* Build and run it:
+* Build and run the widgets example:
 ```bash
 $ cd gi/examples/widgets   # from clone directory above
-$ go build
+$ go build -v   # -v optionally shows you progress as it builds
 $ ./widgets
 ```
 
-The `go build` command automatically installs everything else needed to build into `~/go/pkg/mod/...` as noted above.
+**On Windows** you may need to do `$ go build -buildmode exe` if it doesn't work with just plain `go build` -- this will be / is fixed at some point but not sure when: https://github.com/golang/go/issues/40795.  Also, if `./widgets` does not work, you can try `start widgets.exe`
 
-See the top-level `Makefile` for targets that update the go.mod file, etc -- only needed for developing.
+# Additional recommended utilities
 
-**On Windows** you need to do `$ go build -buildmode exe` if it doesn't work with just plain `go build` -- this will be fixed at some point but not sure when: https://github.com/golang/go/issues/40795.  Also, if `./widgets` does not work, you can try `start widgets.exe`
-
-## GOPATH version
-
-First, you'll need to set `GO111MODULE=off` for this to work (see above).
-
-*IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
-
-* get the source overall:
-```bash
-$ go get github.com/goki/gi    # ignore warnings about no go files, etc.
-```
-
-* Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
-```bash
-$ cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
-$ go get ./...    # you may need to do go get -u ./... if you have existing, out-of-date packages
-```
-
-* *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
-
-* Build and run it:
-```bash
-$ go build
-$ ./widgets
-```
-
-* There is also a top-level `Makefile` with `install` and `build` targets
-
-# Dependencies and `go mod`
-
-All the dependencies are listed in the [go.mod](https://github.com/goki/gi/blob/master/go.mod) file.
-
-## GoPi
-
-`giv.TextBuf` and `giv.TextView` support syntax highlighting, which uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type), and to prevent circular module-level dependencies, it hosts the `filecat` mimetype and supported file type package, and the core `complete` completion code.  There is also a `PiView` GUI for creating / editing GoPi parsers, which is in the `gide/piv` sub-package, and depends on all of GoGi and [Gide](https://github.com/goki/gide).
+The following are additional utilities that you probably want to install, if you'll be doing more development:
 
 ## `stringer`
 
-It is a good idea to also install our version of the `stringer` utility, which is used to generate string names for constant values that serve as "enum" types in Go (e.g., for a fixed list of options in a drop-down menu to choose among): https://github.com/goki/stringer -- this version also generates a `FromString` method that converts a string back into its corresponding numerical value.
+Our version of the go standard `stringer` utility is here: https://github.com/goki/stringer -- it is used to generate string names for constant values that serve as "enum" types in Go (e.g., for a fixed list of options in a drop-down menu to choose among):  -- this version also generates a `FromString` method that converts a string back into its corresponding numerical value.
 
 The standard go main package install should work:
 ```go
-$ go get github.com/goki/stringer
+$ go install github.com/goki/stringer@latest
 ```
 
 ## `go-bindata`
@@ -123,7 +57,7 @@ $ go get github.com/goki/stringer
 To package files ("assets") into the executable (e.g., icons, as we do in the main gi distribution), we use the https://github.com/shuLhan/go-bindata package -- you don't need this for building gi -- only if you want to add your assets to your program, or update the assets in a fork, etc.  To install the binary:
 
 ```go
-$ go get -u github.com/shuLhan/go-bindata/...
+$ go install github.com/shuLhan/go-bindata/...@latest
 ```
 
 ## `goimports`
@@ -131,50 +65,38 @@ $ go get -u github.com/shuLhan/go-bindata/...
 If your editor / IDE is not using `goimports`, you should be -- major time / hassle saver.  Required for [gide](https://github.com/goki/gide) for example.  https://pkg.go.dev/golang.org/x/tools/cmd/goimports
 
 ```go
-$ go get golang.org/x/tools/cmd/goimports
+$ go install golang.org/x/tools/cmd/goimports@latest
 ```
 
 # Mac
 
 * Must use MacOS version 10.12 (Sierra) or higher!
 
-## MacOs Mojave (10.14)
-
-If you get any errors about not being able to find include files such as `gl3.h` or `stdlib.h`, e.g.,:
-```
-In file included from ../../../../../golang.org/x/mobile/gl/work.go:28:
-./work.h:22:10: fatal error: 'OpenGL/gl3.h' file not found
-#include <OpenGL/gl3.h>
-```
-
-Then first make sure you have xcode installed:
+* Make sure you have xcode command-line tools installed, which are needed for compiling the little bit of objective-c code we need to support the mac environment:
 ```
 > xcode-select --install
 ```
 
-and then you need to run this to install the header files in standard places:
+# Windows
 
-```
-> open /Library/Developer/CommandLineTools/Packages/macOS_SDK_headers_for_macOS_10.14.pkg
-```
+You need to download and install [git](https://git-scm.com/download/win) and [TDM-GCC](https://jmeubank.github.io/tdm-gcc/) if you do not have them already. Make sure you download the appropriate TDM-GCC for your computer (most modern computers use 64 bit).
 
-## ld undefined symbols error (anaconda conflict)
-
-If you get errors like this:
+After install, you need to run this in the Command Shell to set the path variables to use this version of gcc:
 
 ```bash
-ld: warning: ld: warning: ignoring file /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libpthread.tbd, file was built for unsupported file format ( 0x2D 0x2D 0x2D 0x20 0x21 0x74 0x61 0x70 0x69 0x2D 0x74 0x62 0x64 0x2D 0x76 0x33 ) which is not the architecture being linked (x86_64): /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libpthread.tbd
-ignoring file /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libSystem.tbd, file was built for unsupported file format ( 0x2D 0x2D 0x2D 0x20 0x21 0x74 0x61 0x70 0x69 0x2D 0x74 0x62 0x64 0x2D 0x76 0x33 ) which is not the architecture being linked (x86_64): /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libSystem.tbd
-Undefined symbols for architecture x86_64:
-"___stack_chk_fail", referenced from:
- _x_cgo_init in _x004.o
- __cgo_sys_thread_start in _x004.o
-"___stack_chk_guard", referenced from:
- _x_cgo_init in _x004.o
-...
+$ cd C:\TDM-GCC-64
+$ mingwvars.bat
 ```
 
-See this bug report for fixes: https://github.com/golang/go/issues/29597
+**Restart your computer after downloading.** 
+
+Note that the standard Go instructions specify a mingw compatible `gcc`, but we have found that that gives rise to this error during build:
+
+```bash
+cc1.exe: sorry, unimplemented: 64-bit mode not compiled in
+```
+
+Here's a [reddit thread](https://www.reddit.com/r/golang/comments/60xr8t/how_to_get_cgo_to_work_on_windows_64_bit/) with more info.
 
 # Linux
 
@@ -232,21 +154,86 @@ OpenGL core profile shading language version string: 3.30
 ...
 ```
 
-# Windows
+# Troubleshooting
 
-Because we're now using cgo on Windows to get 3D working, you need a mingw compatible `gcc` installed.  If the standard installation instructions work, then you're good to go!
+## Mac
 
-If you get the following error during build:
+### MacOs Mojave (10.14)
 
-```bash
-cc1.exe: sorry, unimplemented: 64-bit mode not compiled in
+If you get any errors about not being able to find include files such as `gl3.h` or `stdlib.h`, e.g.,:
+```
+In file included from ../../../../../golang.org/x/mobile/gl/work.go:28:
+./work.h:22:10: fatal error: 'OpenGL/gl3.h' file not found
+#include <OpenGL/gl3.h>
 ```
 
-Then installing this: http://tdm-gcc.tdragon.net/  seems to work, per this [reddit thread](https://www.reddit.com/r/golang/comments/60xr8t/how_to_get_cgo_to_work_on_windows_64_bit/).  After install, you may need to run this to set the path variables to use this version of gcc:
+and then you need to run this to install the header files in standard places:
 
-```bash
-$ cd C:\TDM-GCC-64
-$ mingwvars.bat
+```
+> open /Library/Developer/CommandLineTools/Packages/macOS_SDK_headers_for_macOS_10.14.pkg
 ```
 
+### ld undefined symbols error (anaconda conflict)
+
+If you get errors like this:
+
+```bash
+ld: warning: ld: warning: ignoring file /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libpthread.tbd, file was built for unsupported file format ( 0x2D 0x2D 0x2D 0x20 0x21 0x74 0x61 0x70 0x69 0x2D 0x74 0x62 0x64 0x2D 0x76 0x33 ) which is not the architecture being linked (x86_64): /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libpthread.tbd
+ignoring file /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libSystem.tbd, file was built for unsupported file format ( 0x2D 0x2D 0x2D 0x20 0x21 0x74 0x61 0x70 0x69 0x2D 0x74 0x62 0x64 0x2D 0x76 0x33 ) which is not the architecture being linked (x86_64): /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.14.sdk/usr/lib/libSystem.tbd
+Undefined symbols for architecture x86_64:
+"___stack_chk_fail", referenced from:
+ _x_cgo_init in _x004.o
+ __cgo_sys_thread_start in _x004.o
+"___stack_chk_guard", referenced from:
+ _x_cgo_init in _x004.o
+...
+```
+
+See this bug report for fixes: https://github.com/golang/go/issues/29597
+
+# GOPATH mode
+
+Until the `go.work` system is in place in go 1.18, GOPATH is still the best way to do development across many packages at the same time.
+
+To turn modules off, and add aliases to turn it back on or off, add these lines to your `~/.bashrc` or `~/.bash_profile` or whatever is run when your shell starts:
+
+```bash
+export GO111MODULE=off
+
+gomod() {
+    export GO111MODULE=on
+}
+
+nogomod() {
+    export GO111MODULE=off
+}
+```
+
+First, you'll need to set `GO111MODULE=off` for this to work (see above).
+
+*IMPORTANT:* only the `main` packages in `examples` have all the dependencies, per platform, so you'll want to do the install in one of them -- here we use `examples/widgets`
+
+* get the source overall:
+```bash
+$ go get github.com/goki/gi    # ignore warnings about no go files, etc.
+```
+
+* Go to the `examples/widgets` directory and make sure all dependencies are installed (and updated)
+```bash
+$ cd ~/go/src/github.com/goki/gi/examples/widgets    # use `$GOPATH` instead of `~/go` if you have that set
+$ go get ./...    # you may need to do go get -u ./... if you have existing, out-of-date packages
+```
+
+* *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
+
+* Build and run it:
+```bash
+$ go build
+$ ./widgets
+```
+
+* There is also a top-level `Makefile` with `install` and `build` targets
  
+# GoPi
+
+`giv.TextBuf` and `giv.TextView` support syntax highlighting, which uses the [GoPi](https://github.com/goki/pi) interactive parser where available, and falls back on [Chroma](https://github.com/alecthomas/chroma) for other languages.  GoPi only depends on [GoKi](https://github.com/goki/ki) (for the Ki tree type), and to prevent circular module-level dependencies, it hosts the `filecat` mimetype and supported file type package, and the core `complete` completion code.  There is also a `PiView` GUI for creating / editing GoPi parsers, which is in the `gide/piv` sub-package, and depends on all of GoGi and [Gide](https://github.com/goki/gide).
