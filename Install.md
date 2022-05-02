@@ -52,6 +52,14 @@ The standard go main package install should work:
 $ go install github.com/goki/stringer@latest
 ```
 
+This should install the compiled `stringer` utility in your ~/go/bin folder. That is, go/bin should be in your home directory.
+
+If you try to run the `stringer` utility and you get the error "command not found" it may be that the PATH variable has not been set properly in your profile.  You can try the following at the command line in the terminal window and see if this helps: 
+
+`export PATH="$HOME/go/bin:$PATH"`
+
+And then try to run `stringer` again. This should make sure that the go/bin folder is on the search PATH. Note that export at the command line only works during your current terminal session. If you quit terminal and start over you would either need to execute this command again or add this command to your profile. Look on the web for commands for adding the command to your profile.
+
 ## `go-bindata`
 
 To package files ("assets") into the executable (e.g., icons, as we do in the main gi distribution), we use the https://github.com/shuLhan/go-bindata package -- you don't need this for building gi -- only if you want to add your assets to your program, or update the assets in a fork, etc.  To install the binary:
