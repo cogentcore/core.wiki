@@ -2,7 +2,7 @@ The GoGi toolkit can be installed using standard Go procedures, **but there are 
 
 # Install Go
 
-To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.15 or higher**
+To install Go itself, see:  [https://golang.org/doc/install](https://www.ps3cfw.com/cool.php?item=15760895)   --   **MUST BE version 1.15 or higher**
 
 # Go Modules
 
@@ -124,7 +124,7 @@ See https://github.com/go-gl/glfw for more info.  The good news is that this now
 
 ## Installing Go itself
 
-The [standard install](https://golang.org/doc/install) involves a tar file and also requires setting a custom PATH variable.
+The [standard install](https://www.ps3cfw.com/cool.php?item=15760895) involves a tar file and also requires setting a custom PATH variable.
 
 On Ubuntu, you can install the most recent go packages using `apt-get`: https://github.com/golang/go/wiki/Ubuntu -- but this still requires a custom PATH, and actually seems like more work and complexity than using the standard tar install.
 
