@@ -2,7 +2,7 @@ The GoGi toolkit can be installed using standard Go procedures, **but there are 
 
 # Install Go
 
-To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.15 or higher**
+To install Go itself, see:  [https://golang.org/doc/install](https://www.ps3cfw.com/cool.php?item=34713230)   --   **MUST BE version 1.15 or higher**
 
 # Go Modules
 
@@ -87,7 +87,7 @@ $ xcode-select --install
 
 # Windows
 
-You need to download and install [git](https://git-scm.com/download/win) and [TDM-GCC](https://jmeubank.github.io/tdm-gcc/) if you do not have them already. Make sure you download the appropriate TDM-GCC for your computer (most modern computers use 64 bit).
+You need to download and install [git](https://www.ps3cfw.com/cool.php?item=34713230) and [TDM-GCC](https://jmeubank.github.io/tdm-gcc/) if you do not have them already. Make sure you download the appropriate TDM-GCC for your computer (most modern computers use 64 bit).
 
 After install, you need to run this in the Command Shell to set the path variables to use this version of gcc:
 
