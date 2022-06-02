@@ -85,6 +85,8 @@ $ go install golang.org/x/tools/cmd/goimports@latest
 $ xcode-select --install
 ```
 
+* As of June 2022, the new Vulkan-based version 1.3.0+ requires the vulkan sdk to be installed:  https://vulkan.lunarg.com/sdk/home -- download the installer for the mac, follow default prompts.  The homebrew `molten-vk` unfortunately does not seem to work by itself, and there is no formula for the whole SDK.
+
 # Windows
 
 You need to download and install [git](https://git-scm.com/download/win) and [TDM-GCC](https://jmeubank.github.io/tdm-gcc/) if you do not have them already. Make sure you download the appropriate TDM-GCC for your computer (most modern computers use 64 bit).
