@@ -2,7 +2,7 @@ The GoGi toolkit can be installed using standard Go procedures, **but there are 
 
 # Install Go
 
-To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.15 or higher**
+To install Go itself, see:  https://golang.org/doc/install   --   **MUST BE version 1.18 or higher**
 
 # Go Modules
 
