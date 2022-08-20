@@ -85,7 +85,8 @@ $ go install golang.org/x/tools/cmd/goimports@latest
 $ xcode-select --install
 ```
 
-* As of June 2022, the new Vulkan-based version 1.3.0+ requires the vulkan sdk to be installed:  https://vulkan.lunarg.com/sdk/home -- download the installer for the mac, follow default prompts.  The homebrew `molten-vk` unfortunately does not seem to work by itself, and there is no formula for the whole SDK.
+* As of June 2022, the new Vulkan-based version 1.3.0+ requires the vulkan sdk to be installed from: https://vulkan.lunarg.com/sdk/home -- download the installer for the mac, follow default prompts.  **important** use the `1.3.211.0` version (released April, 2022) and not any later versions, for now.
+    + The homebrew `molten-vk` unfortunately does not seem to work by itself, and there is no formula for the whole SDK.
 
 # Windows
 
