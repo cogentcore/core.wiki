@@ -62,6 +62,8 @@ And then try to run `stringer` again. This should make sure that the go/bin fold
 
 ## `go-bindata`
 
+Note: the new `go:embed` system is strongly recommended at this point -- works well.  Will update info later.
+
 To package files ("assets") into the executable (e.g., icons, as we do in the main gi distribution), we use the https://github.com/shuLhan/go-bindata package -- you don't need this for building gi -- only if you want to add your assets to your program, or update the assets in a fork, etc.  To install the binary:
 
 ```go
@@ -76,6 +78,19 @@ If your editor / IDE is not using `goimports`, you should be -- major time / has
 $ go install golang.org/x/tools/cmd/goimports@latest
 ```
 
+# Selecting a GPU Device
+
+For systems with multiple GPU devices, by default the discrete device is selected, and if multiple of those are present, the one with the most RAM is used.  To see what is available and their properties, use:
+
+```
+$ vulkaninfo --summary
+```
+
+The following environment variables can be set to specifically select a particular device by name (`deviceName`): 
+
+* `MESA_VK_DEVICE_SELECT` (standard for mesa-based drivers) or `VK_DEVICE_SELECT` -- for graphics or compute usage.
+* `VK_COMPUTE_DEVICE_SELECT` -- only used for compute, if present -- will override above, so you can use different GPUs for graphics vs compute.
+
 # Mac
 
 * Must use MacOS version 10.12 (Sierra) or higher!
@@ -86,9 +101,9 @@ $ xcode-select --install
 ```
 
 * As of June 2022, the new Vulkan-based version 1.3.0+ requires the vulkan sdk to be installed:
-    + https://sdk.lunarg.com/sdk/download/1.3.211.0/mac/vulkansdk-macos-1.3.211.0.dmg
+    + https://vulkan.lunarg.com
     
-    download the installer for the mac, follow default prompts.  **important** use the `1.3.211.0` version (released April, 2022) and not any later versions, for now.
+    download the installer for the mac, follow default prompts (latest version should work fine now with latest GoGi).
     + The homebrew `molten-vk` unfortunately does not seem to work by itself, and there is no formula for the whole SDK.
 
 # Windows
