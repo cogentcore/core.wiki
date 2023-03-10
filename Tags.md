@@ -15,7 +15,7 @@ inlined by default) -- can also set this as a type property using kit type regis
     + `"add-fields"` -- when field is a struct, the fields of that sub-struct will be added directly into parent struct edit.
 * `viewif:"expr"` -- conditional display of field -- if expr evaluates to true, then it is shown, otherwise not.  expr is a basic expression involving other fields on the struct, e.g.:
    + `BoolField` or `!BoolField` -- BoolField is a bool valued field
-   + `ValField==val1[,val2,...]` or `ValField!=val1[,val2,...]` evaluates ValField as a string and compares literal string value with list of values -- if any match then shown (or not in case of !=)
+   + `ValField=val` (or `==`) or `ValField=[val1,val2]` for multiple alternative options, or `ValField!=val` etc -- evaluates ValField as a string and compares literal string value with list of values -- if any match then shown (or not in case of !=)
    +  Any above expr can be combined with `&&` or `||` logical AND, OR, and prefixed with `!` to negate.
 * `inactive:"+"` -- the widget for this field is set to Inactive (i.e., read-only, display-only, non-interactive)
 * `def:"val1[,val2,...]"` *or* `def:"val1:val2"` -- First case compares string value of field to given value(s) (literal string compare) and if it doesn't match, then field label is highlighted as having a non-default value.  The second only applies to numerical inputs, where the value must be within the range defined by the two values (inclusive).
