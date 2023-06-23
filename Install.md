@@ -138,7 +138,7 @@ sudo apt-get install libgl1-mesa-dev xorg-dev
 For CentOS / Fedora:
 
 ```bash
-sudo dnf install libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel
+sudo dnf install libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel libXxf86vm-devel
 ```
 
 See https://github.com/go-gl/glfw for more info.  The good news is that this now works on Wayland! :)
