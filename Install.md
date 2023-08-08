@@ -1,3 +1,5 @@
+See https://goki.dev/docs/gi/gettingstarted/ for installation instructions -- this page will be maintained as a copy also.
+
 The GoGi toolkit can be installed using standard Go procedures, **but there are platform-specific dependencies listed by OS in the sections below**: [Mac](#Mac) | [Windows](#Windows) | [Linux](#Linux)
 
 # Install Go
