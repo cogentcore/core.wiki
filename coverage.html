@@ -281,7 +281,7 @@
 				
 				<option value="file112">cogentcore.org/core/gi/sprite.go (16.5%)</option>
 				
-				<option value="file113">cogentcore.org/core/gi/stage.go (50.0%)</option>
+				<option value="file113">cogentcore.org/core/gi/stage.go (51.1%)</option>
 				
 				<option value="file114">cogentcore.org/core/gi/stagemgr.go (54.3%)</option>
 				
@@ -713,7 +713,7 @@
 				
 				<option value="file328">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.0%)</option>
 				
 				<option value="file330">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -35460,7 +35460,11 @@ func (st *Stage) DoUpdate() (stageMods, sceneMods bool) <span class="cov8" title
 }
 
 func (st *Stage) Delete() <span class="cov8" title="1">{
-        if st.Type.IsMain() &amp;&amp; st.PopupMgr != nil </span><span class="cov8" title="1">{
+        if st.Type.IsMain() </span><span class="cov8" title="1">{
+                // need to reset title after we added our context to it
+                CurRenderWin.GoosiWin.SetTitle(CurRenderWin.Title)
+        }</span>
+        <span class="cov8" title="1">if st.Type.IsMain() &amp;&amp; st.PopupMgr != nil </span><span class="cov8" title="1">{
                 st.PopupMgr.DeleteAll()
                 st.Sprites.Reset()
         }</span>
@@ -98855,8 +98859,8 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                                         if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov8" title="1"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
+                                } else<span class="cov0" title="0"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
@@ -98880,14 +98884,14 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
                 }</span>
                 // gps := sa.SizesFmIdxs(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
