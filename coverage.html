@@ -81,21 +81,21 @@
 				
 				<option value="file12">cogentcore.org/core/cam/hsl/transform.go (0.0%)</option>
 				
-				<option value="file13">cogentcore.org/core/colors/apply.go (0.0%)</option>
+				<option value="file13">cogentcore.org/core/colors/blend.go (76.0%)</option>
 				
-				<option value="file14">cogentcore.org/core/colors/blend.go (76.0%)</option>
+				<option value="file14">cogentcore.org/core/colors/colormap/colormap.go (51.6%)</option>
 				
-				<option value="file15">cogentcore.org/core/colors/colormap/colormap.go (51.6%)</option>
+				<option value="file15">cogentcore.org/core/colors/colors.go (76.0%)</option>
 				
-				<option value="file16">cogentcore.org/core/colors/colors.go (76.0%)</option>
+				<option value="file16">cogentcore.org/core/colors/context.go (0.0%)</option>
 				
-				<option value="file17">cogentcore.org/core/colors/context.go (0.0%)</option>
+				<option value="file17">cogentcore.org/core/colors/enumgen.go (0.0%)</option>
 				
-				<option value="file18">cogentcore.org/core/colors/enumgen.go (0.0%)</option>
+				<option value="file18">cogentcore.org/core/colors/gradient/apply.go (32.3%)</option>
 				
 				<option value="file19">cogentcore.org/core/colors/gradient/enumgen.go (0.0%)</option>
 				
-				<option value="file20">cogentcore.org/core/colors/gradient/gradient.go (69.4%)</option>
+				<option value="file20">cogentcore.org/core/colors/gradient/gradient.go (68.8%)</option>
 				
 				<option value="file21">cogentcore.org/core/colors/gradient/gtigen.go (45.0%)</option>
 				
@@ -483,7 +483,7 @@
 				
 				<option value="file213">cogentcore.org/core/paint/link.go (0.0%)</option>
 				
-				<option value="file214">cogentcore.org/core/paint/paint.go (57.0%)</option>
+				<option value="file214">cogentcore.org/core/paint/paint.go (57.2%)</option>
 				
 				<option value="file215">cogentcore.org/core/paint/rune.go (50.0%)</option>
 				
@@ -2874,72 +2874,6 @@ func ContrastColor(c color.Color) color.RGBA <span class="cov0" title="0">{
 package colors
 
 import (
-        "image"
-        "image/color"
-)
-
-// Applier is an image.Image wrapper that applies a color transformation
-// to the output of a source image, using the given ApplyFunc
-type Applier struct {
-        image.Image
-        ApplyFunc func(c color.Color) color.Color
-}
-
-// NewApplier returns a new applier for given image and apply function
-func NewApplier(img image.Image, fun func(c color.Color) color.Color) *Applier <span class="cov0" title="0">{
-        return &amp;Applier{Image: img, ApplyFunc: fun}
-}</span>
-
-func (ap *Applier) At(x, y int) color.Color <span class="cov0" title="0">{
-        c := ap.Image.At(x, y)
-        ac := ap.ApplyFunc(c)
-        // fmt.Println(c, ac)
-        return ac
-}</span>
-
-// Apply returns a copy of the given image with the given color function
-// applied to each pixel of the image. It handles [image.Uniform]
-// as a special case, only calling the function for the uniform color.
-// drawing routines optimize for image.Uniform so it is essential to preserve.
-func Apply(img image.Image, f func(c color.Color) color.Color) image.Image <span class="cov0" title="0">{
-        if img == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov0" title="0">switch im := img.(type) </span>{
-        case *image.Uniform:<span class="cov0" title="0">
-                return image.NewUniform(f(AsRGBA(im)))</span>
-        default:<span class="cov0" title="0">
-                return NewApplier(img, f)</span>
-        }
-}
-
-// ApplyOpacityImage applies the given opacity to the given image,
-// handling [image.Uniform] as a special case, and using
-// an Applier for the general case.  Gradients should get the
-// opacity in their Update function for a more optimized floating-point
-// integration with gradients of opacity (e.g., this happens in paint.Paint)
-func ApplyOpacityImage(img image.Image, opacity float32) image.Image <span class="cov0" title="0">{
-        if img == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov0" title="0">switch img := img.(type) </span>{
-        case *image.Uniform:<span class="cov0" title="0">
-                return image.NewUniform(ApplyOpacity(AsRGBA(img), opacity))</span>
-        default:<span class="cov0" title="0">
-                return NewApplier(img, func(c color.Color) color.Color </span><span class="cov0" title="0">{
-                        return ApplyOpacity(c, opacity)
-                }</span>)
-        }
-}
-</pre>
-		
-		<pre class="file" id="file14" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
-
-package colors
-
-import (
         "image/color"
         "log/slog"
 
@@ -3019,7 +2953,7 @@ func AlphaBlend(dst, src color.Color) color.RGBA <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file15" style="display: none">// Copyright (c) 2019, Cogent Core. All rights reserved.
+		<pre class="file" id="file14" style="display: none">// Copyright (c) 2019, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -3307,7 +3241,7 @@ func AvailMapsList() []string <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file16" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+		<pre class="file" id="file15" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -3737,7 +3671,7 @@ func Sub(c, dc color.Color) color.RGBA <span class="cov8" title="1">{
 }
 </pre>
 		
-		<pre class="file" id="file17" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+		<pre class="file" id="file16" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -3777,7 +3711,7 @@ func (bc *baseContext) ImageByURL(url string) image.Image <span class="cov0" tit
 }</span>
 </pre>
 		
-		<pre class="file" id="file18" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
+		<pre class="file" id="file17" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
 
 package colors
 
@@ -3894,6 +3828,112 @@ func (i *BlendTypes) UnmarshalText(text []byte) error <span class="cov0" title="
                 log.Println("BlendTypes.UnmarshalText:", err)
         }</span>
         <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package gradient
+
+import (
+        "image"
+        "image/color"
+
+        "cogentcore.org/core/colors"
+)
+
+// ApplyFunc is a function that transforms input color to an output color.
+type ApplyFunc func(c color.Color) color.Color
+
+// ApplyFuncs is a slice of ApplyFunc color functions applied in order
+type ApplyFuncs []ApplyFunc
+
+// Add adds a new function
+func (af *ApplyFuncs) Add(fun ApplyFunc) <span class="cov0" title="0">{
+        *af = append(*af, fun)
+}</span>
+
+// Apply applies all functions in order to given input color
+func (af ApplyFuncs) Apply(c color.Color) color.Color <span class="cov8" title="1">{
+        for _, f := range af </span><span class="cov0" title="0">{
+                c = f(c)
+        }</span>
+        <span class="cov8" title="1">return c</span>
+}
+
+func (af ApplyFuncs) Clone() ApplyFuncs <span class="cov8" title="1">{
+        n := len(af)
+        if n == 0 </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">c := make(ApplyFuncs, n)
+        copy(c, af)
+        return c</span>
+}
+
+// Applier is an image.Image wrapper that applies a color transformation
+// to the output of a source image, using the given ApplyFunc
+type Applier struct {
+        image.Image
+        Func ApplyFunc
+}
+
+// NewApplier returns a new applier for given image and apply function
+func NewApplier(img image.Image, fun func(c color.Color) color.Color) *Applier <span class="cov8" title="1">{
+        return &amp;Applier{Image: img, Func: fun}
+}</span>
+
+func (ap *Applier) At(x, y int) color.Color <span class="cov8" title="1">{
+        return ap.Func(ap.Image.At(x, y))
+}</span>
+
+// Apply returns a copy of the given image with the given color function
+// applied to each pixel of the image, handling special cases:
+// [image.Uniform] is optimized and must be preserved as such: color is directly updated.
+// [gradient.Gradient] must have Update called prior to rendering, with
+// the current bounding box.
+func Apply(img image.Image, f ApplyFunc) image.Image <span class="cov8" title="1">{
+        if img == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">switch im := img.(type) </span>{
+        case *image.Uniform:<span class="cov0" title="0">
+                return image.NewUniform(f(colors.AsRGBA(im)))</span>
+        case Gradient:<span class="cov0" title="0">
+                cp := CopyOf(im)
+                cp.AsBase().ApplyFuncs.Add(f)
+                return cp</span>
+        default:<span class="cov8" title="1">
+                return NewApplier(img, f)</span>
+        }
+}
+
+// ApplyOpacityImage applies the given opacity to the given image,
+// handling the following special cases, and using an Applier for the general case.
+// [image.Uniform] is optimized and must be preserved as such: color is directly updated.
+// [gradient.Gradient] must have Update called prior to rendering, with
+// the current bounding box. Multiplies the opacity of the stops.
+func ApplyOpacityImage(img image.Image, opacity float32) image.Image <span class="cov0" title="0">{
+        if img == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">if opacity == 1 </span><span class="cov0" title="0">{
+                return img
+        }</span>
+        <span class="cov0" title="0">switch im := img.(type) </span>{
+        case *image.Uniform:<span class="cov0" title="0">
+                return image.NewUniform(colors.ApplyOpacity(colors.AsRGBA(im), opacity))</span>
+        case Gradient:<span class="cov0" title="0">
+                cp := CopyOf(im)
+                cp.AsBase().ApplyOpacityToStops(opacity)
+                return cp</span>
+        default:<span class="cov0" title="0">
+                return NewApplier(img, func(c color.Color) color.Color </span><span class="cov0" title="0">{
+                        return colors.ApplyOpacity(c, opacity)
+                }</span>)
+        }
 }
 </pre>
 		
@@ -4183,6 +4223,13 @@ type Base struct { //gti:add -setters
         // stop-level opacity blending.
         Opacity float32
 
+        // functions that are applied to the color after gradient color is generated.
+        // This allows for efficient StateLayer and other post-processing effects
+        // to be applied.  The Applier handles other cases, but gradients always
+        // must have the Update function called at render time, so they must
+        // remain Gradient types.
+        ApplyFuncs ApplyFuncs `set:"-"`
+
         // boxTransform is the Transform applied to the bounding Box,
         // only for [Units] == [ObjectBoundingBox].
         boxTransform mat32.Mat2 `set:"-"`
@@ -4204,8 +4251,8 @@ type Stop struct {
 
 // OpacityColor returns the stop color with its opacity applied,
 // along with a global opacity multiplier
-func (st *Stop) OpacityColor(opacity float32) color.Color <span class="cov8" title="1">{
-        return colors.ApplyOpacity(st.Color, st.Opacity*opacity)
+func (st *Stop) OpacityColor(opacity float32, apply ApplyFuncs) color.Color <span class="cov8" title="1">{
+        return apply.Apply(colors.ApplyOpacity(st.Color, st.Opacity*opacity))
 }</span>
 
 // Spreads are the spread methods used when a gradient reaches
@@ -4284,7 +4331,10 @@ func CopyFrom(g Gradient, cp Gradient) <span class="cov8" title="1">{
         case *Radial:<span class="cov8" title="1">
                 *g = *cp.(*Radial)</span>
         }
-        <span class="cov8" title="1">g.AsBase().CopyStopsFrom(cp.AsBase())</span>
+        <span class="cov8" title="1">cb := cp.AsBase()
+        gb := g.AsBase()
+        gb.CopyStopsFrom(cb)
+        gb.ApplyFuncs = cb.ApplyFuncs.Clone()</span>
 }
 
 // CopyOf returns a copy of the given gradient, making copies of the stops
@@ -4307,6 +4357,13 @@ func (b *Base) CopyStopsFrom(cp *Base) <span class="cov8" title="1">{
         b.Stops = make([]Stop, len(cp.Stops))
         copy(b.Stops, cp.Stops)
 }</span>
+
+// ApplyOpacityToStops multiplies all stop opacities by given opacity
+func (b *Base) ApplyOpacityToStops(opacity float32) <span class="cov0" title="0">{
+        for _, s := range b.Stops </span><span class="cov0" title="0">{
+                s.Opacity *= opacity
+        }</span>
+}
 
 // UpdateBase updates the computed fields of the base gradient. It should only be called
 // by other gradient types in their [Gradient.Update] functions. It is named UpdateBase
@@ -4333,10 +4390,10 @@ func (b *Base) GetColor(pos float32) color.Color <span class="cov8" title="1">{
         // These cases can be taken care of early on
         if b.Spread == Pad </span><span class="cov8" title="1">{
                 if pos &gt;= 1 </span><span class="cov8" title="1">{
-                        return b.Stops[d-1].OpacityColor(b.Opacity)
+                        return b.Stops[d-1].OpacityColor(b.Opacity, b.ApplyFuncs)
                 }</span>
                 <span class="cov8" title="1">if pos &lt;= 0 </span><span class="cov8" title="1">{
-                        return b.Stops[0].OpacityColor(b.Opacity)
+                        return b.Stops[0].OpacityColor(b.Opacity, b.ApplyFuncs)
                 }</span>
         }
 
@@ -4366,7 +4423,7 @@ func (b *Base) GetColor(pos float32) color.Color <span class="cov8" title="1">{
         case Reflect:<span class="cov0" title="0">
                 switch place </span>{
                 case 0:<span class="cov0" title="0">
-                        return b.Stops[0].OpacityColor(b.Opacity)</span>
+                        return b.Stops[0].OpacityColor(b.Opacity, b.ApplyFuncs)</span>
                 case d:<span class="cov0" title="0">
                         // Advance to place where mod-1 is greater than the stop indicated by place in reverse of the stop slice.
                         // Since this is the reflect b.Spread mode, the mod interval is two, allowing the stop list to be
@@ -4376,9 +4433,9 @@ func (b *Base) GetColor(pos float32) color.Color <span class="cov8" title="1">{
                         }</span>
                         <span class="cov0" title="0">switch place </span>{
                         case d:<span class="cov0" title="0">
-                                return b.Stops[d-1].OpacityColor(b.Opacity)</span>
+                                return b.Stops[d-1].OpacityColor(b.Opacity, b.ApplyFuncs)</span>
                         case d * 2:<span class="cov0" title="0">
-                                return b.Stops[0].OpacityColor(b.Opacity)</span>
+                                return b.Stops[0].OpacityColor(b.Opacity, b.ApplyFuncs)</span>
                         default:<span class="cov0" title="0">
                                 return b.BlendStops(mod-1, b.Stops[d*2-place], b.Stops[d*2-place-1], true)</span>
                         }
@@ -4388,9 +4445,9 @@ func (b *Base) GetColor(pos float32) color.Color <span class="cov8" title="1">{
         default:<span class="cov8" title="1"> // PadSpread
                 switch place </span>{
                 case 0:<span class="cov8" title="1">
-                        return b.Stops[0].OpacityColor(b.Opacity)</span>
+                        return b.Stops[0].OpacityColor(b.Opacity, b.ApplyFuncs)</span>
                 case d:<span class="cov8" title="1">
-                        return b.Stops[d-1].OpacityColor(b.Opacity)</span>
+                        return b.Stops[d-1].OpacityColor(b.Opacity, b.ApplyFuncs)</span>
                 default:<span class="cov8" title="1">
                         return b.BlendStops(mod, b.Stops[place-1], b.Stops[place], false)</span>
                 }
@@ -4408,7 +4465,7 @@ func (b *Base) BlendStops(pos float32, s1, s2 Stop, flip bool) color.Color <span
                 }</span>
         }
         <span class="cov8" title="1">if s2.Pos == s1off </span><span class="cov0" title="0">{
-                return s2.OpacityColor(b.Opacity)
+                return s2.OpacityColor(b.Opacity, b.ApplyFuncs)
         }</span>
         <span class="cov8" title="1">if flip </span><span class="cov0" title="0">{
                 pos = 1 - pos
@@ -4416,7 +4473,7 @@ func (b *Base) BlendStops(pos float32, s1, s2 Stop, flip bool) color.Color <span
         <span class="cov8" title="1">tp := (pos - s1off) / (s2.Pos - s1off)
 
         opacity := (s1.Opacity*(1-tp) + s2.Opacity*tp) * b.Opacity
-        return colors.ApplyOpacity(colors.Blend(b.Blend, 100*(1-tp), s1.Color, s2.Color), opacity)</span>
+        return b.ApplyFuncs.Apply(colors.ApplyOpacity(colors.Blend(b.Blend, 100*(1-tp), s1.Color, s2.Color), opacity))</span>
 }
 </pre>
 		
@@ -4587,7 +4644,7 @@ func (l *Linear) At(x, y int) color.Color <span class="cov8" title="1">{
         case 0:<span class="cov0" title="0">
                 return color.RGBA{}</span>
         case 1:<span class="cov0" title="0">
-                return l.Stops[0].OpacityColor(l.Opacity)</span>
+                return l.Stops[0].OpacityColor(l.Opacity, l.ApplyFuncs)</span>
         }
 
         <span class="cov8" title="1">d := l.rEnd.Sub(l.rStart)
@@ -60733,8 +60790,12 @@ func (pc *Context) StrokePreserve() <span class="cov8" title="1">{
                 g.Update(pc.StrokeStyle.Opacity, mat32.B2FromRect(pc.LastRenderBBox), pc.CurTransform)
                 pc.Raster.SetColor(pc.StrokeStyle.Color)
         }</span> else<span class="cov8" title="1"> {
-                pc.Raster.SetColor(colors.ApplyOpacityImage(pc.StrokeStyle.Color, pc.StrokeStyle.Opacity))
-        }</span>
+                if pc.StrokeStyle.Opacity &lt; 1 </span><span class="cov8" title="1">{
+                        pc.Raster.SetColor(gradient.ApplyOpacityImage(pc.StrokeStyle.Color, pc.StrokeStyle.Opacity))
+                }</span> else<span class="cov8" title="1"> {
+                        pc.Raster.SetColor(pc.StrokeStyle.Color)
+                }</span>
+        }
         <span class="cov8" title="1">pc.Raster.Draw()
         pc.Raster.Clear()</span>
 }
@@ -60768,8 +60829,12 @@ func (pc *Context) FillPreserve() <span class="cov8" title="1">{
                 g.Update(pc.FillStyle.Opacity, mat32.B2FromRect(pc.LastRenderBBox), pc.CurTransform)
                 rf.SetColor(pc.FillStyle.Color)
         }</span> else<span class="cov8" title="1"> {
-                rf.SetColor(colors.ApplyOpacityImage(pc.FillStyle.Color, pc.FillStyle.Opacity))
-        }</span>
+                if pc.FillStyle.Opacity &lt; 1 </span><span class="cov0" title="0">{
+                        rf.SetColor(gradient.ApplyOpacityImage(pc.FillStyle.Color, pc.FillStyle.Opacity))
+                }</span> else<span class="cov8" title="1"> {
+                        rf.SetColor(pc.FillStyle.Color)
+                }</span>
+        }
         <span class="cov8" title="1">rf.Draw()
         rf.Clear()</span>
 }
@@ -79678,6 +79743,7 @@ import (
 
         "cogentcore.org/core/abilities"
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/enums"
         "cogentcore.org/core/ki"
@@ -80084,7 +80150,7 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image <sp
         <span class="cov0" title="0">upabg := colors.ToUniform(pabg)
 
         if s.Opacity &lt; 1 </span><span class="cov0" title="0">{
-                bg = colors.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
+                bg = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
                         // we take our opacity-applied background color and then overlay it onto our surrounding color
                         obg := colors.ApplyOpacity(c, s.Opacity)
                         return colors.AlphaBlend(upabg, obg)
@@ -80095,7 +80161,7 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image <sp
                 if !colors.IsNil(s.StateColor) </span><span class="cov0" title="0">{
                         sc = s.StateColor
                 }</span>
-                <span class="cov0" title="0">bg = colors.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">bg = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
                         // we take our state-layer-applied state color and then overlay it onto our background color
                         sclr := colors.WithAF32(sc, s.StateLayer)
                         return colors.AlphaBlend(c, sclr)
