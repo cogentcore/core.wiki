@@ -30739,10 +30739,7 @@ func (w *RenderWin) Closed() <span class="cov0" title="0">{
         AllRenderWins.Delete(w)
         MainRenderWins.Delete(w)
         DialogRenderWins.Delete(w)
-        if CurRenderWin == w &amp;&amp; len(AllRenderWins) &gt; 0 </span><span class="cov0" title="0">{
-                CurRenderWin = AllRenderWins[0]
-        }</span>
-        <span class="cov0" title="0">RenderWinGlobalMu.Lock()
+        RenderWinGlobalMu.Lock()
         FocusRenderWins = slices.DeleteFunc(FocusRenderWins, func(s string) bool </span><span class="cov0" title="0">{
                 return s == w.Name
         }</span>)
@@ -30767,7 +30764,10 @@ func (w *RenderWin) Closed() <span class="cov0" title="0">{
                         if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                                 fmt.Printf("Win: %v getting restored focus after: %v closed\n", pfw.Name, w.Name)
                         }</span>
-                        <span class="cov0" title="0">pfw.GoosiWin.Raise()</span>
+                        <span class="cov0" title="0">pfw.GoosiWin.Raise()
+                        if CurRenderWin == w </span><span class="cov0" title="0">{
+                                CurRenderWin = pfw
+                        }</span>
                 } else<span class="cov0" title="0"> {
                         if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                                 fmt.Printf("Win: %v not found to restored focus: %v closed\n", pf, w.Name)
