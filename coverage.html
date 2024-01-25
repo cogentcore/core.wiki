@@ -245,7 +245,7 @@
 				
 				<option value="file94">cogentcore.org/core/gi/layout.go (20.5%)</option>
 				
-				<option value="file95">cogentcore.org/core/gi/mainstage.go (51.6%)</option>
+				<option value="file95">cogentcore.org/core/gi/mainstage.go (54.4%)</option>
 				
 				<option value="file96">cogentcore.org/core/gi/menu.go (7.1%)</option>
 				
@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/gi/separator.go (0.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/gi/settings.go (41.5%)</option>
+				<option value="file105">cogentcore.org/core/gi/settings.go (43.1%)</option>
 				
 				<option value="file106">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
@@ -28693,7 +28693,25 @@ func (st *Stage) RunWindow() *Stage <span class="cov8" title="1">{
                 sz = sc.PrefSize(sz)
                 // on offscreen, we don't want any extra space, as we want the smallest
                 // possible representation of the content
-                if Platform() != goosi.Offscreen </span><span class="cov0" title="0">{
+                // also, on offscreen, if the new size is bigger than the current size,
+                // we need to resize the window
+                if Platform() == goosi.Offscreen </span><span class="cov8" title="1">{
+                        if CurRenderWin != nil </span><span class="cov8" title="1">{
+                                csz := CurRenderWin.GoosiWin.Size()
+                                nsz := csz
+                                if sz.X &gt; csz.X </span><span class="cov8" title="1">{
+                                        nsz.X = sz.X
+                                }</span>
+                                <span class="cov8" title="1">if sz.Y &gt; csz.Y </span><span class="cov8" title="1">{
+                                        nsz.Y = sz.Y
+                                }</span>
+                                <span class="cov8" title="1">if nsz != csz </span><span class="cov8" title="1">{
+                                        CurRenderWin.GoosiWin.SetSize(nsz)
+                                        goosi.TheApp.GetScreens()
+                                }</span>
+                        }
+                } else<span class="cov0" title="0"> {
+                        // on other platforms, we want extra space and a minimum window size
                         sz = sz.Add(image.Pt(20, 20))
                         if st.NewWindow </span><span class="cov0" title="0">{
                                 // we require the window to be at least half of the screen size
@@ -32555,7 +32573,7 @@ func (as *AppearanceSettingsData) ApplyDPI() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">sc.UpdateLogicalDPI()</span>
         }
-        <span class="cov8" title="1">for _, w := range AllRenderWins </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, w := range AllRenderWins </span><span class="cov8" title="1">{
                 w.GoosiWin.SetLogicalDPI(w.GoosiWin.Screen().LogicalDPI)
                 // this isn't DPI-related, but this is the most efficient place to do it
                 w.GoosiWin.SetTitleBarIsDark(matcolor.SchemeIsDark)
