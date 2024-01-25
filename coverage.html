@@ -245,7 +245,7 @@
 				
 				<option value="file94">cogentcore.org/core/gi/layout.go (20.5%)</option>
 				
-				<option value="file95">cogentcore.org/core/gi/mainstage.go (51.5%)</option>
+				<option value="file95">cogentcore.org/core/gi/mainstage.go (51.6%)</option>
 				
 				<option value="file96">cogentcore.org/core/gi/menu.go (4.3%)</option>
 				
@@ -257,9 +257,9 @@
 				
 				<option value="file100">cogentcore.org/core/gi/render.go (53.3%)</option>
 				
-				<option value="file101">cogentcore.org/core/gi/renderwin.go (42.6%)</option>
+				<option value="file101">cogentcore.org/core/gi/renderwin.go (43.3%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/scene.go (72.7%)</option>
+				<option value="file102">cogentcore.org/core/gi/scene.go (72.5%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scroll.go (40.7%)</option>
 				
@@ -713,7 +713,7 @@
 				
 				<option value="file328">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.0%)</option>
+				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file330">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -28653,10 +28653,7 @@ func (st *Stage) ConfigMainStage() <span class="cov8" title="1">{
                 st.NewWindow = false
         }</span>
         <span class="cov8" title="1">sc := st.Scene
-        if sc.App != nil &amp;&amp; sc.App.SceneConfig != nil </span><span class="cov0" title="0">{
-                sc.App.SceneConfig(sc)
-        }</span>
-        <span class="cov8" title="1">if CurRenderWin != nil &amp;&amp; !st.NewWindow </span><span class="cov8" title="1">{
+        if CurRenderWin != nil &amp;&amp; !st.NewWindow </span><span class="cov8" title="1">{
                 title := CurRenderWin.Title + " | " + st.Title
                 CurRenderWin.GoosiWin.SetTitle(title)
         }</span>
@@ -30491,12 +30488,12 @@ func NewRenderWin(name, title string, opts *goosi.NewWindowOptions) *RenderWin <
 
 // MainScene returns the current MainStageMgr Top Scene,
 // which is the current Window or FullWindow Dialog occupying the RenderWin.
-func (w *RenderWin) MainScene() *Scene <span class="cov0" title="0">{
+func (w *RenderWin) MainScene() *Scene <span class="cov8" title="1">{
         top := w.MainStageMgr.Top()
         if top == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return top.Scene</span>
+        <span class="cov8" title="1">return top.Scene</span>
 }
 
 // ActivateExistingMainWindow looks for existing window with given Data.
@@ -31593,7 +31590,12 @@ func (sc *Scene) OnInit() <span class="cov8" title="1">{
         sc.WidgetBase.OnInit()
         sc.SetStyles()
         sc.Layout.HandleEvents()
-}</span>
+        if CurRenderWin != nil </span><span class="cov8" title="1">{
+                if app := CurRenderWin.MainScene().App; app != nil &amp;&amp; app.SceneConfig != nil </span><span class="cov0" title="0">{
+                        app.SceneConfig(sc)
+                }</span>
+        }
+}
 
 func (sc *Scene) SetStyles() <span class="cov8" title="1">{
         sc.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -98859,8 +98861,8 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                                         if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov0" title="0"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
+                                } else<span class="cov8" title="1"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
@@ -98891,7 +98893,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }</span>
                 // gps := sa.SizesFmIdxs(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
                         break</span>
                 }
         }
