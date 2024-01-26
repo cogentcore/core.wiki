@@ -713,7 +713,7 @@
 				
 				<option value="file328">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file330">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -29194,14 +29194,7 @@ func NewPopupStage(typ StageTypes, sc *Scene, ctx Widget) *Stage <span class="co
 
 // RunPopup runs a popup-style Stage in context widget's popups.
 func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
-        if st.Type == SnackbarStage </span><span class="cov8" title="1">{
-                st.Scene.ConfigSceneBars()
-        }</span>
-        <span class="cov8" title="1">st.Scene.ConfigSceneWidgets()
-        sc := st.Scene
-
         ctx := st.Context.AsWidget()
-
         // if our context stage is nil, we wait until
         // our context is shown and then try again
         if ctx.Scene.Stage == nil </span><span class="cov0" title="0">{
@@ -29211,7 +29204,13 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
                 <span class="cov0" title="0">return st</span>
         }
 
-        <span class="cov8" title="1">ms := ctx.Scene.Stage.Main
+        <span class="cov8" title="1">if st.Type == SnackbarStage </span><span class="cov8" title="1">{
+                st.Scene.ConfigSceneBars()
+        }</span>
+        <span class="cov8" title="1">st.Scene.ConfigSceneWidgets()
+        sc := st.Scene
+
+        ms := ctx.Scene.Stage.Main
         msc := ms.Scene
 
         // note: completer and potentially other things drive popup creation asynchronously
@@ -98888,7 +98887,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
