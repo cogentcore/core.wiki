@@ -197,13 +197,13 @@
 				
 				<option value="file70">cogentcore.org/core/events/key/modifiers.go (60.0%)</option>
 				
-				<option value="file71">cogentcore.org/core/gi/app.go (10.3%)</option>
+				<option value="file71">cogentcore.org/core/gi/app.go (0.0%)</option>
 				
 				<option value="file72">cogentcore.org/core/gi/bars.go (9.0%)</option>
 				
 				<option value="file73">cogentcore.org/core/gi/blinker.go (0.0%)</option>
 				
-				<option value="file74">cogentcore.org/core/gi/body.go (66.7%)</option>
+				<option value="file74">cogentcore.org/core/gi/body.go (55.6%)</option>
 				
 				<option value="file75">cogentcore.org/core/gi/box.go (100.0%)</option>
 				
@@ -227,7 +227,7 @@
 				
 				<option value="file85">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file86">cogentcore.org/core/gi/gtigen.go (11.7%)</option>
+				<option value="file86">cogentcore.org/core/gi/gtigen.go (11.9%)</option>
 				
 				<option value="file87">cogentcore.org/core/gi/handle.go (0.0%)</option>
 				
@@ -245,7 +245,7 @@
 				
 				<option value="file94">cogentcore.org/core/gi/layout.go (20.5%)</option>
 				
-				<option value="file95">cogentcore.org/core/gi/mainstage.go (54.4%)</option>
+				<option value="file95">cogentcore.org/core/gi/mainstage.go (54.7%)</option>
 				
 				<option value="file96">cogentcore.org/core/gi/menu.go (7.1%)</option>
 				
@@ -257,9 +257,9 @@
 				
 				<option value="file100">cogentcore.org/core/gi/render.go (57.7%)</option>
 				
-				<option value="file101">cogentcore.org/core/gi/renderwin.go (44.8%)</option>
+				<option value="file101">cogentcore.org/core/gi/renderwin.go (47.0%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/scene.go (75.0%)</option>
+				<option value="file102">cogentcore.org/core/gi/scene.go (74.7%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scroll.go (40.7%)</option>
 				
@@ -283,9 +283,9 @@
 				
 				<option value="file113">cogentcore.org/core/gi/stage.go (58.9%)</option>
 				
-				<option value="file114">cogentcore.org/core/gi/stagemgr.go (72.4%)</option>
+				<option value="file114">cogentcore.org/core/gi/stagemgr.go (69.5%)</option>
 				
-				<option value="file115">cogentcore.org/core/gi/strings.go (18.2%)</option>
+				<option value="file115">cogentcore.org/core/gi/strings.go (25.0%)</option>
 				
 				<option value="file116">cogentcore.org/core/gi/style.go (79.0%)</option>
 				
@@ -307,7 +307,7 @@
 				
 				<option value="file125">cogentcore.org/core/gi/widget.go (72.8%)</option>
 				
-				<option value="file126">cogentcore.org/core/gi/wingeom.go (14.8%)</option>
+				<option value="file126">cogentcore.org/core/gi/wingeom.go (45.9%)</option>
 				
 				<option value="file127">cogentcore.org/core/gi/winlists.go (4.1%)</option>
 				
@@ -713,7 +713,7 @@
 				
 				<option value="file328">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file330">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -16374,8 +16374,6 @@ import (
         "fmt"
         "image"
         "io"
-        "os"
-        "path/filepath"
         "strings"
 
         "cogentcore.org/core/colors"
@@ -16391,16 +16389,14 @@ import (
         "cogentcore.org/core/units"
 )
 
-// App encapsulates various properties of the overall application,
-// including managing an AppBar and associated elements.
-type App struct { //gti:add -setters
-        // Name can be used in relevant window titles and prompts,
-        // and specifies the default application-specific data directory
-        Name string
+// TheApp is the current [App]; only one is ever in effect.
+var TheApp = &amp;App{App: goosi.TheApp}
 
-        // About sets the 'about' info for the app, which appears as a menu option
-        // in the default app menu.
-        About string
+// App represents a Cogent Core app. It extends [goosi.App] to provide both system-level
+// and high-level data and functions to do with the currently running application. The
+// single instance of it is [TheApp], which embeds [goosi.TheApp].
+type App struct { //gti:add -setters
+        goosi.App `set:"-"`
 
         // Icon specifies the app icon, which is passed to [goosi.Window.SetIcon].
         // It should typically be set using [App.SetIconSVG].
@@ -16408,10 +16404,9 @@ type App struct { //gti:add -setters
 
         // AppBarConfig is the function that configures the AppBar,
         // typically put in the [Scene.Bars.Top] (i.e., a TopAppBar).
-        // Set to StdAppBarConfig by default, which makes the standard AppBar behavior.
-        // Most apps will define their own version to add App-specific
-        // functionality, and set this accordingly.
-        // If this is nil, then no TopAppBar will be created by default.
+        // It is set to StdAppBarConfig by default, which makes the
+        // standard AppBar behavior. If this is nil, then no AppBar
+        // will be created by default.
         AppBarConfig func(pw Widget)
 
         // SceneConfig is the function called on every newly created [gi.Scene]
@@ -16420,27 +16415,6 @@ type App struct { //gti:add -setters
         // method.
         SceneConfig func(sc *Scene)
 }
-
-// NewApp returns a new App initialized with the given name.
-func NewApp(name string) *App <span class="cov8" title="1">{
-        // we load the settings in NewApp so that people can
-        // add their own settings to AllSettings first
-        grr.Log(LoadAllSettings())
-
-        app := &amp;App{}
-        app.Name = name
-        app.AppBarConfig = StdAppBarConfig
-        app.Config()
-        return app
-}</span>
-
-// NewAppBody returns a new Body with a new App initialized with
-// the given name.
-func NewAppBody(name string) *Body <span class="cov8" title="1">{
-        b := NewBody(name)
-        b.SetApp(NewApp(name))
-        return b
-}</span>
 
 // SetIconSVG sets the icon of the app to the given SVG icon.
 // It automatically logs any errors.
@@ -16473,85 +16447,12 @@ func (a *App) SetIconBytes(b []byte) *App <span class="cov0" title="0">{
         return a.SetIconSVG(bytes.NewReader(b))
 }</span>
 
-// Config performs one-time configuration steps after setting
-// properties on the App.
-func (a *App) Config() <span class="cov8" title="1">{
-        goosi.TheApp.SetName(a.Name)
-}</span>
-
-// DataDir returns the application-specific data directory:
-// [goosi.DataDir] + [App.Name]. It ensures that the directory exists first.
-// Use this directory to store all app-specific data including settings.
-// DataDir is: Mac: ~/Library, Linux: ~/.config, Windows: ~/AppData/Roaming
-func (a *App) DataDir() string <span class="cov0" title="0">{
-        pdir := filepath.Join(goosi.TheApp.DataDir(), a.Name)
-        os.MkdirAll(pdir, 0755)
-        return pdir
-}</span>
-
-// App returns the [App] this widget is contained in
-func (wb *WidgetBase) App() *App <span class="cov8" title="1">{
-        return wb.Scene.App
-}</span>
-
-// Platform returns the current platform / operating system the app is running on.
-func Platform() goosi.Platforms <span class="cov8" title="1">{
-        return goosi.TheApp.Platform()
-}</span>
-
-// SystemPlatform returns the current underlying platform / operating system the
-// app is running on. On platforms other than [goosi.Web], this is the same as
-// [Platform]. On [goosi.Web], it returns the underlying operating system.
-func SystemPlatform() goosi.Platforms <span class="cov8" title="1">{
-        return goosi.TheApp.SystemPlatform()
-}</span>
-
-// todo: deal with this stuff too:
-
-// SetQuitReqFunc sets the function that is called whenever there is a
-// request to quit the app (via a OS or a call to QuitReq() method).  That
-// function can then adjudicate whether and when to actually call Quit.
-func SetQuitReqFunc(fun func()) <span class="cov0" title="0">{
-        goosi.TheApp.SetQuitReqFunc(fun)
-}</span>
-
-// AddQuitCleanFunc adds the given function to a list that is called whenever
-// app is actually about to quit (irrevocably). Can do any necessary
-// last-minute cleanup here.
-func AddQuitCleanFunc(fun func()) <span class="cov8" title="1">{
-        goosi.TheApp.AddQuitCleanFunc(fun)
-}</span>
-
 // Quit closes all windows and exits the program.
 func Quit() <span class="cov0" title="0">{
         if !goosi.TheApp.IsQuitting() </span><span class="cov0" title="0">{
                 goosi.TheApp.Quit()
         }</span>
 }
-
-// QuitReq requests to Quit -- calls QuitReqFunc if present
-func QuitReq() <span class="cov0" title="0">{
-        goosi.TheApp.QuitReq()
-}</span>
-
-// OpenURL opens the given URL in the user's default browser.  On Linux
-// this requires that xdg-utils package has been installed -- uses
-// xdg-open command.
-func OpenURL(url string) <span class="cov0" title="0">{
-        goosi.TheApp.OpenURL(url)
-}</span>
-
-// CogentCoreDataDir returns the Cogent Core data directory: [DataDir] + "CogentCoreDataDir".
-// It ensures that the directory exists first.
-func CogentCoreDataDir() string <span class="cov8" title="1">{
-        return goosi.TheApp.CogentCoreDataDir()
-}</span>
-
-// DataDir returns the OS-specific data directory: Mac: ~/Library,
-// Linux: ~/.config, Windows: ~/AppData/Roaming
-func DataDir() string <span class="cov8" title="1">{
-        return goosi.TheApp.DataDir()
-}</span>
 
 //////////////////////////////////////////////////////////////////////////////
 //                AppBar
@@ -16635,7 +16536,7 @@ func (tb *Toolbar) StdOverflowMenu(m *Scene) <span class="cov0" title="0">{ //gt
         }</span>)
 
         // no window menu on single-window platforms
-        <span class="cov0" title="0">if Platform().IsMobile() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">NewButton(m).SetText("Window").SetMenu(func(m *Scene) </span><span class="cov0" title="0">{
@@ -16660,7 +16561,7 @@ func (tb *Toolbar) StdOverflowMenu(m *Scene) <span class="cov0" title="0">{ //gt
                         })
                 <span class="cov0" title="0">NewButton(m).SetText("Quit").SetIcon(icons.Close).SetShortcut("Command+Q").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                QuitReq()
+                                TheApp.QuitReq()
                         }</span>)
                 <span class="cov0" title="0">NewSeparator(m)
                 for _, w := range MainRenderWins </span><span class="cov0" title="0">{
@@ -16841,9 +16742,9 @@ func (sc *Scene) AddAppBar(fun func(tb *Toolbar)) <span class="cov0" title="0">{
 // ConfigSceneBars configures the side control bars, for main scenes
 func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
         // at last possible moment, add app-specific app bar config
-        if sc.App != nil &amp;&amp; sc.App.AppBarConfig != nil </span><span class="cov0" title="0">{
+        if TheApp.AppBarConfig != nil &amp;&amp; sc.Stage.Type.IsMain() </span><span class="cov0" title="0">{
                 if sc.Bars.Top.IsEmpty() </span><span class="cov0" title="0">{
-                        sc.Bars.Top.Add(sc.App.AppBarConfig) // put in the top by default
+                        sc.Bars.Top.Add(TheApp.AppBarConfig) // put in the top by default
                 }</span>
         }
         <span class="cov8" title="1">if !sc.Bars.Top.IsEmpty() </span><span class="cov0" title="0">{
@@ -17097,6 +16998,7 @@ package gi
 
 import (
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/grr"
         "cogentcore.org/core/styles"
 )
 
@@ -17114,12 +17016,21 @@ type Body struct { //core:no-new
 // It will create its own parent Scene at this point, and has wrapper
 // functions to transparently manage everything that the Scene
 // typically manages during configuration, so you can usually avoid
-// having to access the Scene directly.
+// having to access the Scene directly. If a name is given and
+// the name of [TheApp] is unset, it sets it to the given name.
 func NewBody(name ...string) *Body <span class="cov8" title="1">{
         bd := &amp;Body{}
         nm := "body"
-        if len(name) &gt; 0 </span><span class="cov8" title="1">{
+        if len(name) &gt; 0 </span><span class="cov0" title="0">{
                 nm = name[0]
+                if TheApp.Name() == "" </span><span class="cov0" title="0">{
+                        TheApp.SetName(nm)
+                }</span>
+        }
+        <span class="cov8" title="1">if AppearanceSettings.Zoom == 0 </span><span class="cov8" title="1">{
+                // we load the settings in NewBody so that people can
+                // add their own settings to AllSettings first
+                grr.Log(LoadAllSettings())
         }</span>
         <span class="cov8" title="1">bd.InitName(bd, nm)
         bd.Title = nm
@@ -17158,14 +17069,6 @@ func (bd *Body) AddText(text string) *Body <span class="cov0" title="0">{
         }</span>)
         <span class="cov0" title="0">return bd</span>
 }
-
-// SetApp sets the App of the Body's Scene
-func (bd *Body) SetApp(app *App) *Body <span class="cov8" title="1">{
-        bd.Scene.App = app
-        bd.Nm = app.Name
-        bd.Title = app.Name
-        return bd
-}</span>
 
 // SetData sets the Body's [Scene.Data].
 func (bd *Body) SetData(data any) *Body <span class="cov0" title="0">{
@@ -17608,7 +17511,7 @@ func (bt *Button) ConfigWidget() <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">sci := -1
-        if bt.Type == ButtonMenu &amp;&amp; !SystemPlatform().IsMobile() </span><span class="cov0" title="0">{
+        if bt.Type == ButtonMenu &amp;&amp; !TheApp.SystemPlatform().IsMobile() </span><span class="cov0" title="0">{
                 if indi &lt; 0 &amp;&amp; bt.Shortcut != "" </span><span class="cov0" title="0">{
                         config.Add(StretchType, "sc-stretch")
                         sci = len(config)
@@ -22047,7 +21950,7 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                 // a mouse up event acts also acts as a mouse leave
                 // event on mobile, as that is needed to clear any
                 // hovered state
-                <span class="cov0" title="0">if up != nil &amp;&amp; Platform().IsMobile() </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if up != nil &amp;&amp; TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
                         up.Send(events.MouseLeave, e)
                 }</span>
         case events.Scroll:<span class="cov8" title="1">
@@ -23668,17 +23571,7 @@ import (
         "cogentcore.org/core/units"
 )
 
-var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.App", IDName: "app", Doc: "App encapsulates various properties of the overall application,\nincluding managing an AppBar and associated elements.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Fields: []gti.Field{{Name: "Name", Doc: "Name can be used in relevant window titles and prompts,\nand specifies the default application-specific data directory"}, {Name: "About", Doc: "About sets the 'about' info for the app, which appears as a menu option\nin the default app menu."}, {Name: "Icon", Doc: "Icon specifies the app icon, which is passed to [goosi.Window.SetIcon].\nIt should typically be set using [App.SetIconSVG]."}, {Name: "AppBarConfig", Doc: "AppBarConfig is the function that configures the AppBar,\ntypically put in the [Scene.Bars.Top] (i.e., a TopAppBar).\nSet to StdAppBarConfig by default, which makes the standard AppBar behavior.\nMost apps will define their own version to add App-specific\nfunctionality, and set this accordingly.\nIf this is nil, then no TopAppBar will be created by default."}, {Name: "SceneConfig", Doc: "BodyConfig is the function called on every newly created [gi.Scene]\nto configure it, if it is non-nil. This can be used to set global\nconfiguration and styling for all widgets using the OnWidgetAdded\nmethod."}}})
-
-// SetName sets the [App.Name]:
-// Name can be used in relevant window titles and prompts,
-// and specifies the default application-specific data directory
-func (t *App) SetName(v string) *App <span class="cov0" title="0">{ t.Name = v; return t }</span>
-
-// SetAbout sets the [App.About]:
-// About sets the 'about' info for the app, which appears as a menu option
-// in the default app menu.
-func (t *App) SetAbout(v string) *App <span class="cov0" title="0">{ t.About = v; return t }</span>
+var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.App", IDName: "app", Doc: "App represents a Cogent Core app. It extends [goosi.App] to provide both system-level\nand high-level data and functions to do with the currently running application. The\nsingle instance of it is [TheApp], which embeds [goosi.TheApp].", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Embeds: []gti.Field{{Name: "App"}}, Fields: []gti.Field{{Name: "Icon", Doc: "Icon specifies the app icon, which is passed to [goosi.Window.SetIcon].\nIt should typically be set using [App.SetIconSVG]."}, {Name: "AppBarConfig", Doc: "AppBarConfig is the function that configures the AppBar,\ntypically put in the [Scene.Bars.Top] (i.e., a TopAppBar).\nSet to StdAppBarConfig by default, which makes the standard AppBar behavior.\nMost apps will define their own version to add App-specific\nfunctionality, and set this accordingly.\nIf this is nil, then no TopAppBar will be created by default."}, {Name: "SceneConfig", Doc: "SceneConfig is the function called on every newly created [gi.Scene]\nto configure it, if it is non-nil. This can be used to set global\nconfiguration and styling for all widgets using the OnWidgetAdded\nmethod."}}})
 
 // SetIcon sets the [App.Icon]:
 // Icon specifies the app icon, which is passed to [goosi.Window.SetIcon].
@@ -23695,7 +23588,7 @@ func (t *App) SetIcon(v ...image.Image) *App <span class="cov0" title="0">{ t.Ic
 func (t *App) SetAppBarConfig(v func(pw Widget)) *App <span class="cov0" title="0">{ t.AppBarConfig = v; return t }</span>
 
 // SetSceneConfig sets the [App.SceneConfig]:
-// BodyConfig is the function called on every newly created [gi.Scene]
+// SceneConfig is the function called on every newly created [gi.Scene]
 // to configure it, if it is non-nil. This can be used to set global
 // configuration and styling for all widgets using the OnWidgetAdded
 // method.
@@ -24258,7 +24151,7 @@ func (t *Meter) SetValueColor(v image.Image) *Meter <span class="cov0" title="0"
 func (t *Meter) SetTooltip(v string) *Meter <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SceneType is the [gti.Type] for [Scene]
-var SceneType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scene", IDName: "scene", Doc: "Scene contains a Widget tree, rooted in an embedded Frame layout,\nwhich renders into its Pixels image.\nThe Scene is set in a Stage (pointer retained in Scene).\nStage has a StageMgr manager for controlling things like Popups\n(Menus and Dialogs, etc).\n\nEach Scene and Widget tree contains state specific to its particular usage\nwithin a given Stage and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "App", Doc: "App is the pointer to the application to which this scene belongs.\nThe first Main Window Scene must set this, and others will automatically\ngrab from there."}, {Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected widget through the inspect editor selection mode"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}}, Instance: &amp;Scene{}})
+var SceneType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scene", IDName: "scene", Doc: "Scene contains a Widget tree, rooted in an embedded Frame layout,\nwhich renders into its Pixels image.\nThe Scene is set in a Stage (pointer retained in Scene).\nStage has a StageMgr manager for controlling things like Popups\n(Menus and Dialogs, etc).\n\nEach Scene and Widget tree contains state specific to its particular usage\nwithin a given Stage and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected widget through the inspect editor selection mode"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}}, Instance: &amp;Scene{}})
 
 // KiType returns the [*gti.Type] of [Scene]
 func (t *Scene) KiType() *gti.Type <span class="cov8" title="1">{ return SceneType }</span>
@@ -24285,12 +24178,6 @@ func AsScene(k ki.Ki) *Scene <span class="cov0" title="0">{
 
 // AsScene satisfies the [SceneEmbedder] interface
 func (t *Scene) AsScene() *Scene <span class="cov0" title="0">{ return t }</span>
-
-// SetApp sets the [Scene.App]:
-// App is the pointer to the application to which this scene belongs.
-// The first Main Window Scene must set this, and others will automatically
-// grab from there.
-func (t *Scene) SetApp(v *App) *Scene <span class="cov0" title="0">{ t.App = v; return t }</span>
 
 // SetBars sets the [Scene.Bars]:
 // Bars contains functions for constructing the control bars for this Scene,
@@ -25662,15 +25549,15 @@ import (
 func init() <span class="cov8" title="1">{
         goosi.HandleRecover = HandleRecover
         goosi.InitScreenLogicalDPIFunc = AppearanceSettings.ApplyDPI // called when screens are initialized
-        CogentCoreDataDir()                                          // ensure it exists
-        WinGeomMgr.NeedToReload()                                    // gets time stamp associated with open, so it doesn't re-open
+        TheApp.AppBarConfig = StdAppBarConfig
+        TheApp.CogentCoreDataDir() // ensure it exists
+        WinGeomMgr.NeedToReload()  // gets time stamp associated with open, so it doesn't re-open
         WinGeomMgr.Open()
 
-        // needed to prevent app from quitting prematurely
         if testing.Testing() </span><span class="cov8" title="1">{
-                b := NewAppBody("__test-base")
-                b.App().AppBarConfig = nil
-                b.NewWindow().Run()
+                TheApp.AppBarConfig = nil
+                // needed to prevent app from quitting prematurely
+                NewBody().NewWindow().Run()
         }</span>
 }
 </pre>
@@ -28649,7 +28536,7 @@ func (st *Stage) ConfigMainStage() <span class="cov8" title="1">{
                 st.FullWindow = true
         }</span>
         // if we are on mobile, we can never have new windows
-        <span class="cov8" title="1">if Platform().IsMobile() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if TheApp.Platform().IsMobile() </span><span class="cov8" title="1">{
                 st.NewWindow = false
         }</span>
         <span class="cov8" title="1">sc := st.Scene
@@ -28670,14 +28557,7 @@ func (st *Stage) RunWindow() *Stage <span class="cov8" title="1">{
                 // and we need a *temporary* MainMgr to get initial pref size
                 st.SetMainMgr(st.FirstWinManager())
         }</span> else<span class="cov8" title="1"> {
-                top := CurRenderWin.MainStageMgr.TopOfType(WindowStage)
-                if sc.App == nil &amp;&amp; top != nil &amp;&amp; top.Scene != nil </span><span class="cov8" title="1">{ // inherit apps
-                        sc.App = top.Scene.App
-                }</span>
-                <span class="cov8" title="1">st.SetMainMgr(&amp;CurRenderWin.MainStageMgr)</span>
-        }
-        <span class="cov8" title="1">if sc.App == nil </span><span class="cov0" title="0">{
-                slog.Warn("Scene is missing App", "scene", sc)
+                st.SetMainMgr(&amp;CurRenderWin.MainStageMgr)
         }</span>
         <span class="cov8" title="1">st.ConfigMainStage()
 
@@ -28687,15 +28567,15 @@ func (st *Stage) RunWindow() *Stage <span class="cov8" title="1">{
         // non-offscreen mobile windows must take up the whole window
         // and thus don't consider pref size
         // desktop new windows and non-full windows can pref size
-        if Platform() == goosi.Offscreen ||
-                (!Platform().IsMobile() &amp;&amp;
+        if TheApp.Platform() == goosi.Offscreen ||
+                (!TheApp.Platform().IsMobile() &amp;&amp;
                         (st.NewWindow || !st.FullWindow || CurRenderWin == nil)) </span><span class="cov8" title="1">{
                 sz = sc.PrefSize(sz)
                 // on offscreen, we don't want any extra space, as we want the smallest
                 // possible representation of the content
                 // also, on offscreen, if the new size is bigger than the current size,
                 // we need to resize the window
-                if Platform() == goosi.Offscreen </span><span class="cov8" title="1">{
+                if TheApp.Platform() == goosi.Offscreen </span><span class="cov8" title="1">{
                         if CurRenderWin != nil </span><span class="cov8" title="1">{
                                 csz := CurRenderWin.GoosiWin.Size()
                                 nsz := csz
@@ -28771,17 +28651,13 @@ func (st *Stage) RunDialog() *Stage <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">sc := st.Scene
-        if st.FullWindow </span><span class="cov0" title="0">{
-                sc.App = ctx.Scene.App
-        }</span>
-        <span class="cov0" title="0">st.ConfigMainStage()
+        st.ConfigMainStage()
         sc.SceneGeom.Pos = st.Pos
 
         st.SetMainMgr(ms) // temporary for prefs
 
         sz := ms.RenderCtx.Geom.Size
         if !st.FullWindow || st.NewWindow </span><span class="cov0" title="0">{
-                sc.App = ctx.Scene.App // just for reference
                 sz = sc.PrefSize(sz)
                 sz = sz.Add(image.Point{50, 50})
                 sc.EventMgr.StartFocusFirst = true // popup dialogs always need focus
@@ -28826,14 +28702,12 @@ func (st *Stage) NewRenderWin() *RenderWin <span class="cov8" title="1">{
         title := st.Title
         opts := &amp;goosi.NewWindowOptions{
                 Title:     title,
+                Icon:      TheApp.Icon,
                 Size:      st.Scene.SceneGeom.Size,
                 StdPixels: false,
         }
-        if st.Scene.App != nil &amp;&amp; st.Scene.App.Icon != nil </span><span class="cov0" title="0">{
-                opts.Icon = st.Scene.App.Icon
-        }</span>
-        <span class="cov8" title="1">wgp := WinGeomMgr.Pref(title, nil)
-        if Platform() != goosi.Offscreen &amp;&amp; wgp != nil </span><span class="cov0" title="0">{
+        wgp := WinGeomMgr.Pref(title, nil)
+        if TheApp.Platform() != goosi.Offscreen &amp;&amp; wgp != nil </span><span class="cov0" title="0">{
                 WinGeomMgr.SettingStart()
                 opts.Size = wgp.Size()
                 opts.Pos = wgp.Pos()
@@ -29418,7 +29292,7 @@ func HandleRecover(r any) <span class="cov8" title="1">{
                 AddText("There was an unexpected error and " + goosi.TheApp.Name() + " stopped running.")
         b.AddBottomBar(func(pw Widget) </span><span class="cov0" title="0">{
                 NewButton(pw).SetText("Details").SetType(ButtonOutlined).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        clpath := filepath.Join(CogentCoreDataDir(), "crash-logs", goosi.TheApp.Name())
+                        clpath := filepath.Join(TheApp.AppDataDir(), "crash-logs")
                         txt := fmt.Sprintf("Crash log saved in %s\n\npanic: %v\n\n%s", clpath, r, stack)
                         d := NewBody("crash-details").AddTitle("Crash details")
                         NewLabel(d).SetText(txt).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -30465,12 +30339,12 @@ func NewRenderWin(name, title string, opts *goosi.NewWindowOptions) *RenderWin <
 
 // MainScene returns the current MainStageMgr Top Scene,
 // which is the current Window or FullWindow Dialog occupying the RenderWin.
-func (w *RenderWin) MainScene() *Scene <span class="cov8" title="1">{
+func (w *RenderWin) MainScene() *Scene <span class="cov0" title="0">{
         top := w.MainStageMgr.Top()
         if top == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return top.Scene</span>
+        <span class="cov0" title="0">return top.Scene</span>
 }
 
 // ActivateExistingMainWindow looks for existing window with given Data.
@@ -30551,7 +30425,7 @@ func (w *RenderWin) SetTitle(name string) <span class="cov0" title="0">{
 // LogicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *RenderWin) LogicalDPI() float32 <span class="cov8" title="1">{
         if w.GoosiWin == nil </span><span class="cov0" title="0">{
                 sc := goosi.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -30559,7 +30433,7 @@ func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.GoosiWin.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.GoosiWin.LogicalDPI()</span>
 }
 
 // ZoomDPI -- positive steps increase logical DPI, negative steps decrease it,
@@ -30650,22 +30524,22 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov0" title="0">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov8" title="1">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(goosi.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.IsVisible() </span><span class="cov0" title="0">{
                 rctx.SetFlag(false, RenderVisible)
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">StringsInsertFirstUnique(&amp;FocusRenderWins, w.Name, 10)
+        <span class="cov8" title="1">StringsInsertFirstUnique(&amp;FocusRenderWins, w.Name, 10)
         rctx.Geom = rg
         rctx.SetFlag(true, RenderVisible)
         rctx.LogicalDPI = w.LogicalDPI()
@@ -30674,7 +30548,7 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WinGeomPrefs: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
+        <span class="cov8" title="1">WinGeomMgr.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -31442,11 +31316,6 @@ import (
 type Scene struct {
         Frame
 
-        // App is the pointer to the application to which this scene belongs.
-        // The first Main Window Scene must set this, and others will automatically
-        // grab from there.
-        App *App
-
         // Bars contains functions for constructing the control bars for this Scene,
         // attached to different sides of a Scene (e.g., TopAppBar at Top,
         // NavBar at Bottom, etc).  Functions are called in forward order
@@ -31543,27 +31412,14 @@ func NewScene(name ...string) *Scene <span class="cov0" title="0">{
         return sc
 }</span>
 
-// TODO: what should we do about sub scenes?
-
-// NewSubScene creates a new [Scene] that will serve as a sub-scene of another [Scene].
-// Scenes can also be added as the content of a [Stage] (without a parent) through the
-// [NewScene] function. If no name is provided, it defaults to "scene".
-// func NewSubScene(par ki.Ki, name ...string) *Scene {
-//         sc := par.NewChild(SceneType, name...).(*Scene)
-//         sc.EventMgr.Scene = sc
-//         return sc
-// }
-
 func (sc *Scene) OnInit() <span class="cov8" title="1">{
         sc.Scene = sc
         sc.WidgetBase.OnInit()
         sc.SetStyles()
         sc.Layout.HandleEvents()
-        if CurRenderWin != nil </span><span class="cov8" title="1">{
-                if app := CurRenderWin.MainScene().App; app != nil &amp;&amp; app.SceneConfig != nil </span><span class="cov0" title="0">{
-                        app.SceneConfig(sc)
-                }</span>
-        }
+        if TheApp.SceneConfig != nil </span><span class="cov0" title="0">{
+                TheApp.SceneConfig(sc)
+        }</span>
 }
 
 func (sc *Scene) SetStyles() <span class="cov8" title="1">{
@@ -31629,7 +31485,7 @@ func (sc *Scene) FitInWindow(winGeom mat32.Geom2DInt) <span class="cov8" title="
         geom := sc.SceneGeom
         // full offscreen windows ignore any window geometry constraints
         // because they must be unbounded by any previous window sizes
-        if Platform() != goosi.Offscreen || !sc.Stage.FullWindow </span><span class="cov8" title="1">{
+        if TheApp.Platform() != goosi.Offscreen || !sc.Stage.FullWindow </span><span class="cov8" title="1">{
                 geom = geom.FitInWindow(winGeom)
         }</span>
         <span class="cov8" title="1">sc.Resize(geom)
@@ -31679,7 +31535,7 @@ func (sc *Scene) Close() <span class="cov8" title="1">{
         if mm == nil </span><span class="cov0" title="0">{
                 return // todo: needed, but not sure why
         }</span>
-        <span class="cov8" title="1">if sc.Stage.NewWindow &amp;&amp; !Platform().IsMobile() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
                 mm.RenderWin.CloseReq()
                 return
         }</span>
@@ -32339,7 +32195,7 @@ type SettingsBase struct {
         // Name is the name of the settings.
         Name string `view:"-" save:"-"`
 
-        // File is the filename/filepath at which the settings are stored relative to [DataDir].
+        // File is the full filename/filepath at which the settings are stored.
         File string `view:"-" save:"-"`
 }
 
@@ -32350,7 +32206,7 @@ func (sb *SettingsBase) Label() string <span class="cov0" title="0">{
 
 // Filename returns the full filename/filepath at which the settings are stored.
 func (sb *SettingsBase) Filename() string <span class="cov8" title="1">{
-        return filepath.Join(DataDir(), sb.File)
+        return sb.File
 }</span>
 
 // Defaults does nothing by default and can be extended by other settings data types.
@@ -32462,7 +32318,7 @@ func UpdateAll() <span class="cov0" title="0">{ //gti:add
 var AppearanceSettings = &amp;AppearanceSettingsData{
         SettingsBase: SettingsBase{
                 Name: "Appearance",
-                File: filepath.Join("CogentCore", "appearance-settings.toml"),
+                File: filepath.Join(TheApp.CogentCoreDataDir(), "appearance-settings.toml"),
         },
 }
 
@@ -32613,7 +32469,7 @@ func (as *AppearanceSettingsData) DeleteSavedWindowGeoms() <span class="cov0" ti
 var DeviceSettings = &amp;DeviceSettingsData{
         SettingsBase: SettingsBase{
                 Name: "Device",
-                File: filepath.Join("CogentCore", "device-settings.toml"),
+                File: filepath.Join(TheApp.CogentCoreDataDir(), "device-settings.toml"),
         },
 }
 
@@ -32688,7 +32544,7 @@ type ScreenSettings struct { //gti:add
 var SystemSettings = &amp;SystemSettingsData{
         SettingsBase: SettingsBase{
                 Name: "System",
-                File: filepath.Join("CogentCore", "system-settings.toml"),
+                File: filepath.Join(TheApp.CogentCoreDataDir(), "system-settings.toml"),
         },
 }
 
@@ -32945,21 +32801,21 @@ var (
         SavedPathsExtras = []string{FileViewResetPaths, FileViewEditPaths}
 )
 
-// SavePaths saves the active SavedPaths to prefs dir
+// SavePaths saves the active SavedPaths to data dir
 func SavePaths() <span class="cov0" title="0">{
         StringsRemoveExtras((*[]string)(&amp;SavedPaths), SavedPathsExtras)
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, SavedPathsFilename)
         SavedPaths.Save(pnm)
         // add back after save
         SavedPaths = append(SavedPaths, SavedPathsExtras...)
 }</span>
 
-// OpenPaths loads the active SavedPaths from prefs dir
+// OpenPaths loads the active SavedPaths from data dir
 func OpenPaths() <span class="cov0" title="0">{
         // remove to be sure we don't have duplicate extras
         StringsRemoveExtras((*[]string)(&amp;SavedPaths), SavedPathsExtras)
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, SavedPathsFilename)
         SavedPaths.Open(pnm)
         // add back after save
@@ -32973,7 +32829,7 @@ func OpenPaths() <span class="cov0" title="0">{
 var DebugSettings = &amp;DebugSettingsData{
         SettingsBase: SettingsBase{
                 Name: "Debug",
-                File: filepath.Join("CogentCore", "debug-settings.toml"),
+                File: filepath.Join(TheApp.CogentCoreDataDir(), "debug-settings.toml"),
         },
 }
 
@@ -33851,7 +33707,7 @@ func InitSpell() error <span class="cov0" title="0">{
 
 // OpenSpellModel loads a saved spelling model
 func OpenSpellModel() error <span class="cov0" title="0">{
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         openpath := filepath.Join(pdir, "spell_en_us.json")
         err := spell.Open(openpath)
         if err != nil </span><span class="cov0" title="0">{
@@ -33908,7 +33764,7 @@ func AddToSpellModel(filepath string) error <span class="cov0" title="0">{
 
 // SaveSpellModel saves the spelling model which includes the data and parameters
 func SaveSpellModel() error <span class="cov0" title="0">{
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         path := filepath.Join(pdir, "spell_en_us.json")
         err := spell.Save(path)
         if err != nil </span><span class="cov0" title="0">{
@@ -34659,7 +34515,7 @@ func (sl *Splits) HandleEvents() <span class="cov0" title="0">{
         sl.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 kc := string(e.KeyChord())
                 mod := "Control+"
-                if Platform() == goosi.MacOS </span><span class="cov0" title="0">{
+                if TheApp.Platform() == goosi.MacOS </span><span class="cov0" title="0">{
                         mod = "Meta+"
                 }</span>
                 <span class="cov0" title="0">if !strings.HasPrefix(kc, mod) </span><span class="cov0" title="0">{
@@ -35344,7 +35200,7 @@ func (st *Stage) SetType(typ StageTypes) *Stage <span class="cov8" title="1">{
         st.Type = typ
         switch st.Type </span>{
         case WindowStage:<span class="cov8" title="1">
-                if !Platform().IsMobile() </span><span class="cov0" title="0">{
+                if !TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
                         st.NewWindow = true
                 }</span>
                 <span class="cov8" title="1">st.FullWindow = true
@@ -35513,14 +35369,14 @@ func (sm *StageMgr) Top() *Stage <span class="cov8" title="1">{
 
 // TopOfType returns the top-most Stage in the Stack
 // of the given type, under Read Lock
-func (sm *StageMgr) TopOfType(typ StageTypes) *Stage <span class="cov8" title="1">{
+func (sm *StageMgr) TopOfType(typ StageTypes) *Stage <span class="cov0" title="0">{
         sm.Mu.RLock()
         defer sm.Mu.RUnlock()
 
         l := sm.Stack.Len()
-        for i := l - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+        for i := l - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 st := sm.Stack.ValByIdx(i)
-                if st.Type == typ </span><span class="cov8" title="1">{
+                if st.Type == typ </span><span class="cov0" title="0">{
                         return st
                 }</span>
         }
@@ -35659,10 +35515,10 @@ func (sm *StageMgr) DeleteAll() <span class="cov8" title="1">{
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
+func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
                 st := kv.Val
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.Resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.FitInWindow(rg)
@@ -35757,9 +35613,9 @@ func StringsInsertFirstUnique(strs *[]string, str string, max int) <span class="
         if sz &gt; max </span><span class="cov0" title="0">{
                 *strs = (*strs)[:max]
         }</span>
-        <span class="cov8" title="1">for i, s := range *strs </span><span class="cov0" title="0">{
-                if s == str </span><span class="cov0" title="0">{
-                        if i == 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for i, s := range *strs </span><span class="cov8" title="1">{
+                if s == str </span><span class="cov8" title="1">{
+                        if i == 0 </span><span class="cov8" title="1">{
                                 return
                         }</span>
                         <span class="cov0" title="0">copy((*strs)[1:i+1], (*strs)[0:i])
@@ -38765,7 +38621,7 @@ var (
 )
 
 func init() <span class="cov8" title="1">{
-        AddQuitCleanFunc(TextFieldBlinker.QuitClean)
+        TheApp.AddQuitCleanFunc(TextFieldBlinker.QuitClean)
 }</span>
 
 // StartCursor starts the cursor blinking and renders it
@@ -40650,14 +40506,14 @@ func (mgr *WinGeomPrefsMgr) ResetCache() <span class="cov8" title="1">{
 }</span>
 
 // LockFile attempts to create the win_geom_prefs lock file
-func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
-        pdir := CogentCoreDataDir()
+func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov8" title="1">{
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -40685,8 +40541,8 @@ func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the win_geom_prefs lock file (just removes it)
-func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
-        pdir := CogentCoreDataDir()
+func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov8" title="1">{
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
 }</span>
@@ -40694,7 +40550,7 @@ func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
 // NeedToReload returns true if the last save time of prefs file is more recent than
 // when we last saved.  Called under mutex.
 func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return false
@@ -40718,8 +40574,8 @@ func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
-        pdir := CogentCoreDataDir()
+func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov8" title="1">{
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
         b, _ := mgr.LastSave.MarshalJSON()
@@ -40730,7 +40586,7 @@ func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
 // called under mutex or at start
 func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
         mgr.Init()
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := os.ReadFile(pnm)
         if err != nil </span><span class="cov8" title="1">{
@@ -40761,24 +40617,24 @@ func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
 
 // Save RenderWin Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WinGeomPrefsMgr) Save() error <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) Save() error <span class="cov8" title="1">{
         if mgr.Geoms == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := json.MarshalIndent(mgr.Geoms, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 mgr.SaveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // WinName returns window name before first colon, if exists.
@@ -40807,25 +40663,25 @@ func (mgr *WinGeomPrefsMgr) SettingEnd() <span class="cov8" title="1">{
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov8" title="1">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wsz := win.GoosiWin.Size()
+        <span class="cov8" title="1">wsz := win.GoosiWin.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.GoosiWin.Position()
+        <span class="cov8" title="1">pos := win.GoosiWin.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">mgr.Mu.Lock()
+        <span class="cov8" title="1">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
@@ -40833,7 +40689,7 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">mgr.Init()
+        <span class="cov8" title="1">mgr.Init()
 
         winName := mgr.WinName(win.Title)
         sc := win.GoosiWin.Screen()
@@ -40841,19 +40697,19 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
         wgr.SetPos(pos)
         wgr.SetSize(wsz)
 
-        if mgr.Cache[winName] == nil </span><span class="cov0" title="0">{
+        if mgr.Cache[winName] == nil </span><span class="cov8" title="1">{
                 mgr.Cache[winName] = make(map[string]RenderWinGeom)
         }</span>
-        <span class="cov0" title="0">mgr.Cache[winName][sc.Name] = wgr
-        if mgr.saveTimer == nil </span><span class="cov0" title="0">{
-                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">mgr.Cache[winName][sc.Name] = wgr
+        if mgr.saveTimer == nil </span><span class="cov8" title="1">{
+                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov8" title="1">{
                         mgr.Mu.Lock()
                         mgr.SaveCached()
                         mgr.saveTimer = nil
                         mgr.Mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">mgr.Mu.Unlock()</span>
+        <span class="cov8" title="1">mgr.Mu.Unlock()</span>
 }
 
 // AbortSave cancels any pending saving of the currently-cached info.
@@ -40881,27 +40737,27 @@ func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov8" title="1">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range mgr.Cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range mgr.Cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := goosi.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if mgr.Geoms[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if mgr.Geoms[winName] == nil </span><span class="cov8" title="1">{
                                 mgr.Geoms[winName] = make(map[string]RenderWinGeom)
                         }</span>
-                        <span class="cov0" title="0">mgr.Geoms[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">mgr.Geoms[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WinGeomPrefs: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">mgr.ResetCache()
+        <span class="cov8" title="1">mgr.ResetCache()
         mgr.Save()
         mgr.UnlockFile()</span>
 }
@@ -40949,7 +40805,7 @@ func (mgr *WinGeomPrefsMgr) DeleteAll() <span class="cov0" title="0">{
         mgr.Mu.Lock()
         defer mgr.Mu.Unlock()
 
-        pdir := CogentCoreDataDir()
+        pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         os.Remove(pnm)
         mgr.Geoms = make(WinGeomPrefs, 1000)
@@ -40997,7 +40853,7 @@ func (wg *RenderWinGeom) Size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -41006,7 +40862,7 @@ func (wg *RenderWinGeom) Pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -43181,18 +43037,15 @@ func Save(cfg any, file string) error <span class="cov0" title="0">{
 
 package grease
 
+import "github.com/iancoleman/strcase"
+
 // Options contains the options passed to Grease
 // that control its behavior.
 type Options struct {
-        // AppName is the internal name of the Grease app
-        // (typically in kebab-case) (see also [AppTitle])
+        // AppName is the name of the Grease app.
         AppName string
 
-        // AppTitle is the user-visible name of the Grease app
-        // (typically in Title Case) (see also [AppName])
-        AppTitle string
-
-        // AppAbout is the description of the Grease app
+        // AppAbout is the description of the Grease app.
         AppAbout string
 
         // Fatal is whether to, if there is an error in [Run],
@@ -43234,19 +43087,22 @@ type Options struct {
 
 // DefaultOptions returns a new [Options] value
 // with standard default values, based on the given
-// app name, app title, and app about.
-func DefaultOptions(appName, appTitle, appAbout string) *Options <span class="cov8" title="1">{
-        return &amp;Options{
-                AppName:         appName,
-                AppTitle:        appTitle,
-                AppAbout:        appAbout,
+// app name and optional app about info.
+func DefaultOptions(name string, about ...string) *Options <span class="cov8" title="1">{
+        abt := ""
+        if len(about) &gt; 0 </span><span class="cov8" title="1">{
+                abt = about[0]
+        }</span>
+        <span class="cov8" title="1">return &amp;Options{
+                AppName:         name,
+                AppAbout:        abt,
                 Fatal:           true,
                 PrintSuccess:    true,
                 DefaultEncoding: "toml",
-                DefaultFiles:    []string{appName + ".toml"},
+                DefaultFiles:    []string{strcase.ToKebab(name) + ".toml"},
                 IncludePaths:    []string{".", "configs"},
-        }
-}</span>
+        }</span>
+}
 </pre>
 		
 		<pre class="file" id="file148" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -98889,7 +98745,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
