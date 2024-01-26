@@ -251,13 +251,13 @@
 				
 				<option value="file97">cogentcore.org/core/gi/meter.go (96.7%)</option>
 				
-				<option value="file98">cogentcore.org/core/gi/popupstage.go (45.8%)</option>
+				<option value="file98">cogentcore.org/core/gi/popupstage.go (46.8%)</option>
 				
 				<option value="file99">cogentcore.org/core/gi/recover.go (8.3%)</option>
 				
 				<option value="file100">cogentcore.org/core/gi/render.go (57.7%)</option>
 				
-				<option value="file101">cogentcore.org/core/gi/renderwin.go (44.3%)</option>
+				<option value="file101">cogentcore.org/core/gi/renderwin.go (44.0%)</option>
 				
 				<option value="file102">cogentcore.org/core/gi/scene.go (74.7%)</option>
 				
@@ -283,7 +283,7 @@
 				
 				<option value="file113">cogentcore.org/core/gi/stage.go (58.9%)</option>
 				
-				<option value="file114">cogentcore.org/core/gi/stagemgr.go (54.3%)</option>
+				<option value="file114">cogentcore.org/core/gi/stagemgr.go (66.7%)</option>
 				
 				<option value="file115">cogentcore.org/core/gi/strings.go (18.2%)</option>
 				
@@ -713,7 +713,7 @@
 				
 				<option value="file328">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file329">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file330">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -29092,7 +29092,12 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
         ms.RenderCtx.Mu.RLock()
         defer ms.RenderCtx.Mu.RUnlock()
 
-        ms.PopupMgr.Push(st)
+        if st.Type == SnackbarStage </span><span class="cov8" title="1">{
+                // only one snackbar can exist
+                ms.PopupMgr.PopDeleteType(SnackbarStage)
+        }</span>
+
+        <span class="cov8" title="1">ms.PopupMgr.Push(st)
         st.SetPopupMgr(ms) // sets all pointers
 
         maxSz := msc.SceneGeom.Size
@@ -31039,7 +31044,7 @@ func (rs *RenderScenes) Add(sc *Scene, scIdx map[*Scene]int) int <span class="co
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIdx, has := rs.SceneIdx[sc]; has </span><span class="cov8" title="1">{
-                if prvIdx != idx </span><span class="cov8" title="1">{
+                if prvIdx != idx </span><span class="cov0" title="0">{
                         sc.SetFlag(true, ScImageUpdated) // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -35461,20 +35466,20 @@ func (sm *StageMgr) DeleteStage(st *Stage) bool <span class="cov8" title="1">{
 
 // PopType pops the top-most Stage of the given type of the stack,
 // returning it or nil if none. It runs under Write lock.
-func (sm *StageMgr) PopType(typ StageTypes) *Stage <span class="cov0" title="0">{
+func (sm *StageMgr) PopType(typ StageTypes) *Stage <span class="cov8" title="1">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
         l := sm.Stack.Len()
-        for i := l - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
+        for i := l - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                 st := sm.Stack.ValByIdx(i)
-                if st.Type == typ </span><span class="cov0" title="0">{
+                if st.Type == typ </span><span class="cov8" title="1">{
                         sm.Modified = true
                         sm.Stack.DeleteIdx(i, i+1)
                         return st
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // PopDelete pops current top--most Stage off the stack and calls Delete on it.
@@ -35487,9 +35492,9 @@ func (sm *StageMgr) PopDelete() <span class="cov0" title="0">{
 
 // PopDeleteType pops the top-most Stage of the given type off the stack
 // and calls Delete on it.
-func (sm *StageMgr) PopDeleteType(typ StageTypes) <span class="cov0" title="0">{
+func (sm *StageMgr) PopDeleteType(typ StageTypes) <span class="cov8" title="1">{
         st := sm.PopType(typ)
-        if st != nil </span><span class="cov0" title="0">{
+        if st != nil </span><span class="cov8" title="1">{
                 st.Delete()
         }</span>
 }
@@ -98747,7 +98752,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
