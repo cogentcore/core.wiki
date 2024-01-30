@@ -765,7 +765,7 @@
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file355">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file355">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17810,6 +17810,10 @@ type ChooserItem struct { //gti:add
         // Func, if non-nil, is a function to call whenever this
         // item is selected as the current value of the chooser.
         Func func()
+
+        // SeparatorBefore is whether to add a separator before
+        // this item in the chooser menu.
+        SeparatorBefore bool
 }
 
 // GetLabel returns the effective label of this chooser item.
@@ -18186,7 +18190,10 @@ func (ch *Chooser) MakeItemsMenu(m *Scene) <span class="cov0" title="0">{
         for i, it := range ch.Items </span><span class="cov0" title="0">{
                 i := i
                 nm := "item-" + strconv.Itoa(i)
-                bt := NewButton(m, nm)
+                if it.SeparatorBefore </span><span class="cov0" title="0">{
+                        NewSeparator(m, "separator-"+nm)
+                }</span>
+                <span class="cov0" title="0">bt := NewButton(m, nm)
                 bt.SetText(it.GetLabel()).SetIcon(it.Icon).SetTooltip(it.Tooltip)
                 bt.SetSelected(i == ch.CurrentIndex)
                 bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -31934,11 +31941,6 @@ import (
         "cogentcore.org/core/units"
 )
 
-// TODO(kai): this seems bad
-
-// Separator defines a string to indicate a menu separator item
-var MenuTextSeparator = "-------------"
-
 // Separator draws a separator line. It goes in the direction
 // specified by [style.Style.Direction].
 type Separator struct {
@@ -32650,7 +32652,7 @@ var (
         FileViewResetPaths = "&lt;i&gt;Reset Paths&lt;/i&gt;"
 
         // FileViewEditPaths defines a string that is added as an item to the recents menu
-        FileViewEditPaths = "&lt;i&gt;Edit Paths...&lt;/i&gt;"
+        FileViewEditPaths = "&lt;i&gt;Edit Paths&lt;/i&gt;"
 
         // SavedPathsExtras are the reset and edit items we add to the recents menu
         SavedPathsExtras = []string{FileViewResetPaths, FileViewEditPaths}
@@ -43074,6 +43076,7 @@ func (fv *FileView) UpdateFiles() <span class="cov0" title="0">{
         gi.SavePaths()
         sp := []string(gi.SavedPaths)
         pf.SetStrings(sp).SetCurrentIndex(0)
+        pf.Items[len(pf.Items)-2].SeparatorBefore = true
         pf.CurrentItem.Label = fv.DirPath
         pf.ShowCurrentItem()
         sf := fv.SelField()
@@ -113753,7 +113756,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
