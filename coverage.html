@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file122">cogentcore.org/core/gi/textfield.go (8.0%)</option>
+				<option value="file122">cogentcore.org/core/gi/textfield.go (8.1%)</option>
 				
 				<option value="file123">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -37410,7 +37410,6 @@ import (
         "fmt"
         "image"
         "image/color"
-        "strings"
         "sync"
         "unicode"
 
@@ -38033,10 +38032,6 @@ func (tf *TextField) CursorEnd() <span class="cov0" title="0">{
         }</span>
 }
 
-// todo: ctrl+backspace = delete word
-// shift+arrow = select
-// uparrow = start / down = end
-
 // CursorBackspace deletes character(s) immediately before cursor
 func (tf *TextField) CursorBackspace(steps int) <span class="cov0" title="0">{
         if tf.HasSelection() </span><span class="cov0" title="0">{
@@ -38370,27 +38365,13 @@ func (tf *TextField) ContextMenu(m *Scene) <span class="cov0" title="0">{
 // automatically be offered as the user types
 func (tf *TextField) SetCompleter(data any, matchFun complete.MatchFunc, editFun complete.EditFunc) <span class="cov0" title="0">{
         if matchFun == nil || editFun == nil </span><span class="cov0" title="0">{
-                if tf.Complete != nil </span>{<span class="cov0" title="0">
-                        // tf.Complete.Destroy()
-                }</span>
-                <span class="cov0" title="0">tf.Complete = nil
-                return</span>
-        }
+                tf.Complete = nil
+                return
+        }</span>
         <span class="cov0" title="0">tf.Complete = NewComplete().SetContext(data).SetMatchFunc(matchFun).SetEditFunc(editFun)
         tf.Complete.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                 tf.CompleteText(tf.Complete.Completion)
         }</span>)
-        // TODO(kai/complete): clean this up and figure out what to do about Extend and only connecting once
-        // note: only need to connect once..
-        // todo:
-        // tf.Complete.CompleteSig.ConnectOnly(tf.This(), func(recv, send ki.Ki, sig int64, data any) {
-        //         tff := AsTextField(recv)
-        //         if sig == int64(CompleteSelect) {
-        //                 tff.CompleteText(data.(string)) // always use data
-        //         } else if sig == int64(CompleteExtend) {
-        //                 tff.CompleteExtend(data.(string)) // always use data
-        //         }
-        // })
 }
 
 // OfferComplete pops up a menu of possible completions
@@ -38427,16 +38408,6 @@ func (tf *TextField) CompleteText(s string) <span class="cov0" title="0">{
         tf.InsertAtCursor(ed.NewText)
         tf.FocusClear()
 }</span>
-
-// CompleteExtend inserts the extended seed at the current cursor position
-func (tf *TextField) CompleteExtend(s string) <span class="cov0" title="0">{
-        if s == "" </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">addon := strings.TrimPrefix(s, tf.Complete.Seed)
-        tf.InsertAtCursor(addon)
-        tf.OfferComplete(dontForce)</span>
-}
 
 ///////////////////////////////////////////////////////////////////////////////
 //    Rendering
