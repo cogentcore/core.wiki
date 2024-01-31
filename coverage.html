@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/gti/gtigen/decls.go (100.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/gti/gtigen/generator.go (84.6%)</option>
+				<option value="file187">cogentcore.org/core/gti/gtigen/generator.go (85.4%)</option>
 				
 				<option value="file188">cogentcore.org/core/gti/gtigen/gtigen.go (76.9%)</option>
 				
@@ -767,7 +767,7 @@
 				
 				<option value="file355">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file357">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -16678,7 +16678,7 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov0" titl
         if TheApp.SystemPlatform().IsMobile() </span><span class="cov0" title="0">{
                 ch.SetPlaceholder("Search")
         }</span> else<span class="cov0" title="0"> {
-                ch.SetPlaceholder(fmt.Sprintf("Search (%s)", keyfun.ChordFor(keyfun.Menu)))
+                ch.SetPlaceholder(fmt.Sprintf("Search (%s)", keyfun.ChordFor(keyfun.Menu).Shortcut()))
         }</span>
 
         <span class="cov0" title="0">ch.OnWidgetAdded(func(w Widget) </span><span class="cov0" title="0">{
@@ -16723,7 +16723,7 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov0" titl
         addButtonItems = func(par ki.Ki) </span><span class="cov0" title="0">{
                 for _, kid := range *par.Children() </span><span class="cov0" title="0">{
                         bt := AsButton(kid)
-                        if bt == nil || bt.IsDisabled() || bt.Name() == "back" </span><span class="cov0" title="0">{
+                        if bt == nil || bt.IsDisabled() </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                         <span class="cov0" title="0">if bt.HasMenu() </span><span class="cov0" title="0">{
@@ -16732,8 +16732,12 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov0" titl
                                 addButtonItems(tmpms)
                                 continue</span>
                         }
+                        <span class="cov0" title="0">lbl := bt.Text
+                        if lbl == "" </span><span class="cov0" title="0">{
+                                lbl = bt.Tooltip
+                        }</span>
                         <span class="cov0" title="0">ch.Items = append(ch.Items, ChooserItem{
-                                Label:   bt.Text,
+                                Label:   lbl,
                                 Icon:    bt.Icon,
                                 Tooltip: bt.Tooltip,
                                 Func: func() </span><span class="cov0" title="0">{
@@ -27756,6 +27760,7 @@ import (
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/mat32"
+        "cogentcore.org/core/pi/complete"
         "cogentcore.org/core/styles"
 )
 
@@ -28155,12 +28160,12 @@ func (ly *Layout) FocusOnName(e events.Event) bool <span class="cov0" title="0">
         <span class="cov0" title="0">return false</span>
 }
 
-// ChildByLabelStartsCanFocus uses breadth-first search to find first element
-// within layout whose Label (from Labeler interface) starts with given string
-// (case insensitive) and can focus.  If after is non-nil, only finds after
-// given element.
+// ChildByLabelStartsCanFocus uses breadth-first search to find
+// the first focusable element within the layout whose Label (using
+// [ToLabel]) matches the given name using [complete.IsSeedMatching].
+// If after is non-nil, it only finds after that element.
 func ChildByLabelStartsCanFocus(ly *Layout, name string, after ki.Ki) (ki.Ki, bool) <span class="cov0" title="0">{
-        lcnm := strings.ToLower(name)
+        lseed := strings.ToLower(name)
         var rki ki.Ki
         gotAfter := false
         ly.WalkBreadth(func(k ki.Ki) bool </span><span class="cov0" title="0">{
@@ -28177,8 +28182,8 @@ func ChildByLabelStartsCanFocus(ly *Layout, name string, after ki.Ki) (ki.Ki, bo
                         }</span>
                         <span class="cov0" title="0">return ki.Continue</span> // skip to next
                 }
-                <span class="cov0" title="0">kn := strings.ToLower(ToLabel(k))
-                if rki == nil &amp;&amp; strings.HasPrefix(kn, lcnm) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">kl := ToLabel(k)
+                if rki == nil &amp;&amp; complete.IsSeedMatching(lseed, kl) </span><span class="cov0" title="0">{
                         rki = k
                         return ki.Break
                 }</span>
@@ -59268,7 +59273,7 @@ func (g *Generator) InspectGenDecl(gd *ast.GenDecl) (bool, error) <span class="c
                                                 slog.Info("missing interface object", "interface", in)
                                                 continue</span>
                                         }
-                                        <span class="cov8" title="1">if !types.Implements(typ, iface) &amp;&amp; !types.Implements(types.NewPointer(typ), iface) </span><span class="cov0" title="0">{ // either base type or pointer can implement
+                                        <span class="cov8" title="1">if !types.Implements(typ, iface) &amp;&amp; !types.Implements(types.NewPointer(typ), iface) </span><span class="cov8" title="1">{ // either base type or pointer can implement
                                                 continue</span>
                                         }
                                         <span class="cov8" title="1">*cfg = *ic</span>
@@ -59276,7 +59281,20 @@ func (g *Generator) InspectGenDecl(gd *ast.GenDecl) (bool, error) <span class="c
                         }
                 }
 
-                <span class="cov8" title="1">dirs, hasAdd, hasSkip, err := g.LoadFromNodeComments(cfg, gd)
+                // By default, we use the comments on the GenDecl, as that
+                // is where they are normally stored. However, when there
+                // are comments on the type spec itself, that means we are
+                // probably in a type block, and thus we must use the comments
+                // on the type spec itself.
+                <span class="cov8" title="1">commentNode := ast.Node(gd)
+                if ts.Doc != nil || ts.Comment != nil </span><span class="cov8" title="1">{
+                        commentNode = ts
+                }</span>
+                <span class="cov8" title="1">if ts.Doc != nil </span><span class="cov8" title="1">{
+                        doc = strings.TrimSuffix(ts.Doc.Text(), "\n")
+                }</span>
+
+                <span class="cov8" title="1">dirs, hasAdd, hasSkip, err := g.LoadFromNodeComments(cfg, commentNode)
                 if err != nil </span><span class="cov0" title="0">{
                         return false, err
                 }</span>
@@ -113636,7 +113654,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
