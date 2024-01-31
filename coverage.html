@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.1%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (44.0%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.9%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (78.0%)</option>
 				
@@ -285,9 +285,9 @@
 				
 				<option value="file114">cogentcore.org/core/gi/stage.go (58.0%)</option>
 				
-				<option value="file115">cogentcore.org/core/gi/stagemgr.go (59.8%)</option>
+				<option value="file115">cogentcore.org/core/gi/stagemgr.go (63.2%)</option>
 				
-				<option value="file116">cogentcore.org/core/gi/strings.go (18.2%)</option>
+				<option value="file116">cogentcore.org/core/gi/strings.go (25.0%)</option>
 				
 				<option value="file117">cogentcore.org/core/gi/style.go (79.0%)</option>
 				
@@ -309,7 +309,7 @@
 				
 				<option value="file126">cogentcore.org/core/gi/widget.go (73.1%)</option>
 				
-				<option value="file127">cogentcore.org/core/gi/wingeom.go (14.8%)</option>
+				<option value="file127">cogentcore.org/core/gi/wingeom.go (45.9%)</option>
 				
 				<option value="file128">cogentcore.org/core/gi/winlists.go (4.1%)</option>
 				
@@ -16700,7 +16700,7 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov0" titl
         <span class="cov0" title="0">ch.AddItemsFunc(func() </span><span class="cov0" title="0">{
                 for _, rw := range AllRenderWins </span><span class="cov0" title="0">{
                         for _, kv := range rw.MainStageMgr.Stack.Order </span><span class="cov0" title="0">{
-                                st := kv.Val
+                                st := kv.Value
                                 // we do not include ourself
                                 if st == tb.Scene.Stage </span><span class="cov0" title="0">{
                                         continue</span>
@@ -28550,7 +28550,7 @@ func (st *Stage) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
 func (sm *StageMgr) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
         n := sm.Stack.Len()
         for i := n - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 st.MainHandleEvent(e)
                 if e.IsHandled() || st.Modal || st.Type == WindowStage || st.FullWindow </span><span class="cov8" title="1">{
                         break</span>
@@ -29003,7 +29003,7 @@ func (pm *StageMgr) PopupHandleEvent(e events.Event) <span class="cov8" title="1
         if top.IgnoreEvents </span><span class="cov0" title="0">{
                 var ntop *Stage
                 for i := pm.Stack.Len() - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                        s := pm.Stack.ValByIdx(i)
+                        s := pm.Stack.ValueByIndex(i)
                         if !s.IgnoreEvents </span><span class="cov0" title="0">{
                                 ntop = s
                                 break</span>
@@ -29034,7 +29034,7 @@ func (pm *StageMgr) PopupHandleEvent(e events.Event) <span class="cov8" title="1
                 // otherwise not Handled, so pass on to first lower stage
                 // that accepts events and is in bounds
                 <span class="cov0" title="0">for i := pm.Stack.Len() - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                        s := pm.Stack.ValByIdx(i)
+                        s := pm.Stack.ValueByIndex(i)
                         ss := s.Scene
                         if !s.IgnoreEvents &amp;&amp; pos.In(ss.SceneGeom.Bounds()) </span><span class="cov0" title="0">{
                                 s.PopupHandleEvent(e)
@@ -30227,7 +30227,7 @@ func (w *RenderWin) SetStageTitle(title string) <span class="cov8" title="1">{
 // LogicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *RenderWin) LogicalDPI() float32 <span class="cov8" title="1">{
         if w.GoosiWin == nil </span><span class="cov0" title="0">{
                 sc := goosi.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -30235,7 +30235,7 @@ func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.GoosiWin.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.GoosiWin.LogicalDPI()</span>
 }
 
 // ZoomDPI -- positive steps increase logical DPI, negative steps decrease it,
@@ -30321,27 +30321,27 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
                 }</span>
                 // still need to apply style even if size is same
                 <span class="cov8" title="1">for _, kv := range w.MainStageMgr.Stack.Order </span><span class="cov8" title="1">{
-                        sc := kv.Val.Scene
+                        sc := kv.Value.Scene
                         sc.ApplyStyleScene()
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov0" title="0">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov8" title="1">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(goosi.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.IsVisible() </span><span class="cov0" title="0">{
                 rctx.SetFlag(false, RenderVisible)
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">StringsInsertFirstUnique(&amp;FocusRenderWins, w.Name, 10)
+        <span class="cov8" title="1">StringsInsertFirstUnique(&amp;FocusRenderWins, w.Name, 10)
         rctx.Geom = rg
         rctx.SetFlag(true, RenderVisible)
         rctx.LogicalDPI = w.LogicalDPI()
@@ -30350,7 +30350,7 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WinGeomPrefs: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
+        <span class="cov8" title="1">WinGeomMgr.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -31034,7 +31034,7 @@ func (w *RenderWin) GatherScenes() bool <span class="cov8" title="1">{
         // first, find the top-level window:
         <span class="cov8" title="1">winIdx := 0
         for i := n - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 if st.Type == WindowStage </span><span class="cov8" title="1">{
                         if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                                 fmt.Println("GatherScenes: main Window:", st.String())
@@ -31047,7 +31047,7 @@ func (w *RenderWin) GatherScenes() bool <span class="cov8" title="1">{
 
         // then add everyone above that
         <span class="cov8" title="1">for i := winIdx + 1; i &lt; n; i++ </span><span class="cov0" title="0">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 rs.Add(st.Scene, scIdx)
                 if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                         fmt.Println("GatherScenes: overlay Stage:", st.String())
@@ -31059,7 +31059,7 @@ func (w *RenderWin) GatherScenes() bool <span class="cov8" title="1">{
 
         // then add the popups for the top main stage
         for _, kv := range top.PopupMgr.Stack.Order </span><span class="cov8" title="1">{
-                st := kv.Val
+                st := kv.Value
                 rs.Add(st.Scene, scIdx)
                 if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                         fmt.Println("GatherScenes: popup:", st.String())
@@ -31264,7 +31264,7 @@ func (sc *Scene) HandleEvents() <span class="cov8" title="1">{
                         return
                 }</span>
                 // the stage that will be visible next
-                <span class="cov8" title="1">st := sm.Stack.ValByIdx(sm.Stack.Len() - 2)
+                <span class="cov8" title="1">st := sm.Stack.ValueByIndex(sm.Stack.Len() - 2)
                 CurRenderWin.SetStageTitle(st.Title)</span>
         })
 }
@@ -34607,7 +34607,7 @@ func (ss *Sprites) AllocSizes() <span class="cov8" title="1">{
         szs := make([]image.Point, ns)
         idx := 0
         for _, kv := range ss.Names.Order </span><span class="cov0" title="0">{
-                sp := kv.Val
+                sp := kv.Value
                 if sp.Geom.Size == (image.Point{}) </span><span class="cov0" title="0">{
                         continue</span>
                 }
@@ -34647,7 +34647,7 @@ func (ss *Sprites) HasSizeChanged() bool <span class="cov0" title="0">{
                 return true
         }</span>
         <span class="cov0" title="0">for i, kv := range ss.Names.Order </span><span class="cov0" title="0">{
-                sp := kv.Val
+                sp := kv.Value
                 ssz := ss.SzAlloc.ItemSizes[i]
                 if sp.Geom.Size != ssz </span><span class="cov0" title="0">{
                         ss.Modified = true
@@ -34659,7 +34659,7 @@ func (ss *Sprites) HasSizeChanged() bool <span class="cov0" title="0">{
 
 // SpriteByName returns the sprite by name
 func (ss *Sprites) SpriteByName(name string) (*Sprite, bool) <span class="cov0" title="0">{
-        return ss.Names.ValByKeyTry(name)
+        return ss.Names.ValueByKeyTry(name)
 }</span>
 
 // Reset removes all sprites
@@ -34695,8 +34695,8 @@ func (ss *Sprites) InactivateSprite(name string) <span class="cov0" title="0">{
 // InactivateAllSprites inactivates all sprites, setting Modified if wasn't before
 func (ss *Sprites) InactivateAllSprites() <span class="cov0" title="0">{
         for _, sp := range ss.Names.Order </span><span class="cov0" title="0">{
-                if sp.Val.On </span><span class="cov0" title="0">{
-                        sp.Val.On = false
+                if sp.Value.On </span><span class="cov0" title="0">{
+                        sp.Value.On = false
                         ss.Modified = true
                 }</span>
         }
@@ -34713,11 +34713,11 @@ func (ss *Sprites) ConfigSprites(drw goosi.Drawer) <span class="cov8" title="1">
                 imgidx := SpriteStart + gpi
                 drw.ConfigImageDefaultFormat(imgidx, gsz.X, gsz.Y, len(ga))
                 for ii, spi := range ga </span><span class="cov0" title="0">{
-                        if err := ss.Names.IdxIsValid(spi); err != nil </span><span class="cov0" title="0">{
+                        if err := ss.Names.IndexIsValid(spi); err != nil </span><span class="cov0" title="0">{
                                 fmt.Println(err)
                                 continue</span>
                         }
-                        <span class="cov0" title="0">sp := ss.Names.ValByIdx(spi)
+                        <span class="cov0" title="0">sp := ss.Names.ValueByIndex(spi)
                         drw.SetGoImage(imgidx, ii, sp.Pixels, goosi.NoFlipY)</span>
                 }
         }
@@ -34731,10 +34731,10 @@ func (ss *Sprites) DrawSprites(drw goosi.Drawer) <span class="cov8" title="1">{
         for gpi, ga := range sa.GpAllocs </span><span class="cov0" title="0">{
                 imgidx := SpriteStart + gpi
                 for ii, spi := range ga </span><span class="cov0" title="0">{
-                        if ss.Names.IdxIsValid(spi) != nil </span><span class="cov0" title="0">{
+                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">sp := ss.Names.ValByIdx(spi)
+                        <span class="cov0" title="0">sp := ss.Names.ValueByIndex(spi)
                         if !sp.On </span><span class="cov0" title="0">{
                                 continue</span>
                         }
@@ -35180,7 +35180,7 @@ func (sm *StageMgr) Top() *Stage <span class="cov8" title="1">{
         if sz == 0 </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return sm.Stack.ValByIdx(sz - 1)</span>
+        <span class="cov8" title="1">return sm.Stack.ValueByIndex(sz - 1)</span>
 }
 
 // TopOfType returns the top-most Stage in the Stack
@@ -35191,7 +35191,7 @@ func (sm *StageMgr) TopOfType(typ StageTypes) *Stage <span class="cov0" title="0
 
         l := sm.Stack.Len()
         for i := l - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 if st.Type == typ </span><span class="cov0" title="0">{
                         return st
                 }</span>
@@ -35207,7 +35207,7 @@ func (sm *StageMgr) TopNotType(typ StageTypes) *Stage <span class="cov0" title="
 
         l := sm.Stack.Len()
         for i := l - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 if st.Type != typ </span><span class="cov0" title="0">{
                         return st
                 }</span>
@@ -35250,8 +35250,8 @@ func (sm *StageMgr) Pop() *Stage <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">sm.Modified = true
-        st := sm.Stack.ValByIdx(sz - 1)
-        sm.Stack.DeleteIdx(sz-1, sz)
+        st := sm.Stack.ValueByIndex(sz - 1)
+        sm.Stack.DeleteIndex(sz-1, sz)
         return st</span>
 }
 
@@ -35264,10 +35264,10 @@ func (sm *StageMgr) DeleteStage(st *Stage) bool <span class="cov8" title="1">{
 
         l := sm.Stack.Len()
         for i := l - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
-                s := sm.Stack.ValByIdx(i)
+                s := sm.Stack.ValueByIndex(i)
                 if st == s </span><span class="cov8" title="1">{
                         sm.Modified = true
-                        sm.Stack.DeleteIdx(i, i+1)
+                        sm.Stack.DeleteIndex(i, i+1)
                         st.Delete()
                         return true
                 }</span>
@@ -35283,12 +35283,12 @@ func (sm *StageMgr) MoveToTop(st *Stage) bool <span class="cov0" title="0">{
 
         l := sm.Stack.Len()
         for i := l - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                s := sm.Stack.ValByIdx(i)
+                s := sm.Stack.ValueByIndex(i)
                 if st == s </span><span class="cov0" title="0">{
-                        k := sm.Stack.KeyByIdx(i)
+                        k := sm.Stack.KeyByIndex(i)
                         sm.Modified = true
-                        sm.Stack.DeleteIdx(i, i+1)
-                        sm.Stack.InsertAtIdx(sm.Stack.Len(), k, s)
+                        sm.Stack.DeleteIndex(i, i+1)
+                        sm.Stack.InsertAtIndex(sm.Stack.Len(), k, s)
                         return true
                 }</span>
         }
@@ -35303,10 +35303,10 @@ func (sm *StageMgr) PopType(typ StageTypes) *Stage <span class="cov8" title="1">
 
         l := sm.Stack.Len()
         for i := l - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 if st.Type == typ </span><span class="cov8" title="1">{
                         sm.Modified = true
-                        sm.Stack.DeleteIdx(i, i+1)
+                        sm.Stack.DeleteIndex(i, i+1)
                         return st
                 }</span>
         }
@@ -35343,18 +35343,18 @@ func (sm *StageMgr) DeleteAll() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">sm.Modified = true
         for i := sz - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
-                st := sm.Stack.ValByIdx(i)
+                st := sm.Stack.ValueByIndex(i)
                 st.Delete()
-                sm.Stack.DeleteIdx(i, i+1)
+                sm.Stack.DeleteIndex(i, i+1)
         }</span>
 }
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
-                st := kv.Val
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
+                st := kv.Value
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.Resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.FitInWindow(rg)
@@ -35383,7 +35383,7 @@ func (sm *StageMgr) UpdateAll() (stageMods, sceneMods bool) <span class="cov8" t
                 return
         }</span>
         <span class="cov8" title="1">for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
-                st := kv.Val
+                st := kv.Value
                 stMod, scMod := st.DoUpdate()
                 stageMods = stageMods || stMod
                 sceneMods = sceneMods || scMod
@@ -35393,7 +35393,7 @@ func (sm *StageMgr) UpdateAll() (stageMods, sceneMods bool) <span class="cov8" t
 
 func (sm *StageMgr) SendShowEvents() <span class="cov8" title="1">{
         for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
-                st := kv.Val
+                st := kv.Value
                 if st.Scene == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
@@ -35449,9 +35449,9 @@ func StringsInsertFirstUnique(strs *[]string, str string, max int) <span class="
         if sz &gt; max </span><span class="cov0" title="0">{
                 *strs = (*strs)[:max]
         }</span>
-        <span class="cov8" title="1">for i, s := range *strs </span><span class="cov0" title="0">{
-                if s == str </span><span class="cov0" title="0">{
-                        if i == 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for i, s := range *strs </span><span class="cov8" title="1">{
+                if s == str </span><span class="cov8" title="1">{
+                        if i == 0 </span><span class="cov8" title="1">{
                                 return
                         }</span>
                         <span class="cov0" title="0">copy((*strs)[1:i+1], (*strs)[0:i])
@@ -40283,14 +40283,14 @@ func (mgr *WinGeomPrefsMgr) ResetCache() <span class="cov8" title="1">{
 }</span>
 
 // LockFile attempts to create the win_geom_prefs lock file
-func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -40318,7 +40318,7 @@ func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the win_geom_prefs lock file (just removes it)
-func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
@@ -40351,7 +40351,7 @@ func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
@@ -40394,24 +40394,24 @@ func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
 
 // Save RenderWin Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WinGeomPrefsMgr) Save() error <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) Save() error <span class="cov8" title="1">{
         if mgr.Geoms == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := json.MarshalIndent(mgr.Geoms, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 mgr.SaveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // WinName returns window name before first colon, if exists.
@@ -40440,25 +40440,25 @@ func (mgr *WinGeomPrefsMgr) SettingEnd() <span class="cov8" title="1">{
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov8" title="1">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wsz := win.GoosiWin.Size()
+        <span class="cov8" title="1">wsz := win.GoosiWin.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.GoosiWin.Position()
+        <span class="cov8" title="1">pos := win.GoosiWin.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">mgr.Mu.Lock()
+        <span class="cov8" title="1">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
@@ -40466,7 +40466,7 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">mgr.Init()
+        <span class="cov8" title="1">mgr.Init()
 
         winName := mgr.WinName(win.Title)
         sc := win.GoosiWin.Screen()
@@ -40474,19 +40474,19 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
         wgr.SetPos(pos)
         wgr.SetSize(wsz)
 
-        if mgr.Cache[winName] == nil </span><span class="cov0" title="0">{
+        if mgr.Cache[winName] == nil </span><span class="cov8" title="1">{
                 mgr.Cache[winName] = make(map[string]RenderWinGeom)
         }</span>
-        <span class="cov0" title="0">mgr.Cache[winName][sc.Name] = wgr
-        if mgr.saveTimer == nil </span><span class="cov0" title="0">{
-                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">mgr.Cache[winName][sc.Name] = wgr
+        if mgr.saveTimer == nil </span><span class="cov8" title="1">{
+                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov8" title="1">{
                         mgr.Mu.Lock()
                         mgr.SaveCached()
                         mgr.saveTimer = nil
                         mgr.Mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">mgr.Mu.Unlock()</span>
+        <span class="cov8" title="1">mgr.Mu.Unlock()</span>
 }
 
 // AbortSave cancels any pending saving of the currently-cached info.
@@ -40514,27 +40514,27 @@ func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov8" title="1">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range mgr.Cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range mgr.Cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := goosi.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if mgr.Geoms[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if mgr.Geoms[winName] == nil </span><span class="cov8" title="1">{
                                 mgr.Geoms[winName] = make(map[string]RenderWinGeom)
                         }</span>
-                        <span class="cov0" title="0">mgr.Geoms[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">mgr.Geoms[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WinGeomPrefs: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">mgr.ResetCache()
+        <span class="cov8" title="1">mgr.ResetCache()
         mgr.Save()
         mgr.UnlockFile()</span>
 }
@@ -40630,7 +40630,7 @@ func (wg *RenderWinGeom) Size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -40639,7 +40639,7 @@ func (wg *RenderWinGeom) Pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -56349,7 +56349,7 @@ func BoolFlags(obj any) map[string]bool <span class="cov8" title="1">{
         res := map[string]bool{}
 
         for _, kv := range fields.Order </span><span class="cov8" title="1">{
-                f := kv.Val
+                f := kv.Value
 
                 if f.Field.Type.Kind() != reflect.Bool </span><span class="cov8" title="1">{ // we only care about bools here
                         continue</span>
@@ -56575,7 +56575,7 @@ func ParseFlags(flags map[string]string, allFlags *Fields, errNotFound bool) err
 // ParseFlag is designed for use in [ParseFlags] and should typically
 // not be used by end-user code.
 func ParseFlag(name string, value string, allFlags *Fields, errNotFound bool) error <span class="cov8" title="1">{
-        f, exists := allFlags.ValByKeyTry(name)
+        f, exists := allFlags.ValueByKeyTry(name)
         if !exists </span><span class="cov8" title="1">{
                 if errNotFound </span><span class="cov8" title="1">{
                         return fmt.Errorf("flag name %q not recognized", name)
@@ -56593,7 +56593,7 @@ func ParseFlag(name string, value string, allFlags *Fields, errNotFound bool) er
                         if lcnm[:3] == "no_" || lcnm[:3] == "no-" </span><span class="cov8" title="1">{
                                 negate = true
                         }</span> else<span class="cov8" title="1"> if lcnm[:2] == "no" </span><span class="cov8" title="1">{
-                                if _, has := allFlags.ValByKeyTry(lcnm[2:]); has </span><span class="cov8" title="1">{ // e.g., nogui and gui is on list
+                                if _, has := allFlags.ValueByKeyTry(lcnm[2:]); has </span><span class="cov8" title="1">{ // e.g., nogui and gui is on list
                                         negate = true
                                 }</span>
                         }
@@ -56689,7 +56689,7 @@ func AllCases(nm string) []string <span class="cov8" title="1">{
 func AddFlags(allFields *Fields, allFlags *Fields, args []string, flags map[string]string) ([]string, error) <span class="cov8" title="1">{
         consumed := map[int]bool{} // which args we have consumed via pos args
         for _, kv := range allFields.Order </span><span class="cov8" title="1">{
-                v := kv.Val
+                v := kv.Value
                 f := v.Field
 
                 for _, name := range v.Names </span><span class="cov8" title="1">{
@@ -57822,7 +57822,7 @@ func Usage[T any](opts *Options, cfg T, cmd string, cmds ...*Cmd[T]) string <spa
         posArgStrs := []string{}
 
         for _, kv := range fields.Order </span><span class="cov0" title="0">{
-                v := kv.Val
+                v := kv.Value
                 f := v.Field
 
                 posArgTag, ok := f.Tag.Lookup("posarg")
@@ -57939,7 +57939,7 @@ outer:
 // should use [Usage] instead.
 func FlagUsage(fields *Fields, b *strings.Builder) <span class="cov0" title="0">{
         for _, kv := range fields.Order </span><span class="cov0" title="0">{
-                f := kv.Val
+                f := kv.Value
                 b.WriteString(Indent)
                 for i, name := range f.Names </span><span class="cov0" title="0">{
                         b.WriteString(grog.CmdColor("-" + strcase.ToKebab(name)))
@@ -59210,7 +59210,7 @@ func (g *Generator) GetInterfaces() error <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">for _, typ := range g.Pkg.TypesInfo.Types </span><span class="cov8" title="1">{
                 nm := typ.Type.String()
-                if _, ok := g.Config.InterfaceConfigs.ValByKeyTry(nm); ok </span><span class="cov8" title="1">{
+                if _, ok := g.Config.InterfaceConfigs.ValueByKeyTry(nm); ok </span><span class="cov8" title="1">{
                         utyp := typ.Type.Underlying()
                         iface, ok := utyp.(*types.Interface)
                         if !ok </span><span class="cov0" title="0">{
@@ -59262,8 +59262,8 @@ func (g *Generator) InspectGenDecl(gd *ast.GenDecl) (bool, error) <span class="c
                         if !types.IsInterface(typ) </span><span class="cov8" title="1">{
                                 for _, kv := range cfg.InterfaceConfigs.Order </span><span class="cov8" title="1">{
                                         in := kv.Key
-                                        ic := kv.Val
-                                        iface := g.Interfaces.ValByKey(in)
+                                        ic := kv.Value
+                                        iface := g.Interfaces.ValueByKey(in)
                                         if iface == nil </span><span class="cov0" title="0">{
                                                 slog.Info("missing interface object", "interface", in)
                                                 continue</span>
@@ -59436,7 +59436,7 @@ func (g *Generator) InspectFuncDecl(fd *ast.FuncDecl) (bool, error) <span class=
                 // get rid of any pointer receiver
                 tnm := strings.TrimPrefix(types.ExprString(typ), "*")
                 typnm := FullName(g.Pkg, tnm)
-                g.Methods.Add(typnm, append(g.Methods.ValByKey(typnm), method))</span>
+                g.Methods.Add(typnm, append(g.Methods.ValueByKey(typnm), method))</span>
         }
 
         <span class="cov8" title="1">return true, nil</span>
@@ -59606,7 +59606,7 @@ func (g *Generator) Generate() (bool, error) <span class="cov8" title="1">{
                 return false, nil
         }</span>
         <span class="cov8" title="1">for _, typ := range g.Types </span><span class="cov8" title="1">{
-                typ.Methods = append(typ.Methods, g.Methods.ValByKey(typ.Name)...)
+                typ.Methods = append(typ.Methods, g.Methods.ValueByKey(typ.Name)...)
                 g.ExecTmpl(TypeTmpl, typ)
                 for _, tmpl := range typ.Config.Templates </span><span class="cov8" title="1">{
                         g.ExecTmpl(tmpl, typ)
@@ -59616,7 +59616,7 @@ func (g *Generator) Generate() (bool, error) <span class="cov8" title="1">{
                 }</span>
         }
         <span class="cov8" title="1">for _, fun := range g.Funcs.Order </span><span class="cov8" title="1">{
-                g.ExecTmpl(FuncTmpl, fun.Val)
+                g.ExecTmpl(FuncTmpl, fun.Value)
         }</span>
         <span class="cov8" title="1">return true, nil</span>
 }
@@ -73742,33 +73742,33 @@ import (
         "slices"
 )
 
-// KeyVal represents the Key and Value
-type KeyVal[K comparable, V any] struct {
-        Key K
-        Val V
+// KeyValue represents a key-value pair.
+type KeyValue[K comparable, V any] struct {
+        Key   K
+        Value V
 }
 
 // Map is a generic ordered map that combines the order of a slice
-// and the fast key lookup of a map.  A map stores an index
+// and the fast key lookup of a map. A map stores an index
 // into a slice that has the value and key associated with the value.
 type Map[K comparable, V any] struct {
 
-        // ordered list of values and associated keys -- in order added
-        Order []KeyVal[K, V]
+        // Order is an ordered list of values and associated keys, in the order added.
+        Order []KeyValue[K, V]
 
-        // key to index mapping
+        // Map is the key to index mapping.
         Map map[K]int
 }
 
-// New returns a new ordered map
+// New returns a new ordered map.
 func New[K comparable, V any]() *Map[K, V] <span class="cov8" title="1">{
         return &amp;Map[K, V]{
                 Map: make(map[K]int),
         }
 }</span>
 
-// Make constructs a new ordered map with the given key, value pairs
-func Make[K comparable, V any](vals []KeyVal[K, V]) *Map[K, V] <span class="cov8" title="1">{
+// Make constructs a new ordered map with the given key-value pairs
+func Make[K comparable, V any](vals []KeyValue[K, V]) *Map[K, V] <span class="cov8" title="1">{
         om := &amp;Map[K, V]{
                 Order: vals,
                 Map:   make(map[K]int, len(vals)),
@@ -73779,14 +73779,14 @@ func Make[K comparable, V any](vals []KeyVal[K, V]) *Map[K, V] <span class="cov8
         <span class="cov8" title="1">return om</span>
 }
 
-// Init initializes the map if not done yet
+// Init initializes the map if it isn't already.
 func (om *Map[K, V]) Init() <span class="cov8" title="1">{
         if om.Map == nil </span><span class="cov0" title="0">{
                 om.Map = make(map[K]int)
         }</span>
 }
 
-// Reset resets the map, removing any existing elements
+// Reset resets the map, removing any existing elements.
 func (om *Map[K, V]) Reset() <span class="cov0" title="0">{
         om.Map = nil
         om.Order = nil
@@ -73799,28 +73799,29 @@ func (om *Map[K, V]) Add(key K, val V) <span class="cov8" title="1">{
         om.Init()
         if idx, has := om.Map[key]; has </span><span class="cov0" title="0">{
                 om.Map[key] = idx
-                om.Order[idx] = KeyVal[K, V]{Key: key, Val: val}
+                om.Order[idx] = KeyValue[K, V]{Key: key, Value: val}
         }</span> else<span class="cov8" title="1"> {
                 om.Map[key] = len(om.Order)
-                om.Order = append(om.Order, KeyVal[K, V]{Key: key, Val: val})
+                om.Order = append(om.Order, KeyValue[K, V]{Key: key, Value: val})
         }</span>
 }
 
-// ReplaceIdx replaces value at given index with new item with given key
-func (om *Map[K, V]) ReplaceIdx(idx int, key K, val V) <span class="cov0" title="0">{
+// ReplaceIndex replaces the value at the given index
+// with the given new item with the given key.
+func (om *Map[K, V]) ReplaceIndex(idx int, key K, val V) <span class="cov0" title="0">{
         old := om.Order[idx]
         if key != old.Key </span><span class="cov0" title="0">{
                 delete(om.Map, old.Key)
                 om.Map[key] = idx
         }</span>
-        <span class="cov0" title="0">om.Order[idx] = KeyVal[K, V]{Key: key, Val: val}</span>
+        <span class="cov0" title="0">om.Order[idx] = KeyValue[K, V]{Key: key, Value: val}</span>
 }
 
-// InsertAtIdx inserts value with key at given index
+// InsertAtIndex inserts the given value with the given key at the given index.
 // This is relatively slow because it needs to renumber the index map above
 // the inserted value.  It will panic if the key already exists because
 // the behavior is undefined in that situation.
-func (om *Map[K, V]) InsertAtIdx(idx int, key K, val V) <span class="cov8" title="1">{
+func (om *Map[K, V]) InsertAtIndex(idx int, key K, val V) <span class="cov8" title="1">{
         if _, has := om.Map[key]; has </span><span class="cov0" title="0">{
                 panic("key already exists")</span>
         }
@@ -73830,42 +73831,43 @@ func (om *Map[K, V]) InsertAtIdx(idx int, key K, val V) <span class="cov8" title
                 om.Map[om.Order[o].Key] = o + 1
         }</span>
         <span class="cov8" title="1">om.Map[key] = idx
-        om.Order = slices.Insert(om.Order, idx, KeyVal[K, V]{Key: key, Val: val})</span>
+        om.Order = slices.Insert(om.Order, idx, KeyValue[K, V]{Key: key, Value: val})</span>
 }
 
-// ValByKey returns value based on Key, with a zero value returned for missing key.
-// See [Map.ValByKeyTry] for one that returns a bool for missing keys.
-func (om *Map[K, V]) ValByKey(key K) V <span class="cov0" title="0">{
+// ValueByKey returns the value corresponding to the given key,
+// with a zero value returned for a missing key. See [Map.ValueByKeyTry]
+// for one that returns a bool for missing keys.
+func (om *Map[K, V]) ValueByKey(key K) V <span class="cov0" title="0">{
         idx, ok := om.Map[key]
         if ok </span><span class="cov0" title="0">{
-                return om.Order[idx].Val
+                return om.Order[idx].Value
         }</span>
         <span class="cov0" title="0">var zv V
         return zv</span>
 }
 
-// ValByKeyTry returns value based on Key, along with bool reflecting
-// presence of key.
-func (om *Map[K, V]) ValByKeyTry(key K) (V, bool) <span class="cov8" title="1">{
+// ValueByKeyTry returns the value corresponding to the given key,
+// with false returned for a missing key.
+func (om *Map[K, V]) ValueByKeyTry(key K) (V, bool) <span class="cov8" title="1">{
         idx, ok := om.Map[key]
         if ok </span><span class="cov8" title="1">{
-                return om.Order[idx].Val, ok
+                return om.Order[idx].Value, ok
         }</span>
         <span class="cov0" title="0">var zv V
         return zv, false</span>
 }
 
-// IdxIsValid returns error if index is invalid
-func (om *Map[K, V]) IdxIsValid(idx int) error <span class="cov0" title="0">{
+// IndexIsValid returns an error if the given index is invalid
+func (om *Map[K, V]) IndexIsValid(idx int) error <span class="cov0" title="0">{
         if idx &gt;= len(om.Order) || idx &lt; 0 </span><span class="cov0" title="0">{
-                return fmt.Errorf("ordmap.Map: IdxIsValid -- index %d is out of range of length: %d", idx, len(om.Order))
+                return fmt.Errorf("ordmap.Map: IdxIsValid: index %d is out of range of a map of length %d", idx, len(om.Order))
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
-// IdxByKey returns index of given Key, with a -1 for missing key.
-// See [Map.IdxByKeyTry] for a version returning a bool for missing key.
-func (om *Map[K, V]) IdxByKey(key K) int <span class="cov0" title="0">{
+// IndexByKey returns the index of the given key, with a -1 for missing key.
+// See [Map.IndexByKeyTry] for a version returning a bool for missing key.
+func (om *Map[K, V]) IndexByKey(key K) int <span class="cov0" title="0">{
         idx, ok := om.Map[key]
         if !ok </span><span class="cov0" title="0">{
                 return -1
@@ -73873,24 +73875,23 @@ func (om *Map[K, V]) IdxByKey(key K) int <span class="cov0" title="0">{
         <span class="cov0" title="0">return idx</span>
 }
 
-// IdxByKeyTry returns index of given Key, along with bool reflecting
-// presence of key.
-func (om *Map[K, V]) IdxByKeyTry(key K) (int, bool) <span class="cov8" title="1">{
+// IndexByKeyTry returns the index of the given key, with false for a missing key.
+func (om *Map[K, V]) IndexByKeyTry(key K) (int, bool) <span class="cov8" title="1">{
         idx, ok := om.Map[key]
         return idx, ok
 }</span>
 
-// ValByIdx returns value at given index, in ordered slice.
-func (om *Map[K, V]) ValByIdx(idx int) V <span class="cov8" title="1">{
-        return om.Order[idx].Val
+// ValueByIndex returns the value at the given index in the ordered slice.
+func (om *Map[K, V]) ValueByIndex(idx int) V <span class="cov8" title="1">{
+        return om.Order[idx].Value
 }</span>
 
-// KeyByIdx returns key for given index, in ordered slice.
-func (om *Map[K, V]) KeyByIdx(idx int) K <span class="cov8" title="1">{
+// KeyByIndex returns the key for the given index in the ordered slice.
+func (om *Map[K, V]) KeyByIndex(idx int) K <span class="cov8" title="1">{
         return om.Order[idx].Key
 }</span>
 
-// Len returns the number of items in the map
+// Len returns the number of items in the map.
 func (om *Map[K, V]) Len() int <span class="cov8" title="1">{
         if om == nil </span><span class="cov0" title="0">{
                 return 0
@@ -73898,10 +73899,10 @@ func (om *Map[K, V]) Len() int <span class="cov8" title="1">{
         <span class="cov8" title="1">return len(om.Order)</span>
 }
 
-// DeleteIdx deletes item(s) within index range [i:j]
-// This is relatively slow because it needs to renumber the index map above
-// the deleted range.
-func (om *Map[K, V]) DeleteIdx(i, j int) <span class="cov8" title="1">{
+// DeleteIndex deletes item(s) within the index range [i:j].
+// This is relatively slow because it needs to renumber the
+// index map above the deleted range.
+func (om *Map[K, V]) DeleteIndex(i, j int) <span class="cov8" title="1">{
         sz := len(om.Order)
         ndel := j - i
         if ndel &lt;= 0 </span><span class="cov0" title="0">{
@@ -73916,17 +73917,17 @@ func (om *Map[K, V]) DeleteIdx(i, j int) <span class="cov8" title="1">{
         <span class="cov8" title="1">om.Order = slices.Delete(om.Order, i, j)</span>
 }
 
-// DeleteKey deletes item by given key, returns true if found
+// DeleteKey deletes the item with the given key, returning false if it does not find it.
 func (om *Map[K, V]) DeleteKey(key K) bool <span class="cov0" title="0">{
         idx, ok := om.Map[key]
         if !ok </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">om.DeleteIdx(idx, idx+1)
+        <span class="cov0" title="0">om.DeleteIndex(idx, idx+1)
         return true</span>
 }
 
-// Keys returns a slice of keys in order
+// Keys returns a slice of the keys in order.
 func (om *Map[K, V]) Keys() []K <span class="cov0" title="0">{
         kl := make([]K, om.Len())
         for i, kv := range om.Order </span><span class="cov0" title="0">{
@@ -73935,11 +73936,11 @@ func (om *Map[K, V]) Keys() []K <span class="cov0" title="0">{
         <span class="cov0" title="0">return kl</span>
 }
 
-// Vals returns a slice of vals in order
-func (om *Map[K, V]) Vals() []V <span class="cov0" title="0">{
+// Values returns a slice of the values in order.
+func (om *Map[K, V]) Values() []V <span class="cov0" title="0">{
         vl := make([]V, om.Len())
         for i, kv := range om.Order </span><span class="cov0" title="0">{
-                vl[i] = kv.Val
+                vl[i] = kv.Value
         }</span>
         <span class="cov0" title="0">return vl</span>
 }
@@ -73950,22 +73951,22 @@ func (om *Map[K, V]) Vals() []V <span class="cov0" title="0">{
 // they are overwritten.
 func (om *Map[K, V]) Copy(from *Map[K, V]) <span class="cov0" title="0">{
         for _, kv := range from.Order </span><span class="cov0" title="0">{
-                om.Add(kv.Key, kv.Val)
+                om.Add(kv.Key, kv.Value)
         }</span>
 }
 
-// String returns the map as a string
+// String returns a string representation of the map.
 func (om *Map[K, V]) String() string <span class="cov0" title="0">{
         return fmt.Sprintf("%v", om.Order)
 }</span>
 
-// GoString returns the map as Go code
+// GoString returns the map as Go code.
 func (om *Map[K, V]) GoString() string <span class="cov0" title="0">{
         var zk K
         var zv V
         res := fmt.Sprintf("ordmap.Make([]ordmap.KeyVal[%T, %T]{\n", zk, zv)
         for _, kv := range om.Order </span><span class="cov0" title="0">{
-                res += fmt.Sprintf("{%#v, %#v},\n", kv.Key, kv.Val)
+                res += fmt.Sprintf("{%#v, %#v},\n", kv.Key, kv.Value)
         }</span>
         <span class="cov0" title="0">res += "})"
         return res</span>
