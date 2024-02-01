@@ -301,7 +301,7 @@
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file123">cogentcore.org/core/gi/textfield.go (8.1%)</option>
+				<option value="file123">cogentcore.org/core/gi/textfield.go (8.0%)</option>
 				
 				<option value="file124">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -39056,11 +39056,10 @@ func (tf *TextField) SetEffPosAndSize() <span class="cov0" title="0">{
 }
 
 func (tf *TextField) RenderTextField() <span class="cov0" title="0">{
-        pc, _ := tf.RenderLock()
+        pc, st := tf.RenderLock()
         defer tf.RenderUnlock()
 
         tf.AutoScroll() // inits paint with our style
-        st := &amp;tf.Styles
         st.Font = paint.OpenFont(st.FontRender(), &amp;st.UnContext)
         tf.RenderStdBox(st)
         if tf.StartPos &lt; 0 || tf.EndPos &gt; len(tf.EditTxt) </span><span class="cov0" title="0">{
@@ -39082,6 +39081,21 @@ func (tf *TextField) RenderTextField() <span class="cov0" title="0">{
                 <span class="cov0" title="0">tf.RenderVis.SetRunes(cur, st.FontRender(), &amp;st.UnContext, &amp;st.Text, true, 0, 0)
                 tf.RenderVis.RenderTopPos(pc, pos)</span>
         }
+
+        <span class="cov0" title="0">if tf.Error != "" </span><span class="cov0" title="0">{
+                ts := &amp;styles.Text{}
+                ts.Defaults()
+                fs := &amp;styles.FontRender{}
+                fs.Defaults()
+                fs.Color = colors.Scheme.Error.Base
+
+                txt := &amp;paint.Text{}
+                txt.SetHTML(tf.Error, fs, ts, &amp;st.UnContext, nil)
+
+                txt.LayoutStdLR(ts, fs, &amp;st.UnContext, tf.Geom.Size.Actual.Total)
+
+                txt.Render(pc, tf.Geom.Pos.Content.AddDim(mat32.Y, tf.Geom.Size.Actual.Content.Y))
+        }</span>
 }
 
 func (tf *TextField) Render() <span class="cov0" title="0">{
