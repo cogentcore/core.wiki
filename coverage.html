@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -56323,11 +56323,20 @@ func Lookup(v any, field string, tag string) (any, bool) <span class="cov0" titl
                 <span class="cov0" title="0">return res, true</span>
         }
 usingReflect:
-        <span class="cov0" title="0">sf, ok := reflect.TypeOf(v).FieldByName(field)
+        <span class="cov0" title="0">rt := reflect.TypeOf(v)
+        // must be non-pointer, and we can't use laser.NonPtrType due to import cycle
+        for rt.Kind() == reflect.Pointer </span><span class="cov0" title="0">{
+                rt = rt.Elem()
+        }</span>
+        <span class="cov0" title="0">sf, ok := rt.FieldByName(field)
         if !ok </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov0" title="0">return sf.Tag.Lookup(tag)</span>
+        <span class="cov0" title="0">res, ok := sf.Tag.Lookup(tag)
+        if !ok </span><span class="cov0" title="0">{
+                return nil, false
+        }</span>
+        <span class="cov0" title="0">return res, true</span>
 }
 </pre>
 		
@@ -113710,7 +113719,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
