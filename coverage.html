@@ -297,7 +297,7 @@
 				
 				<option value="file120">cogentcore.org/core/gi/switches.go (0.0%)</option>
 				
-				<option value="file121">cogentcore.org/core/gi/tabs.go (50.2%)</option>
+				<option value="file121">cogentcore.org/core/gi/tabs.go (51.9%)</option>
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -37181,10 +37181,7 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                                 s.Min.Y.Dp(18)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
-                                if tb.Text != "" </span><span class="cov8" title="1">{
-                                        s.Margin.Right.Ch(1)
-                                }</span>
-                        })
+                        }</span>)
                 case "parts/label":<span class="cov8" title="1">
                         label := w.(*Label)
                         if tb.Type.Effective(tb) == FunctionalTabs </span><span class="cov8" title="1">{
@@ -37198,10 +37195,9 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
-                case "parts/close-stretch":<span class="cov0" title="0">
-                        w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Min.X.Ch(1)
-                                s.Grow.Set(1, 0)
+                case "parts/close-space":<span class="cov8" title="1">
+                        w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                                s.Min.X.Em(1)
                         }</span>)
                 case "parts/close.parts/icon":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -37211,7 +37207,6 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                 case "parts/close":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.Padding.Zero()
-                                s.Margin.Left.Dp(16)
                                 s.Border.Radius = styles.BorderRadiusFull
                         }</span>)
                         <span class="cov8" title="1">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -37227,16 +37222,6 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                                         ts.DeleteTabIndex(idx, true)
                                 }</span>
                         })
-                case "parts/sc-stretch":<span class="cov0" title="0">
-                        w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Min.X.Ch(2)
-                                s.Grow.Set(1, 0)
-                        }</span>)
-                case "parts/shortcut":<span class="cov0" title="0">
-                        w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Margin.Zero()
-                                s.Padding.Zero()
-                        }</span>)
                 }
         })
 }
@@ -37261,12 +37246,16 @@ func (tb *Tab) ConfigWidget() <span class="cov8" title="1">{
         if tb.Icon.IsSet() </span><span class="cov8" title="1">{
                 ici = len(config)
                 config.Add(IconType, "icon")
-        }</span>
+                if tb.Text != "" </span><span class="cov8" title="1">{
+                        config.Add(SpaceType, "space")
+                }</span>
+        }
         <span class="cov8" title="1">if tb.Text != "" </span><span class="cov8" title="1">{
                 lbi = len(config)
                 config.Add(LabelType, "label")
         }</span>
         <span class="cov8" title="1">if tb.Type.Effective(tb) == FunctionalTabs &amp;&amp; tb.CloseIcon.IsSet() </span><span class="cov8" title="1">{
+                config.Add(SpaceType, "close-space")
                 clsi = len(config)
                 config.Add(ButtonType, "close")
         }</span>
@@ -113726,7 +113715,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
