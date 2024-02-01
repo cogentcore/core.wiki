@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -33802,12 +33802,10 @@ package gi
 
 import (
         "fmt"
-        "log/slog"
         "strconv"
 
         "cogentcore.org/core/abilities"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/grr"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/mat32"
@@ -34004,19 +34002,18 @@ func (sp *Spinner) ValToString(val float32) string <span class="cov0" title="0">
 
 // StringToVal converts the string field back to float value
 func (sp *Spinner) StringToVal(str string) (float32, error) <span class="cov0" title="0">{
-        // TODO(kai/snack)
         if sp.Format == "" </span><span class="cov0" title="0">{
                 f64, err := strconv.ParseFloat(str, 32)
-                return float32(f64), grr.Log(err)
+                return float32(f64), err
         }</span>
         <span class="cov0" title="0">if sp.FormatIsInt() </span><span class="cov0" title="0">{
                 var ival int
                 _, err := fmt.Sscanf(str, sp.Format, &amp;ival)
-                return float32(ival), grr.Log(err)
+                return float32(ival), err
         }</span>
         <span class="cov0" title="0">var fval float32
         _, err := fmt.Sscanf(str, sp.Format, &amp;fval)
-        return fval, grr.Log(err)</span>
+        return fval, err</span>
 }
 
 func (sp *Spinner) WidgetTooltip() string <span class="cov0" title="0">{
@@ -34057,8 +34054,7 @@ func (sp *Spinner) HandleEvents() <span class="cov0" title="0">{
                 text := sp.Text()
                 val, err := sp.StringToVal(text)
                 if err != nil </span><span class="cov0" title="0">{
-                        // TODO: use validation
-                        slog.Error("invalid Spinner value", "value", text, "err", err)
+                        sp.TextField.ErrorText = err.Error()
                         return
                 }</span>
                 <span class="cov0" title="0">sp.SetValue(val)</span>
@@ -113746,7 +113742,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
