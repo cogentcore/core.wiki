@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17696,6 +17696,8 @@ import (
         "fmt"
         "log/slog"
         "strconv"
+        "strings"
+        "unicode"
 
         "cogentcore.org/core/abilities"
         "cogentcore.org/core/colors"
@@ -18032,12 +18034,17 @@ func (ch *Chooser) SetEnums(es []enums.Enum) *Chooser <span class="cov0" title="
         for i, enum := range es </span><span class="cov0" title="0">{
                 str := enum.String()
                 lbl := sentence.Case(str)
-                // TODO(kai): this desc is not always correct because we
-                // don't have the name of the enum value pre-generator-transformation
-                // (same as with Switches) (#774)
-                tip := sentence.Doc(enum.Desc(), str, lbl)
-                ch.Items[i] = ChooserItem{Value: enum, Label: lbl, Tooltip: tip}
-        }</span>
+                desc := enum.Desc()
+                // If the documentation does not start with the transformed name, but it does
+                // start with an uppercase letter, then we assume that the first word of the
+                // documentation is the correct untransformed name. This fixes
+                // https://github.com/cogentcore/core/issues/774 (also for Switches).
+                if !strings.HasPrefix(desc, str) &amp;&amp; len(desc) &gt; 0 &amp;&amp; unicode.IsUpper(rune(desc[0])) </span><span class="cov0" title="0">{
+                        str, _, _ = strings.Cut(desc, " ")
+                }</span>
+                <span class="cov0" title="0">tip := sentence.Doc(desc, str, lbl)
+                ch.Items[i] = ChooserItem{Value: enum, Label: lbl, Tooltip: tip}</span>
+        }
         <span class="cov0" title="0">return ch</span>
 }
 
@@ -36314,6 +36321,8 @@ package gi
 
 import (
         "fmt"
+        "strings"
+        "unicode"
 
         "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
@@ -36497,10 +36506,15 @@ func (sw *Switches) SetEnums(el []enums.Enum) *Switches <span class="cov0" title
                 }</span>
                 <span class="cov0" title="0">lbl := sentence.Case(str)
                 sw.Items[i] = lbl
-                // TODO(kai): this desc is not always correct because we
-                // don't have the name of the enum value pre-generator-transformation
-                // (same as with Chooser) (#774)
-                sw.Tooltips[i] = sentence.Doc(enum.Desc(), str, lbl)</span>
+                desc := enum.Desc()
+                // If the documentation does not start with the transformed name, but it does
+                // start with an uppercase letter, then we assume that the first word of the
+                // documentation is the correct untransformed name. This fixes
+                // https://github.com/cogentcore/core/issues/774 (also for Chooser).
+                if !strings.HasPrefix(desc, str) &amp;&amp; len(desc) &gt; 0 &amp;&amp; unicode.IsUpper(rune(desc[0])) </span><span class="cov0" title="0">{
+                        str, _, _ = strings.Cut(desc, " ")
+                }</span>
+                <span class="cov0" title="0">sw.Tooltips[i] = sentence.Doc(desc, str, lbl)</span>
         }
         <span class="cov0" title="0">return sw</span>
 }
@@ -113765,7 +113779,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
