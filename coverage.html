@@ -359,7 +359,7 @@
 				
 				<option value="file151">cogentcore.org/core/giv/treeview.go (18.0%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/value.go (13.1%)</option>
+				<option value="file152">cogentcore.org/core/giv/value.go (13.9%)</option>
 				
 				<option value="file153">cogentcore.org/core/giv/values.go (7.8%)</option>
 				
@@ -48386,6 +48386,15 @@ import (
         "github.com/expr-lang/expr/ast"
 )
 
+// NoSentenceCaseFor indicates to not transform field names in
+// [StructView]s into "Sentence case" for types whose full,
+// package-path-qualified name contains any of these strings.
+// For example, this can be used to disable sentence casing
+// for types with scientific abbreviations in field names,
+// which are more readable when not sentence cased. However,
+// this should not be needed in most circumstances.
+var NoSentenceCaseFor []string
+
 // StructView represents a struct, creating a property editor of the fields --
 // constructs Children widgets to show the field names and editor fields for
 // each field, within an overall frame.
@@ -48779,10 +48788,8 @@ func StructFieldIsDef(defs string, valPtr any, kind reflect.Kind) (bool, string)
                 }
         default:<span class="cov0" title="0">
                 val := laser.ToStringPrec(valPtr, 6)
-                if strings.HasPrefix(val, "&amp;") </span><span class="cov0" title="0">{
-                        val = val[1:]
-                }</span>
-                <span class="cov0" title="0">dtags := strings.Split(defs, ",")
+                val = strings.TrimPrefix(val, "&amp;")
+                dtags := strings.Split(defs, ",")
                 for _, dv := range dtags </span><span class="cov0" title="0">{
                         if dv == strings.TrimSpace(val) </span><span class="cov0" title="0">{
                                 def = true
@@ -53206,6 +53213,8 @@ import (
         "log"
         "log/slog"
         "reflect"
+        "slices"
+        "strings"
 
         "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
@@ -53523,13 +53532,29 @@ func (vv *ValueBase) Label() string <span class="cov8" title="1">{
 
         <span class="cov8" title="1">lbl := ""
         lbltag, has := vv.Tag("label")
-        switch </span>{
+
+        // whether to sentence case
+        sc := true
+        if vv.Owner != nil &amp;&amp; len(NoSentenceCaseFor) &gt; 0 </span><span class="cov0" title="0">{
+                tnm := gti.TypeNameObj(vv.Owner)
+                sc = !slices.ContainsFunc(NoSentenceCaseFor, func(s string) bool </span><span class="cov0" title="0">{
+                        return strings.Contains(tnm, s)
+                }</span>)
+        }
+
+        <span class="cov8" title="1">switch </span>{
         case has:<span class="cov0" title="0">
                 lbl = lbltag</span>
         case vv.Field != nil:<span class="cov8" title="1">
-                lbl = sentence.Case(vv.Field.Name)</span>
+                lbl = vv.Field.Name
+                if sc </span><span class="cov8" title="1">{
+                        lbl = sentence.Case(lbl)
+                }</span>
         default:<span class="cov0" title="0">
-                lbl = sentence.Case(vv.Nm)</span>
+                lbl = vv.Nm
+                if sc </span><span class="cov0" title="0">{
+                        lbl = sentence.Case(lbl)
+                }</span>
         }
 
         <span class="cov8" title="1">vv.SavedLabel = lbl
