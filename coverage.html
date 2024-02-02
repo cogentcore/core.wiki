@@ -347,7 +347,7 @@
 				
 				<option value="file145">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
-				<option value="file146">cogentcore.org/core/giv/tableview.go (58.1%)</option>
+				<option value="file146">cogentcore.org/core/giv/tableview.go (58.2%)</option>
 				
 				<option value="file147">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17641,6 +17641,8 @@ import (
         "image"
 
         "cogentcore.org/core/paint"
+        "cogentcore.org/core/styles"
+        "cogentcore.org/core/units"
         "golang.org/x/image/draw"
 )
 
@@ -17649,12 +17651,25 @@ type Canvas struct {
         WidgetBase
 
         // Context is the paint context that we use for drawing.
-        Context paint.Context `set:"-"`
+        Context *paint.Context `set:"-"`
+}
+
+func (c *Canvas) OnInit() <span class="cov0" title="0">{
+        c.Context = paint.NewContext(100, 100)
+        c.SetStyles()
+}</span>
+
+func (c *Canvas) SetStyles() <span class="cov0" title="0">{
+        c.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Min.Set(units.Dp(float32(c.Context.Image.Bounds().Dx())), units.Dp(float32(c.Context.Image.Bounds().Dy())))
+        }</span>)
 }
 
 // Draw draws to the canvas by calling the given function with its paint context.
 func (c *Canvas) Draw(f func(pc *paint.Context)) <span class="cov0" title="0">{
-        f(&amp;c.Context)
+        c.Context.Lock()
+        f(c.Context)
+        c.Context.Unlock()
         c.SetNeedsRender(true)
 }</span>
 
@@ -39109,7 +39124,7 @@ func (tf *TextField) RenderTextField() <span class="cov0" title="0">{
                 txt := &amp;paint.Text{}
                 txt.SetHTML(stxt, fs, ts, &amp;st.UnContext, nil)
 
-                txt.LayoutStdLR(ts, fs, &amp;st.UnContext, tf.Geom.Size.Actual.Total)
+                txt.LayoutStdLR(ts, fs, &amp;st.UnContext, tf.Geom.Size.Actual.Content)
 
                 txt.Render(pc, tf.Geom.Pos.Content.AddDim(mat32.Y, tf.Geom.Size.Actual.Content.Y+st.Padding.Bottom.Dots+st.MaxBorder.Width.Bottom.Dots))</span>
         }
@@ -42809,6 +42824,12 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
                                 d := gi.NewBody().AddTitle("Info: " + fn.Name)
                                 NewStructView(d).SetStruct(&amp;fn).SetReadOnly(true)
                                 d.AddOkOnly().NewDialog(fsv).Run()
+                        }</span>)
+                <span class="cov0" title="0">gi.NewSeparator(m)
+                gi.NewButton(m).SetText("New folder").SetIcon(icons.CreateNewFolder).
+                        SetTooltip("Create a new folder in the current directory").
+                        OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                fv.NewFolder()
                         }</span>)
         })
         <span class="cov0" title="0">fv.ReadFiles()
@@ -50084,7 +50105,6 @@ func (tv *TableView) ContextMenu(m *gi.Scene) <span class="cov0" title="0">{
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 tv.EditIdx(tv.SelIdx)
                         }</span>)
-                <span class="cov0" title="0">gi.NewSeparator(m)</span>
         }
 }
 
@@ -113742,7 +113762,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
