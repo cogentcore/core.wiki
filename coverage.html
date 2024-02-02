@@ -223,13 +223,13 @@
 				
 				<option value="file83">cogentcore.org/core/gi/eventmgr.go (11.1%)</option>
 				
-				<option value="file84">cogentcore.org/core/gi/events.go (29.7%)</option>
+				<option value="file84">cogentcore.org/core/gi/events.go (30.1%)</option>
 				
 				<option value="file85">cogentcore.org/core/gi/flags.go (32.4%)</option>
 				
 				<option value="file86">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file87">cogentcore.org/core/gi/gtigen.go (13.8%)</option>
+				<option value="file87">cogentcore.org/core/gi/gtigen.go (14.7%)</option>
 				
 				<option value="file88">cogentcore.org/core/gi/handle.go (0.0%)</option>
 				
@@ -301,7 +301,7 @@
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file123">cogentcore.org/core/gi/textfield.go (7.9%)</option>
+				<option value="file123">cogentcore.org/core/gi/textfield.go (8.1%)</option>
 				
 				<option value="file124">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -16685,9 +16685,10 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov0" titl
 
         <span class="cov0" title="0">ch.OnWidgetAdded(func(w Widget) </span><span class="cov0" title="0">{
                 if w.PathFrom(ch) == "parts/text" </span><span class="cov0" title="0">{
+                        tf := w.(*TextField)
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Background = colors.C(colors.Scheme.SurfaceContainerHighest)
-                                if !s.Is(states.Focused) </span><span class="cov0" title="0">{
+                                if !s.Is(states.Focused) &amp;&amp; tf.Error == nil </span><span class="cov0" title="0">{
                                         s.Border = styles.Border{}
                                 }</span>
                                 <span class="cov0" title="0">s.Border.Radius = styles.BorderRadiusFull
@@ -17693,8 +17694,8 @@ func (c *Canvas) Render() <span class="cov0" title="0">{
 package gi
 
 import (
+        "errors"
         "fmt"
-        "log/slog"
         "strconv"
         "strings"
         "unicode"
@@ -18099,21 +18100,19 @@ func (ch *Chooser) SetCurrentIndex(idx int) *Chooser <span class="cov0" title="0
 
 // SetCurrentText sets the current index and item based on the given text string.
 // It can only be used for editable choosers.
-func (ch *Chooser) SetCurrentText(text string) *Chooser <span class="cov0" title="0">{
+func (ch *Chooser) SetCurrentText(text string) error <span class="cov0" title="0">{
         for i, item := range ch.Items </span><span class="cov0" title="0">{
                 if text == item.GetLabel() </span><span class="cov0" title="0">{
                         ch.SetCurrentIndex(i)
-                        return ch
+                        return nil
                 }</span>
         }
         <span class="cov0" title="0">if !ch.AllowNew </span><span class="cov0" title="0">{
-                // TODO: use validation
-                slog.Error("invalid Chooser value", "value", text)
-                return ch
+                return errors.New("Unknown value")
         }</span>
         <span class="cov0" title="0">ch.Items = append(ch.Items, ChooserItem{Value: text})
         ch.SetCurrentIndex(len(ch.Items) - 1)
-        return ch</span>
+        return nil</span>
 }
 
 // ShowCurrentItem updates the display to present the current item.
@@ -18276,10 +18275,13 @@ func (ch *Chooser) OpenMenu(e events.Event) bool <span class="cov0" title="0">{
 }
 
 func (ch *Chooser) HandleChooserTextFieldEvents(tf *TextField) <span class="cov0" title="0">{
-        tf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                ch.SetCurrentText(tf.Text())
-                ch.SendChange(e)
-        }</span>)
+        tf.SetValidator(func() error </span><span class="cov0" title="0">{
+                err := ch.SetCurrentText(tf.Text())
+                if err == nil </span><span class="cov0" title="0">{
+                        ch.SendChange()
+                }</span>
+                <span class="cov0" title="0">return err</span>
+        })
         <span class="cov0" title="0">tf.OnFocus(func(e events.Event) </span><span class="cov0" title="0">{
                 if ch.IsReadOnly() </span><span class="cov0" title="0">{
                         return
@@ -22704,7 +22706,7 @@ func (wb *WidgetBase) OnDoubleClick(fun func(e events.Event)) *WidgetBase <span 
 }</span>
 
 // OnChange adds an event listener function for [events.Change] events
-func (wb *WidgetBase) OnChange(fun func(e events.Event)) *WidgetBase <span class="cov0" title="0">{
+func (wb *WidgetBase) OnChange(fun func(e events.Event)) *WidgetBase <span class="cov8" title="1">{
         return wb.On(events.Change, fun)
 }</span>
 
@@ -23507,15 +23509,15 @@ var BoxType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Box", IDNa
 
 // NewBox adds a new [Box] with the given name to the given parent:
 // Box is a simple base [Widget] that renders the Std Box model
-func NewBox(par ki.Ki, name ...string) *Box <span class="cov0" title="0">{
+func NewBox(par ki.Ki, name ...string) *Box <span class="cov8" title="1">{
         return par.NewChild(BoxType, name...).(*Box)
 }</span>
 
 // KiType returns the [*gti.Type] of [Box]
-func (t *Box) KiType() *gti.Type <span class="cov0" title="0">{ return BoxType }</span>
+func (t *Box) KiType() *gti.Type <span class="cov8" title="1">{ return BoxType }</span>
 
 // New returns a new [*Box] value
-func (t *Box) New() ki.Ki <span class="cov0" title="0">{ return &amp;Box{} }</span>
+func (t *Box) New() ki.Ki <span class="cov8" title="1">{ return &amp;Box{} }</span>
 
 // SetTooltip sets the [Box.Tooltip]
 func (t *Box) SetTooltip(v string) *Box <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -23879,7 +23881,7 @@ var LayoutType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Layout"
 // to the desired number of columns, from which the number of rows
 // is computed -- otherwise it uses the square root of number of
 // elements.
-func NewLayout(par ki.Ki, name ...string) *Layout <span class="cov0" title="0">{
+func NewLayout(par ki.Ki, name ...string) *Layout <span class="cov8" title="1">{
         return par.NewChild(LayoutType, name...).(*Layout)
 }</span>
 
@@ -24292,11 +24294,8 @@ func (t *Spinner) SetType(v TextFieldTypes) *Spinner <span class="cov0" title="0
 // SetPlaceholder sets the [Spinner.Placeholder]
 func (t *Spinner) SetPlaceholder(v string) *Spinner <span class="cov0" title="0">{ t.Placeholder = v; return t }</span>
 
-// SetSupportingText sets the [Spinner.SupportingText]
-func (t *Spinner) SetSupportingText(v string) *Spinner <span class="cov0" title="0">{ t.SupportingText = v; return t }</span>
-
-// SetErrorText sets the [Spinner.ErrorText]
-func (t *Spinner) SetErrorText(v string) *Spinner <span class="cov0" title="0">{ t.ErrorText = v; return t }</span>
+// SetValidator sets the [Spinner.Validator]
+func (t *Spinner) SetValidator(v func() error) *Spinner <span class="cov0" title="0">{ t.Validator = v; return t }</span>
 
 // SetLeadingIconOnClick sets the [Spinner.LeadingIconOnClick]
 func (t *Spinner) SetLeadingIconOnClick(v func(e events.Event)) *Spinner <span class="cov0" title="0">{
@@ -24696,7 +24695,7 @@ func (t *Tab) SetMaxChars(v int) *Tab <span class="cov0" title="0">{ t.MaxChars 
 func (t *Tab) SetTooltip(v string) *Tab <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // TextFieldType is the [gti.Type] for [TextField]
-var TextFieldType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.TextField", IDName: "text-field", Doc: "TextField is a widget for editing a line of text", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Type", Doc: "Type is the styling type of the text field."}, {Name: "Placeholder", Doc: "Placeholder is the text that is displayed when the text field is empty."}, {Name: "SupportingText", Doc: "SupportingText, if specified, is the supporting text displayed\nbelow the text field. ErrorText will be displayed instead of\nthis if it is specified."}, {Name: "ErrorText", Doc: "ErrorText, if specified, is the error text displayed below\nthe text field. It will be displayed instead of SupportingText\nif it is specified."}, {Name: "LeadingIcon", Doc: "LeadingIcon, if specified, indicates to add a button\nat the start of the text field with this icon."}, {Name: "LeadingIconOnClick", Doc: "LeadingIconOnClick, if specified, is the function to call when\nthe LeadingIcon is clicked. If this is nil, the leading icon\nwill not be interactive."}, {Name: "TrailingIcon", Doc: "TrailingIcon, if specified, indicates to add a button\nat the end of the text field with this icon."}, {Name: "TrailingIconOnClick", Doc: "TrailingIconOnClick, if specified, is the function to call when\nthe TrailingIcon is clicked. If this is nil, the trailing icon\nwill not be interactive."}, {Name: "NoEcho", Doc: "NoEcho is whether replace displayed characters with bullets to conceal text\n(for example, for a password input)."}, {Name: "CursorWidth", Doc: "CursorWidth is the width of the text field cursor.\nIt should be set in Style like all other style properties.\nBy default, it is 1dp."}, {Name: "CursorColor", Doc: "CursorColor is the color used for the text field cursor (caret).\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Primary.Base]."}, {Name: "PlaceholderColor", Doc: "PlaceholderColor is the color used for the Placeholder text.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.OnSurfaceVariant]."}, {Name: "SelectColor", Doc: "SelectColor is the color used for the text selection background color.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Select.Container]"}, {Name: "Complete", Doc: "Complete contains functions and data for text field completion.\nIt must be set using [TextField.SetCompleter]."}, {Name: "Txt", Doc: "Txt is the last saved value of the text string being edited."}, {Name: "Edited", Doc: "Edited is whether the text has been edited relative to the original."}, {Name: "EditTxt", Doc: "EditTxt is the live text string being edited, with the latest modifications."}, {Name: "EffPos", Doc: "EffPos is the effective position with any leading icon space added."}, {Name: "EffSize", Doc: "EffSize is the effective size, subtracting any leading and trailing icon space."}, {Name: "StartPos", Doc: "StartPos is the starting display position in the string."}, {Name: "EndPos", Doc: "EndPos is the ending display position in the string."}, {Name: "CursorPos", Doc: "CursorPos is the current cursor position."}, {Name: "CharWidth", Doc: "CharWidth is the approximate number of chars that can be\ndisplayed at any time, which is computed from the font size."}, {Name: "SelectStart", Doc: "SelectStart is the starting position of selection in the string."}, {Name: "SelectEnd", Doc: "SelectEnd is the ending position of selection in the string."}, {Name: "SelectInit", Doc: "SelectInit is the initial selection position (where it started)."}, {Name: "SelectMode", Doc: "SelectMode is whether to select text as the cursor moves."}, {Name: "RenderAll", Doc: "RenderAll is the render version of entire text, for sizing."}, {Name: "RenderVis", Doc: "RenderVis is the render version of just the visible text."}, {Name: "FontHeight", Doc: "FontHeight is the font height cached during styling."}, {Name: "BlinkOn", Doc: "BlinkOn oscillates between on and off for blinking."}, {Name: "CursorMu", Doc: "CursorMu is the mutex for updating the cursor between blinker and field."}}, Instance: &amp;TextField{}})
+var TextFieldType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.TextField", IDName: "text-field", Doc: "TextField is a widget for editing a line of text", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Type", Doc: "Type is the styling type of the text field."}, {Name: "Placeholder", Doc: "Placeholder is the text that is displayed\nwhen the text field is empty."}, {Name: "Validator", Doc: "Validator is a function used to validate the input\nof the text field. If it returns a non-nil error,\nthen an error color, icon, and tooltip will be displayed."}, {Name: "LeadingIcon", Doc: "LeadingIcon, if specified, indicates to add a button\nat the start of the text field with this icon."}, {Name: "LeadingIconOnClick", Doc: "LeadingIconOnClick, if specified, is the function to call when\nthe LeadingIcon is clicked. If this is nil, the leading icon\nwill not be interactive."}, {Name: "TrailingIcon", Doc: "TrailingIcon, if specified, indicates to add a button\nat the end of the text field with this icon."}, {Name: "TrailingIconOnClick", Doc: "TrailingIconOnClick, if specified, is the function to call when\nthe TrailingIcon is clicked. If this is nil, the trailing icon\nwill not be interactive."}, {Name: "NoEcho", Doc: "NoEcho is whether replace displayed characters with bullets to conceal text\n(for example, for a password input)."}, {Name: "CursorWidth", Doc: "CursorWidth is the width of the text field cursor.\nIt should be set in Style like all other style properties.\nBy default, it is 1dp."}, {Name: "CursorColor", Doc: "CursorColor is the color used for the text field cursor (caret).\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Primary.Base]."}, {Name: "PlaceholderColor", Doc: "PlaceholderColor is the color used for the Placeholder text.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.OnSurfaceVariant]."}, {Name: "SelectColor", Doc: "SelectColor is the color used for the text selection background color.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Select.Container]"}, {Name: "Complete", Doc: "Complete contains functions and data for text field completion.\nIt must be set using [TextField.SetCompleter]."}, {Name: "Txt", Doc: "Txt is the last saved value of the text string being edited."}, {Name: "Edited", Doc: "Edited is whether the text has been edited relative to the original."}, {Name: "EditTxt", Doc: "EditTxt is the live text string being edited, with the latest modifications."}, {Name: "EffPos", Doc: "EffPos is the effective position with any leading icon space added."}, {Name: "EffSize", Doc: "EffSize is the effective size, subtracting any leading and trailing icon space."}, {Name: "StartPos", Doc: "StartPos is the starting display position in the string."}, {Name: "EndPos", Doc: "EndPos is the ending display position in the string."}, {Name: "CursorPos", Doc: "CursorPos is the current cursor position."}, {Name: "CharWidth", Doc: "CharWidth is the approximate number of chars that can be\ndisplayed at any time, which is computed from the font size."}, {Name: "SelectStart", Doc: "SelectStart is the starting position of selection in the string."}, {Name: "SelectEnd", Doc: "SelectEnd is the ending position of selection in the string."}, {Name: "SelectInit", Doc: "SelectInit is the initial selection position (where it started)."}, {Name: "SelectMode", Doc: "SelectMode is whether to select text as the cursor moves."}, {Name: "RenderAll", Doc: "RenderAll is the render version of entire text, for sizing."}, {Name: "RenderVis", Doc: "RenderVis is the render version of just the visible text."}, {Name: "FontHeight", Doc: "FontHeight is the font height cached during styling."}, {Name: "BlinkOn", Doc: "BlinkOn oscillates between on and off for blinking."}, {Name: "CursorMu", Doc: "CursorMu is the mutex for updating the cursor between blinker and field."}}, Instance: &amp;TextField{}})
 
 // NewTextField adds a new [TextField] with the given name to the given parent:
 // TextField is a widget for editing a line of text
@@ -24735,20 +24734,15 @@ func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ retu
 func (t *TextField) SetType(v TextFieldTypes) *TextField <span class="cov0" title="0">{ t.Type = v; return t }</span>
 
 // SetPlaceholder sets the [TextField.Placeholder]:
-// Placeholder is the text that is displayed when the text field is empty.
+// Placeholder is the text that is displayed
+// when the text field is empty.
 func (t *TextField) SetPlaceholder(v string) *TextField <span class="cov0" title="0">{ t.Placeholder = v; return t }</span>
 
-// SetSupportingText sets the [TextField.SupportingText]:
-// SupportingText, if specified, is the supporting text displayed
-// below the text field. ErrorText will be displayed instead of
-// this if it is specified.
-func (t *TextField) SetSupportingText(v string) *TextField <span class="cov0" title="0">{ t.SupportingText = v; return t }</span>
-
-// SetErrorText sets the [TextField.ErrorText]:
-// ErrorText, if specified, is the error text displayed below
-// the text field. It will be displayed instead of SupportingText
-// if it is specified.
-func (t *TextField) SetErrorText(v string) *TextField <span class="cov0" title="0">{ t.ErrorText = v; return t }</span>
+// SetValidator sets the [TextField.Validator]:
+// Validator is a function used to validate the input
+// of the text field. If it returns a non-nil error,
+// then an error color, icon, and tooltip will be displayed.
+func (t *TextField) SetValidator(v func() error) *TextField <span class="cov0" title="0">{ t.Validator = v; return t }</span>
 
 // SetLeadingIconOnClick sets the [TextField.LeadingIconOnClick]:
 // LeadingIconOnClick, if specified, is the function to call when
@@ -34045,8 +34039,11 @@ func (sp *Spinner) StringToVal(str string) (float32, error) <span class="cov0" t
 }
 
 func (sp *Spinner) WidgetTooltip() string <span class="cov0" title="0">{
-        res := sp.Tooltip
-        if sp.HasMin </span><span class="cov0" title="0">{
+        res := sp.TextField.WidgetTooltip()
+        if sp.Error != nil </span><span class="cov0" title="0">{
+                return res
+        }</span>
+        <span class="cov0" title="0">if sp.HasMin </span><span class="cov0" title="0">{
                 if res != "" </span><span class="cov0" title="0">{
                         res += " "
                 }</span>
@@ -34078,14 +34075,14 @@ func (sp *Spinner) HandleEvents() <span class="cov0" title="0">{
                 se.SetHandled()
                 sp.IncrValue(float32(se.Delta.Y))</span>
         })
-        <span class="cov0" title="0">sp.OnFirst(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">sp.SetValidator(func() error </span><span class="cov0" title="0">{
                 text := sp.Text()
                 val, err := sp.StringToVal(text)
                 if err != nil </span><span class="cov0" title="0">{
-                        sp.TextField.ErrorText = err.Error()
-                        return
+                        return err
                 }</span>
-                <span class="cov0" title="0">sp.SetValue(val)</span>
+                <span class="cov0" title="0">sp.SetValue(val)
+                return nil</span>
         })
         <span class="cov0" title="0">sp.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 if sp.IsReadOnly() </span><span class="cov0" title="0">{
@@ -37449,18 +37446,14 @@ type TextField struct { //core:embedder
         // Type is the styling type of the text field.
         Type TextFieldTypes
 
-        // Placeholder is the text that is displayed when the text field is empty.
+        // Placeholder is the text that is displayed
+        // when the text field is empty.
         Placeholder string
 
-        // SupportingText, if specified, is the supporting text displayed
-        // below the text field. ErrorText will be displayed instead of
-        // this if it is specified.
-        SupportingText string
-
-        // ErrorText, if specified, is the error text displayed below
-        // the text field. It will be displayed instead of SupportingText
-        // if it is specified.
-        ErrorText string
+        // Validator is a function used to validate the input
+        // of the text field. If it returns a non-nil error,
+        // then an error color, icon, and tooltip will be displayed.
+        Validator func() error
 
         // LeadingIcon, if specified, indicates to add a button
         // at the start of the text field with this icon.
@@ -37516,6 +37509,9 @@ type TextField struct { //core:embedder
 
         // EditTxt is the live text string being edited, with the latest modifications.
         EditTxt []rune `copier:"-" json:"-" xml:"-" set:"-"`
+
+        // Error is the current validation error of the text field.
+        Error error `json:"-" xml:"-" set:"-"`
 
         // EffPos is the effective position with any leading icon space added.
         EffPos mat32.Vec2 `copier:"-" json:"-" xml:"-" set:"-"`
@@ -37595,10 +37591,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                 s.Min.X.Ch(20)
                 s.Max.X.Ch(60)
                 s.Padding.Set(units.Dp(8), units.Dp(8))
-                if tf.SupportingText != "" || tf.ErrorText != "" </span><span class="cov0" title="0">{
-                        s.Margin.Bottom.Dp(12)
-                }</span>
-                <span class="cov0" title="0">if tf.LeadingIcon.IsSet() </span><span class="cov0" title="0">{
+                if tf.LeadingIcon.IsSet() </span><span class="cov0" title="0">{
                         s.Padding.Left.Dp(12)
                 }</span>
                 <span class="cov0" title="0">if tf.TrailingIcon.IsSet() </span><span class="cov0" title="0">{
@@ -37618,11 +37611,15 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         s.MaxBorder = s.Border
                         s.MaxBorder.Width.Bottom = units.Dp(2)
                         s.MaxBorder.Color.Bottom = colors.Scheme.Primary.Base
+
                         if !tf.IsReadOnly() &amp;&amp; s.Is(states.Focused) </span><span class="cov0" title="0">{
                                 s.Border = s.MaxBorder
                         }</span> else<span class="cov0" title="0"> {
                                 s.Border.Width.Bottom = units.Dp(1)
                                 s.Border.Color.Bottom = colors.Scheme.OnSurfaceVariant
+                        }</span>
+                        <span class="cov0" title="0">if tf.Error != nil </span><span class="cov0" title="0">{
+                                s.Border.Color.Bottom = colors.Scheme.Error.Base
                         }</span>
                 case TextFieldOutlined:<span class="cov0" title="0">
                         s.Border.Style.Set(styles.BorderSolid)
@@ -37636,6 +37633,9 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         }</span> else<span class="cov0" title="0"> {
                                 s.Border.Width.Set(units.Dp(1))
                                 s.Border.Color.Set(colors.Scheme.Outline)
+                        }</span>
+                        <span class="cov0" title="0">if tf.Error != nil </span><span class="cov0" title="0">{
+                                s.Border.Color.Set(colors.Scheme.Error.Base)
                         }</span>
                 }
                 <span class="cov0" title="0">if tf.IsReadOnly() </span><span class="cov0" title="0">{
@@ -37693,10 +37693,16 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         trail.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.Padding.Zero()
                                 s.Color = colors.Scheme.OnSurfaceVariant
-                                s.Margin.SetLeft(units.Dp(8))
-                                if tf.TrailingIconOnClick == nil </span><span class="cov0" title="0">{
+                                if tf.Error != nil </span><span class="cov0" title="0">{
+                                        s.Color = colors.Scheme.Error.Base
+                                }</span>
+                                <span class="cov8" title="1">s.Margin.SetLeft(units.Dp(8))
+                                if tf.TrailingIconOnClick == nil || tf.Error != nil </span><span class="cov0" title="0">{
                                         s.SetAbilities(false, abilities.Activatable, abilities.Focusable, abilities.Hoverable)
                                         s.Cursor = cursors.None
+                                        // need to clear state in case it was set when there
+                                        // was no error
+                                        s.State = 0
                                 }</span>
                                 // same reasoning as for leading icon
                                 <span class="cov8" title="1">if s.Is(states.Hovered) || s.Is(states.Focused) || s.Is(states.Active) </span><span class="cov0" title="0">{
@@ -37851,6 +37857,34 @@ func (tf *TextField) Clear() <span class="cov0" title="0">{
         tf.SelectReset()
         tf.SetFocusEvent() // this is essential for ensuring that the clear applies after focus is lost..
 }</span>
+
+// Validate runs [TextField.Validator] and takes any necessary actions
+// as a result of that.
+func (tf *TextField) Validate() <span class="cov0" title="0">{
+        if tf.Validator == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">err := tf.Validator()
+        if err == nil </span><span class="cov0" title="0">{
+                if tf.Error == nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">tf.Error = nil
+                tf.TrailingIconButton().SetIconUpdate(tf.TrailingIcon)
+                return</span>
+        }
+        <span class="cov0" title="0">tf.Error = err
+        tf.TrailingIconButton().SetIconUpdate(icons.Error)
+        // show the error tooltip immediately
+        tf.Send(events.LongHoverStart)</span>
+}
+
+func (tf *TextField) WidgetTooltip() string <span class="cov0" title="0">{
+        if tf.Error == nil </span><span class="cov0" title="0">{
+                return tf.Tooltip
+        }</span>
+        <span class="cov0" title="0">return tf.Error.Error()</span>
+}
 
 //////////////////////////////////////////////////////////////////////////////////////////
 //  Cursor Navigation
@@ -38758,7 +38792,10 @@ func (tf *TextField) SetCursorFromPixel(pixOff float32, selMode events.SelectMod
 
 func (tf *TextField) HandleEvents() <span class="cov8" title="1">{
         tf.HandleSelectToggle()
-        tf.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{
+        tf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                tf.Validate()
+        }</span>)
+        <span class="cov8" title="1">tf.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{
                 if !tf.StateIs(states.Focused) </span><span class="cov0" title="0">{
                         tf.SetFocusEvent() // always grab, even if read only..
                 }</span>
@@ -39123,30 +39160,6 @@ func (tf *TextField) RenderTextField() <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">tf.RenderVis.SetRunes(cur, st.FontRender(), &amp;st.UnContext, &amp;st.Text, true, 0, 0)
                 tf.RenderVis.RenderTopPos(pc, pos)</span>
-        }
-
-        <span class="cov0" title="0">stxt := tf.SupportingText
-        if tf.ErrorText != "" </span><span class="cov0" title="0">{
-                stxt = tf.ErrorText
-        }</span>
-        <span class="cov0" title="0">if stxt != "" </span><span class="cov0" title="0">{
-                ts := &amp;styles.Text{}
-                ts.Defaults()
-                fs := &amp;styles.FontRender{}
-                fs.Defaults()
-                if tf.ErrorText == "" </span><span class="cov0" title="0">{
-                        fs.Color = colors.Scheme.OnSurfaceVariant
-                }</span> else<span class="cov0" title="0"> {
-                        fs.Color = colors.Scheme.Error.Base
-                }</span>
-                <span class="cov0" title="0">fs.Size.Dp(12)
-
-                txt := &amp;paint.Text{}
-                txt.SetHTML(stxt, fs, ts, &amp;st.UnContext, nil)
-
-                txt.LayoutStdLR(ts, fs, &amp;st.UnContext, tf.Geom.Size.Actual.Content)
-
-                txt.Render(pc, tf.Geom.Pos.Content.AddDim(mat32.Y, tf.Geom.Size.Actual.Content.Y+st.Padding.Bottom.Dots+st.MaxBorder.Width.Bottom.Dots))</span>
         }
 }
 
@@ -43431,9 +43444,8 @@ func CallFunc(ctx gi.Widget, fun any) <span class="cov0" title="0">{
 // NewSoloFuncButton returns a standalone FuncButton with the given context
 // for popping up any dialog elements.
 func NewSoloFuncButton(ctx gi.Widget, fun any) *FuncButton <span class="cov0" title="0">{
-        w := &amp;gi.WidgetBase{}
-        w.InitName(w, "solofunc")
-        fb := NewFuncButton(w, fun)
+        pw := ki.NewRoot[*gi.WidgetBase]("solo-func-button-parent")
+        fb := NewFuncButton(pw, fun)
         fb.SetContext(ctx)
         return fb
 }</span>
@@ -43482,9 +43494,9 @@ type FuncButton struct { //core:no-new
         // ShowReturn is whether to display the return values of
         // the function (and a success message if there are none).
         // The way that the return values are shown is determined
-        // by ShowReturnAsDialog. ShowReturn is on by default, unless
-        // the function has no return values.
-        ShowReturn bool `default:"true"`
+        // by ShowReturnAsDialog. Non-nil error return values will
+        // always be shown, even if ShowReturn is set to false.
+        ShowReturn bool
 
         // ShowReturnAsDialog, if and only if ShowReturn is true,
         // indicates to show the return values of the function in
@@ -43709,14 +43721,19 @@ func (fb *FuncButton) SetMethodImpl(gmet *gti.Method, rmet reflect.Value) *FuncB
 // nothing if [FuncButton.ShowReturn] is dialog
 func (fb *FuncButton) ShowReturnsDialog(rets []reflect.Value) <span class="cov0" title="0">{
         if !fb.ShowReturn </span><span class="cov0" title="0">{
-                return
-        }</span>
+                for _, ret := range rets </span><span class="cov0" title="0">{
+                        if err, ok := ret.Interface().(error); ok &amp;&amp; err != nil </span><span class="cov0" title="0">{
+                                gi.ErrorSnackbar(fb, err, fb.Text+" failed")
+                                return
+                        }</span>
+                }
+                <span class="cov0" title="0">return</span>
+        }
         <span class="cov0" title="0">ctx := fb.GoodContext()
         if ctx == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">fb.SetReturnValues(rets)
-        // TODO: handle error return values
         main := "Result of " + fb.Text
         if len(rets) == 0 </span><span class="cov0" title="0">{
                 main = fb.Text + " succeeded"
@@ -43968,7 +43985,7 @@ func (t *FileView) SetStackTop(v int) *FileView <span class="cov0" title="0">{ t
 func (t *FileView) SetStripes(v gi.Stripes) *FileView <span class="cov0" title="0">{ t.Stripes = v; return t }</span>
 
 // FuncButtonType is the [gti.Type] for [FuncButton]
-var FuncButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FuncButton", IDName: "func-button", Doc: "FuncButton is a button that is set up to call a function when it\nis pressed, using a dialog to prompt the user for any arguments.\nAlso, it automatically sets various properties of the button like\nthe name, text, tooltip, and icon based on the properties of the\nfunction, using reflect and gti. The function must be registered\nwith gti to get documentation information, but that is not required;\nadd a `//gti:add` comment directive and run `core generate`\nif you want tooltips. If the function is a method, both the method and\nits receiver type must be added to gti to get documentation.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []gti.Field{{Name: "Button"}}, Fields: []gti.Field{{Name: "Func", Doc: "Func is the [gti.Func] associated with this button.\nThis function can also be a method, but it must be\nconverted to a [gti.Func] first. It should typically\nbe set using [FuncButton.SetFunc]."}, {Name: "ReflectFunc", Doc: "ReflectFunc is the [reflect.Value] of the function or\nmethod associated with this button. It should typically\nbet set using [FuncButton.SetFunc]."}, {Name: "Args", Doc: "Args are the [Value] objects associated with the\narguments of the function. They are automatically set in\n[SetFunc], but they can be customized to configure\ndefault values and other options."}, {Name: "Returns", Doc: "Returns are the [Value] objects associated with the\nreturn values of the function. They are automatically\nset in [SetFunc], but they can be customized to configure\ndefault values and other options. The [reflect.Value]s of\nthe [Value] objects are not set until the function is\ncalled, and are thus not typically applicable to access."}, {Name: "Confirm", Doc: "Confirm is whether to prompt the user for confirmation\nbefore calling the function."}, {Name: "ShowReturn", Doc: "ShowReturn is whether to display the return values of\nthe function (and a success message if there are none).\nThe way that the return values are shown is determined\nby ShowReturnAsDialog. ShowReturn is on by default, unless\nthe function has no return values."}, {Name: "ShowReturnAsDialog", Doc: "ShowReturnAsDialog, if and only if ShowReturn is true,\nindicates to show the return values of the function in\na dialog, instead of in a snackbar, as they are by default.\nIf there are multiple return values from the function, or if\none of them is a complex type (pointer, struct, slice,\narray, map), then ShowReturnAsDialog will\nautomatically be set to true."}, {Name: "NewWindow", Doc: "NewWindow makes the ReturnDialog a NewWindow dialog\n(if supported by platform)."}, {Name: "WarnUnadded", Doc: "WarnUnadded is whether to log warnings when a function that\nhas not been added to gti is used. It is on by default and\nmust be set before [FuncButton.SetFunc] is called for it to\nhave any effect."}, {Name: "Context", Doc: "Context is used for opening Dialogs if non-nil."}}, Instance: &amp;FuncButton{}})
+var FuncButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FuncButton", IDName: "func-button", Doc: "FuncButton is a button that is set up to call a function when it\nis pressed, using a dialog to prompt the user for any arguments.\nAlso, it automatically sets various properties of the button like\nthe name, text, tooltip, and icon based on the properties of the\nfunction, using reflect and gti. The function must be registered\nwith gti to get documentation information, but that is not required;\nadd a `//gti:add` comment directive and run `core generate`\nif you want tooltips. If the function is a method, both the method and\nits receiver type must be added to gti to get documentation.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []gti.Field{{Name: "Button"}}, Fields: []gti.Field{{Name: "Func", Doc: "Func is the [gti.Func] associated with this button.\nThis function can also be a method, but it must be\nconverted to a [gti.Func] first. It should typically\nbe set using [FuncButton.SetFunc]."}, {Name: "ReflectFunc", Doc: "ReflectFunc is the [reflect.Value] of the function or\nmethod associated with this button. It should typically\nbet set using [FuncButton.SetFunc]."}, {Name: "Args", Doc: "Args are the [Value] objects associated with the\narguments of the function. They are automatically set in\n[SetFunc], but they can be customized to configure\ndefault values and other options."}, {Name: "Returns", Doc: "Returns are the [Value] objects associated with the\nreturn values of the function. They are automatically\nset in [SetFunc], but they can be customized to configure\ndefault values and other options. The [reflect.Value]s of\nthe [Value] objects are not set until the function is\ncalled, and are thus not typically applicable to access."}, {Name: "Confirm", Doc: "Confirm is whether to prompt the user for confirmation\nbefore calling the function."}, {Name: "ShowReturn", Doc: "ShowReturn is whether to display the return values of\nthe function (and a success message if there are none).\nThe way that the return values are shown is determined\nby ShowReturnAsDialog. Non-nil error return values will\nalways be shown, even if ShowReturn is set to false."}, {Name: "ShowReturnAsDialog", Doc: "ShowReturnAsDialog, if and only if ShowReturn is true,\nindicates to show the return values of the function in\na dialog, instead of in a snackbar, as they are by default.\nIf there are multiple return values from the function, or if\none of them is a complex type (pointer, struct, slice,\narray, map), then ShowReturnAsDialog will\nautomatically be set to true."}, {Name: "NewWindow", Doc: "NewWindow makes the ReturnDialog a NewWindow dialog\n(if supported by platform)."}, {Name: "WarnUnadded", Doc: "WarnUnadded is whether to log warnings when a function that\nhas not been added to gti is used. It is on by default and\nmust be set before [FuncButton.SetFunc] is called for it to\nhave any effect."}, {Name: "Context", Doc: "Context is used for opening Dialogs if non-nil."}}, Instance: &amp;FuncButton{}})
 
 // KiType returns the [*gti.Type] of [FuncButton]
 func (t *FuncButton) KiType() *gti.Type <span class="cov0" title="0">{ return FuncButtonType }</span>
@@ -43985,8 +44002,8 @@ func (t *FuncButton) SetConfirm(v bool) *FuncButton <span class="cov0" title="0"
 // ShowReturn is whether to display the return values of
 // the function (and a success message if there are none).
 // The way that the return values are shown is determined
-// by ShowReturnAsDialog. ShowReturn is on by default, unless
-// the function has no return values.
+// by ShowReturnAsDialog. Non-nil error return values will
+// always be shown, even if ShowReturn is set to false.
 func (t *FuncButton) SetShowReturn(v bool) *FuncButton <span class="cov0" title="0">{ t.ShowReturn = v; return t }</span>
 
 // SetShowReturnAsDialog sets the [FuncButton.ShowReturnAsDialog]:
@@ -44034,7 +44051,7 @@ func (t *FuncButton) SetShortcut(v key.Chord) *FuncButton <span class="cov0" tit
 func (t *FuncButton) SetMenu(v func(m *gi.Scene)) *FuncButton <span class="cov0" title="0">{ t.Menu = v; return t }</span>
 
 // InspectorType is the [gti.Type] for [Inspector]
-var InspectorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.Inspector", IDName: "inspector", Doc: "Inspector represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame with an optional title, and a button\nbox at the bottom where methods can be invoked", Methods: []gti.Method{{Name: "UpdateItems", Doc: "UpdateItems updates the objects being edited (e.g., updating display changes)", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Save", Doc: "Save saves tree to current filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "SaveAs", Doc: "SaveAs saves tree to given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}}, {Name: "Open", Doc: "Open opens tree from given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}}, {Name: "ToggleSelectionMode", Doc: "ToggleSelectionMode toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectApp", Doc: "InspectApp displays the underlying operating system app", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "KiRoot", Doc: "root of tree being edited"}, {Name: "Changed", Doc: "has the root changed via gui actions?  updated from treeview and structview for changes"}, {Name: "Filename", Doc: "current filename for saving / loading"}}, Instance: &amp;Inspector{}})
+var InspectorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.Inspector", IDName: "inspector", Doc: "Inspector represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame with an optional title, and a button\nbox at the bottom where methods can be invoked", Methods: []gti.Method{{Name: "UpdateItems", Doc: "UpdateItems updates the objects being edited (e.g., updating display changes)", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Save", Doc: "Save saves tree to current filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveAs", Doc: "SaveAs saves tree to given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Open", Doc: "Open opens tree from given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "ToggleSelectionMode", Doc: "ToggleSelectionMode toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectApp", Doc: "InspectApp displays the underlying operating system app", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "KiRoot", Doc: "root of tree being edited"}, {Name: "Changed", Doc: "has the root changed via gui actions?  updated from treeview and structview for changes"}, {Name: "Filename", Doc: "current filename for saving / loading"}}, Instance: &amp;Inspector{}})
 
 // NewInspector adds a new [Inspector] with the given name to the given parent:
 // Inspector represents a struct, creating a property editor of the fields --
@@ -44854,7 +44871,6 @@ import (
         "cogentcore.org/core/gi"
         "cogentcore.org/core/goosi"
         "cogentcore.org/core/grows/jsons"
-        "cogentcore.org/core/grr"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/ki"
@@ -44914,37 +44930,49 @@ func (is *Inspector) UpdateItems() <span class="cov0" title="0">{ //gti:add
 }
 
 // Save saves tree to current filename, in a standard JSON-formatted file
-func (is *Inspector) Save() <span class="cov0" title="0">{ //gti:add
+func (is *Inspector) Save() error <span class="cov0" title="0">{ //gti:add
         if is.KiRoot == nil </span><span class="cov0" title="0">{
-                return
+                return nil
         }</span>
         <span class="cov0" title="0">if is.Filename == "" </span><span class="cov0" title="0">{
-                return
+                return nil
         }</span>
 
-        <span class="cov0" title="0">grr.Log(jsons.Save(is.KiRoot, string(is.Filename)))
-        is.Changed = false</span>
+        <span class="cov0" title="0">err := jsons.Save(is.KiRoot, string(is.Filename))
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">is.Changed = false
+        return nil</span>
 }
 
 // SaveAs saves tree to given filename, in a standard JSON-formatted file
-func (is *Inspector) SaveAs(filename gi.Filename) <span class="cov0" title="0">{ //gti:add
+func (is *Inspector) SaveAs(filename gi.Filename) error <span class="cov0" title="0">{ //gti:add
         if is.KiRoot == nil </span><span class="cov0" title="0">{
-                return
+                return nil
         }</span>
-        <span class="cov0" title="0">grr.Log(jsons.Save(is.KiRoot, string(filename)))
-        is.Changed = false
+        <span class="cov0" title="0">err := jsons.Save(is.KiRoot, string(filename))
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">is.Changed = false
         is.Filename = filename
-        is.SetNeedsRender(true)</span> // notify our editor
+        is.SetNeedsRender(true) // notify our editor
+        return nil</span>
 }
 
 // Open opens tree from given filename, in a standard JSON-formatted file
-func (is *Inspector) Open(filename gi.Filename) <span class="cov0" title="0">{ //gti:add
+func (is *Inspector) Open(filename gi.Filename) error <span class="cov0" title="0">{ //gti:add
         if is.KiRoot == nil </span><span class="cov0" title="0">{
-                return
+                return nil
         }</span>
-        <span class="cov0" title="0">grr.Log(jsons.Open(is.KiRoot, string(filename)))
-        is.Filename = filename
-        is.SetNeedsRender(true)</span> // notify our editor
+        <span class="cov0" title="0">err := jsons.Open(is.KiRoot, string(filename))
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">is.Filename = filename
+        is.SetNeedsRender(true) // notify our editor
+        return nil</span>
 }
 
 // ToggleSelectionMode toggles the editor between selection mode or not.
