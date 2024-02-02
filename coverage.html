@@ -249,7 +249,7 @@
 				
 				<option value="file96">cogentcore.org/core/gi/mainstage.go (53.8%)</option>
 				
-				<option value="file97">cogentcore.org/core/gi/menu.go (7.1%)</option>
+				<option value="file97">cogentcore.org/core/gi/menu.go (6.8%)</option>
 				
 				<option value="file98">cogentcore.org/core/gi/meter.go (96.7%)</option>
 				
@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -28719,7 +28719,13 @@ func (wb *WidgetBase) AddContextMenu(menu func(m *Scene)) *WidgetBase <span clas
 func (wb *WidgetBase) ApplyContextMenus(m *Scene) <span class="cov0" title="0">{
         for i := len(wb.ContextMenus) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 wb.ContextMenus[i](m)
-                if i != 0 </span><span class="cov0" title="0">{
+
+                nc := m.NumChildren()
+                // we delete any extra separator
+                if nc &gt; 0 &amp;&amp; m.Child(nc-1).KiType() == SeparatorType </span><span class="cov0" title="0">{
+                        m.DeleteChildAtIndex(nc-1, true)
+                }</span>
+                <span class="cov0" title="0">if i != 0 </span><span class="cov0" title="0">{
                         NewSeparator(m)
                 }</span>
         }
@@ -113762,7 +113768,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
