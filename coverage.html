@@ -301,7 +301,7 @@
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file123">cogentcore.org/core/gi/textfield.go (8.1%)</option>
+				<option value="file123">cogentcore.org/core/gi/textfield.go (8.0%)</option>
 				
 				<option value="file124">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -37926,7 +37926,13 @@ func (tf *TextField) Validate() <span class="cov0" title="0">{
                 return</span>
         }
         <span class="cov0" title="0">tf.Error = err
-        tf.TrailingIconButton().SetIconUpdate(icons.Error)
+        if tf.TrailingIconButton() == nil </span><span class="cov0" title="0">{
+                updt := tf.UpdateStart()
+                tf.SetTrailingIcon(icons.Blank)
+                tf.Update()
+                tf.UpdateEndLayout(updt)
+        }</span>
+        <span class="cov0" title="0">tf.TrailingIconButton().SetIconUpdate(icons.Error)
         // show the error tooltip immediately
         tf.Send(events.LongHoverStart)</span>
 }
