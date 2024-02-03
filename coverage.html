@@ -34033,14 +34033,30 @@ func (sp *Spinner) StringToVal(str string) (float32, error) <span class="cov0" t
                 f64, err := strconv.ParseFloat(str, 32)
                 return float32(f64), err
         }</span>
-        <span class="cov0" title="0">if sp.FormatIsInt() </span><span class="cov0" title="0">{
+
+        <span class="cov0" title="0">var err error
+        if sp.FormatIsInt() </span><span class="cov0" title="0">{
                 var ival int
-                _, err := fmt.Sscanf(str, sp.Format, &amp;ival)
-                return float32(ival), err
+                _, err = fmt.Sscanf(str, sp.Format, &amp;ival)
+                if err == nil </span><span class="cov0" title="0">{
+                        return float32(ival), nil
+                }</span>
+        } else<span class="cov0" title="0"> {
+                var fval float32
+                _, err = fmt.Sscanf(str, sp.Format, &amp;fval)
+                if err == nil </span><span class="cov0" title="0">{
+                        return fval, nil
+                }</span>
+        }
+        // if we have an error using the formatted version,
+        // we try using a pure parse
+        <span class="cov0" title="0">f64, ferr := strconv.ParseFloat(str, 32)
+        if ferr == nil </span><span class="cov0" title="0">{
+                return float32(f64), nil
         }</span>
-        <span class="cov0" title="0">var fval float32
-        _, err := fmt.Sscanf(str, sp.Format, &amp;fval)
-        return fval, err</span>
+        // if everything fails, we return the error for the
+        // formatted version
+        <span class="cov0" title="0">return 0, err</span>
 }
 
 func (sp *Spinner) WidgetTooltip() string <span class="cov0" title="0">{
