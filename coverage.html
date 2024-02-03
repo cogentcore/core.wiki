@@ -42791,25 +42791,10 @@ func (fv *FileView) ConfigPathBar() <span class="cov0" title="0">{
                 }</span>
         })
 
-        <span class="cov0" title="0">gi.NewButton(pr, "path-up").SetIcon(icons.ArrowUpward).SetKey(keyfun.Jump).SetTooltip("go up one level into the parent folder").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        fv.DirPathUp()
-                }</span>)
-
-        <span class="cov0" title="0">gi.NewButton(pr, "path-ref").SetIcon(icons.Refresh).SetTooltip("Update directory view -- in case files might have changed").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        fv.UpdateFilesAction()
-                }</span>)
-
-        <span class="cov0" title="0">gi.NewButton(pr, "path-fav").SetIcon(icons.Favorite).SetTooltip("save this path to the favorites list -- saves current Prefs").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        fv.AddPathToFavs()
-                }</span>)
-
-        <span class="cov0" title="0">gi.NewButton(pr, "new-folder").SetIcon(icons.CreateNewFolder).SetTooltip("Create a new folder in this folder").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        fv.NewFolder()
-                }</span>)
+        <span class="cov0" title="0">NewFuncButton(pr, fv.DirPathUp).SetIcon(icons.ArrowUpward).SetKey(keyfun.Jump).SetText("Up")
+        NewFuncButton(pr, fv.UpdateFilesAction).SetIcon(icons.Refresh).SetText("Update")
+        NewFuncButton(pr, fv.AddPathToFavs).SetIcon(icons.Favorite).SetText("Favorite")
+        NewFuncButton(pr, fv.NewFolder).SetIcon(icons.CreateNewFolder)</span>
 }
 
 func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
@@ -42859,11 +42844,7 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
                                 d.AddOkOnly().NewFullDialog(fsv).Run()
                         }</span>)
                 <span class="cov0" title="0">gi.NewSeparator(m)
-                gi.NewButton(m).SetText("New folder").SetIcon(icons.CreateNewFolder).
-                        SetTooltip("Create a new folder in the current directory").
-                        OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                fv.NewFolder()
-                        }</span>)
+                NewFuncButton(m, fv.NewFolder).SetIcon(icons.CreateNewFolder)</span>
         })
         <span class="cov0" title="0">fv.ReadFiles()
         fsv.SetReadOnly(true)
@@ -43005,9 +42986,8 @@ func (fv *FileView) UpdatePath() <span class="cov0" title="0">{
         fv.DirPath, _ = filepath.Abs(fv.DirPath)</span>
 }
 
-// UpdateFilesAction updates list of files and other views for current path,
-// emitting FileSig signals around it -- this is for gui-generated actions only.
-func (fv *FileView) UpdateFilesAction() <span class="cov0" title="0">{
+// UpdateFilesAction updates the list of files and other views for the current path.
+func (fv *FileView) UpdateFilesAction() <span class="cov0" title="0">{ ///gti:add
         fv.UpdateFiles()
         sf := fv.SelField()
         sf.SetFocusEvent()
@@ -43122,7 +43102,7 @@ func (fv *FileView) UpdateFavs() <span class="cov0" title="0">{
 }</span>
 
 // AddPathToFavs adds the current path to favorites
-func (fv *FileView) AddPathToFavs() <span class="cov0" title="0">{
+func (fv *FileView) AddPathToFavs() <span class="cov0" title="0">{ //gti:add
         dp := fv.DirPath
         if dp == "" </span><span class="cov0" title="0">{
                 return
@@ -43149,7 +43129,7 @@ func (fv *FileView) AddPathToFavs() <span class="cov0" title="0">{
 }
 
 // DirPathUp moves up one directory in the path
-func (fv *FileView) DirPathUp() <span class="cov0" title="0">{
+func (fv *FileView) DirPathUp() <span class="cov0" title="0">{ //gti:add
         pdr, _ := filepath.Split(fv.DirPath)
         if pdr == "" </span><span class="cov0" title="0">{
                 return
@@ -43170,20 +43150,19 @@ func (fv *FileView) PathFieldHistNext() <span class="cov0" title="0">{
         pf.SelectItemAction(1) // todo: this doesn't work at all..
 }</span>
 
-// NewFolder creates a new folder in current directory
-func (fv *FileView) NewFolder() <span class="cov0" title="0">{
+// NewFolder creates a new folder with the given name in the current directory.
+func (fv *FileView) NewFolder(name string) error <span class="cov0" title="0">{ //gti:add
         dp := fv.DirPath
         if dp == "" </span><span class="cov0" title="0">{
-                return
+                return nil
         }</span>
-        <span class="cov0" title="0">np := filepath.Join(dp, "NewFolder")
+        <span class="cov0" title="0">np := filepath.Join(dp, name)
         err := os.MkdirAll(np, 0775)
-        if err != nil </span>{<span class="cov0" title="0">
-                // TODO(kai/snack)
-                // emsg := fmt.Sprintf("NewFolder at: %q: Error: %v", fv.DirPath, err)
-                // gi.PromptDialog(fv, gi.DlgOpts{Title: "FileView Error", Prompt: emsg, Ok: true, Cancel: false}, nil)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
         }</span>
-        <span class="cov0" title="0">fv.UpdateFilesAction()</span>
+        <span class="cov0" title="0">fv.UpdateFilesAction()
+        return nil</span>
 }
 
 // SetSelFileAction sets the currently selected file to given name, and sends
@@ -43941,7 +43920,7 @@ func (t *ColorView) SetStackTop(v int) *ColorView <span class="cov0" title="0">{
 func (t *ColorView) SetStripes(v gi.Stripes) *ColorView <span class="cov0" title="0">{ t.Stripes = v; return t }</span>
 
 // FileViewType is the [gti.Type] for [FileView]
-var FileViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FileView", IDName: "file-view", Doc: "FileView is a viewer onto files -- core of the file chooser dialog", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "DirPath", Doc: "path to directory of files to display"}, {Name: "SelFile", Doc: "selected file"}, {Name: "Ext", Doc: "target extension(s) (comma separated if multiple, including initial .), if any"}, {Name: "FilterFunc", Doc: "optional styling function"}, {Name: "ExtMap", Doc: "map of lower-cased extensions from Ext -- used for highlighting files with one of these extensions -- maps onto original ext value"}, {Name: "Files", Doc: "files for current directory"}, {Name: "SelectedIdx", Doc: "index of currently-selected file in Files list (-1 if none)"}, {Name: "Watcher", Doc: "change notify for current dir"}, {Name: "DoneWatcher", Doc: "channel to close watcher watcher"}, {Name: "UpdtMu", Doc: "UpdateFiles mutex"}, {Name: "PrevPath", Doc: "Previous path that was processed via UpdateFiles"}}, Instance: &amp;FileView{}})
+var FileViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FileView", IDName: "file-view", Doc: "FileView is a viewer onto files -- core of the file chooser dialog", Methods: []gti.Method{{Name: "AddPathToFavs", Doc: "AddPathToFavs adds the current path to favorites", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DirPathUp", Doc: "DirPathUp moves up one directory in the path", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "NewFolder", Doc: "NewFolder creates a new folder with the given name in the current directory.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "DirPath", Doc: "path to directory of files to display"}, {Name: "SelFile", Doc: "selected file"}, {Name: "Ext", Doc: "target extension(s) (comma separated if multiple, including initial .), if any"}, {Name: "FilterFunc", Doc: "optional styling function"}, {Name: "ExtMap", Doc: "map of lower-cased extensions from Ext -- used for highlighting files with one of these extensions -- maps onto original ext value"}, {Name: "Files", Doc: "files for current directory"}, {Name: "SelectedIdx", Doc: "index of currently-selected file in Files list (-1 if none)"}, {Name: "Watcher", Doc: "change notify for current dir"}, {Name: "DoneWatcher", Doc: "channel to close watcher watcher"}, {Name: "UpdtMu", Doc: "UpdateFiles mutex"}, {Name: "PrevPath", Doc: "Previous path that was processed via UpdateFiles"}}, Instance: &amp;FileView{}})
 
 // NewFileView adds a new [FileView] with the given name to the given parent:
 // FileView is a viewer onto files -- core of the file chooser dialog
