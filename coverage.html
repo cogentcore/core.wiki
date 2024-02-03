@@ -42824,7 +42824,8 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
                 fv.FavSelect(sv.SelIdx)
         }</span>)
 
-        <span class="cov0" title="0">fsv.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">fsv.ContextMenus = nil
+        fsv.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
                 gi.NewButton(m).SetText("Open").SetIcon(icons.Open).
                         SetTooltip("Open the selected file using the default app").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -42849,14 +42850,13 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
                                 fn := fv.Files[fsv.SelIdx]
                                 CallFunc(fsv, fn.Rename)
                         }</span>)
-                <span class="cov0" title="0">gi.NewSeparator(m)
-                gi.NewButton(m).SetText("Info").SetIcon(icons.Info).
+                <span class="cov0" title="0">gi.NewButton(m).SetText("Info").SetIcon(icons.Info).
                         SetTooltip("View information about the selected file").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 fn := fv.Files[fsv.SelIdx]
                                 d := gi.NewBody().AddTitle("Info: " + fn.Name)
                                 NewStructView(d).SetStruct(&amp;fn).SetReadOnly(true)
-                                d.AddOkOnly().NewDialog(fsv).Run()
+                                d.AddOkOnly().NewFullDialog(fsv).Run()
                         }</span>)
                 <span class="cov0" title="0">gi.NewSeparator(m)
                 gi.NewButton(m).SetText("New folder").SetIcon(icons.CreateNewFolder).
