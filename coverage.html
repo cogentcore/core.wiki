@@ -359,9 +359,9 @@
 				
 				<option value="file151">cogentcore.org/core/giv/treeview.go (18.0%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/value.go (13.9%)</option>
+				<option value="file152">cogentcore.org/core/giv/value.go (30.7%)</option>
 				
-				<option value="file153">cogentcore.org/core/giv/values.go (7.8%)</option>
+				<option value="file153">cogentcore.org/core/giv/values.go (8.4%)</option>
 				
 				<option value="file154">cogentcore.org/core/glop/datasize/datasize.go (63.0%)</option>
 				
@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -53317,7 +53317,7 @@ import (
 // NewValue is not appropriate for internal code configuring
 // non-solo values (for example, in StructView), but it should be fine for
 // most end-user code.
-func NewValue(par ki.Ki, val any, name ...string) Value <span class="cov0" title="0">{
+func NewValue(par ki.Ki, val any, name ...string) Value <span class="cov8" title="1">{
         v := NewSoloValue(val)
         w := par.NewChild(v.WidgetType()).(gi.Widget)
         v.ConfigWidget(w)
@@ -53328,7 +53328,7 @@ func NewValue(par ki.Ki, val any, name ...string) Value <span class="cov0" title
 // It does not configure the widget, so most end-user code should call
 // [NewValue] instead. It is intended for use in internal code that needs
 // standalone solo values (for example, for a custom TmpSave).
-func NewSoloValue(val any) Value <span class="cov0" title="0">{
+func NewSoloValue(val any) Value <span class="cov8" title="1">{
         v := ToValue(val, "")
         v.SetSoloValue(reflect.ValueOf(val))
         return v
@@ -53593,7 +53593,7 @@ func (vv *ValueBase) AsWidget() gi.Widget <span class="cov0" title="0">{
         return vv.Widget
 }</span>
 
-func (vv *ValueBase) AsWidgetBase() *gi.WidgetBase <span class="cov0" title="0">{
+func (vv *ValueBase) AsWidgetBase() *gi.WidgetBase <span class="cov8" title="1">{
         return vv.Widget.AsWidget()
 }</span>
 
@@ -53627,9 +53627,9 @@ func (vv *ValueBase) Label() string <span class="cov8" title="1">{
                 if sc </span><span class="cov8" title="1">{
                         lbl = sentence.Case(lbl)
                 }</span>
-        default:<span class="cov0" title="0">
+        default:<span class="cov8" title="1">
                 lbl = vv.Nm
-                if sc </span><span class="cov0" title="0">{
+                if sc </span><span class="cov8" title="1">{
                         lbl = sentence.Case(lbl)
                 }</span>
         }
@@ -53731,7 +53731,7 @@ func (vv *ValueBase) SetSliceValue(val reflect.Value, owner any, idx int, tmpSav
 
 // SetSoloValue sets the value for a singleton standalone value
 // (e.g., for arg values).
-func (vv *ValueBase) SetSoloValue(val reflect.Value) <span class="cov0" title="0">{
+func (vv *ValueBase) SetSoloValue(val reflect.Value) <span class="cov8" title="1">{
         vv.OwnKind = reflect.Invalid
         // we must ensure that it is a pointer value so that it has
         // an underlying value that updates when changes occur
@@ -53786,11 +53786,11 @@ func (vv *ValueBase) Val() reflect.Value <span class="cov0" title="0">{
         return vv.Value
 }</span>
 
-func (vv *ValueBase) SetValue(val any) bool <span class="cov0" title="0">{
+func (vv *ValueBase) SetValue(val any) bool <span class="cov8" title="1">{
         if vv.IsReadOnly() </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">var err error
+        <span class="cov8" title="1">var err error
         wasSet := false
         if vv.Owner != nil </span><span class="cov0" title="0">{
                 switch vv.OwnKind </span>{
@@ -53806,20 +53806,20 @@ func (vv *ValueBase) SetValue(val any) bool <span class="cov0" title="0">{
                         // fmt.Printf("updating: %v\n", updtr)
                         updtr.Update()
                 }</span>
-        } else<span class="cov0" title="0"> {
+        } else<span class="cov8" title="1"> {
                 err = laser.SetRobust(laser.PtrValue(vv.Value).Interface(), val)
                 wasSet = true
         }</span>
-        <span class="cov0" title="0">if wasSet </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if wasSet </span><span class="cov8" title="1">{
                 vv.SaveTmp()
         }</span>
         // fmt.Printf("value view: %T sending for setting val %v\n", vv.This(), val)
-        <span class="cov0" title="0">vv.SendChange()
+        <span class="cov8" title="1">vv.SendChange()
         if err != nil </span><span class="cov0" title="0">{
                 // todo: snackbar for error?
                 slog.Error("giv.SetValue error", "type", vv.Value.Type(), "err", err)
         }</span>
-        <span class="cov0" title="0">return wasSet</span>
+        <span class="cov8" title="1">return wasSet</span>
 }
 
 func (vv *ValueBase) SetValueMap(val any) (bool, error) <span class="cov0" title="0">{
@@ -53880,7 +53880,7 @@ func (vv *ValueBase) On(etype events.Types, fun func(e events.Event)) <span clas
 // SendChange sends events.Change event to all listeners registered on this view.
 // This is the primary notification event for all Value elements. It takes
 // an optional original event to base the event on.
-func (vv *ValueBase) SendChange(orig ...events.Event) <span class="cov0" title="0">{
+func (vv *ValueBase) SendChange(orig ...events.Event) <span class="cov8" title="1">{
         vv.Send(events.Change, orig...)
 }</span>
 
@@ -53890,30 +53890,30 @@ func (vv *ValueBase) SendChange(orig ...events.Event) <span class="cov0" title="
 // Do NOT send an existing event using this method if you
 // want the Handled state to persist throughout the call chain;
 // call HandleEvent directly for any existing events.
-func (vv *ValueBase) Send(typ events.Types, orig ...events.Event) <span class="cov0" title="0">{
+func (vv *ValueBase) Send(typ events.Types, orig ...events.Event) <span class="cov8" title="1">{
         var e events.Event
         if len(orig) &gt; 0 &amp;&amp; orig[0] != nil </span><span class="cov0" title="0">{
                 e = orig[0].Clone()
                 e.AsBase().Typ = typ
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 e = &amp;events.Base{Typ: typ}
         }</span>
-        <span class="cov0" title="0">vv.HandleEvent(e)</span>
+        <span class="cov8" title="1">vv.HandleEvent(e)</span>
 }
 
 // HandleEvent sends the given event to all Listeners for that event type.
 // It also checks if the State has changed and calls ApplyStyle if so.
 // If more significant Config level changes are needed due to an event,
 // the event handler must do this itself.
-func (vv *ValueBase) HandleEvent(ev events.Event) <span class="cov0" title="0">{
+func (vv *ValueBase) HandleEvent(ev events.Event) <span class="cov8" title="1">{
         if gi.DebugSettings.EventTrace </span><span class="cov0" title="0">{
                 fmt.Println("Event to Value:", vv.String(), ev.String())
         }</span>
-        <span class="cov0" title="0">vv.Listeners.Call(ev)</span>
+        <span class="cov8" title="1">vv.Listeners.Call(ev)</span>
 }
 
-func (vv *ValueBase) SaveTmp() <span class="cov0" title="0">{
-        if vv.TmpSave == nil </span><span class="cov0" title="0">{
+func (vv *ValueBase) SaveTmp() <span class="cov8" title="1">{
+        if vv.TmpSave == nil </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov0" title="0">if vv.TmpSave.AsValueBase() == vv </span><span class="cov0" title="0">{
@@ -53973,7 +53973,7 @@ func (vv *ValueBase) Tag(tag string) (string, bool) <span class="cov8" title="1"
                         return tv, ok
                 }</span>
         }
-        <span class="cov8" title="1">if !(vv.Owner != nil &amp;&amp; vv.OwnKind == reflect.Struct) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !(vv.Owner != nil &amp;&amp; vv.OwnKind == reflect.Struct) </span><span class="cov8" title="1">{
                 return "", false
         }</span>
         <span class="cov8" title="1">return vv.Field.Tag.Lookup(tag)</span>
@@ -54067,45 +54067,45 @@ func (vv *ValueBase) GetTitle() (label, newPath string, isZero bool) <span class
 ////////////////////////////////////////////////////////////////////////////////////////
 //   Base Widget Functions -- these are typically redefined in Value subtypes
 
-func (vv *ValueBase) WidgetType() *gti.Type <span class="cov0" title="0">{
+func (vv *ValueBase) WidgetType() *gti.Type <span class="cov8" title="1">{
         vv.WidgetTyp = gi.TextFieldType
         return vv.WidgetTyp
 }</span>
 
-func (vv *ValueBase) UpdateWidget() <span class="cov0" title="0">{
+func (vv *ValueBase) UpdateWidget() <span class="cov8" title="1">{
         if vv.Widget == nil </span><span class="cov0" title="0">{
                 fmt.Println("nil widget")
                 return
         }</span>
-        <span class="cov0" title="0">tf := vv.Widget.(*gi.TextField)
+        <span class="cov8" title="1">tf := vv.Widget.(*gi.TextField)
         npv := laser.NonPtrValue(vv.Value)
         // fmt.Printf("vvb val: %v  type: %v  kind: %v\n", npv.Interface(), npv.Type().String(), npv.Kind())
         if npv.Kind() == reflect.Interface &amp;&amp; npv.IsZero() </span><span class="cov0" title="0">{
                 tf.SetText("None")
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 txt := laser.ToString(vv.Value.Interface())
                 // fmt.Println("text set to:", txt)
                 tf.SetText(txt)
         }</span>
 }
 
-func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
-        <span class="cov0" title="0">vv.Widget = w
+        <span class="cov8" title="1">vv.Widget = w
         tf, ok := vv.Widget.(*gi.TextField)
         if !ok </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">tf.Tooltip = vv.Doc()
+        <span class="cov8" title="1">tf.Tooltip = vv.Doc()
         // STYTODO: need better solution to value view style configuration (this will add too many stylers)
-        tf.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        tf.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Min.X.Ch(16)
                 s.Min.Y.Em(1.4)
         }</span>)
-        <span class="cov0" title="0">vv.StdConfigWidget(w)
+        <span class="cov8" title="1">vv.StdConfigWidget(w)
         if completetag, ok := vv.Tag("complete"); ok </span><span class="cov0" title="0">{
                 // todo: this does not seem to be up-to-date and should use Completer interface..
                 in := []reflect.Value{reflect.ValueOf(tf)}
@@ -54117,26 +54117,26 @@ func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                         cmpfv.Call(in)
                 }</span>
         }
-        <span class="cov0" title="0">if vtag, _ := vv.Tag("view"); vtag == "password" </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if vtag, _ := vv.Tag("view"); vtag == "password" </span><span class="cov0" title="0">{
                 tf.SetTypePassword()
         }</span>
 
-        <span class="cov0" title="0">if vl, ok := vv.Value.Interface().(gi.Validator); ok </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if vl, ok := vv.Value.Interface().(gi.Validator); ok </span><span class="cov8" title="1">{
                 tf.SetValidator(vl.Validate)
         }</span>
-        <span class="cov0" title="0">if fv, ok := vv.Owner.(gi.FieldValidator); ok </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if fv, ok := vv.Owner.(gi.FieldValidator); ok </span><span class="cov0" title="0">{
                 tf.SetValidator(func() error </span><span class="cov0" title="0">{
                         return fv.ValidateField(vv.Field.Name)
                 }</span>)
         }
 
-        <span class="cov0" title="0">tf.Config()
-        tf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                if vv.SetValue(tf.Text()) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tf.Config()
+        tf.OnChange(func(e events.Event) </span><span class="cov8" title="1">{
+                if vv.SetValue(tf.Text()) </span><span class="cov8" title="1">{
                         vv.UpdateWidget() // always update after setting value..
                 }</span>
         })
-        <span class="cov0" title="0">vv.UpdateWidget()</span>
+        <span class="cov8" title="1">vv.UpdateWidget()</span>
 }
 
 // StdConfigWidget does all of the standard widget configuration tag options
@@ -54550,7 +54550,7 @@ func ToValue(it any, tags string) Value <span class="cov8" title="1">{
                 // note: we never get here -- all interfaces are captured by pointer kind above
                 // apparently (because the non-ptr vk indirection does that I guess?)
                 fmt.Printf("interface kind: %v %v %v\n", nptyp, nptyp.Name(), nptyp.String())</span>
-        case vk == reflect.String:<span class="cov0" title="0">
+        case vk == reflect.String:<span class="cov8" title="1">
                 v := reflect.ValueOf(it)
                 str := v.String()
                 _ = str
@@ -54562,7 +54562,7 @@ func ToValue(it any, tags string) Value <span class="cov8" title="1">{
                 //         return &amp;TextEditorValue{}
                 case "filename":<span class="cov0" title="0">
                         return &amp;FileValue{}</span>
-                default:<span class="cov0" title="0">
+                default:<span class="cov8" title="1">
                         // if strings.Contains(str, "\n") {
                         //         return &amp;TextEditorValue{}
                         // }
@@ -113891,7 +113891,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
