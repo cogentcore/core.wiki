@@ -42761,9 +42761,14 @@ func (fv *FileView) ConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0">{
         ch := tb.ChildByName("app-chooser").(*gi.Chooser)
         ch.ConfigWidget()
 
-        ch.AddItemsFunc(func() </span>{<span class="cov0" title="0">
-
-        }</span>)
+        ch.AddItemsFunc(func() </span><span class="cov0" title="0">{
+                for _, sp := range gi.SavedPaths </span><span class="cov0" title="0">{
+                        ch.Items = append(ch.Items, gi.ChooserItem{
+                                Value: sp,
+                                Icon:  icons.File,
+                        })
+                }</span>
+        })
 
         // ch.TextField().SetCompleter(fv, fv.PathComplete, fv.PathCompleteEdit)
         // pft.OnChange(func(e events.Event) {
