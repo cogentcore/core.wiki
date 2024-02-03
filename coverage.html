@@ -22913,7 +22913,6 @@ func (wb *WidgetBase) PosInScBBox(pos image.Point) bool <span class="cov8" title
 // If Selectable, updates state and sends Select, Deselect.
 func (wb *WidgetBase) HandleWidgetClick() <span class="cov8" title="1">{
         wb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                // fmt.Println("click", wb)
                 if wb.AbilityIs(abilities.Checkable) </span><span class="cov0" title="0">{
                         wb.SetState(!wb.StateIs(states.Checked), states.Checked)
                 }</span>
@@ -36102,15 +36101,14 @@ func (sw *Switch) SetIconFromState() <span class="cov0" title="0">{
 func (sw *Switch) HandleEvents() <span class="cov0" title="0">{
         sw.HandleSelectToggle() // on widgetbase
         sw.HandleClickOnEnterSpace()
-        sw.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                e.SetHandled()
-                sw.SetChecked(!sw.IsChecked())
-                sw.SendChange(e)
+        sw.OnFinal(events.Click, func(e events.Event) </span><span class="cov0" title="0">{
+                sw.SetChecked(sw.IsChecked())
                 if sw.Type == SwitchChip </span><span class="cov0" title="0">{
                         sw.SetNeedsLayout(true)
                 }</span> else<span class="cov0" title="0"> {
                         sw.SetNeedsRender(true)
                 }</span>
+                <span class="cov0" title="0">sw.SendChange(e)</span>
         })
 }
 
