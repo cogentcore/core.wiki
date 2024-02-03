@@ -359,7 +359,7 @@
 				
 				<option value="file151">cogentcore.org/core/giv/treeview.go (18.0%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/value.go (13.9%)</option>
+				<option value="file152">cogentcore.org/core/giv/value.go (14.0%)</option>
 				
 				<option value="file153">cogentcore.org/core/giv/values.go (7.8%)</option>
 				
@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file357">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file358">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -48378,6 +48378,7 @@ import (
         "log/slog"
         "reflect"
         "regexp"
+        "slices"
         "strconv"
         "strings"
 
@@ -48386,6 +48387,7 @@ import (
         "cogentcore.org/core/gi"
         "cogentcore.org/core/glop/bools"
         "cogentcore.org/core/glop/sentence"
+        "cogentcore.org/core/gti"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/laser"
         "cogentcore.org/core/styles"
@@ -48401,6 +48403,14 @@ import (
 // which are more readable when not sentence cased. However,
 // this should not be needed in most circumstances.
 var NoSentenceCaseFor []string
+
+// NoSentenceCaseForType returns true if the given full
+// package-path-qualified name is on the NoSentenceCaseFor list
+func NoSentenceCaseForType(tnm string) bool <span class="cov0" title="0">{
+        return slices.ContainsFunc(NoSentenceCaseFor, func(s string) bool </span><span class="cov0" title="0">{
+                return strings.Contains(tnm, s)
+        }</span>)
+}
 
 // StructView represents a struct, creating a property editor of the fields --
 // constructs Children widgets to show the field names and editor fields for
@@ -48541,6 +48551,10 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov0" title="0">{
         if laser.AnyIsNil(sv.Struct) </span><span class="cov0" title="0">{
                 return false
         }</span>
+        <span class="cov0" title="0">sc := true
+        if len(NoSentenceCaseFor) &gt; 0 </span><span class="cov0" title="0">{
+                sc = !NoSentenceCaseForType(gti.TypeNameObj(sv.Struct))
+        }</span>
         <span class="cov0" title="0">sg := sv.StructGrid()
         // note: widget re-use does not work due to all the closures
         sg.DeleteChildren(ki.DestroyKids)
@@ -48622,8 +48636,12 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov0" title="0">{
                                                         dupeFields[fnm] = true
                                                 }</span>
                                                 // TODO(kai): how should we format this label?
-                                                <span class="cov0" title="0">svv.SetLabel(sentence.Case(fnm))
-                                                labnm := fmt.Sprintf("label-%v", fnm)
+                                                <span class="cov0" title="0">if sc </span><span class="cov0" title="0">{
+                                                        svv.SetLabel(sentence.Case(fnm))
+                                                }</span> else<span class="cov0" title="0"> {
+                                                        svv.SetLabel(fnm)
+                                                }</span>
+                                                <span class="cov0" title="0">labnm := fmt.Sprintf("label-%v", fnm)
                                                 valnm := fmt.Sprintf("value-%v", fnm)
                                                 config.Add(gi.LabelType, labnm)
                                                 config.Add(svtyp, valnm) // todo: extend to diff types using interface..
@@ -53220,8 +53238,6 @@ import (
         "log"
         "log/slog"
         "reflect"
-        "slices"
-        "strings"
 
         "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
@@ -53543,11 +53559,8 @@ func (vv *ValueBase) Label() string <span class="cov8" title="1">{
         // whether to sentence case
         sc := true
         if vv.Owner != nil &amp;&amp; len(NoSentenceCaseFor) &gt; 0 </span><span class="cov0" title="0">{
-                tnm := gti.TypeNameObj(vv.Owner)
-                sc = !slices.ContainsFunc(NoSentenceCaseFor, func(s string) bool </span><span class="cov0" title="0">{
-                        return strings.Contains(tnm, s)
-                }</span>)
-        }
+                sc = !NoSentenceCaseForType(gti.TypeNameObj(vv.Owner))
+        }</span>
 
         <span class="cov8" title="1">switch </span>{
         case has:<span class="cov0" title="0">
@@ -113812,7 +113825,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
