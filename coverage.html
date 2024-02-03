@@ -359,7 +359,7 @@
 				
 				<option value="file151">cogentcore.org/core/giv/treeview.go (18.0%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/value.go (14.0%)</option>
+				<option value="file152">cogentcore.org/core/giv/value.go (13.9%)</option>
 				
 				<option value="file153">cogentcore.org/core/giv/values.go (7.8%)</option>
 				
@@ -53301,7 +53301,6 @@ import (
         "cogentcore.org/core/laser"
         "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
-        "cogentcore.org/core/units"
 )
 
 // NewValue makes and returns a new [Value] from the given value and creates
@@ -54099,7 +54098,6 @@ func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         tf.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Min.X.Ch(16)
                 s.Min.Y.Em(1.4)
-                s.Padding.Set(units.Dp(10)) // match typical element size so alignment works better
         }</span>)
         <span class="cov0" title="0">vv.StdConfigWidget(w)
         if completetag, ok := vv.Tag("complete"); ok </span><span class="cov0" title="0">{
@@ -54116,6 +54114,15 @@ func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         <span class="cov0" title="0">if vtag, _ := vv.Tag("view"); vtag == "password" </span><span class="cov0" title="0">{
                 tf.SetTypePassword()
         }</span>
+
+        <span class="cov0" title="0">if vl, ok := vv.Value.Interface().(gi.Validator); ok </span><span class="cov0" title="0">{
+                tf.SetValidator(vl.Validate)
+        }</span>
+        <span class="cov0" title="0">if fv, ok := vv.Owner.(gi.FieldValidator); ok </span><span class="cov0" title="0">{
+                tf.SetValidator(func() error </span><span class="cov0" title="0">{
+                        return fv.ValidateField(vv.Field.Name)
+                }</span>)
+        }
 
         <span class="cov0" title="0">tf.Config()
         tf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
