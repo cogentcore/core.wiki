@@ -32460,9 +32460,11 @@ var DefaultPaths = FavPaths{
 //////////////////////////////////////////////////////////////////
 //  FilePaths
 
+// FilePaths represents a set of file paths.
 type FilePaths []string
 
-var SavedPaths FilePaths
+// RecentPaths are the recently opened paths in the file view.
+var RecentPaths FilePaths
 
 // Open file paths from a json-formatted file.
 func (fp *FilePaths) Open(filename string) error <span class="cov0" title="0">{ //gti:add
@@ -32484,18 +32486,18 @@ func (fp *FilePaths) AddPath(path string, max int) <span class="cov0" title="0">
 // the Cogent Core data directory.
 var SavedPathsFilename = "saved-paths.json"
 
-// SavePaths saves the active SavedPaths to data dir
-func SavePaths() <span class="cov0" title="0">{
+// SaveRecentPaths saves the active RecentPaths to data dir
+func SaveRecentPaths() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, SavedPathsFilename)
-        SavedPaths.Save(pnm)
+        grr.Log(RecentPaths.Save(pnm))
 }</span>
 
-// OpenPaths loads the active SavedPaths from data dir
-func OpenPaths() <span class="cov0" title="0">{
+// OpenRecentPaths loads the active RecentPaths from data dir
+func OpenRecentPaths() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, SavedPathsFilename)
-        SavedPaths.Open(pnm)
+        grr.Log(RecentPaths.Open(pnm))
 }</span>
 
 //////////////////////////////////////////////////////////////////
@@ -42600,7 +42602,7 @@ func (fv *FileView) ConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0">{
         ch := tb.ChildByName("app-chooser").(*gi.Chooser)
 
         ch.ItemsFuncs = slices.Insert(ch.ItemsFuncs, 0, func() </span><span class="cov0" title="0">{
-                for _, sp := range gi.SavedPaths </span><span class="cov0" title="0">{
+                for _, sp := range gi.RecentPaths </span><span class="cov0" title="0">{
                         sp := sp
                         ch.Items = append(ch.Items, gi.ChooserItem{
                                 Value: sp,
@@ -42612,20 +42614,20 @@ func (fv *FileView) ConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0">{
                         })
                 }
                 <span class="cov0" title="0">ch.Items = append(ch.Items, gi.ChooserItem{
-                        Value:           "Reset saved paths",
+                        Value:           "Reset recent paths",
                         Icon:            icons.Refresh,
                         SeparatorBefore: true,
                         Func: func() </span><span class="cov0" title="0">{
-                                gi.SavedPaths = make(gi.FilePaths, 1, gi.SystemSettings.SavedPathsMax)
-                                gi.SavedPaths[0] = fv.DirPath
+                                gi.RecentPaths = make(gi.FilePaths, 1, gi.SystemSettings.SavedPathsMax)
+                                gi.RecentPaths[0] = fv.DirPath
                                 fv.UpdateFiles()
                         }</span>,
                 })
                 <span class="cov0" title="0">ch.Items = append(ch.Items, gi.ChooserItem{
-                        Value: "Edit saved paths",
+                        Value: "Edit recent paths",
                         Icon:  icons.Edit,
                         Func: func() </span><span class="cov0" title="0">{
-                                fv.EditPaths()
+                                fv.EditRecentPaths()
                         }</span>,
                 })
         })
@@ -42876,11 +42878,11 @@ func (fv *FileView) UpdateFiles() <span class="cov0" title="0">{
         defer fv.UpdateEndLayout(updt)
 
         fv.UpdatePath()
-        if len(gi.SavedPaths) == 0 </span><span class="cov0" title="0">{
-                gi.OpenPaths()
+        if len(gi.RecentPaths) == 0 </span><span class="cov0" title="0">{
+                gi.OpenRecentPaths()
         }</span>
-        <span class="cov0" title="0">gi.SavedPaths.AddPath(fv.DirPath, gi.SystemSettings.SavedPathsMax)
-        gi.SavePaths()
+        <span class="cov0" title="0">gi.RecentPaths.AddPath(fv.DirPath, gi.SystemSettings.SavedPathsMax)
+        gi.SaveRecentPaths()
         sf := fv.SelField()
         sf.SetText(fv.SelFile)
 
@@ -43171,14 +43173,15 @@ func (fv *FileView) FileCompleteEdit(data any, text string, cursorPos int, c com
         return ed
 }</span>
 
-// EditPaths displays a dialog allowing user to delete paths from the path list
-func (fv *FileView) EditPaths() <span class="cov0" title="0">{
+// EditRecentPaths displays a dialog allowing the user to
+// edit the recent paths list.
+func (fv *FileView) EditRecentPaths() <span class="cov0" title="0">{
         d := gi.NewBody().AddTitle("Recent file paths").AddText("You can delete paths you no longer use")
-        NewSliceView(d).SetSlice(&amp;gi.SavedPaths)
+        NewSliceView(d).SetSlice(&amp;gi.RecentPaths)
         d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(pw)
                 d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gi.SavePaths()
+                        gi.SaveRecentPaths()
                         fv.UpdateFiles()
                 }</span>)
         })
@@ -48242,8 +48245,9 @@ type StructView struct {
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
 
-        // if true, some fields have viewif conditional view tags -- update after..
-        HasViewIfs bool `set:"-" json:"-" xml:"-" edit:"-"`
+        // IsShouldShower is whether the struct implements [gi.ShouldShower], which results
+        // in additional updating being done at certain points.
+        IsShouldShower bool `set:"-" json:"-" xml:"-" edit:"-"`
 
         // extra tags by field name -- from type properties
         TypeFieldTags map[string]string `set:"-" json:"-" xml:"-" edit:"-"`
@@ -48373,7 +48377,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                         return false
                 }</span>
                 <span class="cov8" title="1">if ss, ok := stru.(gi.ShouldShower); ok </span><span class="cov0" title="0">{
-                        sv.HasViewIfs = true
+                        sv.IsShouldShower = true
                         if !ss.ShouldShow(field.Name) </span><span class="cov0" title="0">{
                                 return false
                         }</span>
@@ -48511,7 +48515,7 @@ func (sv *StructView) UpdateFieldAction() <span class="cov8" title="1">{
         if !sv.IsConfiged() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">if sv.HasViewIfs </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if sv.IsShouldShower </span><span class="cov0" title="0">{
                 sv.Update()
                 sv.SetNeedsLayout(true)
         }</span>
