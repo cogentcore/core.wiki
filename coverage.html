@@ -343,7 +343,7 @@
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
-				<option value="file144">cogentcore.org/core/giv/structview.go (31.9%)</option>
+				<option value="file144">cogentcore.org/core/giv/structview.go (32.0%)</option>
 				
 				<option value="file145">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
@@ -767,7 +767,7 @@
 				
 				<option value="file355">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (89.2%)</option>
 				
 				<option value="file357">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -48625,10 +48625,9 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                         if vwtag == "-" </span><span class="cov0" title="0">{
                                 return false
                         }</span>
-                        <span class="cov0" title="0">viewif := field.Tag.Get("viewif")
-                        if viewif != "" </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">if ss, ok := sv.Struct.(gi.ShouldShower); ok </span><span class="cov0" title="0">{
                                 sv.HasViewIfs = true
-                                if !StructViewIf(viewif, field, sv.Struct) </span><span class="cov0" title="0">{
+                                if !ss.ShouldShow(field.Name, StructViewType) </span><span class="cov0" title="0">{
                                         return false
                                 }</span>
                         }
@@ -48641,10 +48640,9 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                         if vwtag == "-" </span><span class="cov0" title="0">{
                                 return true
                         }</span>
-                        <span class="cov8" title="1">viewif := field.Tag.Get("viewif")
-                        if viewif != "" </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ss, ok := sv.Struct.(gi.ShouldShower); ok </span><span class="cov0" title="0">{
                                 sv.HasViewIfs = true
-                                if !StructViewIf(viewif, field, sv.Struct) </span><span class="cov0" title="0">{
+                                if !ss.ShouldShow(field.Name, StructViewType) </span><span class="cov0" title="0">{
                                         return true
                                 }</span>
                         }
@@ -48656,10 +48654,9 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                                 if svwtag == "-" </span><span class="cov0" title="0">{
                                                         return false
                                                 }</span>
-                                                <span class="cov0" title="0">viewif := sfield.Tag.Get("viewif")
-                                                if viewif != "" </span><span class="cov0" title="0">{
+                                                <span class="cov0" title="0">if ss, ok := fvalp.(gi.ShouldShower); ok </span><span class="cov0" title="0">{
                                                         sv.HasViewIfs = true
-                                                        if !StructViewIf(viewif, sfield, fvalp) </span><span class="cov0" title="0">{
+                                                        if !ss.ShouldShow(sfield.Name, StructViewType) </span><span class="cov0" title="0">{
                                                                 return false
                                                         }</span>
                                                 }
@@ -48670,10 +48667,9 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                                 if svwtag == "-" </span><span class="cov0" title="0">{
                                                         return true
                                                 }</span>
-                                                <span class="cov0" title="0">viewif := sfield.Tag.Get("viewif")
-                                                if viewif != "" </span><span class="cov0" title="0">{
+                                                <span class="cov0" title="0">if ss, ok := fvalp.(gi.ShouldShower); ok </span><span class="cov0" title="0">{
                                                         sv.HasViewIfs = true
-                                                        if !StructViewIf(viewif, sfield, fvalp) </span><span class="cov0" title="0">{
+                                                        if !ss.ShouldShow(sfield.Name, StructViewType) </span><span class="cov0" title="0">{
                                                                 return true
                                                         }</span>
                                                 }
@@ -49163,10 +49159,9 @@ func (sv *StructViewInline) ConfigStruct() bool <span class="cov0" title="0">{
                 if vwtag == "-" </span><span class="cov0" title="0">{
                         return true
                 }</span>
-                <span class="cov0" title="0">viewif := field.Tag.Get("viewif")
-                if viewif != "" </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if ss, ok := sv.Struct.(gi.ShouldShower); ok </span><span class="cov0" title="0">{
                         sv.HasViewIfs = true
-                        if !StructViewIf(viewif, field, sv.Struct) </span><span class="cov0" title="0">{
+                        if !ss.ShouldShow(field.Name, StructViewInlineType) </span><span class="cov0" title="0">{
                                 return true
                         }</span>
                 }
@@ -113831,7 +113826,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }</span>
                 // gps := sa.SizesFmIdxs(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
