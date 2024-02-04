@@ -347,7 +347,7 @@
 				
 				<option value="file145">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
-				<option value="file146">cogentcore.org/core/giv/tableview.go (46.9%)</option>
+				<option value="file146">cogentcore.org/core/giv/tableview.go (46.8%)</option>
 				
 				<option value="file147">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -445,7 +445,7 @@
 				
 				<option value="file194">cogentcore.org/core/ki/ki.go (10.0%)</option>
 				
-				<option value="file195">cogentcore.org/core/ki/node.go (64.1%)</option>
+				<option value="file195">cogentcore.org/core/ki/node.go (64.0%)</option>
 				
 				<option value="file196">cogentcore.org/core/ki/props.go (35.2%)</option>
 				
@@ -767,7 +767,7 @@
 				
 				<option value="file355">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file357">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18165,7 +18165,7 @@ func (ch *Chooser) ShowCurrentItem() *Chooser <span class="cov0" title="0">{
                 ch.SetIcon(ch.CurrentItem.Icon)
                 if ch.Icon != picon </span><span class="cov0" title="0">{
                         ch.Update()
-                        ch.SetNeedsLayout(true)
+                        // ch.SetNeedsLayout(true)
                 }</span>
         }
         <span class="cov0" title="0">if ch.CurrentItem.Tooltip != "" </span><span class="cov0" title="0">{
@@ -42775,7 +42775,7 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
         <span class="cov0" title="0">fsv.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                 sg := sv.This().(SliceViewer).SliceGrid()
                 row, _ := sg.IndexFromPixel(e.Pos())
-                if row+sv.StartIdx &gt;= sv.SliceSize </span><span class="cov0" title="0">{
+                if row+fsv.StartIdx &gt;= fsv.SliceSize </span><span class="cov0" title="0">{
                         e.SetHandled()
                         return
                 }</span>
@@ -46617,12 +46617,20 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov0" title="0">{
         sv.This().(SliceViewer).UpdtSliceSize()
 
         nWidgPerRow, idxOff := sv.RowWidgetNs()
-        // sc := sv.Sc
 
-        if sv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                sv.SelectIdxAction(sv.InitSelIdx, events.SelectOne)
-                fmt.Println("selected init:", sv.InitSelIdx)
+        scrollTo := -1
+        if sv.SelVal != nil </span><span class="cov0" title="0">{
+                idx, ok := SliceIdxByValue(sv.Slice, sv.SelVal)
+                if ok </span><span class="cov0" title="0">{
+                        sv.SelIdx = idx
+                        scrollTo = sv.SelIdx
+                }</span>
+                <span class="cov0" title="0">sv.SelVal = nil
+                sv.InitSelIdx = -1</span>
+        } else<span class="cov0" title="0"> if sv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
+                sv.SelIdx = sv.InitSelIdx
                 sv.InitSelIdx = -1
+                scrollTo = sv.SelIdx
         }</span>
 
         <span class="cov0" title="0">sv.UpdateStartIdx()
@@ -46664,19 +46672,8 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov0" title="0">{
                         }</span>
                 }
         }
-        <span class="cov0" title="0">if sv.SelVal != nil </span><span class="cov0" title="0">{
-                sv.SelIdx, _ = SliceIdxByValue(sv.Slice, sv.SelVal)
-                sv.SelVal = nil
-                sv.ScrollToIdx(sv.SelIdx)
-                // sv.SetFocusEvent() // todo: doesn't work -- probably need priority events or something?
-        }</span> else<span class="cov0" title="0"> if sv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                sv.SelIdx = sv.InitSelIdx
-                sv.InitSelIdx = -1
-                sv.ScrollToIdx(sv.SelIdx)
-                // sv.SetFocusEvent()
-        }</span>
-        <span class="cov0" title="0">if sv.IsReadOnly() &amp;&amp; sv.SelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                sv.SelectIdx(sv.SelIdx)
+        <span class="cov0" title="0">if scrollTo &gt;= 0 </span><span class="cov0" title="0">{
+                sv.ScrollToIdx(scrollTo)
         }</span>
 }
 
@@ -46970,7 +46967,7 @@ func (sv *SliceViewBase) ScrollToIdxNoUpdt(idx int) bool <span class="cov0" titl
                 return true
         }</span>
         <span class="cov0" title="0">if idx &gt;= sv.StartIdx+sv.VisRows </span><span class="cov0" title="0">{
-                sv.StartIdx = idx - (sv.VisRows - 1)
+                sv.StartIdx = idx - (sv.VisRows - 4)
                 sv.StartIdx = max(0, sv.StartIdx)
                 sv.UpdateScroll()
                 return true
@@ -47193,9 +47190,12 @@ func (sv *SliceViewBase) UpdateSelectIdx(idx int, sel bool) <span class="cov0" t
 func (sv *SliceViewBase) IdxIsSelected(idx int) bool <span class="cov8" title="1">{
         sv.ViewMuLock()
         defer sv.ViewMuUnlock()
-        _, ok := sv.SelIdxs[idx]
-        return ok
-}</span>
+        if sv.IsReadOnly() </span><span class="cov0" title="0">{
+                return idx == sv.SelIdx
+        }</span>
+        <span class="cov8" title="1">_, ok := sv.SelIdxs[idx]
+        return ok</span>
+}
 
 func (sv *SliceViewBase) ResetSelectedIdxs() <span class="cov8" title="1">{
         sv.SelIdxs = make(map[int]struct{})
@@ -49076,6 +49076,7 @@ func (tv *TableView) OnInit() <span class="cov8" title="1">{
 }</span>
 
 func (tv *TableView) SetStyles() <span class="cov8" title="1">{
+        tv.InitSelIdx = -1
         tv.SortIdx = -1
         tv.MinRows = 4
         tv.SetFlag(false, SliceViewSelectMode)
@@ -49524,7 +49525,6 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
         if sg == nil || tv.VisRows == 0 || sg.VisRows == 0 || !sg.HasChildren() </span><span class="cov8" title="1">{
                 return
         }</span>
-        // sc := tv.Sc
 
         <span class="cov0" title="0">updt := sg.UpdateStart()
         defer sg.UpdateEndRender(updt)
@@ -49536,7 +49536,20 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
 
         nWidgPerRow, idxOff := tv.RowWidgetNs()
 
-        tv.UpdateStartIdx()
+        scrollTo := -1
+        if tv.SelField != "" &amp;&amp; tv.SelVal != nil </span><span class="cov0" title="0">{
+                tv.SelIdx, _ = StructSliceIdxByValue(tv.Slice, tv.SelField, tv.SelVal)
+                tv.SelField = ""
+                tv.SelVal = nil
+                tv.InitSelIdx = -1
+                scrollTo = tv.SelIdx
+        }</span> else<span class="cov0" title="0"> if tv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
+                tv.SelIdx = tv.InitSelIdx
+                tv.InitSelIdx = -1
+                scrollTo = tv.SelIdx
+        }</span>
+
+        <span class="cov0" title="0">tv.UpdateStartIdx()
         for i := 0; i &lt; tv.VisRows; i++ </span><span class="cov0" title="0">{
                 i := i
                 ridx := i * nWidgPerRow
@@ -49612,21 +49625,8 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
                 }
         }
 
-        <span class="cov0" title="0">if tv.SelField != "" &amp;&amp; tv.SelVal != nil </span><span class="cov0" title="0">{
-                tv.SelIdx, _ = StructSliceIdxByValue(tv.Slice, tv.SelField, tv.SelVal)
-                tv.SelField = ""
-                tv.SelVal = nil
-                tv.ScrollToIdx(tv.SelIdx)
-                // tv.SetFocusEvent() // todo:
-        }</span> else<span class="cov0" title="0"> if tv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                tv.SelIdx = tv.InitSelIdx
-                tv.InitSelIdx = -1
-                tv.ScrollToIdx(tv.SelIdx)
-                // tv.SetFocusEvent()
-        }</span>
-
-        <span class="cov0" title="0">if tv.IsReadOnly() &amp;&amp; tv.SelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                tv.SelectIdx(tv.SelIdx)
+        <span class="cov0" title="0">if scrollTo &gt;= 0 </span><span class="cov0" title="0">{
+                tv.ScrollToIdx(scrollTo)
         }</span>
 }
 
@@ -61450,7 +61450,10 @@ func (n *Node) PathFrom(par Ki) string <span class="cov8" title="1">{
 
 // find the child on the path
 func findPathChild(k Ki, child string) (int, bool) <span class="cov8" title="1">{
-        if child[0] == '[' &amp;&amp; child[len(child)-1] == ']' </span><span class="cov0" title="0">{
+        if len(child) == 0 </span><span class="cov0" title="0">{
+                return 0, false
+        }</span>
+        <span class="cov8" title="1">if child[0] == '[' &amp;&amp; child[len(child)-1] == ']' </span><span class="cov0" title="0">{
                 idx, err := strconv.Atoi(child[1 : len(child)-1])
                 if err != nil </span><span class="cov0" title="0">{
                         return idx, false
@@ -113576,7 +113579,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
