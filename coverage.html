@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -94543,7 +94543,7 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image <sp
                 return bg
         }</span>
 
-        // TODO(kai): improve this function to handle all use cases correctly
+        // TODO(kai): maybe improve this function to handle all use cases correctly
 
         <span class="cov0" title="0">upabg := colors.ToUniform(pabg)
 
@@ -94559,62 +94559,13 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image <sp
                 if !colors.IsNil(s.StateColor) </span><span class="cov0" title="0">{
                         sc = s.StateColor
                 }</span>
-                <span class="cov0" title="0">bg = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
-                        // we take our state-layer-applied state color and then overlay it onto our background color
-                        sclr := colors.WithAF32(sc, s.StateLayer)
+                // we take our state-layer-applied state color and then overlay it onto our background color
+                <span class="cov0" title="0">sclr := colors.WithAF32(sc, s.StateLayer)
+                bg = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
                         return colors.AlphaBlend(c, sclr)
                 }</span>)
         }
         <span class="cov0" title="0">return bg</span>
-
-        /*
-                        switch bg := bg.(type) {
-                        case *image.Uniform:
-                                if s.Opacity &lt; 1 {
-                                        // we take our opacity-applied background color and then overlay it onto our surrounding color
-                                        obg := colors.ApplyOpacity(bg, s.Opacity)
-                                        bg.C = colors.AlphaBlend(pabg.Solid, obg)
-                                }
-
-                                if s.StateLayer &gt; 0 {
-                                        clr := s.Color
-                                        if !colors.IsNil(s.StateColor) {
-                                                clr = s.StateColor
-                                        }
-                                        // we take our state-layer-applied state color and then overlay it onto our background color
-                                        sclr := colors.WithAF32(clr, s.StateLayer)
-                                        bg.SetSolid(colors.AlphaBlend(bg.Solid, sclr))
-                                }
-
-                                return bg
-                        case gradient.Gradient:
-                        default:
-
-                var abg *image.RGBA
-
-                if s.Opacity &lt; 1 {
-                        // we take our opacity-applied background and then overlay it onto our surrounding color
-                        obg := gradient.ApplyOpacity(bg, s.Opacity)
-                        abg = clone.AsRGBA(pabg)
-                        draw.Draw(abg, bg.Bounds(), obg, image.Point{}, draw.Over)
-                }
-
-                if s.StateLayer &gt; 0 {
-                        clr := s.Color
-                        if !colors.IsNil(s.StateColor) {
-                                clr = s.StateColor
-                        }
-                        // we take our state-layer-applied state color and then overlay it onto our background color
-                        sclr := colors.WithAF32(clr, s.StateLayer)
-                        if abg == nil {
-                                abg = clone.AsRGBA(bg)
-                        }
-                        draw.Draw(abg, abg.Bounds(), colors.C(sclr), image.Point{}, draw.Over)
-                }
-
-                return abg
-                // }
-        */
 }
 
 func (s *Style) IsFlexWrap() bool <span class="cov0" title="0">{
@@ -113266,7 +113217,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
