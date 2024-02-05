@@ -549,9 +549,9 @@
 				
 				<option value="file246">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file247">cogentcore.org/core/pi/langs/golang/golang.go (23.0%)</option>
+				<option value="file247">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
 				
-				<option value="file248">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
+				<option value="file248">cogentcore.org/core/pi/langs/golang/parsedir.go (14.7%)</option>
 				
 				<option value="file249">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -46286,7 +46286,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov0" title="0">{
                         <span class="cov0" title="0">sg.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.SetFocusEvent()
                                 row, _ := sg.IndexFromPixel(e.Pos())
-                                sv.UpdateSelectRow(row)
+                                sv.UpdateSelectRow(row, e.SelectMode())
                         }</span>)
                         <span class="cov0" title="0">sg.AddContextMenu(sv.ContextMenu)</span>
                 }
@@ -46431,7 +46431,7 @@ func (sv *SliceViewBase) ClickSelectEvent(e events.Event) bool <span class="cov0
         if !isValid </span><span class="cov0" title="0">{
                 e.SetHandled()
         }</span> else<span class="cov0" title="0"> {
-                sv.UpdateSelectRow(row)
+                sv.UpdateSelectRow(row, e.SelectMode())
         }</span>
         <span class="cov0" title="0">return isValid</span>
 }
@@ -46614,7 +46614,7 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov0" title="0">{
                         sg.SetChild(idxlab, ridx, labnm)
                         idxlab.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                 e.SetHandled()
-                                sv.UpdateSelectRow(i)
+                                sv.UpdateSelectRow(i, e.SelectMode())
                         }</span>)
                         <span class="cov0" title="0">idxlab.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.Send(events.DoubleClick, e)
@@ -46633,7 +46633,7 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov0" title="0">{
                 wb := w.AsWidget()
                 wb.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                         e.SetHandled()
-                        sv.UpdateSelectRow(i)
+                        sv.UpdateSelectRow(i, e.SelectMode())
                 }</span>)
                 <span class="cov0" title="0">wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                         sv.Send(events.DoubleClick, e)
@@ -47045,7 +47045,7 @@ func (sv *SliceViewBase) SelectVal(val string) bool <span class="cov0" title="0"
                 idx, _ := SliceIdxByValue(sv.Slice, sv.SelVal)
                 sv.ViewMuUnlock()
                 if idx &gt;= 0 </span><span class="cov0" title="0">{
-                        sv.UpdateSelectIdx(idx, true)
+                        sv.UpdateSelectIdx(idx, true, events.SelectOne)
                         sv.ScrollToIdx(idx)
                         return true
                 }</span>
@@ -47232,18 +47232,17 @@ func (sv *SliceViewBase) SelectIdxWidgets(idx int, sel bool) bool <span class="c
 }
 
 // UpdateSelectRow updates the selection for the given row
-// callback from widgetsig select
-func (sv *SliceViewBase) UpdateSelectRow(row int) <span class="cov0" title="0">{
+func (sv *SliceViewBase) UpdateSelectRow(row int, selMode events.SelectModes) <span class="cov0" title="0">{
         idx := row + sv.StartIdx
         if idx &gt;= sv.SliceSize </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">sel := !sv.IdxIsSelected(idx)
-        sv.UpdateSelectIdx(idx, sel)</span>
+        sv.UpdateSelectIdx(idx, sel, selMode)</span>
 }
 
 // UpdateSelectIdx updates the selection for the given index
-func (sv *SliceViewBase) UpdateSelectIdx(idx int, sel bool) <span class="cov0" title="0">{
+func (sv *SliceViewBase) UpdateSelectIdx(idx int, sel bool, selMode events.SelectModes) <span class="cov0" title="0">{
         if sv.IsReadOnly() &amp;&amp; !sv.Is(SliceViewReadOnlyMultiSel) </span><span class="cov0" title="0">{
                 updt := sv.UpdateStart()
                 defer sv.UpdateEndRender(updt)
@@ -47257,13 +47256,8 @@ func (sv *SliceViewBase) UpdateSelectIdx(idx int, sel bool) <span class="cov0" t
                 sv.This().(SliceViewer).UpdateWidgets()
                 sv.Send(events.Select)</span>
         } else<span class="cov0" title="0"> {
-                selMode := events.SelectOne
-                em := sv.EventMgr()
-                if em != nil </span><span class="cov0" title="0">{
-                        selMode = em.LastSelMode
-                }</span>
-                <span class="cov0" title="0">sv.SelectIdxAction(idx, selMode)</span>
-        }
+                sv.SelectIdxAction(idx, selMode)
+        }</span>
 }
 
 // IdxIsSelected returns the selected status of given slice index
@@ -47860,6 +47854,10 @@ func (sv *SliceViewBase) KeyInputReadOnly(kt events.Event) <span class="cov0" ti
                         return
                 }</span>
         }
+        <span class="cov0" title="0">selMode := kt.SelectMode()
+        if sv.Is(SliceViewSelectMode) </span><span class="cov0" title="0">{
+                selMode = events.ExtendOne
+        }</span>
         <span class="cov0" title="0">kf := keyfun.Of(kt.KeyChord())
         idx := sv.SelIdx
         switch </span>{
@@ -47867,25 +47865,25 @@ func (sv *SliceViewBase) KeyInputReadOnly(kt events.Event) <span class="cov0" ti
                 ni := idx + 1
                 if ni &lt; sv.SliceSize </span><span class="cov0" title="0">{
                         sv.ScrollToIdx(ni)
-                        sv.UpdateSelectIdx(ni, true)
+                        sv.UpdateSelectIdx(ni, true, selMode)
                         kt.SetHandled()
                 }</span>
         case kf == keyfun.MoveUp:<span class="cov0" title="0">
                 ni := idx - 1
                 if ni &gt;= 0 </span><span class="cov0" title="0">{
                         sv.ScrollToIdx(ni)
-                        sv.UpdateSelectIdx(ni, true)
+                        sv.UpdateSelectIdx(ni, true, selMode)
                         kt.SetHandled()
                 }</span>
         case kf == keyfun.PageDown:<span class="cov0" title="0">
                 ni := min(idx+sv.VisRows-1, sv.SliceSize-1)
                 sv.ScrollToIdx(ni)
-                sv.UpdateSelectIdx(ni, true)
+                sv.UpdateSelectIdx(ni, true, selMode)
                 kt.SetHandled()</span>
         case kf == keyfun.PageUp:<span class="cov0" title="0">
                 ni := max(idx-(sv.VisRows-1), 0)
                 sv.ScrollToIdx(ni)
-                sv.UpdateSelectIdx(ni, true)
+                sv.UpdateSelectIdx(ni, true, selMode)
                 kt.SetHandled()</span>
         case kf == keyfun.Enter || kf == keyfun.Accept || kt.KeyRune() == ' ':<span class="cov0" title="0">
                 sv.Send(events.DoubleClick, kt)
@@ -49224,7 +49222,7 @@ func (tv *TableView) SetStyles() <span class="cov8" title="1">{
                         <span class="cov8" title="1">sg.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 tv.SetFocusEvent()
                                 row, _ := sg.IndexFromPixel(e.Pos())
-                                tv.UpdateSelectRow(row)
+                                tv.UpdateSelectRow(row, e.SelectMode())
                         }</span>)
                         <span class="cov8" title="1">sg.ContextMenus = tv.ContextMenus</span>
                 }
@@ -49552,7 +49550,7 @@ func (tv *TableView) ConfigRows() <span class="cov8" title="1">{
                         sg.SetChild(idxlab, ridx, labnm)
                         idxlab.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                 e.SetHandled()
-                                tv.UpdateSelectRow(i)
+                                tv.UpdateSelectRow(i, e.SelectMode())
                         }</span>)
                         <span class="cov8" title="1">idxlab.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 tv.Send(events.DoubleClick, e)
@@ -49589,7 +49587,7 @@ func (tv *TableView) ConfigRows() <span class="cov8" title="1">{
                         wb := w.AsWidget()
                         wb.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                 e.SetHandled()
-                                tv.UpdateSelectRow(i)
+                                tv.UpdateSelectRow(i, e.SelectMode())
                         }</span>)
                         <span class="cov8" title="1">wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 tv.Send(events.DoubleClick, e)
@@ -49932,7 +49930,7 @@ func (tv *TableView) SelectFieldVal(fld, val string) bool <span class="cov0" tit
                 idx, _ := StructSliceIdxByValue(tv.Slice, tv.SelField, tv.SelVal)
                 if idx &gt;= 0 </span><span class="cov0" title="0">{
                         tv.ScrollToIdx(idx)
-                        tv.UpdateSelectIdx(idx, true)
+                        tv.UpdateSelectIdx(idx, true, events.SelectOne)
                         return true
                 }</span>
         }
@@ -79714,7 +79712,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 pfs.Syms[pkg.Name] = pkg // keep around..
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
-                go func() </span><span class="cov0" title="0">{
+                go func() </span><span class="cov8" title="1">{
                         pfs.WaitGp.Add(1)
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
@@ -79907,21 +79905,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov0" title="0">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov8" title="1">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov0" title="0">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov8" title="1">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov0" title="0">pd.Mu.Unlock()
+        <span class="cov8" title="1">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -79945,22 +79943,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -79978,12 +79976,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov0" title="0"> { // modules mode
+                } else<span class="cov8" title="1"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -80247,7 +80245,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
