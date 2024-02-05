@@ -343,7 +343,7 @@
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
-				<option value="file144">cogentcore.org/core/giv/structview.go (41.4%)</option>
+				<option value="file144">cogentcore.org/core/giv/structview.go (40.7%)</option>
 				
 				<option value="file145">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -48666,11 +48666,17 @@ func StructFieldIsDef(defs string, valPtr any, kind reflect.Kind) (bool, string)
         }
         <span class="cov0" title="0">v := laser.NonPtrValue(reflect.ValueOf(valPtr))
         dtags := strings.Split(defs, ",")
-        for _, def := range dtags </span><span class="cov0" title="0">{
+        if strings.ContainsAny(defs, "{[") </span><span class="cov0" title="0">{ // complex type, no split on commas
+                dtags = []string{defs}
+        }</span>
+        <span class="cov0" title="0">for _, def := range dtags </span><span class="cov0" title="0">{
                 def = laser.FormatDefault(def)
                 if def == "" </span><span class="cov0" title="0">{
-                        return v.IsZero(), defStr
-                }</span>
+                        if v.IsZero() </span><span class="cov0" title="0">{
+                                return true, defStr
+                        }</span>
+                        <span class="cov0" title="0">continue</span>
+                }
                 <span class="cov0" title="0">dv := reflect.New(v.Type())
                 err := laser.SetRobust(dv.Interface(), def)
                 if err != nil </span><span class="cov0" title="0">{
@@ -48892,6 +48898,8 @@ func (sv *StructViewInline) ConfigStruct() bool <span class="cov0" title="0">{
                 updt = sv.UpdateStart()
         }</span>
         <span class="cov0" title="0">for i, vv := range sv.FieldViews </span><span class="cov0" title="0">{
+                vv := vv
+                i := i
                 lbl := sv.Child(i * 2).(*gi.Label)
                 lbl.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetTextWrap(false)
@@ -113094,7 +113102,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
