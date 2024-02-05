@@ -209,7 +209,7 @@
 				
 				<option value="file76">cogentcore.org/core/gi/box.go (100.0%)</option>
 				
-				<option value="file77">cogentcore.org/core/gi/button.go (60.1%)</option>
+				<option value="file77">cogentcore.org/core/gi/button.go (60.3%)</option>
 				
 				<option value="file78">cogentcore.org/core/gi/canvas.go (100.0%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (85.4%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17401,6 +17401,7 @@ func (bt *Button) SetStyles() <span class="cov8" title="1">{
                         <span class="cov8" title="1">w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.SetNonSelectable()
                                 s.SetTextWrap(false)
+                                s.Grow.Set(1, 0)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                                 s.Max.X.Zero()
@@ -49382,8 +49383,8 @@ func (tv *TableView) ConfigRows() <span class="cov8" title="1">{
                         }
                         <span class="cov8" title="1">if i == 0 </span><span class="cov8" title="1">{
                                 tv.ColMaxWidths[fli] = 0
-                                _, isbase := vv.(*ValueBase)
-                                if isbase &amp;&amp; tv.SliceSize &gt; 0 &amp;&amp; fval.Kind() == reflect.String </span><span class="cov0" title="0">{
+                                _, isicon := vv.(*IconValue)
+                                if !isicon &amp;&amp; tv.SliceSize &gt; 0 &amp;&amp; fval.Kind() == reflect.String </span><span class="cov0" title="0">{
                                         mxw := 0
                                         for rw := 0; rw &lt; tv.SliceSize; rw++ </span><span class="cov0" title="0">{
                                                 sval := laser.OnePtrUnderlyingValue(tv.SliceNPVal.Index(rw))
@@ -55325,7 +55326,10 @@ func (vv *FileValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         vv.StdConfigWidget(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
-        ConfigDialogWidget(vv, bt, false)
+        bt.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Min.X.Ch(25)
+        }</span>)
+        <span class="cov0" title="0">ConfigDialogWidget(vv, bt, false)
         vv.UpdateWidget()</span>
 }
 
@@ -113060,17 +113064,17 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 for j, ga := range gpallocs </span><span class="cov8" title="1">{
                         xi, yi := XYfmGpi(j, nxi)
                         na := len(ga)
-                        if na &lt;= low </span><span class="cov8" title="1">{
-                                if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
-                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
+                        if na &lt;= low </span><span class="cov0" title="0">{
+                                if rand.Intn(2) == 0 </span><span class="cov0" title="0">{
+                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov0" title="0">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov8" title="1"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
+                                } else<span class="cov0" title="0"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
-                                <span class="cov8" title="1">chg = true</span>
+                                <span class="cov0" title="0">chg = true</span>
                         } else<span class="cov8" title="1"> if na &gt; sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                                 if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
                                         if xidxs[xi] &gt; 0 </span><span class="cov8" title="1">{
@@ -113097,7 +113101,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }</span>
                 // gps := sa.SizesFmIdxs(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
