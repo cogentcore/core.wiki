@@ -343,7 +343,7 @@
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
-				<option value="file144">cogentcore.org/core/giv/structview.go (40.0%)</option>
+				<option value="file144">cogentcore.org/core/giv/structview.go (41.4%)</option>
 				
 				<option value="file145">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
@@ -767,7 +767,7 @@
 				
 				<option value="file355">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file356">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file357">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -48311,7 +48311,6 @@ func (sv *SliceViewInline) UpdateValues() <span class="cov0" title="0">{
 package giv
 
 import (
-        "encoding/json"
         "fmt"
         "log/slog"
         "reflect"
@@ -48681,59 +48680,36 @@ func StructViewFieldTags(vv Value, lbl *gi.Label, w gi.Widget, isReadOnly bool) 
 // Uses JSON format for composite types (struct, slice, map), replacing " with '
 // so it is easier to use in def tag.
 func StructFieldIsDef(defs string, valPtr any, kind reflect.Kind) (bool, string) <span class="cov0" title="0">{
-        defStr := "[Default: " + defs + "]"
-        def := false
-        switch </span>{
-        case kind == reflect.Struct || kind == reflect.Slice || kind == reflect.Map:<span class="cov0" title="0">
-                jb, _ := json.Marshal(valPtr)
-                jstr := string(jb)
-                // fmt.Println(jstr, defs)
-                if defs == jstr </span><span class="cov0" title="0">{
-                        def = true
-                }</span> else<span class="cov0" title="0"> {
-                        jstr = strings.ReplaceAll(jstr, `"`, `'`)
-                        if defs == jstr </span><span class="cov0" title="0">{
-                                def = true
-                        }</span>
-                }
-        case strings.Contains(defs, ":"):<span class="cov0" title="0">
+        defStr := "(Default: " + defs + ")"
+        if kind &gt;= reflect.Int &amp;&amp; kind &lt;= reflect.Complex128 &amp;&amp; strings.Contains(defs, ":") </span><span class="cov0" title="0">{
                 dtags := strings.Split(defs, ":")
                 lo, _ := strconv.ParseFloat(dtags[0], 64)
                 hi, _ := strconv.ParseFloat(dtags[1], 64)
-                switch fv := valPtr.(type) </span>{
-                case *float32:<span class="cov0" title="0">
-                        if lo &lt;= float64(*fv) &amp;&amp; float64(*fv) &lt;= hi </span><span class="cov0" title="0">{
-                                def = true
-                        }</span>
-                case *float64:<span class="cov0" title="0">
-                        if lo &lt;= *fv &amp;&amp; *fv &lt;= hi </span><span class="cov0" title="0">{
-                                def = true
-                        }</span>
-                case *int32:<span class="cov0" title="0">
-                        if lo &lt;= float64(*fv) &amp;&amp; float64(*fv) &lt;= hi </span><span class="cov0" title="0">{
-                                def = true
-                        }</span>
-                case *int64:<span class="cov0" title="0">
-                        if lo &lt;= float64(*fv) &amp;&amp; float64(*fv) &lt;= hi </span><span class="cov0" title="0">{
-                                def = true
-                        }</span>
-                case *int:<span class="cov0" title="0">
-                        if lo &lt;= float64(*fv) &amp;&amp; float64(*fv) &lt;= hi </span><span class="cov0" title="0">{
-                                def = true
-                        }</span>
-                }
-        default:<span class="cov0" title="0">
-                val := laser.ToStringPrec(valPtr, 6)
-                val = strings.TrimPrefix(val, "&amp;")
-                dtags := strings.Split(defs, ",")
-                for _, dv := range dtags </span><span class="cov0" title="0">{
-                        if dv == strings.TrimSpace(val) </span><span class="cov0" title="0">{
-                                def = true
-                                break</span>
-                        }
-                }
+                vf, err := laser.ToFloat(valPtr)
+                if err != nil </span><span class="cov0" title="0">{
+                        slog.Error("giv.StructFieldIsDef: error parsing struct field numerical range def tag", "type", laser.NonPtrType(reflect.TypeOf(valPtr)), "def", defs, "err", err)
+                        return true, defStr
+                }</span>
+                <span class="cov0" title="0">return lo &lt;= vf &amp;&amp; vf &lt;= hi, defStr</span>
         }
-        <span class="cov0" title="0">return def, defStr</span>
+        <span class="cov0" title="0">v := laser.NonPtrValue(reflect.ValueOf(valPtr))
+        dtags := strings.Split(defs, ",")
+        for _, def := range dtags </span><span class="cov0" title="0">{
+                def = laser.FormatDefault(def)
+                if def == "" </span><span class="cov0" title="0">{
+                        return v.IsZero(), defStr
+                }</span>
+                <span class="cov0" title="0">dv := reflect.New(v.Type())
+                err := laser.SetRobust(dv.Interface(), def)
+                if err != nil </span><span class="cov0" title="0">{
+                        slog.Error("giv.StructFieldIsDef: error parsing struct field def tag", "type", v.Type(), "def", def, "err", err)
+                        return true, defStr
+                }</span>
+                <span class="cov0" title="0">if reflect.DeepEqual(v.Interface(), dv.Elem().Interface()) </span><span class="cov0" title="0">{
+                        return true, defStr
+                }</span>
+        }
+        <span class="cov0" title="0">return false, defStr</span>
 }
 
 // StructFieldVals represents field values in a struct, at multiple
@@ -113594,7 +113570,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
