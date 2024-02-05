@@ -633,7 +633,7 @@
 				
 				<option value="file288">cogentcore.org/core/styles/paint_props.go (0.0%)</option>
 				
-				<option value="file289">cogentcore.org/core/styles/sides.go (13.9%)</option>
+				<option value="file289">cogentcore.org/core/styles/sides.go (13.8%)</option>
 				
 				<option value="file290">cogentcore.org/core/styles/style.go (0.0%)</option>
 				
@@ -94362,6 +94362,17 @@ func (sf SideFloats) Max(other SideFloats) SideFloats <span class="cov0" title="
         )
 }</span>
 
+// Round returns a new side floats with each side value
+// rounded to the nearest whole number.
+func (sf SideFloats) Round() SideFloats <span class="cov0" title="0">{
+        return NewSideFloats(
+                mat32.Round(sf.Top),
+                mat32.Round(sf.Right),
+                mat32.Round(sf.Bottom),
+                mat32.Round(sf.Left),
+        )
+}</span>
+
 // Pos returns the position offset casued by the side/corner values (Left, Top)
 func (sf SideFloats) Pos() mat32.Vec2 <span class="cov0" title="0">{
         return mat32.V2(sf.Left, sf.Top)
@@ -94776,9 +94787,10 @@ func (s *Style) ToDots() <span class="cov0" title="0">{
         s.ToDotsImpl(&amp;s.UnContext)
 }</span>
 
-// BoxSpace returns extra space around the central content in the box model, in dots
+// BoxSpace returns the extra space around the central content in the box model in dots.
+// It rounds all of the sides first.
 func (s *Style) BoxSpace() SideFloats <span class="cov0" title="0">{
-        return s.TotalMargin().Add(s.Padding.Dots())
+        return s.TotalMargin().Add(s.Padding.Dots()).Round()
 }</span>
 
 // TotalMargin returns the total effective margin of the element
