@@ -44292,7 +44292,7 @@ func (t *SliceViewInline) New() ki.Ki <span class="cov0" title="0">{ return &amp
 
 // SetSliceValView sets the [SliceViewInline.SliceValView]:
 // Value for the slice itself, if this was created within value view framework -- otherwise nil
-func (t *SliceViewInline) SetSliceValView(v Value) *SliceViewInline <span class="cov0" title="0">{ t.SliceValView = v; return t }</span>
+func (t *SliceViewInline) SetSliceValView(v Value) *SliceViewInline <span class="cov0" title="0">{ t.SliceValue = v; return t }</span>
 
 // SetIsArray sets the [SliceViewInline.IsArray]:
 // whether the slice is actually an array -- no modifications
@@ -48080,8 +48080,10 @@ type SliceViewInline struct {
         // the slice that we are a view onto
         Slice any `set:"-"`
 
-        // Value for the slice itself, if this was created within value view framework -- otherwise nil
-        SliceValView Value
+        // SliceValue is the Value for the slice itself
+        // if this was created within the Value framework.
+        // Otherwise, it is nil.
+        SliceValue Value
 
         // whether the slice is actually an array -- no modifications
         IsArray bool
@@ -48128,10 +48130,10 @@ func (sv *SliceViewInline) SetStyles() <span class="cov0" title="0">{
                         <span class="cov0" title="0">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 vpath := sv.ViewPath
                                 title := ""
-                                if sv.SliceValView != nil </span><span class="cov0" title="0">{
+                                if sv.SliceValue != nil </span><span class="cov0" title="0">{
                                         newPath := ""
                                         isZero := false
-                                        title, newPath, isZero = sv.SliceValView.AsValueBase().GetTitle()
+                                        title, newPath, isZero = sv.SliceValue.AsValueBase().GetTitle()
                                         if isZero </span><span class="cov0" title="0">{
                                                 return
                                         }</span>
@@ -48145,10 +48147,8 @@ func (sv *SliceViewInline) SetStyles() <span class="cov0" title="0">{
                                 d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                                         d.AddCancel(pw)
                                         d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                                if sv.SliceValView != nil </span><span class="cov0" title="0">{ // todo: this is not updating
-                                                        sv.SliceValView.UpdateWidget()
-                                                }</span>
-                                        })
+                                                sv.SendChange()
+                                        }</span>)
                                 })
                                 <span class="cov0" title="0">d.NewFullDialog(sv).Run()</span>
                         })
@@ -48172,8 +48172,8 @@ func (sv *SliceViewInline) SetSlice(sl any) *SliceViewInline <span class="cov0" 
                 sv.Slice = sl
                 sv.IsArray = laser.NonPtrType(reflect.TypeOf(sl)).Kind() == reflect.Array
                 sv.IsFixedLen = false
-                if sv.SliceValView != nil </span><span class="cov0" title="0">{
-                        _, sv.IsFixedLen = sv.SliceValView.Tag("fixed-len")
+                if sv.SliceValue != nil </span><span class="cov0" title="0">{
+                        _, sv.IsFixedLen = sv.SliceValue.Tag("fixed-len")
                 }</span>
                 <span class="cov0" title="0">sv.Update()</span>
         }
@@ -48222,8 +48222,8 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
                 vvb := vv.AsValueBase()
                 vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ sv.SetChanged() }</span>)
                 <span class="cov0" title="0">w := sv.Child(i).(gi.Widget)
-                if sv.SliceValView != nil </span><span class="cov0" title="0">{
-                        vv.SetTags(sv.SliceValView.AllTags())
+                if sv.SliceValue != nil </span><span class="cov0" title="0">{
+                        vv.SetTags(sv.SliceValue.AllTags())
                 }</span>
                 <span class="cov0" title="0">vv.ConfigWidget(w)
                 if sv.IsReadOnly() </span><span class="cov0" title="0">{
@@ -48244,7 +48244,7 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
                 edbt := edbti.(*gi.Button)
                 edbt.SetType(gi.ButtonTonal)
                 edbt.SetIcon(icons.Edit)
-                edbt.Tooltip = "edit slice in a dialog window"
+                edbt.Tooltip = "edit in a dialog"
         }</span>
         <span class="cov0" title="0">sv.UpdateEndLayout(updt)
         return updt</span>
@@ -54545,7 +54545,7 @@ func (vv *SliceInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title="
         vv.StdConfigWidget(w)
         sv := vv.Widget.(*SliceViewInline)
         sv.Tooltip = vv.Doc()
-        sv.SliceValView = vv
+        sv.SliceValue = vv
         sv.ViewPath = vv.ViewPath
         sv.TmpSave = vv.TmpSave
         // npv := vv.Value.Elem()
