@@ -325,7 +325,7 @@
 				
 				<option value="file134">cogentcore.org/core/giv/funcbutton.go (0.0%)</option>
 				
-				<option value="file135">cogentcore.org/core/giv/gtigen.go (3.8%)</option>
+				<option value="file135">cogentcore.org/core/giv/gtigen.go (3.7%)</option>
 				
 				<option value="file136">cogentcore.org/core/giv/inspector.go (0.0%)</option>
 				
@@ -339,7 +339,7 @@
 				
 				<option value="file141">cogentcore.org/core/giv/settingsview.go (4.0%)</option>
 				
-				<option value="file142">cogentcore.org/core/giv/sliceview.go (9.7%)</option>
+				<option value="file142">cogentcore.org/core/giv/sliceview.go (10.2%)</option>
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -44092,6 +44092,9 @@ func (t *SliceView) SetSelIdxs(v map[int]struct{}) *SliceView <span class="cov0"
 // SetInitSelIdx sets the [SliceView.InitSelIdx]
 func (t *SliceView) SetInitSelIdx(v int) *SliceView <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
 
+// SetHoverRow sets the [SliceView.HoverRow]
+func (t *SliceView) SetHoverRow(v int) *SliceView <span class="cov0" title="0">{ t.HoverRow = v; return t }</span>
+
 // SetDraggedIdxs sets the [SliceView.DraggedIdxs]
 func (t *SliceView) SetDraggedIdxs(v ...int) *SliceView <span class="cov0" title="0">{ t.DraggedIdxs = v; return t }</span>
 
@@ -44120,7 +44123,7 @@ func (t *SliceView) SetTmpIdx(v int) *SliceView <span class="cov0" title="0">{ t
 func (t *SliceView) SetElVal(v reflect.Value) *SliceView <span class="cov0" title="0">{ t.ElVal = v; return t }</span>
 
 // SliceViewBaseType is the [gti.Type] for [SliceViewBase]
-var SliceViewBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewBase", IDName: "slice-view-base", Doc: "SliceViewBase is the base for SliceView and TableView and any other viewers\nof array-like data.  It automatically computes the number of rows that fit\nwithin its allocated space, and manages the offset view window into the full\nlist of items, and supports row selection, copy / paste, Drag-n-Drop, etc.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Methods: []gti.Method{{Name: "CopyIdxs", Doc: "CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "DeleteIdxs", Doc: "DeleteIdxs deletes all selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CutIdxs", Doc: "CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "PasteIdx", Doc: "PasteIdx pastes clipboard at given idx", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"idx"}}, {Name: "Duplicate", Doc: "Duplicate copies selected items and inserts them after current selection --\nreturn idx of start of duplicates if successful, else -1", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"int"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto -- must be a pointer to that slice"}, {Name: "MinRows", Doc: "MinRows specifies the minimum number of rows to display, to ensure\nat least this amount is displayed."}, {Name: "ViewMu", Doc: "optional mutex that, if non-nil, will be used around any updates that\nread / modify the underlying Slice data.\nCan be used to protect against random updating if your code has specific\nupdate points that can be likewise protected with this same mutex."}, {Name: "Changed", Doc: "Changed indicates whether the underlying slice\nhas been edited in any way"}, {Name: "SliceNPVal", Doc: "non-ptr reflect.Value of the slice"}, {Name: "SliceValView", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "Values", Doc: "Value representations of the slice values"}, {Name: "SelVal", Doc: "current selection value -- initially select this value if set"}, {Name: "SelIdx", Doc: "index of currently-selected item, in ReadOnly mode only"}, {Name: "SelIdxs", Doc: "list of currently-selected slice indexes"}, {Name: "InitSelIdx", Doc: "index of row to select at start"}, {Name: "DraggedIdxs", Doc: "list of currently-dragged indexes"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StartIdx", Doc: "starting slice index of visible rows"}, {Name: "SliceSize", Doc: "size of slice"}, {Name: "ConfigIter", Doc: "iteration through the configuration process, reset when a new slice type is set"}, {Name: "TmpIdx", Doc: "temp idx state for e.g., dnd"}, {Name: "ElVal", Doc: "ElVal is a Value representation of the underlying element type\nwhich is used whenever there are no slice elements available"}}, Instance: &amp;SliceViewBase{}})
+var SliceViewBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewBase", IDName: "slice-view-base", Doc: "SliceViewBase is the base for SliceView and TableView and any other viewers\nof array-like data.  It automatically computes the number of rows that fit\nwithin its allocated space, and manages the offset view window into the full\nlist of items, and supports row selection, copy / paste, Drag-n-Drop, etc.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Methods: []gti.Method{{Name: "CopyIdxs", Doc: "CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "DeleteIdxs", Doc: "DeleteIdxs deletes all selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CutIdxs", Doc: "CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "PasteIdx", Doc: "PasteIdx pastes clipboard at given idx", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"idx"}}, {Name: "Duplicate", Doc: "Duplicate copies selected items and inserts them after current selection --\nreturn idx of start of duplicates if successful, else -1", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"int"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto -- must be a pointer to that slice"}, {Name: "MinRows", Doc: "MinRows specifies the minimum number of rows to display, to ensure\nat least this amount is displayed."}, {Name: "ViewMu", Doc: "optional mutex that, if non-nil, will be used around any updates that\nread / modify the underlying Slice data.\nCan be used to protect against random updating if your code has specific\nupdate points that can be likewise protected with this same mutex."}, {Name: "Changed", Doc: "Changed indicates whether the underlying slice\nhas been edited in any way"}, {Name: "SliceNPVal", Doc: "non-ptr reflect.Value of the slice"}, {Name: "SliceValView", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "Values", Doc: "Value representations of the slice values"}, {Name: "SelVal", Doc: "current selection value -- initially select this value if set"}, {Name: "SelIdx", Doc: "index of currently-selected item, in ReadOnly mode only"}, {Name: "SelIdxs", Doc: "list of currently-selected slice indexes"}, {Name: "InitSelIdx", Doc: "index of row to select at start"}, {Name: "HoverRow", Doc: "currently-hovered row"}, {Name: "DraggedIdxs", Doc: "list of currently-dragged indexes"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StartIdx", Doc: "starting slice index of visible rows"}, {Name: "SliceSize", Doc: "size of slice"}, {Name: "ConfigIter", Doc: "iteration through the configuration process, reset when a new slice type is set"}, {Name: "TmpIdx", Doc: "temp idx state for e.g., dnd"}, {Name: "ElVal", Doc: "ElVal is a Value representation of the underlying element type\nwhich is used whenever there are no slice elements available"}}, Instance: &amp;SliceViewBase{}})
 
 // NewSliceViewBase adds a new [SliceViewBase] with the given name to the given parent:
 // SliceViewBase is the base for SliceView and TableView and any other viewers
@@ -44179,6 +44182,10 @@ func (t *SliceViewBase) SetSelIdxs(v map[int]struct{}) *SliceViewBase <span clas
 // index of row to select at start
 func (t *SliceViewBase) SetInitSelIdx(v int) *SliceViewBase <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
 
+// SetHoverRow sets the [SliceViewBase.HoverRow]:
+// currently-hovered row
+func (t *SliceViewBase) SetHoverRow(v int) *SliceViewBase <span class="cov0" title="0">{ t.HoverRow = v; return t }</span>
+
 // SetDraggedIdxs sets the [SliceViewBase.DraggedIdxs]:
 // list of currently-dragged indexes
 func (t *SliceViewBase) SetDraggedIdxs(v ...int) *SliceViewBase <span class="cov0" title="0">{ t.DraggedIdxs = v; return t }</span>
@@ -44223,7 +44230,7 @@ func (t *SliceViewBase) SetTooltip(v string) *SliceViewBase <span class="cov0" t
 func (t *SliceViewBase) SetStackTop(v int) *SliceViewBase <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SliceViewGridType is the [gti.Type] for [SliceViewGrid]
-var SliceViewGridType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewGrid", IDName: "slice-view-grid", Doc: "SliceViewGrid handles the resizing logic for SliceView, TableView.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "MinRows", Doc: "MinRows is set from parent SV"}, {Name: "RowHeight", Doc: "height of a single row, computed during layout"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StripeBackground", Doc: "Stripe background color"}, {Name: "LastBackground"}}, Instance: &amp;SliceViewGrid{}})
+var SliceViewGridType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewGrid", IDName: "slice-view-grid", Doc: "SliceViewGrid handles the resizing logic for SliceView, TableView.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "MinRows", Doc: "MinRows is set from parent SV"}, {Name: "RowHeight", Doc: "height of a single row, computed during layout"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "BgStripe", Doc: "Various computed backgrounds"}, {Name: "BgSelect", Doc: "Various computed backgrounds"}, {Name: "BgSelectStripe", Doc: "Various computed backgrounds"}, {Name: "BgHover", Doc: "Various computed backgrounds"}, {Name: "BgHoverStripe", Doc: "Various computed backgrounds"}, {Name: "BgHoverSelect", Doc: "Various computed backgrounds"}, {Name: "BgHoverSelectStripe", Doc: "Various computed backgrounds"}, {Name: "LastBackground", Doc: "LastBackground is the background for which modified\nbackgrounds were computed -- don't update if same"}}, Instance: &amp;SliceViewGrid{}})
 
 // NewSliceViewGrid adds a new [SliceViewGrid] with the given name to the given parent:
 // SliceViewGrid handles the resizing logic for SliceView, TableView.
@@ -44237,26 +44244,43 @@ func (t *SliceViewGrid) KiType() *gti.Type <span class="cov8" title="1">{ return
 // New returns a new [*SliceViewGrid] value
 func (t *SliceViewGrid) New() ki.Ki <span class="cov8" title="1">{ return &amp;SliceViewGrid{} }</span>
 
-// SetMinRows sets the [SliceViewGrid.MinRows]:
-// MinRows is set from parent SV
-func (t *SliceViewGrid) SetMinRows(v int) *SliceViewGrid <span class="cov0" title="0">{ t.MinRows = v; return t }</span>
+// SetBgStripe sets the [SliceViewGrid.BgStripe]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgStripe(v image.Image) *SliceViewGrid <span class="cov0" title="0">{ t.BgStripe = v; return t }</span>
 
-// SetRowHeight sets the [SliceViewGrid.RowHeight]:
-// height of a single row, computed during layout
-func (t *SliceViewGrid) SetRowHeight(v float32) *SliceViewGrid <span class="cov0" title="0">{ t.RowHeight = v; return t }</span>
+// SetBgSelect sets the [SliceViewGrid.BgSelect]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgSelect(v image.Image) *SliceViewGrid <span class="cov0" title="0">{ t.BgSelect = v; return t }</span>
 
-// SetVisRows sets the [SliceViewGrid.VisRows]:
-// total number of rows visible in allocated display size
-func (t *SliceViewGrid) SetVisRows(v int) *SliceViewGrid <span class="cov0" title="0">{ t.VisRows = v; return t }</span>
-
-// SetStripeBackground sets the [SliceViewGrid.StripeBackground]:
-// Stripe background color
-func (t *SliceViewGrid) SetStripeBackground(v image.Image) *SliceViewGrid <span class="cov0" title="0">{
-        t.StripeBackground = v
+// SetBgSelectStripe sets the [SliceViewGrid.BgSelectStripe]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgSelectStripe(v image.Image) *SliceViewGrid <span class="cov0" title="0">{
+        t.BgSelectStripe = v
         return t
 }</span>
 
-// SetLastBackground sets the [SliceViewGrid.LastBackground]
+// SetBgHover sets the [SliceViewGrid.BgHover]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgHover(v image.Image) *SliceViewGrid <span class="cov0" title="0">{ t.BgHover = v; return t }</span>
+
+// SetBgHoverStripe sets the [SliceViewGrid.BgHoverStripe]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgHoverStripe(v image.Image) *SliceViewGrid <span class="cov0" title="0">{ t.BgHoverStripe = v; return t }</span>
+
+// SetBgHoverSelect sets the [SliceViewGrid.BgHoverSelect]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgHoverSelect(v image.Image) *SliceViewGrid <span class="cov0" title="0">{ t.BgHoverSelect = v; return t }</span>
+
+// SetBgHoverSelectStripe sets the [SliceViewGrid.BgHoverSelectStripe]:
+// Various computed backgrounds
+func (t *SliceViewGrid) SetBgHoverSelectStripe(v image.Image) *SliceViewGrid <span class="cov0" title="0">{
+        t.BgHoverSelectStripe = v
+        return t
+}</span>
+
+// SetLastBackground sets the [SliceViewGrid.LastBackground]:
+// LastBackground is the background for which modified
+// backgrounds were computed -- don't update if same
 func (t *SliceViewGrid) SetLastBackground(v image.Image) *SliceViewGrid <span class="cov0" title="0">{
         t.LastBackground = v
         return t
@@ -44269,7 +44293,7 @@ func (t *SliceViewGrid) SetTooltip(v string) *SliceViewGrid <span class="cov0" t
 func (t *SliceViewGrid) SetStackTop(v int) *SliceViewGrid <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SliceViewInlineType is the [gti.Type] for [SliceViewInline]
-var SliceViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewInline", IDName: "slice-view-inline", Doc: "SliceViewInline represents a slice as a single line widget,\nfor smaller slices and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto"}, {Name: "SliceValView", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "IsArray", Doc: "whether the slice is actually an array -- no modifications"}, {Name: "IsFixedLen", Doc: "whether the slice has a fixed-len flag on it"}, {Name: "Changed", Doc: "has the slice been edited?"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}}, Instance: &amp;SliceViewInline{}})
+var SliceViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewInline", IDName: "slice-view-inline", Doc: "SliceViewInline represents a slice as a single line widget,\nfor smaller slices and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto"}, {Name: "SliceValue", Doc: "SliceValue is the Value for the slice itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "IsArray", Doc: "whether the slice is actually an array -- no modifications"}, {Name: "IsFixedLen", Doc: "whether the slice has a fixed-len flag on it"}, {Name: "Changed", Doc: "has the slice been edited?"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}}, Instance: &amp;SliceViewInline{}})
 
 // NewSliceViewInline adds a new [SliceViewInline] with the given name to the given parent:
 // SliceViewInline represents a slice as a single line widget,
@@ -44284,9 +44308,11 @@ func (t *SliceViewInline) KiType() *gti.Type <span class="cov0" title="0">{ retu
 // New returns a new [*SliceViewInline] value
 func (t *SliceViewInline) New() ki.Ki <span class="cov0" title="0">{ return &amp;SliceViewInline{} }</span>
 
-// SetSliceValView sets the [SliceViewInline.SliceValView]:
-// Value for the slice itself, if this was created within value view framework -- otherwise nil
-func (t *SliceViewInline) SetSliceValView(v Value) *SliceViewInline <span class="cov0" title="0">{ t.SliceValue = v; return t }</span>
+// SetSliceValue sets the [SliceViewInline.SliceValue]:
+// SliceValue is the Value for the slice itself
+// if this was created within the Value framework.
+// Otherwise, it is nil.
+func (t *SliceViewInline) SetSliceValue(v Value) *SliceViewInline <span class="cov0" title="0">{ t.SliceValue = v; return t }</span>
 
 // SetIsArray sets the [SliceViewInline.IsArray]:
 // whether the slice is actually an array -- no modifications
@@ -44315,7 +44341,7 @@ func (t *SliceViewInline) SetTooltip(v string) *SliceViewInline <span class="cov
 func (t *SliceViewInline) SetStackTop(v int) *SliceViewInline <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // StructViewType is the [gti.Type] for [StructView]
-var StructViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructView", IDName: "struct-view", Doc: "StructView represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValView", Doc: "Value for the struct itself, if this was created within value view framework -- otherwise nil"}, {Name: "Changed", Doc: "has the value of any field changed?  updated by the ViewSig signals from fields"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "HasViewIfs", Doc: "if true, some fields have viewif conditional view tags -- update after.."}, {Name: "TypeFieldTags", Doc: "extra tags by field name -- from type properties"}}, Instance: &amp;StructView{}})
+var StructViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructView", IDName: "struct-view", Doc: "StructView represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValView", Doc: "Value for the struct itself, if this was created within value view framework -- otherwise nil"}, {Name: "Changed", Doc: "has the value of any field changed?  updated by the ViewSig signals from fields"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}, {Name: "TypeFieldTags", Doc: "extra tags by field name -- from type properties"}}, Instance: &amp;StructView{}})
 
 // NewStructView adds a new [StructView] with the given name to the given parent:
 // StructView represents a struct, creating a property editor of the fields --
@@ -44392,7 +44418,7 @@ func (t *StructViewInline) SetTooltip(v string) *StructViewInline <span class="c
 func (t *StructViewInline) SetStackTop(v int) *StructViewInline <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // TableViewType is the [gti.Type] for [TableView]
-var TableViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TableView", IDName: "table-view", Doc: "TableView represents a slice-of-structs as a table, where the fields are\nthe columns, within an overall frame.  It is a full-featured editor with\nmultiple-selection, cut-and-paste, and drag-and-drop.\nIf ReadOnly, it functions as a mutually-exclusive item\nselector, highlighting the selected row and emitting a Selected action.", Embeds: []gti.Field{{Name: "SliceViewBase"}}, Fields: []gti.Field{{Name: "StyleFunc", Doc: "optional styling function"}, {Name: "SelField", Doc: "current selection field -- initially select value in this field"}, {Name: "SortIdx", Doc: "current sort index"}, {Name: "SortDesc", Doc: "whether current sort order is descending"}, {Name: "StruType", Doc: "struct type for each row"}, {Name: "VisFields", Doc: "the visible fields"}, {Name: "NVisFields", Doc: "number of visible fields"}, {Name: "HeaderWidths", Doc: "HeaderWidths has number of characters in each header, per visfields"}}, Instance: &amp;TableView{}})
+var TableViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TableView", IDName: "table-view", Doc: "TableView represents a slice-of-structs as a table, where the fields are\nthe columns, within an overall frame.  It is a full-featured editor with\nmultiple-selection, cut-and-paste, and drag-and-drop.\nIf ReadOnly, it functions as a mutually-exclusive item\nselector, highlighting the selected row and emitting a Selected action.", Embeds: []gti.Field{{Name: "SliceViewBase"}}, Fields: []gti.Field{{Name: "StyleFunc", Doc: "optional styling function"}, {Name: "SelField", Doc: "current selection field -- initially select value in this field"}, {Name: "SortIdx", Doc: "current sort index"}, {Name: "SortDesc", Doc: "whether current sort order is descending"}, {Name: "StruType", Doc: "struct type for each row"}, {Name: "VisFields", Doc: "the visible fields"}, {Name: "NVisFields", Doc: "number of visible fields"}, {Name: "HeaderWidths", Doc: "HeaderWidths has number of characters in each header, per visfields"}, {Name: "ColMaxWidths", Doc: "ColMaxWidths records maximum width in chars of string type fields"}}, Instance: &amp;TableView{}})
 
 // NewTableView adds a new [TableView] with the given name to the given parent:
 // TableView represents a slice-of-structs as a table, where the fields are
@@ -44442,6 +44468,10 @@ func (t *TableView) SetNvisFields(v int) *TableView <span class="cov0" title="0"
 // HeaderWidths has number of characters in each header, per visfields
 func (t *TableView) SetHeaderWidths(v ...int) *TableView <span class="cov0" title="0">{ t.HeaderWidths = v; return t }</span>
 
+// SetColMaxWidths sets the [TableView.ColMaxWidths]:
+// ColMaxWidths records maximum width in chars of string type fields
+func (t *TableView) SetColMaxWidths(v ...int) *TableView <span class="cov0" title="0">{ t.ColMaxWidths = v; return t }</span>
+
 // SetTooltip sets the [TableView.Tooltip]
 func (t *TableView) SetTooltip(v string) *TableView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
@@ -44474,6 +44504,9 @@ func (t *TableView) SetSelIdxs(v map[int]struct{}) *TableView <span class="cov0"
 
 // SetInitSelIdx sets the [TableView.InitSelIdx]
 func (t *TableView) SetInitSelIdx(v int) *TableView <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
+
+// SetHoverRow sets the [TableView.HoverRow]
+func (t *TableView) SetHoverRow(v int) *TableView <span class="cov0" title="0">{ t.HoverRow = v; return t }</span>
 
 // SetDraggedIdxs sets the [TableView.DraggedIdxs]
 func (t *TableView) SetDraggedIdxs(v ...int) *TableView <span class="cov0" title="0">{ t.DraggedIdxs = v; return t }</span>
@@ -46179,6 +46212,9 @@ type SliceViewBase struct {
         // index of row to select at start
         InitSelIdx int `copier:"-" json:"-" xml:"-"`
 
+        // currently-hovered row
+        HoverRow int `copier:"-" json:"-" xml:"-"`
+
         // list of currently-dragged indexes
         DraggedIdxs []int `copier:"-"`
 
@@ -46221,6 +46257,7 @@ func (sv *SliceViewBase) OnInit() <span class="cov0" title="0">{
 
 func (sv *SliceViewBase) SetStyles() <span class="cov0" title="0">{
         sv.InitSelIdx = -1
+        sv.HoverRow = -1
         sv.MinRows = 4
         sv.SetFlag(false, SliceViewSelectMode)
         sv.SetFlag(true, SliceViewShowIndex)
@@ -46370,21 +46407,32 @@ func (sv *SliceViewBase) IsNil() bool <span class="cov8" title="1">{
         return laser.AnyIsNil(sv.Slice)
 }</span>
 
+// RowFromEventPos returns the widget row, slice index, and
+// whether the index is in slice range, for given event position.
+func (sv *SliceViewBase) RowFromEventPos(e events.Event) (row, idx int, isValid bool) <span class="cov0" title="0">{
+        sg := sv.This().(SliceViewer).SliceGrid()
+        row, _ = sg.IndexFromPixel(e.Pos())
+        idx = row + sv.StartIdx
+        isValid = true
+        if idx &gt;= sv.SliceSize </span><span class="cov0" title="0">{
+                isValid = false
+        }</span>
+        <span class="cov0" title="0">return</span>
+}
+
 // ClickSelectEvent is a helper for processing selection events
 // based on a mouse click, which could be a double or triple
 // in addition to a regular click.
 // Returns false if no further processing should occur,
 // because the user clicked outside the range of active rows.
 func (sv *SliceViewBase) ClickSelectEvent(e events.Event) bool <span class="cov0" title="0">{
-        sg := sv.This().(SliceViewer).SliceGrid()
-        row, _ := sg.IndexFromPixel(e.Pos())
-        si := row + sv.StartIdx
-        if si &gt;= sv.SliceSize </span><span class="cov0" title="0">{
+        row, _, isValid := sv.RowFromEventPos(e)
+        if !isValid </span><span class="cov0" title="0">{
                 e.SetHandled()
-                return false
+        }</span> else<span class="cov0" title="0"> {
+                sv.UpdateSelectRow(row)
         }</span>
-        <span class="cov0" title="0">sv.UpdateSelectRow(si)
-        return true</span>
+        <span class="cov0" title="0">return isValid</span>
 }
 
 // BindSelect makes the slice view a read-only selection slice view and then
@@ -46570,6 +46618,12 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov0" title="0">{
                         <span class="cov0" title="0">idxlab.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.Send(events.DoubleClick, e)
                         }</span>)
+                        <span class="cov0" title="0">idxlab.On(events.MouseEnter, func(e events.Event) </span><span class="cov0" title="0">{
+                                sv.Send(events.MouseEnter, e)
+                        }</span>)
+                        <span class="cov0" title="0">idxlab.On(events.MouseLeave, func(e events.Event) </span><span class="cov0" title="0">{
+                                sv.Send(events.MouseLeave, e)
+                        }</span>)
                         <span class="cov0" title="0">idxlab.SetText(sitxt)
                         idxlab.ContextMenus = sv.ContextMenus
                         idxlab.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -46588,6 +46642,12 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov0" title="0">{
                 }</span>)
                 <span class="cov0" title="0">wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                         sv.Send(events.DoubleClick, e)
+                }</span>)
+                <span class="cov0" title="0">wb.On(events.MouseEnter, func(e events.Event) </span><span class="cov0" title="0">{
+                        sv.Send(events.MouseEnter, e)
+                }</span>)
+                <span class="cov0" title="0">wb.On(events.MouseLeave, func(e events.Event) </span><span class="cov0" title="0">{
+                        sv.Send(events.MouseLeave, e)
                 }</span>)
                 <span class="cov0" title="0">wb.ContextMenus = sv.ContextMenus
 
@@ -47124,8 +47184,9 @@ func (sv *SliceViewBase) MovePageUpAction(selMode events.SelectModes) int <span 
 //////////////////////////////////////////////////////////
 //    Selection: user operates on the index labels
 
-// SelectRowWidgets sets the selection state of given row of widgets
-func (sv *SliceViewBase) SelectRowWidgets(row int, sel bool) <span class="cov0" title="0">{
+// RowWidgetsFunc calls function on each widget in given row
+// (row, not index), with an UpdateStart / EndRender wrapper
+func (sv *SliceViewBase) RowWidgetsFunc(row int, fun func(w gi.Widget)) <span class="cov0" title="0">{
         if row &lt; 0 </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -47137,14 +47198,46 @@ func (sv *SliceViewBase) SelectRowWidgets(row int, sel bool) <span class="cov0" 
         rowidx := row * nWidgPerRow
         if sv.Is(SliceViewShowIndex) </span><span class="cov0" title="0">{
                 if sg.Kids.IsValidIndex(rowidx) == nil </span><span class="cov0" title="0">{
-                        w := sg.Child(rowidx).(gi.Widget).AsWidget()
-                        w.SetSelected(sel)
+                        w := sg.Child(rowidx).(gi.Widget)
+                        fun(w)
                 }</span>
         }
         <span class="cov0" title="0">if sg.Kids.IsValidIndex(rowidx+idxOff) == nil </span><span class="cov0" title="0">{
-                w := sg.Child(rowidx + idxOff).(gi.Widget).AsWidget()
-                w.SetSelected(sel)
+                w := sg.Child(rowidx + idxOff).(gi.Widget)
+                fun(w)
         }</span>
+}
+
+// SetRowWidgetsStateEvent sets given state conditional on given
+// ability for widget, for given event.
+// returns the row and whether it represents an valid slice idex
+func (sv *SliceViewBase) SetRowWidgetsStateEvent(e events.Event, ability abilities.Abilities, on bool, state states.States) (int, bool) <span class="cov0" title="0">{
+        row, _, isValid := sv.RowFromEventPos(e)
+        if isValid </span><span class="cov0" title="0">{
+                sv.SetRowWidgetsState(row, ability, on, state)
+        }</span>
+        <span class="cov0" title="0">return row, isValid</span>
+}
+
+// SetRowWidgetsState sets given state conditional on given
+// ability for widget
+func (sv *SliceViewBase) SetRowWidgetsState(row int, ability abilities.Abilities, on bool, state states.States) <span class="cov0" title="0">{
+        sv.RowWidgetsFunc(row, func(w gi.Widget) </span><span class="cov0" title="0">{
+                wb := w.AsWidget()
+                if wb.AbilityIs(ability) </span><span class="cov0" title="0">{
+                        wb.SetState(on, state)
+                }</span>
+        })
+}
+
+// SelectRowWidgets sets the selection state of given row of widgets
+func (sv *SliceViewBase) SelectRowWidgets(row int, sel bool) <span class="cov0" title="0">{
+        if row &lt; 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">sv.RowWidgetsFunc(row, func(w gi.Widget) </span><span class="cov0" title="0">{
+                w.AsWidget().SetSelected(sel)
+        }</span>)
 }
 
 // SelectIdxWidgets sets the selection state of given slice index
@@ -47829,6 +47922,29 @@ func (sv *SliceViewBase) HandleEvents() <span class="cov8" title="1">{
                         sv.KeyInputEditable(e)
                 }</span>
         })
+        <span class="cov8" title="1">sv.On(events.MouseEnter, func(e events.Event) </span><span class="cov0" title="0">{
+                row, ok := sv.SetRowWidgetsStateEvent(e, abilities.Hoverable, true, states.Hovered)
+                if ok </span><span class="cov0" title="0">{
+                        sv.HoverRow = row
+                }</span> else<span class="cov0" title="0"> {
+                        sv.HoverRow = -1
+                }</span>
+        })
+        <span class="cov8" title="1">sv.On(events.MouseLeave, func(e events.Event) </span><span class="cov0" title="0">{
+                sv.HoverRow = -1
+                sv.SetRowWidgetsStateEvent(e, abilities.Hoverable, false, states.Hovered)
+        }</span>)
+        <span class="cov8" title="1">sv.On(events.MouseMove, func(e events.Event) </span><span class="cov0" title="0">{
+                row, _, isValid := sv.RowFromEventPos(e)
+                if !isValid </span><span class="cov0" title="0">{
+                        sv.HoverRow = -1
+                }</span> else<span class="cov0" title="0"> {
+                        if row != sv.HoverRow </span><span class="cov0" title="0">{
+                                sv.HoverRow = row
+                        }</span>
+                }
+                <span class="cov0" title="0">sv.SetNeedsRender(true)</span>
+        })
 }
 
 func (sv *SliceViewBase) SizeFinal() <span class="cov8" title="1">{
@@ -47856,17 +47972,19 @@ type SliceViewGrid struct {
         gi.Frame // note: must be a frame to support stripes!
 
         // MinRows is set from parent SV
-        MinRows int `edit:"-"`
+        MinRows int `set:"-" edit:"-"`
 
         // height of a single row, computed during layout
-        RowHeight float32 `edit:"-" copier:"-" json:"-" xml:"-"`
+        RowHeight float32 `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
         // total number of rows visible in allocated display size
-        VisRows int `edit:"-" copier:"-" json:"-" xml:"-"`
+        VisRows int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
-        // Stripe background color
-        StripeBackground image.Image
+        // Various computed backgrounds
+        BgStripe, BgSelect, BgSelectStripe, BgHover, BgHoverStripe, BgHoverSelect, BgHoverSelectStripe image.Image `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
+        // LastBackground is the background for which modified
+        // backgrounds were computed -- don't update if same
         LastBackground image.Image
 }
 
@@ -47972,27 +48090,65 @@ func (sg *SliceViewGrid) UpdateBackgrounds() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">sg.LastBackground = bg
-        sg.StripeBackground = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
-                // we take our zebra intensity applied foreground color and then overlay it onto our background color
-                sclr := colors.WithAF32(sg.Styles.Color, gi.SystemSettings.ZebraStripesWeight())
-                return colors.AlphaBlend(c, sclr)
+
+        // we take our zebra intensity applied foreground color and then overlay it onto our background color
+
+        zclr := colors.WithAF32(sg.Styles.Color, gi.SystemSettings.ZebraStripesWeight())
+        sg.BgStripe = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
+                return colors.AlphaBlend(c, zclr)
         }</span>)
+
+        <span class="cov8" title="1">hclr := colors.WithAF32(sg.Styles.Color, 0.08)
+        sg.BgHover = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
+                return colors.AlphaBlend(c, hclr)
+        }</span>)
+
+        <span class="cov8" title="1">zhclr := colors.WithAF32(sg.Styles.Color, gi.SystemSettings.ZebraStripesWeight()+0.08)
+        sg.BgHoverStripe = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
+                return colors.AlphaBlend(c, zhclr)
+        }</span>)
+
+        <span class="cov8" title="1">sg.BgSelect = colors.C(colors.Scheme.Select.Container)
+
+        sg.BgSelectStripe = colors.C(colors.AlphaBlend(colors.Scheme.Select.Container, zclr))
+
+        sg.BgHoverSelect = colors.C(colors.AlphaBlend(colors.Scheme.Select.Container, hclr))
+
+        sg.BgHoverSelectStripe = colors.C(colors.AlphaBlend(colors.Scheme.Select.Container, zhclr))</span>
+
+}
+
+func (sg *SliceViewGrid) RowBackground(sel, stripe, hover bool) image.Image <span class="cov8" title="1">{
+        switch </span>{
+        case sel &amp;&amp; stripe &amp;&amp; hover:<span class="cov0" title="0">
+                return sg.BgHoverSelectStripe</span>
+        case sel &amp;&amp; stripe:<span class="cov0" title="0">
+                return sg.BgSelectStripe</span>
+        case sel &amp;&amp; hover:<span class="cov0" title="0">
+                return sg.BgHoverSelect</span>
+        case sel:<span class="cov0" title="0">
+                return sg.BgSelect</span>
+        case stripe &amp;&amp; hover:<span class="cov0" title="0">
+                return sg.BgHoverStripe</span>
+        case stripe:<span class="cov8" title="1">
+                return sg.BgStripe</span>
+        case hover:<span class="cov8" title="1">
+                return sg.BgHover</span>
+        default:<span class="cov8" title="1">
+                return sg.Styles.ActualBackground</span>
+        }
 }
 
 func (sg *SliceViewGrid) ChildBackground(child gi.Widget) image.Image <span class="cov8" title="1">{
         bg := sg.Styles.ActualBackground
-        _, sv := sg.SliceView()
+        svi, sv := sg.SliceView()
         if sv == nil </span><span class="cov0" title="0">{
                 return bg
         }</span>
         <span class="cov8" title="1">sg.UpdateBackgrounds()
-        row, _ := sv.This().(SliceViewer).WidgetIndex(child)
-        if sv.IdxIsSelected(row) </span><span class="cov0" title="0">{
-                return colors.C(colors.Scheme.Select.Container)
-        }</span> else<span class="cov8" title="1"> if row%2 == 1 </span><span class="cov8" title="1">{
-                return sg.StripeBackground
-        }</span>
-        <span class="cov8" title="1">return bg</span>
+        si, _ := svi.WidgetIndex(child)
+        row := si - sv.StartIdx
+        return sg.RowBackground(sv.IdxIsSelected(si), si%2 == 1, row == sv.HoverRow)</span>
 }
 
 func (sg *SliceViewGrid) RenderStripes() <span class="cov8" title="1">{
@@ -48003,7 +48159,6 @@ func (sg *SliceViewGrid) RenderStripes() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">sg.UpdateBackgrounds()
 
-        bg := sg.Styles.ActualBackground
         pc := &amp;sg.Scene.PaintContext
         rows := sg.LayImpl.Shape.Y
         st := pos
@@ -48020,15 +48175,10 @@ func (sg *SliceViewGrid) RenderStripes() <span class="cov8" title="1">{
                 ssz := sz
                 ssz.Y = ht
                 stripe := (r+offset)%2 == 1
-                sbg := bg
-                if sv.IdxIsSelected(si) </span><span class="cov0" title="0">{
-                        sbg = colors.C(colors.Scheme.Select.Container)
-                }</span> else<span class="cov8" title="1"> if stripe </span><span class="cov8" title="1">{
-                        sbg = sg.StripeBackground
-                }</span>
-                <span class="cov8" title="1">pc.BlitBox(st, ssz, sbg)
-                st.Y += ht + sg.LayImpl.Gap.Y</span>
-        }
+                sbg := sg.RowBackground(sv.IdxIsSelected(si), stripe, r == sv.HoverRow)
+                pc.BlitBox(st, ssz, sbg)
+                st.Y += ht + sg.LayImpl.Gap.Y
+        }</span>
 }
 
 // IndexFromPixel returns the row, column indexes of given pixel point within grid.
