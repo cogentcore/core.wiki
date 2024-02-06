@@ -36739,7 +36739,7 @@ func (ts *Tabs) InsertTabOnlyAt(frame *Frame, label string, idx int, icon ...ico
                 tab.SetIcon(icon[0])
         }</span>
         <span class="cov8" title="1">tab.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                ts.SelectTabByLabel(tab.Nm)
+                ts.SelectTabByName(tab.Nm)
         }</span>)
         <span class="cov8" title="1">fr := ts.Frame()
         if len(fr.Kids) == 1 </span><span class="cov8" title="1">{
@@ -36805,23 +36805,26 @@ func (ts *Tabs) SelectTabIndex(idx int) (*Frame, bool) <span class="cov0" title=
         return frame, true</span>
 }
 
-// TabByLabel returns tab with given label (nil if not found)
-func (ts *Tabs) TabByLabel(label string) *Frame <span class="cov0" title="0">{
+// TabByName returns tab Frame with given widget name
+// (nil if not found)
+// The widget name is the original full tab label, prior to any eliding.
+func (ts *Tabs) TabByName(name string) *Frame <span class="cov0" title="0">{
         ts.Mu.Lock()
         defer ts.Mu.Unlock()
         fr := ts.Frame()
-        frame, _ := fr.ChildByName(label).(*Frame)
+        frame, _ := fr.ChildByName(name).(*Frame)
         return frame
 }</span>
 
-// TabIndexByLabel returns the tab index for the given tab label
+// TabIndexByName returns the tab index for the given tab widget name
 // and -1 if it can not be found.
-func (ts *Tabs) TabIndexByLabel(label string) int <span class="cov0" title="0">{
+// The widget name is the original full tab label, prior to any eliding.
+func (ts *Tabs) TabIndexByName(name string) int <span class="cov0" title="0">{
         ts.Mu.Lock()
         defer ts.Mu.Unlock()
 
         tb := ts.Tabs()
-        tab := tb.ChildByName(label)
+        tab := tb.ChildByName(name)
         if tab == nil </span><span class="cov0" title="0">{
                 return -1
         }</span>
@@ -36841,9 +36844,10 @@ func (ts *Tabs) TabLabel(idx int) string <span class="cov0" title="0">{
         <span class="cov0" title="0">return tbut.Name()</span>
 }
 
-// SelectTabByLabel selects tab by label, returning it.
-func (ts *Tabs) SelectTabByLabel(label string) *Frame <span class="cov0" title="0">{
-        idx := ts.TabIndexByLabel(label)
+// SelectTabByName selects tab by widget name, returning it.
+// The widget name is the original full tab label, prior to any eliding.
+func (ts *Tabs) SelectTabByName(name string) *Frame <span class="cov0" title="0">{
+        idx := ts.TabIndexByName(name)
         if idx &lt; 0 </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -36852,30 +36856,30 @@ func (ts *Tabs) SelectTabByLabel(label string) *Frame <span class="cov0" title="
         return fr.Child(idx).(*Frame)</span>
 }
 
-// RecycleTab returns a tab with given label, first by looking for an existing one,
+// RecycleTab returns a tab with given name, first by looking for an existing one,
 // and if not found, making a new one. If sel, then select it. It returns the
 // frame for the tab.
-func (ts *Tabs) RecycleTab(label string, sel bool) *Frame <span class="cov0" title="0">{
-        frame := ts.TabByLabel(label)
+func (ts *Tabs) RecycleTab(name string, sel bool) *Frame <span class="cov0" title="0">{
+        frame := ts.TabByName(name)
         if frame != nil </span><span class="cov0" title="0">{
                 if sel </span><span class="cov0" title="0">{
-                        ts.SelectTabByLabel(label)
+                        ts.SelectTabByName(name)
                 }</span>
                 <span class="cov0" title="0">return frame</span>
         }
-        <span class="cov0" title="0">frame = ts.NewTab(label)
+        <span class="cov0" title="0">frame = ts.NewTab(name)
         if sel </span><span class="cov0" title="0">{
-                ts.SelectTabByLabel(label)
+                ts.SelectTabByName(name)
         }</span>
         <span class="cov0" title="0">return frame</span>
 }
 
 // RecycleTabWidget returns a tab with given widget type in the tab frame,
-// first by looking for an existing one, with given label, and if not found,
+// first by looking for an existing one, with given name, and if not found,
 // making and configuring a new one.
 // If sel, then select it. It returns the Widget item for the tab.
-func (ts *Tabs) RecycleTabWidget(label string, sel bool, typ *gti.Type) Widget <span class="cov0" title="0">{
-        fr := ts.RecycleTab(label, sel)
+func (ts *Tabs) RecycleTabWidget(name string, sel bool, typ *gti.Type) Widget <span class="cov0" title="0">{
+        fr := ts.RecycleTab(name, sel)
         if fr.HasChildren() </span><span class="cov0" title="0">{
                 wi, _ := AsWidget(fr.Child(0))
                 return wi
@@ -37114,7 +37118,7 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                                 if ts == nil </span><span class="cov0" title="0">{
                                         return
                                 }</span>
-                                <span class="cov0" title="0">idx := ts.TabIndexByLabel(tb.Text)
+                                <span class="cov0" title="0">idx := ts.TabIndexByName(tb.Nm)
                                 // if OnlyCloseActiveTab is on, only process delete when already selected
                                 if SystemSettings.OnlyCloseActiveTab &amp;&amp; !tb.StateIs(states.Selected) </span><span class="cov0" title="0">{
                                         ts.SelectTabIndex(idx)
