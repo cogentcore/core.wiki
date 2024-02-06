@@ -297,7 +297,7 @@
 				
 				<option value="file120">cogentcore.org/core/gi/switches.go (0.0%)</option>
 				
-				<option value="file121">cogentcore.org/core/gi/tabs.go (51.4%)</option>
+				<option value="file121">cogentcore.org/core/gi/tabs.go (51.1%)</option>
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
@@ -339,7 +339,7 @@
 				
 				<option value="file141">cogentcore.org/core/giv/settingsview.go (4.0%)</option>
 				
-				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.1%)</option>
+				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.3%)</option>
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -37099,10 +37099,6 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
-                case "parts/close-space":<span class="cov8" title="1">
-                        w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                s.Min.X.Em(1)
-                        }</span>)
                 case "parts/close.parts/icon":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.Max.X.Dp(16)
@@ -46077,7 +46073,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
         svi := sv.This().(SliceViewer)
 
         sv.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.SetAbilities(true, abilities.Clickable, abilities.DoubleClickable)
+                s.SetAbilities(true, abilities.Clickable, abilities.DoubleClickable, abilities.TripleClickable)
                 s.Direction = styles.Column
                 // absorb horizontal here, vertical in view
                 s.Overflow.X = styles.OverflowAuto
@@ -46114,7 +46110,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                         case strings.HasPrefix(w.Name(), "index-"):<span class="cov8" title="1">
                                 wb := w.AsWidget()
                                 w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                        s.SetAbilities(true, abilities.Activatable, abilities.Selectable, abilities.Draggable, abilities.Droppable)
+                                        s.SetAbilities(true, abilities.Activatable, abilities.Selectable, abilities.Draggable, abilities.Droppable, abilities.DoubleClickable, abilities.TripleClickable)
                                         nd := mat32.Log10(float32(sv.SliceSize))
                                         nd = max(nd, 3)
                                         s.Min.X.Ch(nd + 2)
@@ -46126,6 +46122,9 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus
                                 wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         sv.Send(events.DoubleClick, e)
+                                }</span>)
+                                <span class="cov8" title="1">wb.On(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
+                                        sv.Send(events.TripleClick, e)
                                 }</span>)
                                 <span class="cov8" title="1">w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
                                         if sv.This() == nil || sv.Is(ki.Deleted) </span><span class="cov0" title="0">{
@@ -46167,7 +46166,8 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 wb := w.AsWidget()
                                 w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                         if sv.IsReadOnly() </span><span class="cov0" title="0">{
-                                                s.SetAbilities(false, abilities.Hoverable, abilities.Focusable, abilities.Activatable, abilities.TripleClickable)
+                                                s.SetAbilities(true, abilities.DoubleClickable, abilities.TripleClickable)
+                                                s.SetAbilities(false, abilities.Hoverable, abilities.Focusable, abilities.Activatable)
                                                 wb.SetReadOnly(true)
                                         }</span>
                                         <span class="cov8" title="1">row, col := sv.This().(SliceViewer).WidgetIndex(w)
@@ -46183,6 +46183,9 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 }</span>)
                                 <span class="cov8" title="1">wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         sv.Send(events.DoubleClick, e)
+                                }</span>)
+                                <span class="cov8" title="1">wb.On(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
+                                        sv.Send(events.TripleClick, e)
                                 }</span>)
                                 <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus</span>
                         }
@@ -47769,6 +47772,11 @@ func (sv *SliceViewBase) HandleEvents() <span class="cov8" title="1">{
                         e.SetHandled()
                 }</span>
         })
+        // we must interpret triple click events as double click
+        // events for rapid cross-row double clicking to work correctly
+        <span class="cov8" title="1">sv.OnFirst(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
+                sv.Send(events.DoubleClick, e)
+        }</span>)
 }
 
 func (sv *SliceViewBase) SizeFinal() <span class="cov8" title="1">{
@@ -113128,7 +113136,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
