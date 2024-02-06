@@ -339,7 +339,7 @@
 				
 				<option value="file141">cogentcore.org/core/giv/settingsview.go (4.0%)</option>
 				
-				<option value="file142">cogentcore.org/core/giv/sliceview.go (15.8%)</option>
+				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.0%)</option>
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -46023,7 +46023,7 @@ type SliceViewBase struct {
         // current selection value -- initially select this value if set
         SelVal any `copier:"-" view:"-" json:"-" xml:"-"`
 
-        // index of currently-selected item, in ReadOnly mode only
+        // index of currently selected item
         SelIdx int `copier:"-" json:"-" xml:"-"`
 
         // index of row to select at start
@@ -46031,6 +46031,12 @@ type SliceViewBase struct {
 
         // list of currently-selected slice indexes
         SelIdxs map[int]struct{} `set:"-" copier:"-"`
+
+        // LastClick is the last row that has been clicked on.
+        // This is used to prevent erroneous double click events
+        // from being sent when the user clicks on multiple different
+        // rows in quick succession.
+        LastClick int `set:"-" copier:"-" json:"-" xml:"-"`
 
         // non-ptr reflect.Value of the slice
         SliceNPVal reflect.Value `set:"-" copier:"-" view:"-" json:"-" xml:"-"`
@@ -46112,6 +46118,8 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 s.Grow.Set(1, 1)
                                 s.Overflow.Y = styles.OverflowAuto
                                 s.Gap.Set(units.Em(0.5)) // note: match header
+                                s.Align.Items = styles.Center
+                                s.Justify.Items = styles.Center
                                 // baseline mins:
                                 s.Min.X.Ch(20)
                                 s.Min.Y.Em(6)
@@ -46120,6 +46128,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 sv.SetFocusEvent()
                                 row, _ := sg.IndexFromPixel(e.Pos())
                                 sv.UpdateSelectRow(row, e.SelectMode())
+                                sv.LastClick = row + sv.StartIdx
                         }</span>)
                         <span class="cov8" title="1">sg.ContextMenus = sv.ContextMenus</span>
                 }
@@ -46181,7 +46190,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 wb := w.AsWidget()
                                 w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                         if sv.IsReadOnly() </span><span class="cov0" title="0">{
-                                                s.SetAbilities(false, abilities.Hoverable, abilities.Focusable)
+                                                s.SetAbilities(false, abilities.Hoverable, abilities.Focusable, abilities.Activatable)
                                                 wb.SetReadOnly(true)
                                         }</span>
                                         <span class="cov8" title="1">row, col := sv.This().(SliceViewer).WidgetIndex(w)
@@ -47773,6 +47782,18 @@ func (sv *SliceViewBase) HandleEvents() <span class="cov8" title="1">{
                 }
                 <span class="cov0" title="0">sv.SetNeedsRender(true)</span>
         })
+        <span class="cov8" title="1">handleMultiClick := func(e events.Event) </span><span class="cov0" title="0">{
+                row, _, isValid := sv.RowFromEventPos(e)
+                if !isValid </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">if sv.LastClick != row+sv.StartIdx </span><span class="cov0" title="0">{
+                        sv.This().(SliceViewer).SliceGrid().Send(events.Click, e)
+                        e.SetHandled()
+                }</span>
+        }
+        <span class="cov8" title="1">sv.OnFirst(events.DoubleClick, handleMultiClick)
+        sv.OnFirst(events.TripleClick, handleMultiClick)</span>
 }
 
 func (sv *SliceViewBase) SizeFinal() <span class="cov8" title="1">{
@@ -47818,9 +47839,8 @@ type SliceViewGrid struct {
 
 func (sg *SliceViewGrid) OnInit() <span class="cov8" title="1">{
         sg.Frame.OnInit()
-        sg.Styles.Display = styles.Grid
-        sg.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Abilities.SetFlag(false, abilities.Clickable)
+        sg.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.Display = styles.Grid
         }</span>)
 }
 
