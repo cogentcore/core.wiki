@@ -339,7 +339,7 @@
 				
 				<option value="file141">cogentcore.org/core/giv/settingsview.go (4.0%)</option>
 				
-				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.0%)</option>
+				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.5%)</option>
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -37742,7 +37742,7 @@ func (tf *TextField) Clear() <span class="cov0" title="0">{
         tf.StartPos = 0
         tf.EndPos = 0
         tf.SelectReset()
-        tf.SetFocusEvent() // this is essential for ensuring that the clear applies after focus is lost..
+        // tf.SetFocusEvent() // this is essential for ensuring that the clear applies after focus is lost..
 }</span>
 
 // Validate runs [TextField.Validator] and takes any necessary actions
@@ -48009,6 +48009,7 @@ func (sg *SliceViewGrid) RenderStripes() <span class="cov8" title="1">{
 
         pc := &amp;sg.Scene.PaintContext
         rows := sg.LayImpl.Shape.Y
+        cols := sg.LayImpl.Shape.X
         st := pos
         offset := 0
         _, sv := sg.SliceView()
@@ -48020,13 +48021,22 @@ func (sg *SliceViewGrid) RenderStripes() <span class="cov8" title="1">{
         <span class="cov8" title="1">for r := 0; r &lt; rows; r++ </span><span class="cov8" title="1">{
                 si := r + startIdx
                 ht, _ := sg.LayImpl.RowHeight(r, 0)
+                miny := st.Y
+                for c := 0; c &lt; cols; c++ </span><span class="cov8" title="1">{
+                        kw := sg.Child(r*cols + c).(gi.Widget).AsWidget()
+                        pyi := mat32.Floor(kw.Geom.Pos.Total.Y)
+                        if pyi &lt; miny </span><span class="cov0" title="0">{
+                                miny = pyi
+                        }</span>
+                }
+                <span class="cov8" title="1">st.Y = miny
                 ssz := sz
                 ssz.Y = ht
                 stripe := (r+offset)%2 == 1
                 sbg := sg.RowBackground(sv.IdxIsSelected(si), stripe, r == sv.HoverRow)
                 pc.BlitBox(st, ssz, sbg)
-                st.Y += ht + sg.LayImpl.Gap.Y
-        }</span>
+                st.Y += ht + sg.LayImpl.Gap.Y</span>
+        }
 }
 
 // IndexFromPixel returns the row, column indexes of given pixel point within grid.
