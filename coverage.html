@@ -339,7 +339,7 @@
 				
 				<option value="file141">cogentcore.org/core/giv/settingsview.go (4.0%)</option>
 				
-				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.3%)</option>
+				<option value="file142">cogentcore.org/core/giv/sliceview.go (16.1%)</option>
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -46114,7 +46114,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                         case strings.HasPrefix(w.Name(), "index-"):<span class="cov8" title="1">
                                 wb := w.AsWidget()
                                 w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                        s.SetAbilities(true, abilities.Activatable, abilities.Selectable, abilities.Draggable, abilities.Droppable, abilities.DoubleClickable, abilities.TripleClickable)
+                                        s.SetAbilities(true, abilities.Activatable, abilities.Selectable, abilities.Draggable, abilities.Droppable, abilities.DoubleClickable)
                                         nd := mat32.Log10(float32(sv.SliceSize))
                                         nd = max(nd, 3)
                                         s.Min.X.Ch(nd + 2)
@@ -46126,9 +46126,6 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus
                                 wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         sv.Send(events.DoubleClick, e)
-                                }</span>)
-                                <span class="cov8" title="1">wb.On(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
-                                        sv.Send(events.TripleClick, e)
                                 }</span>)
                                 <span class="cov8" title="1">w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
                                         if sv.This() == nil || sv.Is(ki.Deleted) </span><span class="cov0" title="0">{
@@ -46170,8 +46167,8 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 wb := w.AsWidget()
                                 w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                         if sv.IsReadOnly() </span><span class="cov0" title="0">{
-                                                s.SetAbilities(true, abilities.DoubleClickable, abilities.TripleClickable)
-                                                s.SetAbilities(false, abilities.Hoverable, abilities.Focusable, abilities.Activatable)
+                                                s.SetAbilities(true, abilities.DoubleClickable)
+                                                s.SetAbilities(false, abilities.Hoverable, abilities.Focusable, abilities.Activatable, abilities.TripleClickable)
                                                 wb.SetReadOnly(true)
                                         }</span>
                                         <span class="cov8" title="1">row, col := sv.This().(SliceViewer).WidgetIndex(w)
@@ -46184,12 +46181,10 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                         e.SetHandled()
                                         row, _ := sv.This().(SliceViewer).WidgetIndex(w)
                                         sv.UpdateSelectRow(row, e.SelectMode())
+                                        sv.LastClick = row + sv.StartIdx
                                 }</span>)
                                 <span class="cov8" title="1">wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         sv.Send(events.DoubleClick, e)
-                                }</span>)
-                                <span class="cov8" title="1">wb.On(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
-                                        sv.Send(events.TripleClick, e)
                                 }</span>)
                                 <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus</span>
                         }
