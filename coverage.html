@@ -359,7 +359,7 @@
 				
 				<option value="file151">cogentcore.org/core/giv/treeview.go (18.0%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/value.go (32.4%)</option>
+				<option value="file152">cogentcore.org/core/giv/value.go (32.3%)</option>
 				
 				<option value="file153">cogentcore.org/core/giv/values.go (9.5%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -48601,14 +48601,14 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                 sv.Changed = true
                                 if !laser.KindIsBasic(laser.NonPtrValue(vvb.Value).Kind()) </span><span class="cov8" title="1">{
                                         if updtr, ok := sv.Struct.(gi.Updater); ok </span><span class="cov0" title="0">{
-                                                // fmt.Printf("updating: %v kind: %v\n", updtr, vvv.Value.Kind())
                                                 updtr.Update()
                                         }</span>
                                 }
                                 <span class="cov8" title="1">sv.SendChange(e)</span>
-                                // vvv, _ := send.Embed(TypeValueBase).(*ValueBase)
-                                // fmt.Printf("sview got edit from vv %v field: %v\n", vvv.Nm, vvv.Field.Name)
                         })
+                        <span class="cov8" title="1">vvb.AsWidgetBase().OnInput(func(e events.Event) </span><span class="cov0" title="0">{
+                                sv.Send(events.Input, e)
+                        }</span>)
                 }
         }
         <span class="cov8" title="1">sg.UpdateEnd(updt)
@@ -53452,6 +53452,13 @@ func (vv *ValueBase) SetValueMap(val any) (bool, error) <span class="cov0" title
 // This is the primary notification event for all Value elements.
 func (vv *ValueBase) OnChange(fun func(e events.Event)) <span class="cov8" title="1">{
         vv.On(events.Change, fun)
+}</span>
+
+// OnInput registers given listener function for Input events on Value.
+// This is a secondary notification event for some Value elements that
+// triggers before changes are saved.
+func (vv *ValueBase) OnInput(fun func(e events.Event)) <span class="cov0" title="0">{
+        vv.On(events.Input, fun)
 }</span>
 
 // On adds an event listener function for the given event type
@@ -113135,7 +113142,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
