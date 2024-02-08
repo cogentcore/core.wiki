@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -50007,8 +50007,20 @@ func (dv *DateView) ConfigWidget() <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">trow := gi.NewLayout(dv)
+        trow.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Gap.Zero()
+        }</span>)
 
-        sms := make([]gi.ChooserItem, len(shortMonths))
+        <span class="cov0" title="0">arrowStyle := func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Padding.SetHoriz(units.Dp(12))
+                s.Color = colors.Scheme.OnSurfaceVariant
+        }</span>
+
+        <span class="cov0" title="0">gi.NewButton(trow).SetType(gi.ButtonAction).SetIcon(icons.NavigateBefore).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                dv.SetTime(dv.Time.AddDate(0, -1, 0))
+        }</span>).Style(arrowStyle)
+
+        <span class="cov0" title="0">sms := make([]gi.ChooserItem, len(shortMonths))
         for i, sm := range shortMonths </span><span class="cov0" title="0">{
                 sms[i] = gi.ChooserItem{Value: sm}
         }</span>
@@ -50018,6 +50030,14 @@ func (dv *DateView) ConfigWidget() <span class="cov0" title="0">{
                 // set our month
                 dv.SetTime(dv.Time.AddDate(0, month.CurrentIndex+1-int(dv.Time.Month()), 0))
         }</span>)
+
+        <span class="cov0" title="0">gi.NewButton(trow).SetType(gi.ButtonAction).SetIcon(icons.NavigateNext).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                dv.SetTime(dv.Time.AddDate(0, 1, 0))
+        }</span>).Style(arrowStyle)
+
+        <span class="cov0" title="0">gi.NewButton(trow).SetType(gi.ButtonAction).SetIcon(icons.NavigateBefore).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                dv.SetTime(dv.Time.AddDate(-1, 0, 0))
+        }</span>).Style(arrowStyle)
 
         <span class="cov0" title="0">yr := dv.Time.Year()
         var yrs []gi.ChooserItem
@@ -50033,6 +50053,10 @@ func (dv *DateView) ConfigWidget() <span class="cov0" title="0">{
                 // set our year
                 dv.SetTime(dv.Time.AddDate(nyr-dv.Time.Year(), 0, 0))
         }</span>)
+
+        <span class="cov0" title="0">gi.NewButton(trow).SetType(gi.ButtonAction).SetIcon(icons.NavigateNext).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                dv.SetTime(dv.Time.AddDate(1, 0, 0))
+        }</span>).Style(arrowStyle)
 
         <span class="cov0" title="0">dv.ConfigDateGrid()
         dv.UpdateEndLayout(updt)</span>
@@ -50069,7 +50093,6 @@ func (dv *DateView) ConfigDateGrid() <span class="cov0" title="0">{
                 // actual time of this date
                 dt := somw.AddDate(0, 0, yd-somwyd)
                 ds := strconv.Itoa(dt.Day())
-                // fmt.Println(ds)
                 bt := gi.NewButton(grid, "day-"+yds).SetType(gi.ButtonAction).SetText(ds)
                 bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         dv.SetTime(dt)
@@ -113105,7 +113128,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
