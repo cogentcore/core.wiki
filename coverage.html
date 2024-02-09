@@ -257,7 +257,7 @@
 				
 				<option value="file100">cogentcore.org/core/gi/recover.go (8.3%)</option>
 				
-				<option value="file101">cogentcore.org/core/gi/render.go (57.1%)</option>
+				<option value="file101">cogentcore.org/core/gi/render.go (57.2%)</option>
 				
 				<option value="file102">cogentcore.org/core/gi/renderwin.go (44.0%)</option>
 				
@@ -29600,7 +29600,8 @@ func (wb *WidgetBase) PopBounds() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">pc := &amp;wb.Scene.PaintContext
 
-        if wb.Scene.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
+        isSelw := wb.Scene.SelectedWidget == wb.This()
+        if wb.Scene.Is(ScRenderBBoxes) || isSelw </span><span class="cov0" title="0">{
                 pos := mat32.V2FromPoint(wb.Geom.TotalBBox.Min)
                 sz := mat32.V2FromPoint(wb.Geom.TotalBBox.Size())
                 // node: we won't necc. get a push prior to next update, so saving these.
@@ -29611,7 +29612,7 @@ func (wb *WidgetBase) PopBounds() <span class="cov8" title="1">{
                 pc.StrokeStyle.Width.Dot(1)
                 pc.StrokeStyle.Color = colors.C(hct.New(wb.Scene.RenderBBoxHue, 100, 50))
                 pc.FillStyle.Color = nil
-                if wb.Scene.SelectedWidget == wb.This() </span><span class="cov0" title="0">{
+                if isSelw </span><span class="cov0" title="0">{
                         fc := pc.StrokeStyle.Color
                         pc.FillStyle.Color = fc
                         pc.FillStyle.Opacity = 0.2
@@ -44760,9 +44761,14 @@ func (is *Inspector) ConfigSplits() <span class="cov0" title="0">{
                         if sc == nil </span><span class="cov0" title="0">{
                                 return
                         }</span>
-                        <span class="cov0" title="0">if w, _ := gi.AsWidget(sn); w != nil </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">if w, wb := gi.AsWidget(sn); w != nil </span><span class="cov0" title="0">{
+                                pselw := sc.SelectedWidget
                                 sc.SelectedWidget = w
-                        }</span>
+                                wb.SetNeedsRender(true)
+                                if pselw != nil </span><span class="cov0" title="0">{
+                                        pselw.AsWidget().SetNeedsRender(true)
+                                }</span>
+                        }
                 })
                 <span class="cov0" title="0">renderRebuild := func() </span><span class="cov0" title="0">{
                         sc := gi.AsScene(is.KiRoot)
