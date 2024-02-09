@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -43834,7 +43834,7 @@ func (t *FuncButton) SetShortcut(v key.Chord) *FuncButton <span class="cov0" tit
 func (t *FuncButton) SetMenu(v func(m *gi.Scene)) *FuncButton <span class="cov0" title="0">{ t.Menu = v; return t }</span>
 
 // InspectorType is the [gti.Type] for [Inspector]
-var InspectorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.Inspector", IDName: "inspector", Doc: "Inspector represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame with an optional title, and a button\nbox at the bottom where methods can be invoked", Methods: []gti.Method{{Name: "UpdateItems", Doc: "UpdateItems updates the objects being edited (e.g., updating display changes)", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Save", Doc: "Save saves tree to current filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveAs", Doc: "SaveAs saves tree to given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Open", Doc: "Open opens tree from given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "ToggleSelectionMode", Doc: "ToggleSelectionMode toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectApp", Doc: "InspectApp displays the underlying operating system app", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "KiRoot", Doc: "root of tree being edited"}, {Name: "Changed", Doc: "has the root changed via gui actions?  updated from treeview and structview for changes"}, {Name: "Filename", Doc: "current filename for saving / loading"}}, Instance: &amp;Inspector{}})
+var InspectorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.Inspector", IDName: "inspector", Doc: "Inspector represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame with an optional title, and a button\nbox at the bottom where methods can be invoked", Methods: []gti.Method{{Name: "Save", Doc: "Save saves tree to current filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveAs", Doc: "SaveAs saves tree to given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Open", Doc: "Open opens tree from given filename, in a standard JSON-formatted file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "ToggleSelectionMode", Doc: "ToggleSelectionMode toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectApp", Doc: "InspectApp displays the underlying operating system app", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "KiRoot", Doc: "root of tree being edited"}, {Name: "Changed", Doc: "has the root changed via gui actions?  updated from treeview and structview for changes"}, {Name: "Filename", Doc: "current filename for saving / loading"}}, Instance: &amp;Inspector{}})
 
 // NewInspector adds a new [Inspector] with the given name to the given parent:
 // Inspector represents a struct, creating a property editor of the fields --
@@ -44535,18 +44535,16 @@ func (is *Inspector) SetStyles() <span class="cov0" title="0">{
                                 s.Grow.Set(1, 0)
                                 s.Align.Self = styles.Center
                         }</span>)
+                case "splits/sv", "splits/tvfr/tv":<span class="cov0" title="0">
+                        w.AsWidget().OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                sc := gi.AsScene(is.KiRoot)
+                                if sc == nil </span><span class="cov0" title="0">{
+                                        return
+                                }</span>
+                                <span class="cov0" title="0">sc.RenderCtx().SetFlag(true, gi.RenderRebuild)</span> // trigger full rebuild
+                        })
                 }
         })
-}
-
-// UpdateItems updates the objects being edited (e.g., updating display changes)
-func (is *Inspector) UpdateItems() <span class="cov0" title="0">{ //gti:add
-        if is.KiRoot == nil </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">if w, ok := is.KiRoot.(gi.Widget); ok </span><span class="cov0" title="0">{
-                w.AsWidget().SetNeedsRender(true)
-        }</span>
 }
 
 // Save saves tree to current filename, in a standard JSON-formatted file
@@ -44664,7 +44662,7 @@ func (is *Inspector) SelectionMonitor() <span class="cov0" title="0">{
 
 // InspectApp displays the underlying operating system app
 func (is *Inspector) InspectApp() <span class="cov0" title="0">{ //gti:add
-        d := gi.NewBody("Inspect app")
+        d := gi.NewBody().AddTitle("Inspect app")
         NewStructView(d).SetStruct(goosi.TheApp).SetReadOnly(true)
         d.NewFullDialog(is).Run()
 }</span>
@@ -44756,8 +44754,6 @@ func (is *Inspector) ConfigSplits() <span class="cov0" title="0">{
 }
 
 func (is *Inspector) ConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0">{
-        NewFuncButton(tb, is.UpdateItems).SetIcon(icons.Refresh)
-        // StyleFirst(func(s *styles.Style) { s.SetEnabled(is.Changed) })
         NewFuncButton(tb, is.ToggleSelectionMode).SetText("Select element").SetIcon(icons.ArrowSelectorTool).
                 StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{
                         _, ok := is.KiRoot.(*gi.Scene)
@@ -113156,7 +113152,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
