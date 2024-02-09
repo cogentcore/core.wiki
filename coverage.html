@@ -225,7 +225,7 @@
 				
 				<option value="file84">cogentcore.org/core/gi/events.go (32.2%)</option>
 				
-				<option value="file85">cogentcore.org/core/gi/flags.go (47.1%)</option>
+				<option value="file85">cogentcore.org/core/gi/flags.go (50.0%)</option>
 				
 				<option value="file86">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
@@ -291,7 +291,7 @@
 				
 				<option value="file117">cogentcore.org/core/gi/style.go (79.2%)</option>
 				
-				<option value="file118">cogentcore.org/core/gi/svg.go (45.5%)</option>
+				<option value="file118">cogentcore.org/core/gi/svg.go (48.3%)</option>
 				
 				<option value="file119">cogentcore.org/core/gi/switch.go (0.0%)</option>
 				
@@ -23224,7 +23224,7 @@ func (wb *WidgetBase) IsReadOnly() bool <span class="cov8" title="1">{
 }</span>
 
 // SetReadOnly sets the ReadOnly state flag to given value
-func (wb *WidgetBase) SetReadOnly(ro bool) *WidgetBase <span class="cov0" title="0">{
+func (wb *WidgetBase) SetReadOnly(ro bool) *WidgetBase <span class="cov8" title="1">{
         return wb.SetState(ro, states.ReadOnly)
 }</span>
 
@@ -35708,6 +35708,7 @@ package gi
 
 import (
         "bytes"
+        "image"
         "io"
         "io/fs"
 
@@ -35721,10 +35722,10 @@ import (
 
 // SVG is a Widget that renders an [svg.SVG] object.
 // If it is not [states.ReadOnly], the user can pan and zoom the display.
-// SVGs do not render a background or border independent of their SVG object.
-// See [giv.ConfigSVGToolbar] for a toolbar with panning, selecting, and I/O buttons.
+// By default, it is [states.ReadOnly]. See [giv.ConfigSVGToolbar] for a
+// toolbar with panning, selecting, and I/O buttons.
 type SVG struct {
-        WidgetBase
+        Box
 
         // SVG is the SVG object associated with the element.
         SVG *svg.SVG `set:"-"`
@@ -35738,11 +35739,11 @@ func (sv *SVG) OnInit() <span class="cov8" title="1">{
 }</span>
 
 func (sv *SVG) SetStyles() <span class="cov8" title="1">{
+        sv.SetReadOnly(true)
         sv.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 ro := sv.IsReadOnly()
-                s.SetAbilities(!ro, abilities.Slideable, abilities.Clickable, abilities.LongHoverable, abilities.Scrollable)
-                s.Grow.Set(1, 1)
-                s.Min.Set(units.Dp(sv.SVG.Root.ViewBox.Size.X), units.Dp(sv.SVG.Root.ViewBox.Size.Y))
+                s.SetAbilities(!ro, abilities.Slideable, abilities.Clickable, abilities.Scrollable)
+                s.Min.Set(units.Dp(256))
         }</span>)
         <span class="cov8" title="1">sv.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
                 sv.SVG.Root.ViewBox.PreserveAspectRatio.SetFromStyle(s)
@@ -35825,7 +35826,13 @@ func (sv *SVG) DrawIntoScene() <span class="cov8" title="1">{
         if sv.SVG == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">sv.SVG.Render()
+        // need to make the image again to prevent it from
+        // rendering over itself
+        <span class="cov8" title="1">sv.SVG.Pixels = image.NewRGBA(sv.SVG.Pixels.Rect)
+        sv.SVG.RenderState.Init(sv.SVG.Pixels.Rect.Dx(), sv.SVG.Pixels.Rect.Dy(), sv.SVG.Pixels)
+
+        sv.SVG.Render()
+
         r := sv.Geom.ContentBBox
         sp := sv.Geom.ScrollOffset()
         draw.Draw(sv.Scene.Pixels, r, sv.SVG.Pixels, sp, draw.Over)</span>
@@ -35833,6 +35840,7 @@ func (sv *SVG) DrawIntoScene() <span class="cov8" title="1">{
 
 func (sv *SVG) Render() <span class="cov8" title="1">{
         if sv.PushBounds() </span><span class="cov8" title="1">{
+                sv.RenderBox()
                 sv.DrawIntoScene()
                 sv.RenderChildren()
                 sv.PopBounds()
