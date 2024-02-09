@@ -221,7 +221,7 @@
 				
 				<option value="file82">cogentcore.org/core/gi/enumgen.go (5.6%)</option>
 				
-				<option value="file83">cogentcore.org/core/gi/eventmgr.go (11.1%)</option>
+				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.9%)</option>
 				
 				<option value="file84">cogentcore.org/core/gi/events.go (32.2%)</option>
 				
@@ -21660,11 +21660,20 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                         }</span>
                 }
                 <span class="cov0" title="0">if sc.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
+                        pselw := sc.SelectedWidget
                         if len(em.Hovers) &gt; 0 </span><span class="cov0" title="0">{
                                 sc.SelectedWidget = em.Hovers[len(em.Hovers)-1]
                         }</span> else<span class="cov0" title="0"> {
                                 sc.SelectedWidget = nil
                         }</span>
+                        <span class="cov0" title="0">if sc.SelectedWidget != pselw </span><span class="cov0" title="0">{
+                                if pselw != nil </span><span class="cov0" title="0">{
+                                        pselw.AsWidget().SetNeedsRender(true)
+                                }</span>
+                                <span class="cov0" title="0">if sc.SelectedWidget != nil </span><span class="cov0" title="0">{
+                                        sc.SelectedWidget.AsWidget().SetNeedsRender(true)
+                                }</span>
+                        }
                 }
                 <span class="cov0" title="0">em.Hovers = em.UpdateHovers(hovs, em.Hovers, e, events.MouseEnter, events.MouseLeave)
                 em.HandleLongHover(e)</span>
