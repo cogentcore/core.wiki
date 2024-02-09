@@ -223,7 +223,7 @@
 				
 				<option value="file83">cogentcore.org/core/gi/eventmgr.go (11.1%)</option>
 				
-				<option value="file84">cogentcore.org/core/gi/events.go (33.5%)</option>
+				<option value="file84">cogentcore.org/core/gi/events.go (32.2%)</option>
 				
 				<option value="file85">cogentcore.org/core/gi/flags.go (47.1%)</option>
 				
@@ -359,7 +359,7 @@
 				
 				<option value="file151">cogentcore.org/core/giv/treeview.go (18.0%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/value.go (29.8%)</option>
+				<option value="file152">cogentcore.org/core/giv/value.go (32.3%)</option>
 				
 				<option value="file153">cogentcore.org/core/giv/values.go (9.5%)</option>
 				
@@ -22597,14 +22597,14 @@ func (wb *WidgetBase) On(etype events.Types, fun func(e events.Event)) *WidgetBa
 // before all of the ones added before it. OnFirst is one of the main ways for both end-user
 // and internal code to add an event handler to a widget, in addition to On and OnFinal,
 // which add event handlers that are called after those added by this function.
-func (wb *WidgetBase) OnFirst(etype events.Types, fun func(e events.Event)) Widget <span class="cov8" title="1">{
-        wb.FirstListeners.Add(etype, func(e events.Event) </span><span class="cov8" title="1">{
+func (wb *WidgetBase) OnFirst(etype events.Types, fun func(e events.Event)) Widget <span class="cov0" title="0">{
+        wb.FirstListeners.Add(etype, func(e events.Event) </span><span class="cov0" title="0">{
                 if wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov8" title="1">fun(e)</span>
+                <span class="cov0" title="0">fun(e)</span>
         })
-        <span class="cov8" title="1">return wb.This().(Widget)</span>
+        <span class="cov0" title="0">return wb.This().(Widget)</span>
 }
 
 // OnFinal adds the given event handler to the widget's FinalListeners for the given event type.
@@ -22635,7 +22635,7 @@ func (wb *WidgetBase) OnDoubleClick(fun func(e events.Event)) *WidgetBase <span 
 }</span>
 
 // OnChange adds an event listener function for [events.Change] events
-func (wb *WidgetBase) OnChange(fun func(e events.Event)) *WidgetBase <span class="cov0" title="0">{
+func (wb *WidgetBase) OnChange(fun func(e events.Event)) *WidgetBase <span class="cov8" title="1">{
         return wb.On(events.Change, fun)
 }</span>
 
@@ -38630,7 +38630,7 @@ func (tf *TextField) SetCursorFromPixel(pixOff float32, selMode events.SelectMod
 
 func (tf *TextField) HandleEvents() <span class="cov8" title="1">{
         tf.HandleSelectToggle()
-        tf.OnFirst(events.Change, func(e events.Event) </span><span class="cov8" title="1">{
+        tf.OnChange(func(e events.Event) </span><span class="cov8" title="1">{
                 tf.Validate()
         }</span>)
         <span class="cov8" title="1">tf.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{
@@ -44858,9 +44858,10 @@ func (vv *KeyChordValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">
         kc := vv.Widget.(*KeyChordEdit)
         kc.Config()
         kc.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                if vv.SetValueNoEvent(key.Chord(kc.Text)) </span><span class="cov0" title="0">{
+                if vv.SetValue(key.Chord(kc.Text)) </span><span class="cov0" title="0">{
                         vv.UpdateWidget()
                 }</span>
+                <span class="cov0" title="0">vv.SendChange()</span>
         })
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -45275,16 +45276,16 @@ func (mv *MapView) ConfigMapGrid() <span class="cov0" title="0">{
                 kv := mv.Keys[i]
                 vvb := vv.AsValueBase()
                 kvb := kv.AsValueBase()
-                keyw := sg.Child(i * ncol).(gi.Widget)
-                w := sg.Child(i*ncol + 1).(gi.Widget)
-                kv.ConfigWidget(keyw)
-                vv.ConfigWidget(w)
                 vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ mv.SendChange() }</span>)
                 <span class="cov0" title="0">kvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         mv.SendChange()
                         mv.Update()
                 }</span>)
-                <span class="cov0" title="0">if ifaceType </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">keyw := sg.Child(i * ncol).(gi.Widget)
+                w := sg.Child(i*ncol + 1).(gi.Widget)
+                kv.ConfigWidget(keyw)
+                vv.ConfigWidget(w)
+                if ifaceType </span><span class="cov0" title="0">{
                         typw := sg.Child(i*ncol + 2).(*gi.Chooser)
                         typw.SetTypes(valtypes)
                         vtyp := laser.NonPtrType(reflect.TypeOf(vv.Val().Interface()))
@@ -45567,8 +45568,13 @@ func (mv *MapViewInline) ConfigMap() bool <span class="cov0" title="0">{
                 kv := mv.Keys[i]
                 vvb := vv.AsValueBase()
                 kvb := kv.AsValueBase()
+                vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ mv.SendChange() }</span>)
+                <span class="cov0" title="0">kvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        mv.SendChange()
+                        mv.Update()
+                }</span>)
                 // note: values are always new, but widgets persist!
-                w, wb := gi.AsWidget(mv.Child((i * 2) + 1))
+                <span class="cov0" title="0">w, wb := gi.AsWidget(mv.Child((i * 2) + 1))
                 kw, kwb := gi.AsWidget(mv.Child(i * 2))
                 // TODO: is this configured logic right?
                 if wb.Prop("configured") == nil </span><span class="cov0" title="0">{
@@ -45582,11 +45588,6 @@ func (mv *MapViewInline) ConfigMap() bool <span class="cov0" title="0">{
                         vv.UpdateWidget()
                         kv.UpdateWidget()
                 }</span>
-                <span class="cov0" title="0">vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ mv.SendChange() }</span>)
-                <span class="cov0" title="0">kvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                        mv.SendChange()
-                        mv.Update()
-                }</span>)
                 <span class="cov0" title="0">if mv.IsReadOnly() </span><span class="cov0" title="0">{
                         wb.SetReadOnly(true)
                         kwb.SetReadOnly(true)
@@ -48234,13 +48235,13 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">for i, vv := range sv.Values </span><span class="cov0" title="0">{
                 vvb := vv.AsValueBase()
-                w := sv.Child(i).(gi.Widget)
+                vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ sv.SetChanged() }</span>)
+                <span class="cov0" title="0">w := sv.Child(i).(gi.Widget)
                 if sv.SliceValue != nil </span><span class="cov0" title="0">{
                         vv.SetTags(sv.SliceValue.AllTags())
                 }</span>
                 <span class="cov0" title="0">vv.ConfigWidget(w)
-                vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ sv.SetChanged() }</span>)
-                <span class="cov0" title="0">if sv.IsReadOnly() </span><span class="cov0" title="0">{
+                if sv.IsReadOnly() </span><span class="cov0" title="0">{
                         w.AsWidget().SetReadOnly(true)
                 }</span>
         }
@@ -48612,7 +48613,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                         vv.UpdateWidget()
                 }</span>
                 <span class="cov8" title="1">if !sv.IsReadOnly() &amp;&amp; !readOnlyTag </span><span class="cov8" title="1">{
-                        vvb.AsWidgetBase().OnFinal(events.Change, func(e events.Event) </span><span class="cov8" title="1">{
+                        vvb.OnChange(func(e events.Event) </span><span class="cov8" title="1">{
                                 sv.UpdateFieldAction()
                                 // note: updating vv here is redundant -- relevant field will have already updated
                                 sv.Changed = true
@@ -53176,6 +53177,10 @@ type ValueBase struct {
         // the widget used to display and edit the value in the interface -- this is created for us externally and we cache it during ConfigWidget
         Widget gi.Widget `set:"-" edit:"-"`
 
+        // Listeners are event listener functions for processing events on this widget.
+        // type specific Listeners are added in OnInit when the widget is initialized.
+        Listeners events.Listeners `set:"-" view:"-"`
+
         // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
         TmpSave Value `set:"-" view:"-"`
 }
@@ -53381,16 +53386,7 @@ func (vv *ValueBase) Val() reflect.Value <span class="cov0" title="0">{
         return vv.Value
 }</span>
 
-func (vv *ValueBase) SetValue(val any) bool <span class="cov0" title="0">{
-        res := vv.SetValueNoEvent(val)
-        if vv.Widget != nil </span><span class="cov0" title="0">{
-                vv.SendChange()
-        }</span>
-        <span class="cov0" title="0">return res</span>
-}
-
-// SetValueNoEvent sets the value without sending an event.
-func (vv *ValueBase) SetValueNoEvent(val any) bool <span class="cov8" title="1">{
+func (vv *ValueBase) SetValue(val any) bool <span class="cov8" title="1">{
         if vv.IsReadOnly() </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -53407,6 +53403,7 @@ func (vv *ValueBase) SetValueNoEvent(val any) bool <span class="cov8" title="1">
                         err = laser.SetRobust(laser.PtrValue(vv.Value).Interface(), val)</span>
                 }
                 <span class="cov8" title="1">if updtr, ok := vv.Owner.(gi.Updater); ok </span><span class="cov0" title="0">{
+                        // fmt.Printf("updating: %v\n", updtr)
                         updtr.Update()
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -53416,7 +53413,9 @@ func (vv *ValueBase) SetValueNoEvent(val any) bool <span class="cov8" title="1">
         <span class="cov8" title="1">if wasSet </span><span class="cov8" title="1">{
                 vv.SaveTmp()
         }</span>
-        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+        // fmt.Printf("value view: %T sending for setting val %v\n", vv.This(), val)
+        <span class="cov8" title="1">vv.SendChange()
+        if err != nil </span><span class="cov0" title="0">{
                 // todo: snackbar for error?
                 slog.Error("giv.SetValue error", "type", vv.Value.Type(), "err", err)
         }</span>
@@ -53467,11 +53466,6 @@ func (vv *ValueBase) SetValueMap(val any) (bool, error) <span class="cov0" title
         <span class="cov0" title="0">return wasSet, err</span>
 }
 
-// On adds an event listener function for the given event type
-func (vv *ValueBase) On(etype events.Types, fun func(e events.Event)) <span class="cov8" title="1">{
-        vv.Widget.On(etype, fun)
-}</span>
-
 // OnChange registers given listener function for Change events on Value.
 // This is the primary notification event for all Value elements.
 func (vv *ValueBase) OnChange(fun func(e events.Event)) <span class="cov8" title="1">{
@@ -53485,10 +53479,15 @@ func (vv *ValueBase) OnInput(fun func(e events.Event)) <span class="cov0" title=
         vv.On(events.Input, fun)
 }</span>
 
+// On adds an event listener function for the given event type
+func (vv *ValueBase) On(etype events.Types, fun func(e events.Event)) <span class="cov8" title="1">{
+        vv.Listeners.Add(etype, fun)
+}</span>
+
 // SendChange sends events.Change event to all listeners registered on this view.
 // This is the primary notification event for all Value elements. It takes
 // an optional original event to base the event on.
-func (vv *ValueBase) SendChange(orig ...events.Event) <span class="cov0" title="0">{
+func (vv *ValueBase) SendChange(orig ...events.Event) <span class="cov8" title="1">{
         vv.Send(events.Change, orig...)
 }</span>
 
@@ -53498,26 +53497,26 @@ func (vv *ValueBase) SendChange(orig ...events.Event) <span class="cov0" title="
 // Do NOT send an existing event using this method if you
 // want the Handled state to persist throughout the call chain;
 // call HandleEvent directly for any existing events.
-func (vv *ValueBase) Send(typ events.Types, orig ...events.Event) <span class="cov0" title="0">{
+func (vv *ValueBase) Send(typ events.Types, orig ...events.Event) <span class="cov8" title="1">{
         var e events.Event
         if len(orig) &gt; 0 &amp;&amp; orig[0] != nil </span><span class="cov0" title="0">{
                 e = orig[0].Clone()
                 e.AsBase().Typ = typ
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 e = &amp;events.Base{Typ: typ}
         }</span>
-        <span class="cov0" title="0">vv.HandleEvent(e)</span>
+        <span class="cov8" title="1">vv.HandleEvent(e)</span>
 }
 
 // HandleEvent sends the given event to all Listeners for that event type.
 // It also checks if the State has changed and calls ApplyStyle if so.
 // If more significant Config level changes are needed due to an event,
 // the event handler must do this itself.
-func (vv *ValueBase) HandleEvent(e events.Event) <span class="cov0" title="0">{
+func (vv *ValueBase) HandleEvent(ev events.Event) <span class="cov8" title="1">{
         if gi.DebugSettings.EventTrace </span><span class="cov0" title="0">{
-                fmt.Println("Event to Value:", vv.String(), e.String())
+                fmt.Println("Event to Value:", vv.String(), ev.String())
         }</span>
-        <span class="cov0" title="0">vv.Widget.HandleEvent(e)</span>
+        <span class="cov8" title="1">vv.Listeners.Call(ev)</span>
 }
 
 func (vv *ValueBase) SaveTmp() <span class="cov8" title="1">{
@@ -53740,7 +53739,7 @@ func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
 
         <span class="cov8" title="1">tf.Config()
         tf.OnChange(func(e events.Event) </span><span class="cov8" title="1">{
-                if vv.SetValueNoEvent(tf.Text()) </span><span class="cov8" title="1">{
+                if vv.SetValue(tf.Text()) </span><span class="cov8" title="1">{
                         vv.UpdateWidget() // always update after setting value..
                 }</span>
         })
@@ -54332,7 +54331,10 @@ func (vv *StructInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title=
         sv.TmpSave = vv.TmpSave
         vv.CreateTempIfNotPtr() // we need our value to be a ptr to a struct -- if not make a tmp
         sv.SetStruct(vv.Value.Interface())
-        vv.UpdateWidget()</span>
+        sv.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SendChange()
+        }</span>)
+        <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -54469,7 +54471,10 @@ func (vv *SliceInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title="
         sv.ViewPath = vv.ViewPath
         sv.TmpSave = vv.TmpSave
         // npv := vv.Value.Elem()
-        sv.SetSlice(vv.Value.Interface())</span>
+        sv.SetSlice(vv.Value.Interface())
+        sv.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SendChange()
+        }</span>)
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -54563,13 +54568,16 @@ func (vv *MapInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0"
         }</span>
         <span class="cov0" title="0">vv.Widget = w
         vv.StdConfigWidget(w)
-        mv := vv.Widget.(*MapViewInline)
-        mv.Tooltip = vv.Doc()
-        mv.MapValView = vv
-        mv.ViewPath = vv.ViewPath
-        mv.TmpSave = vv.TmpSave
+        sv := vv.Widget.(*MapViewInline)
+        sv.Tooltip = vv.Doc()
+        sv.MapValView = vv
+        sv.ViewPath = vv.ViewPath
+        sv.TmpSave = vv.TmpSave
         // npv := vv.Value.Elem()
-        mv.SetMap(vv.Value.Interface())</span>
+        sv.SetMap(vv.Value.Interface())
+        sv.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SendChange()
+        }</span>)
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -54672,10 +54680,11 @@ func (vv *BoolValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">vv.Widget = w
         vv.StdConfigWidget(w)
-        sw := vv.Widget.(*gi.Switch)
-        sw.Tooltip = vv.Doc()
-        sw.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(sw.IsChecked())
+        cb := vv.Widget.(*gi.Switch)
+        cb.Tooltip = vv.Doc()
+        cb.Config()
+        cb.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(cb.IsChecked())
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -54714,22 +54723,22 @@ func (vv *IntValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">vv.Widget = w
         vv.StdConfigWidget(w)
-        sp := vv.Widget.(*gi.Spinner)
-        sp.Tooltip = vv.Doc()
-        sp.Step = 1.0
-        sp.PageStep = 10.0
+        sb := vv.Widget.(*gi.Spinner)
+        sb.Tooltip = vv.Doc()
+        sb.Step = 1.0
+        sb.PageStep = 10.0
         // STYTODO: figure out what to do about this
         // sb.Parts.AddChildStyler("textfield", 0, gi.StylerParent(vv), func(tf *gi.WidgetBase) {
         //         s.Min.X.SetCh(5)
         // })
         vk := vv.Value.Kind()
         if vk &gt;= reflect.Uint &amp;&amp; vk &lt;= reflect.Uint64 </span><span class="cov0" title="0">{
-                sp.SetMin(0)
+                sb.SetMin(0)
         }</span>
         <span class="cov8" title="1">if mintag, ok := vv.Tag("min"); ok </span><span class="cov0" title="0">{
                 minv, err := laser.ToFloat32(mintag)
                 if err == nil </span><span class="cov0" title="0">{
-                        sp.SetMin(minv)
+                        sb.SetMin(minv)
                 }</span> else<span class="cov0" title="0"> {
                         slog.Error("Int Min Value:", "error:", err)
                 }</span>
@@ -54737,7 +54746,7 @@ func (vv *IntValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         <span class="cov8" title="1">if maxtag, ok := vv.Tag("max"); ok </span><span class="cov0" title="0">{
                 maxv, err := laser.ToFloat32(maxtag)
                 if err == nil </span><span class="cov0" title="0">{
-                        sp.SetMax(maxv)
+                        sb.SetMax(maxv)
                 }</span> else<span class="cov0" title="0"> {
                         slog.Error("Int Max Value:", "error:", err)
                 }</span>
@@ -54745,16 +54754,17 @@ func (vv *IntValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         <span class="cov8" title="1">if steptag, ok := vv.Tag("step"); ok </span><span class="cov0" title="0">{
                 step, err := laser.ToFloat32(steptag)
                 if err == nil </span><span class="cov0" title="0">{
-                        sp.Step = step
+                        sb.Step = step
                 }</span> else<span class="cov0" title="0"> {
                         slog.Error("Int Step Value:", "error:", err)
                 }</span>
         }
         <span class="cov8" title="1">if fmttag, ok := vv.Tag("format"); ok </span><span class="cov0" title="0">{
-                sp.Format = fmttag
+                sb.Format = fmttag
         }</span>
-        <span class="cov8" title="1">sp.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(sp.Value)
+        <span class="cov8" title="1">sb.Config()
+        sb.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(sb.Value)
         }</span>)
         <span class="cov8" title="1">vv.UpdateWidget()</span>
 }
@@ -54793,14 +54803,14 @@ func (vv *FloatValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">vv.Widget = w
         vv.StdConfigWidget(w)
-        sp := vv.Widget.(*gi.Spinner)
-        sp.Tooltip = vv.Doc()
-        sp.PageStep = 10.0
+        sb := vv.Widget.(*gi.Spinner)
+        sb.Tooltip = vv.Doc()
+        sb.PageStep = 10.0
         if mintag, ok := vv.Tag("min"); ok </span><span class="cov0" title="0">{
                 minv, err := laser.ToFloat32(mintag)
                 if err == nil </span><span class="cov0" title="0">{
-                        sp.HasMin = true
-                        sp.Min = minv
+                        sb.HasMin = true
+                        sb.Min = minv
                 }</span> else<span class="cov0" title="0"> {
                         slog.Error("Invalid float min value", "value", mintag, "err", err)
                 }</span>
@@ -54808,27 +54818,27 @@ func (vv *FloatValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         <span class="cov0" title="0">if maxtag, ok := vv.Tag("max"); ok </span><span class="cov0" title="0">{
                 maxv, err := laser.ToFloat32(maxtag)
                 if err == nil </span><span class="cov0" title="0">{
-                        sp.HasMax = true
-                        sp.Max = maxv
+                        sb.HasMax = true
+                        sb.Max = maxv
                 }</span> else<span class="cov0" title="0"> {
                         slog.Error("Invalid float max value", "value", maxtag, "err", err)
                 }</span>
         }
-        <span class="cov0" title="0">sp.Step = .1 // smaller default
+        <span class="cov0" title="0">sb.Step = .1 // smaller default
         if steptag, ok := vv.Tag("step"); ok </span><span class="cov0" title="0">{
                 step, err := laser.ToFloat32(steptag)
                 if err == nil </span><span class="cov0" title="0">{
-                        sp.Step = step
+                        sb.Step = step
                 }</span> else<span class="cov0" title="0"> {
                         slog.Error("Invalid float step value", "value", steptag, "err", err)
                 }</span>
         }
         <span class="cov0" title="0">if fmttag, ok := vv.Tag("format"); ok </span><span class="cov0" title="0">{
-                sp.Format = fmttag
+                sb.Format = fmttag
         }</span>
-        <span class="cov0" title="0">sp.Config()
-        sp.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(sp.Value)
+        <span class="cov0" title="0">sb.Config()
+        sb.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(sb.Value)
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -54894,8 +54904,9 @@ func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                         slog.Error("Float Step Value:", "error:", err)
                 }</span>
         }
-        <span class="cov0" title="0">sl.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(sl.Value)
+        <span class="cov0" title="0">sl.Config()
+        sl.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(sl.Value)
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -54957,8 +54968,8 @@ func (vv *EnumValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         ev := vv.EnumValue()
         ch.SetEnum(ev)
         ch.Config()
-        ch.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(ch.CurrentItem.Value)
+        ch.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(ch.CurrentItem.Value)
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -55070,9 +55081,9 @@ func (vv *TypeValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         <span class="cov0" title="0">tl := gti.AllEmbeddersOf(typEmbeds)
         cb.SetTypes(tl)
         cb.Config()
-        cb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+        cb.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
                 tval := cb.CurrentItem.Value.(*gti.Type)
-                vv.SetValueNoEvent(tval)
+                vv.SetValue(tval)
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -55115,9 +55126,10 @@ func (vv *ByteSliceValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0"
                 s.Min.X.Ch(16)
         }</span>)
         <span class="cov0" title="0">vv.StdConfigWidget(w)
+        tf.Config()
 
-        tf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(tf.Text())
+        tf.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(tf.Text())
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
@@ -55159,9 +55171,10 @@ func (vv *RuneSliceValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0"
                 s.Min.X.Ch(16)
         }</span>)
         <span class="cov0" title="0">vv.StdConfigWidget(w)
+        tf.Config()
 
-        tf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                vv.SetValueNoEvent(tf.Text())
+        tf.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                vv.SetValue(tf.Text())
         }</span>)
         <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
