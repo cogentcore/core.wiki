@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -21654,15 +21654,20 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                 hovs := make([]Widget, 0, len(em.MouseInBBox))
                 for _, w := range em.MouseInBBox </span><span class="cov0" title="0">{ // requires forward iter through em.MouseInBBox
                         wb := w.AsWidget()
-                        if wb.Styles.Abilities.IsHoverable() </span><span class="cov0" title="0">{
+                        // in RenderBBoxes, everyone is effectively hoverable
+                        if wb.Styles.Abilities.IsHoverable() || sc.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
                                 hovs = append(hovs, w)
                         }</span>
                 }
+                <span class="cov0" title="0">if sc.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
+                        if len(em.Hovers) &gt; 0 </span><span class="cov0" title="0">{
+                                sc.SelectedWidget = em.Hovers[len(em.Hovers)-1]
+                        }</span> else<span class="cov0" title="0"> {
+                                sc.SelectedWidget = nil
+                        }</span>
+                }
                 <span class="cov0" title="0">em.Hovers = em.UpdateHovers(hovs, em.Hovers, e, events.MouseEnter, events.MouseLeave)
-                if sc.SelectedWidgetChan != nil &amp;&amp; len(em.Hovers) != 0 </span><span class="cov0" title="0">{
-                        sc.SelectedWidget = em.Hovers[0]
-                }</span>
-                <span class="cov0" title="0">em.HandleLongHover(e)</span>
+                em.HandleLongHover(e)</span>
         case events.MouseDrag:<span class="cov0" title="0">
                 if em.Drag != nil </span><span class="cov0" title="0">{
                         hovs := make([]Widget, 0, len(em.MouseInBBox))
@@ -113152,7 +113157,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
