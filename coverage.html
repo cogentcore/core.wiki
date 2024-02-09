@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -21612,7 +21612,8 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
 
                 // we need to handle this here and not in [EventMgr.GetMouseInBBox] so that
                 // we correctly process cursors for disabled elements.
-                if wb.StateIs(states.Disabled) </span><span class="cov0" title="0">{
+                // in ScRenderBBoxes, everyone is effectively enabled
+                if wb.StateIs(states.Disabled) &amp;&amp; !sc.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
                         continue</span>
                 }
 
@@ -21623,7 +21624,8 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                                 move = w
                         }</span>
                 case events.MouseDown:<span class="cov0" title="0">
-                        if press == nil &amp;&amp; wb.Styles.Abilities.IsPressable() </span><span class="cov0" title="0">{
+                        // in ScRenderBBoxes, everyone is effectively pressable
+                        if press == nil &amp;&amp; (wb.Styles.Abilities.IsPressable() || sc.Is(ScRenderBBoxes)) </span><span class="cov0" title="0">{
                                 press = w
                         }</span>
                         <span class="cov0" title="0">if dragPress == nil &amp;&amp; wb.Styles.Abilities.Is(abilities.Draggable) </span><span class="cov0" title="0">{
@@ -21633,7 +21635,8 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                                 slidePress = w
                         }</span>
                 case events.MouseUp:<span class="cov0" title="0">
-                        if up == nil &amp;&amp; wb.Styles.Abilities.IsPressable() </span><span class="cov0" title="0">{
+                        // in ScRenderBBoxes, everyone is effectively pressable
+                        if up == nil &amp;&amp; (wb.Styles.Abilities.IsPressable() || sc.Is(ScRenderBBoxes)) </span><span class="cov0" title="0">{
                                 up = w
                         }</span>
                 }
@@ -21654,7 +21657,7 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                 hovs := make([]Widget, 0, len(em.MouseInBBox))
                 for _, w := range em.MouseInBBox </span><span class="cov0" title="0">{ // requires forward iter through em.MouseInBBox
                         wb := w.AsWidget()
-                        // in RenderBBoxes, everyone is effectively hoverable
+                        // in ScRenderBBoxes, everyone is effectively hoverable
                         if wb.Styles.Abilities.IsHoverable() || sc.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
                                 hovs = append(hovs, w)
                         }</span>
@@ -113181,7 +113184,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
