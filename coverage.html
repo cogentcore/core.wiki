@@ -395,7 +395,7 @@
 				
 				<option value="file169">cogentcore.org/core/grease/field.go (42.7%)</option>
 				
-				<option value="file170">cogentcore.org/core/grease/grease.go (45.7%)</option>
+				<option value="file170">cogentcore.org/core/grease/grease.go (48.6%)</option>
 				
 				<option value="file171">cogentcore.org/core/grease/include.go (89.5%)</option>
 				
@@ -57277,6 +57277,8 @@ import (
         "fmt"
         "log/slog"
         "os"
+        "path/filepath"
+        "strings"
 
         "cogentcore.org/core/grog"
 )
@@ -57317,7 +57319,7 @@ func Run[T any, C CmdOrFunc[T]](opts *Options, cfg T, cmds ...C) error <span cla
                         fmt.Println(grog.CmdColor(cmdString(opts, cmd)) + grog.ErrorColor(" failed: "+err.Error()))
                         os.Exit(1)
                 }</span>
-                <span class="cov0" title="0">return fmt.Errorf("%s failed: %w", os.Args[0]+" "+cmd, err)</span>
+                <span class="cov0" title="0">return fmt.Errorf("%s failed: %w", CmdName()+" "+cmd, err)</span>
         }
         // if the user sets level to error (via -q), we don't show the success message
         <span class="cov8" title="1">if opts.PrintSuccess &amp;&amp; grog.UserLevel &lt;= slog.LevelWarn </span><span class="cov8" title="1">{
@@ -57346,14 +57348,20 @@ func RunCmd[T any](opts *Options, cfg T, cmd string, cmds ...*Cmd[T]) error <spa
         <span class="cov0" title="0">return fmt.Errorf("command %q not found", cmd)</span>
 }
 
+// CmdName returns the name of the command currently being run.
+func CmdName() string <span class="cov8" title="1">{
+        base := filepath.Base(os.Args[0])
+        return strings.TrimSuffix(base, filepath.Ext(base))
+}</span>
+
 // cmdString is a simple helper function that returns a string
-// with [Options.AppName] and the given command name string combined
+// with [CmdName] and the given command name string combined
 // to form a string representing the complete command being run.
 func cmdString(opts *Options, cmd string) string <span class="cov8" title="1">{
         if cmd == "" </span><span class="cov0" title="0">{
-                return os.Args[0]
+                return CmdName()
         }</span>
-        <span class="cov8" title="1">return os.Args[0] + " " + cmd</span>
+        <span class="cov8" title="1">return CmdName() + " " + cmd</span>
 }
 </pre>
 		
@@ -57620,7 +57628,7 @@ func Usage[T any](opts *Options, cfg T, cmd string, cmds ...*Cmd[T]) string <spa
                         }
                 }
                 <span class="cov0" title="0">if !gotCmd </span><span class="cov0" title="0">{
-                        fmt.Println(grog.CmdColor(os.Args[0]+" help") + grog.ErrorColor(fmt.Sprintf(" failed: command %q not found", cmd)))
+                        fmt.Println(grog.CmdColor(CmdName()+" help") + grog.ErrorColor(fmt.Sprintf(" failed: command %q not found", cmd)))
                         os.Exit(1)
                 }</span>
         }
@@ -57628,7 +57636,7 @@ func Usage[T any](opts *Options, cfg T, cmd string, cmds ...*Cmd[T]) string <spa
         <span class="cov0" title="0">fields := &amp;Fields{}
         AddFields(cfg, fields, cmd)
 
-        cmdName := os.Args[0]
+        cmdName := CmdName()
         if cmd != "" </span><span class="cov0" title="0">{
                 cmdName += " " + cmd
         }</span>
