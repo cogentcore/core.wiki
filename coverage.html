@@ -343,11 +343,11 @@
 				
 				<option value="file143">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
-				<option value="file144">cogentcore.org/core/giv/structview.go (40.7%)</option>
+				<option value="file144">cogentcore.org/core/giv/structview.go (40.9%)</option>
 				
 				<option value="file145">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
-				<option value="file146">cogentcore.org/core/giv/tableview.go (43.6%)</option>
+				<option value="file146">cogentcore.org/core/giv/tableview.go (43.7%)</option>
 				
 				<option value="file147">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -45281,6 +45281,8 @@ func (mv *MapView) ConfigMapGrid() <span class="cov0" title="0">{
                 w := sg.Child(i*ncol + 1).(gi.Widget)
                 kv.ConfigWidget(keyw)
                 vv.ConfigWidget(w)
+                vvb.AsWidgetBase().OnInput(mv.HandleEvent)
+                kvb.AsWidgetBase().OnInput(mv.HandleEvent)
                 if ifaceType </span><span class="cov0" title="0">{
                         typw := sg.Child(i*ncol + 2).(*gi.Chooser)
                         typw.SetTypes(valtypes)
@@ -45576,6 +45578,8 @@ func (mv *MapViewInline) ConfigMap() bool <span class="cov0" title="0">{
                 if wb.Prop("configured") == nil </span><span class="cov0" title="0">{
                         vv.ConfigWidget(w)
                         kv.ConfigWidget(kw)
+                        vvb.AsWidgetBase().OnInput(mv.HandleEvent)
+                        kvb.AsWidgetBase().OnInput(mv.HandleEvent)
                 }</span> else<span class="cov0" title="0"> {
                         wb.SetProp("configured", true)
                         kwb.SetProp("configured", true)
@@ -46468,6 +46472,7 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov0" title="0">{
                         vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.SendChange()
                         }</span>)
+                        <span class="cov0" title="0">vvb.AsWidgetBase().OnInput(sv.HandleEvent)</span>
                 }
                 <span class="cov0" title="0">if i == 0 </span><span class="cov0" title="0">{
                         sv.MaxWidth = 0
@@ -48237,6 +48242,7 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
                         vv.SetTags(sv.SliceValue.AllTags())
                 }</span>
                 <span class="cov0" title="0">vv.ConfigWidget(w)
+                vvb.AsWidgetBase().OnInput(sv.HandleEvent)
                 if sv.IsReadOnly() </span><span class="cov0" title="0">{
                         w.AsWidget().SetReadOnly(true)
                 }</span>
@@ -48604,6 +48610,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                 <span class="cov8" title="1">if wb.Prop("configured") == nil </span><span class="cov8" title="1">{
                         wb.SetProp("configured", true)
                         vv.ConfigWidget(w)
+                        vvb.AsWidgetBase().OnInput(sv.HandleEvent)
                 }</span> else<span class="cov0" title="0"> {
                         vvb.Widget = w
                         vv.UpdateWidget()
@@ -48620,9 +48627,6 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                 }
                                 <span class="cov8" title="1">sv.SendChange(e)</span>
                         })
-                        <span class="cov8" title="1">vvb.AsWidgetBase().OnInput(func(e events.Event) </span><span class="cov0" title="0">{
-                                sv.Send(events.Input, e)
-                        }</span>)
                 }
         }
         <span class="cov8" title="1">sg.UpdateEnd(updt)
@@ -48944,6 +48948,7 @@ func (sv *StructViewInline) ConfigStruct() bool <span class="cov0" title="0">{
                 <span class="cov0" title="0">if wb.Prop("configured") == nil </span><span class="cov0" title="0">{
                         wb.SetProp("configured", true)
                         vv.ConfigWidget(w)
+                        vvb.AsWidgetBase().OnInput(sv.HandleEvent)
                 }</span> else<span class="cov0" title="0"> {
                         vvb.Widget = w
                         vv.UpdateWidget()
@@ -49410,6 +49415,7 @@ func (tv *TableView) ConfigRows() <span class="cov8" title="1">{
                                 vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         tv.SetChanged()
                                 }</span>)
+                                <span class="cov8" title="1">vvb.AsWidgetBase().OnInput(tv.HandleEvent)</span>
                         }
                         <span class="cov8" title="1">if i == 0 &amp;&amp; tv.SliceSize &gt; 0 </span><span class="cov0" title="0">{
                                 tv.ColMaxWidths[fli] = 0
@@ -113150,7 +113156,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
