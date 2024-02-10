@@ -241,7 +241,7 @@
 				
 				<option value="file92">cogentcore.org/core/gi/interfaces.go (0.0%)</option>
 				
-				<option value="file93">cogentcore.org/core/gi/label.go (76.7%)</option>
+				<option value="file93">cogentcore.org/core/gi/label.go (77.1%)</option>
 				
 				<option value="file94">cogentcore.org/core/gi/layimpl.go (79.6%)</option>
 				
@@ -25569,7 +25569,6 @@ func (lb *Label) HandleEvents() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">lb.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 // TODO(kai): get label copying working
-                fmt.Println("kc", e)
                 if !lb.StateIs(states.Selected) </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -50451,7 +50450,6 @@ import (
         "bytes"
         "fmt"
         "log"
-        "log/slog"
         "strings"
 
         "cogentcore.org/core/events"
@@ -50871,7 +50869,7 @@ func (tv *TreeView) MimeDataSync(md *mimedata.Mimes) <span class="cov0" title="0
         if err == nil </span><span class="cov0" title="0">{
                 *md = append(*md, &amp;mimedata.Data{Type: fi.DataJson, Data: buf.Bytes()})
         }</span> else<span class="cov0" title="0"> {
-                slog.Error("giv.TreeView MimeData Write JSON error", "err", err)
+                gi.ErrorSnackbar(tv, err, "Error encoding node")
         }</span>
 }
 
@@ -50888,7 +50886,7 @@ func (tv *TreeView) SyncNodesFromMimeData(md mimedata.Mimes) (ki.Slice, []string
                         if err == nil </span><span class="cov0" title="0">{
                                 sl = append(sl, nki)
                         }</span> else<span class="cov0" title="0"> {
-                                slog.Error("giv.TreeView SyncNodesFromMimeData: JSON load error:", err)
+                                gi.ErrorSnackbar(tv, err, "Error loading node")
                         }</span>
                 } else<span class="cov0" title="0"> if d.Type == fi.TextPlain </span><span class="cov0" title="0">{ // paths
                         pl = append(pl, string(d.Data))
@@ -52444,7 +52442,7 @@ func (tv *TreeView) MimeData(md *mimedata.Mimes) <span class="cov0" title="0">{
         if err == nil </span><span class="cov0" title="0">{
                 *md = append(*md, &amp;mimedata.Data{Type: fi.DataJson, Data: buf.Bytes()})
         }</span> else<span class="cov0" title="0"> {
-                slog.Error("giv.TreeView MimeData Write JSON error", "err", err)
+                gi.ErrorSnackbar(tv, err, "Error encoding node")
         }</span>
 }
 
@@ -52460,7 +52458,7 @@ func (tv *TreeView) NodesFromMimeData(md mimedata.Mimes) (ki.Slice, []string) <s
                         if err == nil </span><span class="cov0" title="0">{
                                 sl = append(sl, nki)
                         }</span> else<span class="cov0" title="0"> {
-                                slog.Error("giv.TreeView NodesFromMimeData: JSON load error:", err)
+                                gi.ErrorSnackbar(tv, err, "Error loading node")
                         }</span>
                 } else<span class="cov0" title="0"> if d.Type == fi.TextPlain </span><span class="cov0" title="0">{ // paths
                         pl = append(pl, string(d.Data))
