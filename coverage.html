@@ -89688,7 +89688,7 @@ func ToTitle(s string) string <span class="cov8" title="1">{
         return To(s, TitleCase, ' ')
 }</span>
 
-// ToSentence returns words in Sentence case (first word capitalized, with spaces).
+// ToSentence returns words in Sentence case (lower case words with spaces, with the first word capitalized).
 func ToSentence(s string) string <span class="cov8" title="1">{
         return To(s, SentenceCase, ' ')
 }</span>
@@ -102825,27 +102825,39 @@ import (
         "github.com/iancoleman/strcase"
 )
 
-// Cases are different cases -- Lower, Upper, Camel, etc
+// Cases are different string cases: Lower, Upper, Camel, etc
 type Cases int32 //enums:enum
 
 const (
+        // LowerCase is all lower case
         LowerCase Cases = iota
+
+        // UpperCase is all UPPER CASE
         UpperCase
 
-        // CamelCase is init-caps
+        // CamelCase is CapitalizedWordsConcatenatedTogether
         CamelCase
 
-        // LowerCamelCase has first letter lower-case
+        // LowerCamelCase is capitalizedWordsConcatenatedTogether, with the first word lower case
         LowerCamelCase
 
-        // SnakeCase is snake_case -- lower with underbars
+        // SnakeCase is lower_case_words_with_underscores
         SnakeCase
 
-        // UpperSnakeCase is SNAKE_CASE -- upper with underbars
-        UpperSnakeCase
+        // SNAKECase is UPPER_CASE_WORDS_WITH_UNDERSCORES
+        SNAKECase
 
-        // KebabCase is kebab-case -- lower with -'s
+        // KebabCase is lower-case-words-with-dashes
         KebabCase
+
+        // KEBABCase is UPPER-CASE-WORDS-WITH-DASHES
+        KEBABCase
+
+        // TitleCase is Captitalized Words With Spaces
+        TitleCase
+
+        // SentenceCase is Lower case words with spaces, with the first word capitalized
+        SentenceCase
 )
 
 // ReCaseString changes the case of the string according to the given case type.
@@ -102861,7 +102873,7 @@ func ReCaseString(str string, c Cases) string <span class="cov0" title="0">{
                 return strcase.ToLowerCamel(str)</span>
         case SnakeCase:<span class="cov0" title="0">
                 return strcase.ToSnake(str)</span>
-        case UpperSnakeCase:<span class="cov0" title="0">
+        case SNAKECase:<span class="cov0" title="0">
                 return strcase.ToScreamingSnake(str)</span>
         case KebabCase:<span class="cov0" title="0">
                 return strcase.ToKebab(str)</span>
@@ -103406,7 +103418,7 @@ func _CasesNoOp() <span class="cov0" title="0">{
         _ = x[CamelCase-(2)]
         _ = x[LowerCamelCase-(3)]
         _ = x[SnakeCase-(4)]
-        _ = x[UpperSnakeCase-(5)]
+        _ = x[SNAKECase-(5)]
         _ = x[KebabCase-(6)]
 }</span>
 
