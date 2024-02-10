@@ -377,7 +377,7 @@
 				
 				<option value="file160">cogentcore.org/core/glop/num/convert.go (100.0%)</option>
 				
-				<option value="file161">cogentcore.org/core/glop/sentence/case.go (95.0%)</option>
+				<option value="file161">cogentcore.org/core/glop/sentence/case.go (100.0%)</option>
 				
 				<option value="file162">cogentcore.org/core/glop/sentence/doc.go (100.0%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -55943,8 +55943,8 @@ import (
         "strings"
         "unicode"
 
+        "github.com/ettle/strcase"
         "github.com/fatih/camelcase"
-        "github.com/iancoleman/strcase"
 )
 
 // ProperNouns is a set-style map that contains all of the proper
@@ -55972,11 +55972,10 @@ func AddProperNouns(nouns ...string) <span class="cov8" title="1">{
 //
 //        This is a string in sentence case that I wrote in the USA with the help of Google
 func Case(s string) string <span class="cov8" title="1">{
-        // if we are not already in camel case, we convert to it
-        if strings.ContainsAny(s, "-_.\t ") </span><span class="cov0" title="0">{
-                s = strcase.ToCamel(s)
-        }</span>
-        <span class="cov8" title="1">words := camelcase.Split(s)
+        caser := strcase.NewCaser(false, nil, nil)
+        s = caser.ToCase(s, strcase.TitleCase|strcase.PreserveInitialism, 0)
+
+        words := camelcase.Split(s)
         for i, word := range words </span><span class="cov8" title="1">{
                 // "I" is always capitalized
                 if word == "I" </span><span class="cov8" title="1">{
@@ -113179,7 +113178,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
