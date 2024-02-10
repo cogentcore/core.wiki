@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.2%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (43.2%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (44.1%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (75.2%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -22429,10 +22429,10 @@ func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" tit
                 fmt.Printf("Saved RenderWin Image to: %s\n", fnm)
                 e.SetHandled()</span>
         case keyfun.ZoomIn:<span class="cov0" title="0">
-                win.ZoomDPI(1)
+                win.StepZoom(1)
                 e.SetHandled()</span>
         case keyfun.ZoomOut:<span class="cov0" title="0">
-                win.ZoomDPI(-1)
+                win.StepZoom(-1)
                 e.SetHandled()</span>
         case keyfun.Refresh:<span class="cov0" title="0">
                 e.SetHandled()
@@ -29870,6 +29870,7 @@ import (
         "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
         "cogentcore.org/core/goosi"
+        "cogentcore.org/core/grr"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/mat32"
         "golang.org/x/image/draw"
@@ -30150,49 +30151,32 @@ func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
         <span class="cov0" title="0">return w.GoosiWin.LogicalDPI()</span>
 }
 
-// ZoomDPI -- positive steps increase logical DPI, negative steps decrease it,
-// in increments of 6 dots to keep fonts rendering clearly.
-func (w *RenderWin) ZoomDPI(steps int) <span class="cov0" title="0">{
-        rctx := w.RenderCtx()
-        rctx.Mu.RLock()
+// StepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
+func (w *RenderWin) StepZoom(steps float32) <span class="cov0" title="0">{
+        w.SetZoom(AppearanceSettings.Zoom + 10*steps)
+}</span>
 
-        // w.InactivateAllSprites()
-        sc := w.GoosiWin.Screen()
-        if sc == nil </span><span class="cov0" title="0">{
-                sc = goosi.TheApp.Screen(0)
-        }</span>
-        // ldpi = pdpi * zoom * ldpi
-        <span class="cov0" title="0">cldpinet := sc.LogicalDPI
-        cldpi := cldpinet / goosi.ZoomFactor
-        nldpinet := cldpinet + float32(6*steps)
-        if nldpinet &lt; 6 </span><span class="cov0" title="0">{
-                nldpinet = 6
-        }</span>
-        // oldzoom := goosi.ZoomFactor
-        <span class="cov0" title="0">goosi.ZoomFactor = nldpinet / cldpi
-        AppearanceSettings.ApplyDPI()
+// SetZoom sets [AppearanceSettingsData.Zoom] to the given value and then triggers
+// necessary updating and makes a snackbar.
+func (w *RenderWin) SetZoom(zoom float32) <span class="cov0" title="0">{
+        AppearanceSettings.Zoom = zoom
+        AppearanceSettings.Apply()
+        UpdateAll()
+        grr.Log(SaveSettings(AppearanceSettings))
 
-        b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", goosi.ZoomFactor*100))
+        b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", AppearanceSettings.Zoom))
         NewStretch(b)
         b.AddSnackbarIcon(icons.Remove, func(e events.Event) </span><span class="cov0" title="0">{
-                w.ZoomDPI(-1)
+                w.StepZoom(-1)
         }</span>)
         <span class="cov0" title="0">b.AddSnackbarIcon(icons.Add, func(e events.Event) </span><span class="cov0" title="0">{
-                w.ZoomDPI(1)
+                w.StepZoom(1)
         }</span>)
-        <span class="cov0" title="0">b.AddSnackbarButton("Reset", func(e events.Event) </span>{<span class="cov0" title="0">
-
+        <span class="cov0" title="0">b.AddSnackbarButton("Reset", func(e events.Event) </span><span class="cov0" title="0">{
+                w.SetZoom(100)
         }</span>)
         <span class="cov0" title="0">b.DeleteChildByName("stretch", true)
-        b.NewSnackbar(w.MainScene()).Run()
-
-        // actually resize window in proportion:
-        // zr := goosi.ZoomFactor / oldzoom
-        // curSz := rctx.Size
-        // nsz := mat32.NewVec2FmPoint(curSz).MulScalar(zr).ToPointCeil()
-        rctx.Mu.RUnlock()
-        UpdateAll()</span>
-        // w.GoosiWin.SetSize(nsz)
+        b.NewSnackbar(w.MainScene()).Run()</span>
 }
 
 // SetWinSize requests that the window be resized to the given size
@@ -33407,7 +33391,7 @@ func (bd *Body) AddSnackbarButton(text string, onClick ...func(e events.Event)) 
 }
 
 // AddSnackbarIcon adds a snackbar icon button with the given icon and optional
-// OnClick event handler.Only the first of the given event handlers is used, and the
+// OnClick event handler. Only the first of the given event handlers is used, and the
 // snackbar is automatically closed when the button is clicked regardless of whether
 // there is an event handler passed.
 func (bd *Body) AddSnackbarIcon(icon icons.Icon, onClick ...func(e events.Event)) *Body <span class="cov8" title="1">{
@@ -113221,7 +113205,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
