@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.2%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (44.1%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (43.2%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (75.2%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file353">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file354">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -29870,6 +29870,7 @@ import (
         "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
         "cogentcore.org/core/goosi"
+        "cogentcore.org/core/icons"
         "cogentcore.org/core/mat32"
         "golang.org/x/image/draw"
 )
@@ -30170,7 +30171,20 @@ func (w *RenderWin) ZoomDPI(steps int) <span class="cov0" title="0">{
         // oldzoom := goosi.ZoomFactor
         <span class="cov0" title="0">goosi.ZoomFactor = nldpinet / cldpi
         AppearanceSettings.ApplyDPI()
-        MessageSnackbar(w.MainScene(), fmt.Sprintf("Zoom level: %.f%%", goosi.ZoomFactor*100))
+
+        b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", goosi.ZoomFactor*100))
+        NewStretch(b)
+        b.AddSnackbarIcon(icons.Remove, func(e events.Event) </span><span class="cov0" title="0">{
+                w.ZoomDPI(-1)
+        }</span>)
+        <span class="cov0" title="0">b.AddSnackbarIcon(icons.Add, func(e events.Event) </span><span class="cov0" title="0">{
+                w.ZoomDPI(1)
+        }</span>)
+        <span class="cov0" title="0">b.AddSnackbarButton("Reset", func(e events.Event) </span>{<span class="cov0" title="0">
+
+        }</span>)
+        <span class="cov0" title="0">b.DeleteChildByName("stretch", true)
+        b.NewSnackbar(w.MainScene()).Run()
 
         // actually resize window in proportion:
         // zr := goosi.ZoomFactor / oldzoom
@@ -113207,7 +113221,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
