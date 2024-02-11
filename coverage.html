@@ -289,7 +289,7 @@
 				
 				<option value="file116">cogentcore.org/core/gi/strings.go (42.1%)</option>
 				
-				<option value="file117">cogentcore.org/core/gi/style.go (79.4%)</option>
+				<option value="file117">cogentcore.org/core/gi/style.go (80.4%)</option>
 				
 				<option value="file118">cogentcore.org/core/gi/svg.go (48.3%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -27380,7 +27380,6 @@ func (wb *WidgetBase) StyleSizeUpdate() bool <span class="cov8" title="1">{
         chg := wb.Styles.UnContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
         if chg </span><span class="cov8" title="1">{
                 wb.Styles.ToDots()
-                ApplyStyleSettingsDots(&amp;wb.Styles)
         }</span>
         <span class="cov8" title="1">return chg</span>
 }
@@ -35425,6 +35424,7 @@ import (
         "cogentcore.org/core/abilities"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/cursors"
+        "cogentcore.org/core/ki"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/states"
@@ -35528,7 +35528,9 @@ func (wb *WidgetBase) ApplyStyleWidget() <span class="cov8" title="1">{
         if pwb != nil </span><span class="cov8" title="1">{
                 wb.Styles.InheritFields(&amp;pwb.Styles)
         }</span>
-        <span class="cov8" title="1">wb.RunStylers()
+
+        <span class="cov8" title="1">wb.ResetStyleSettings()
+        wb.RunStylers()
         wb.ApplyStyleSettings()
 
         // note: this does not un-set the Invisible if not None, because all kinds of things
@@ -35609,6 +35611,21 @@ func (wb *WidgetBase) RunStylers() <span class="cov8" title="1">{
         }</span>
 }
 
+// ResetStyleSettings reverses the effects of [ApplyStyleSettings]
+// for the widget's font size so that it does not create cascading
+// inhereted font size values. It only does this for non-root elements,
+// as the root element must receive the larger font size so that
+// all other widgets inherit it. It must be called before
+// [WidgetBase.RunStylers] and [WidgetBase.ApplyStyleSettings].
+func (wb *WidgetBase) ResetStyleSettings() <span class="cov8" title="1">{
+        if ki.IsRoot(wb) </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">fsz := AppearanceSettings.FontSize / 100
+        wb.Styles.Font.Size.Val /= fsz
+        wb.Styles.Text.LineHeight.Val /= fsz</span>
+}
+
 // ApplyStyleSettings applies [AppearanceSettingsData.Spacing]
 // and [AppearanceSettings.FontSize] to the style values for the widget.
 func (wb *WidgetBase) ApplyStyleSettings() <span class="cov8" title="1">{
@@ -35625,6 +35642,10 @@ func (wb *WidgetBase) ApplyStyleSettings() <span class="cov8" title="1">{
         s.Padding.Left.Val *= spc
         s.Gap.X.Val *= spc
         s.Gap.Y.Val *= spc
+
+        fsz := AppearanceSettings.FontSize / 100
+        s.Font.Size.Val *= fsz
+        s.Text.LineHeight.Val *= fsz
 }</span>
 
 // ApplyStyleUpdate calls ApplyStyleTree within an UpdateRender block.
@@ -35665,18 +35686,8 @@ func SetUnitContext(st *styles.Style, sc *Scene, el, par mat32.Vec2) <span class
         if st.Font.Face == nil || rebuild </span><span class="cov8" title="1">{
                 st.Font = paint.OpenFont(st.FontRender(), &amp;st.UnContext) // calls SetUnContext after updating metrics
         }</span>
-        <span class="cov8" title="1">st.ToDots()
-        ApplyStyleSettingsDots(st)</span>
+        <span class="cov8" title="1">st.ToDots()</span>
 }
-
-// ApplyStyleSettingsDots applies the font size settings to the
-// dots of the style object. It must always be called after
-// [styles.Style.ToDots].
-func ApplyStyleSettingsDots(st *styles.Style) <span class="cov8" title="1">{
-        fsz := AppearanceSettings.FontSize / 100
-        st.Font.Size.Dots *= fsz
-        st.Text.LineHeight.Dots *= fsz
-}</span>
 
 // ChildBackground returns the background color (Image) for given child Widget.
 // By default, this is just our [Styles.Actualbackground] but it can be computed
@@ -114204,7 +114215,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
