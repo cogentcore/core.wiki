@@ -233,7 +233,7 @@
 				
 				<option value="file88">cogentcore.org/core/gi/handle.go (0.0%)</option>
 				
-				<option value="file89">cogentcore.org/core/gi/icon.go (80.7%)</option>
+				<option value="file89">cogentcore.org/core/gi/icon.go (80.4%)</option>
 				
 				<option value="file90">cogentcore.org/core/gi/image.go (37.6%)</option>
 				
@@ -241,9 +241,9 @@
 				
 				<option value="file92">cogentcore.org/core/gi/interfaces.go (0.0%)</option>
 				
-				<option value="file93">cogentcore.org/core/gi/label.go (77.1%)</option>
+				<option value="file93">cogentcore.org/core/gi/label.go (75.9%)</option>
 				
-				<option value="file94">cogentcore.org/core/gi/layimpl.go (79.6%)</option>
+				<option value="file94">cogentcore.org/core/gi/layimpl.go (79.1%)</option>
 				
 				<option value="file95">cogentcore.org/core/gi/layout.go (24.4%)</option>
 				
@@ -271,7 +271,7 @@
 				
 				<option value="file107">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
-				<option value="file108">cogentcore.org/core/gi/slider.go (42.2%)</option>
+				<option value="file108">cogentcore.org/core/gi/slider.go (42.3%)</option>
 				
 				<option value="file109">cogentcore.org/core/gi/snackbar.go (86.5%)</option>
 				
@@ -289,7 +289,7 @@
 				
 				<option value="file116">cogentcore.org/core/gi/strings.go (42.1%)</option>
 				
-				<option value="file117">cogentcore.org/core/gi/style.go (79.2%)</option>
+				<option value="file117">cogentcore.org/core/gi/style.go (79.4%)</option>
 				
 				<option value="file118">cogentcore.org/core/gi/svg.go (48.3%)</option>
 				
@@ -297,7 +297,7 @@
 				
 				<option value="file120">cogentcore.org/core/gi/switches.go (0.0%)</option>
 				
-				<option value="file121">cogentcore.org/core/gi/tabs.go (51.1%)</option>
+				<option value="file121">cogentcore.org/core/gi/tabs.go (50.8%)</option>
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
@@ -527,7 +527,7 @@
 				
 				<option value="file235">cogentcore.org/core/paint/boxmodel.go (100.0%)</option>
 				
-				<option value="file236">cogentcore.org/core/paint/font.go (37.8%)</option>
+				<option value="file236">cogentcore.org/core/paint/font.go (36.4%)</option>
 				
 				<option value="file237">cogentcore.org/core/paint/fontlib.go (65.8%)</option>
 				
@@ -17403,7 +17403,7 @@ func (bt *Button) SetStyles() <span class="cov8" title="1">{
                         }</span>)
                 case "parts/icon":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                s.Min.Set(units.Dp(18))
+                                s.Font.Size.Dp(18)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
@@ -24888,12 +24888,14 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/svg"
+        "cogentcore.org/core/units"
         "golang.org/x/image/draw"
 )
 
 // Icon contains a svg.SVG element.
 // The rendered version is cached for a given size.
 // Icons do not render a background or border independent of their SVG object.
+// The size of on Icon is determined by the [styles.Font.Size] property.
 type Icon struct {
         WidgetBase
 
@@ -24915,8 +24917,7 @@ func (ic *Icon) OnInit() <span class="cov8" title="1">{
 func (ic *Icon) SetStyles() <span class="cov8" title="1">{
         ic.SVG.Scale = 1
         ic.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Min.X.Dp(16)
-                s.Min.Y.Dp(16)
+                s.Min.Set(units.Em(1))
         }</span>)
         <span class="cov8" title="1">ic.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
                 ic.SVG.Root.ViewBox.PreserveAspectRatio.SetFromStyle(s)
@@ -25652,6 +25653,13 @@ func (lb *Label) Copy(reset bool) <span class="cov0" title="0">{
         if em != nil </span><span class="cov0" title="0">{
                 em.Clipboard().Write(md)
         }</span>
+}
+
+func (lb *Label) Label() string <span class="cov0" title="0">{
+        if lb.Text != "" </span><span class="cov0" title="0">{
+                return lb.Text
+        }</span>
+        <span class="cov0" title="0">return lb.Nm</span>
 }
 
 func (lb *Label) ConfigWidget() <span class="cov8" title="1">{
@@ -27000,11 +27008,11 @@ func (ly *Layout) ManageOverflow(iter int, updtSize bool) bool <span class="cov8
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt;= 1 </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] </span><span class="cov8" title="1">{
+                                if ly.HasScroll[d] </span><span class="cov0" title="0">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(ly, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov8" title="1">change = true
+                                        <span class="cov0" title="0">change = true
                                         ly.HasScroll[d] = false
                                         ly.LayImpl.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -27372,6 +27380,7 @@ func (wb *WidgetBase) StyleSizeUpdate() bool <span class="cov8" title="1">{
         chg := wb.Styles.UnContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
         if chg </span><span class="cov8" title="1">{
                 wb.Styles.ToDots()
+                ApplyStyleSettingsDots(&amp;wb.Styles)
         }</span>
         <span class="cov8" title="1">return chg</span>
 }
@@ -32877,8 +32886,7 @@ func (sr *Slider) SetStyles() <span class="cov8" title="1">{
                 switch w.PathFrom(sr) </span>{
                 case "parts/icon":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Min.X.Em(1.5)
-                                s.Min.Y.Em(1.5)
+                                s.Font.Size.Dp(24)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
@@ -35563,10 +35571,6 @@ func (wb *WidgetBase) ResetStyleWidget() <span class="cov8" title="1">{
 // this, to update state flags.
 func (wb *WidgetBase) SetStyles() <span class="cov8" title="1">{
         wb.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                fsz := AppearanceSettings.FontSize / 100
-                s.Font.Size.Val *= fsz
-                s.Text.LineHeight.Val *= fsz
-
                 s.MaxBorder.Style.Set(styles.BorderSolid)
                 s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
                 s.MaxBorder.Width.Set(units.Dp(1))
@@ -35661,8 +35665,18 @@ func SetUnitContext(st *styles.Style, sc *Scene, el, par mat32.Vec2) <span class
         if st.Font.Face == nil || rebuild </span><span class="cov8" title="1">{
                 st.Font = paint.OpenFont(st.FontRender(), &amp;st.UnContext) // calls SetUnContext after updating metrics
         }</span>
-        <span class="cov8" title="1">st.ToDots()</span>
+        <span class="cov8" title="1">st.ToDots()
+        ApplyStyleSettingsDots(st)</span>
 }
+
+// ApplyStyleSettingsDots applies the font size settings to the
+// dots of the style object. It must always be called after
+// [styles.Style.ToDots].
+func ApplyStyleSettingsDots(st *styles.Style) <span class="cov8" title="1">{
+        fsz := AppearanceSettings.FontSize / 100
+        st.Font.Size.Dots *= fsz
+        st.Text.LineHeight.Dots *= fsz
+}</span>
 
 // ChildBackground returns the background color (Image) for given child Widget.
 // By default, this is just our [Styles.Actualbackground] but it can be computed
@@ -37085,8 +37099,7 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                         }</span>)
                 case "parts/icon":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                s.Min.X.Dp(18)
-                                s.Min.Y.Dp(18)
+                                s.Font.Size.Dp(18)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
@@ -37105,8 +37118,7 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                         }</span>)
                 case "parts/close.parts/icon":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                s.Max.X.Dp(16)
-                                s.Max.Y.Dp(16)
+                                s.Font.Size.Dp(16)
                         }</span>)
                 case "parts/close":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -51435,8 +51447,7 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
                         })
                 case "parts/icon":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Min.X.Em(1)
-                                s.Min.Y.Em(1)
+                                s.Font.Size.Dp(16)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
@@ -74156,12 +74167,10 @@ import (
 // The font size is always rounded to nearest integer, to produce
 // better-looking results (presumably).  The current metrics and given
 // unit.Context are updated based on the properties of the font.
-func OpenFont(fs *styles.FontRender, ctxt *units.Context) styles.Font <span class="cov8" title="1">{
+func OpenFont(fs *styles.FontRender, uc *units.Context) styles.Font <span class="cov8" title="1">{
+        fs.Size.ToDots(uc)
         facenm := FontFaceName(fs.Family, fs.Stretch, fs.Weight, fs.Style)
-        if fs.Size.Dots == 0 </span><span class="cov8" title="1">{
-                fs.Size.ToDots(ctxt)
-        }</span>
-        <span class="cov8" title="1">intDots := int(math.Round(float64(fs.Size.Dots)))
+        intDots := int(math.Round(float64(fs.Size.Dots)))
         if intDots == 0 </span><span class="cov0" title="0">{
                 // fmt.Printf("FontStyle Error: bad font size: %v or units context: %v\n", fs.Size, *ctxt)
                 intDots = 12
@@ -74176,7 +74185,7 @@ func OpenFont(fs *styles.FontRender, ctxt *units.Context) styles.Font <span clas
         } else<span class="cov8" title="1"> {
                 fs.Face = face
         }</span>
-        <span class="cov8" title="1">fs.SetUnitContext(ctxt)
+        <span class="cov8" title="1">fs.SetUnitContext(uc)
         return fs.Font</span>
 }
 
@@ -95821,7 +95830,7 @@ func StyleFuncUnits[T any](initVal units.Value, getField func(obj *T) *units.Val
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">fp.SetIFace(val, key)</span>
+                <span class="cov0" title="0">fp.SetAny(val, key)</span>
         }
 }
 
@@ -96069,10 +96078,10 @@ var StyleFontFuncs = map[string]StyleFunc{
                         if psz, ok := FontSizePoints[vt]; ok </span><span class="cov0" title="0">{
                                 fs.Size = units.Pt(psz)
                         }</span> else<span class="cov0" title="0"> {
-                                fs.Size.SetIFace(val, key) // also processes string
+                                fs.Size.SetAny(val, key) // also processes string
                         }</span>
                 default:<span class="cov0" title="0">
-                        fs.Size.SetIFace(val, key)</span>
+                        fs.Size.SetAny(val, key)</span>
                 }
         },
         "font-family": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
@@ -105833,9 +105842,9 @@ func StringToValue(str string) Value <span class="cov8" title="1">{
         return v
 }</span>
 
-// SetIFace sets value from an interface value representation as from map[string]any
+// SetAny sets value from an interface value representation as from map[string]any
 // key is optional property key for error message -- always logs the error
-func (v *Value) SetIFace(iface any, key string) error <span class="cov0" title="0">{
+func (v *Value) SetAny(iface any, key string) error <span class="cov0" title="0">{
         switch val := iface.(type) </span>{
         case string:<span class="cov0" title="0">
                 v.SetString(val)</span>
@@ -105866,7 +105875,7 @@ func (v *Value) SetFmProp(key string, props map[string]any) (bool, error) {
         if !ok {
                 return false, nil
         }
-        return true, v.SetIFace(pv, key)
+        return true, v.SetAny(pv, key)
 }
 
 // SetFmInheritProp sets value from property of given key name in inherited or
@@ -105877,7 +105886,7 @@ func (v *Value) SetFmInheritProp(key string, k ki.Ki, inherit, typ bool) (bool, 
         if !ok {
                 return false, nil
         }
-        return true, v.SetIFace(pv, key)
+        return true, v.SetAny(pv, key)
 }
 */
 </pre>
