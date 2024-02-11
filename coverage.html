@@ -255,7 +255,7 @@
 				
 				<option value="file99">cogentcore.org/core/gi/popupstage.go (55.0%)</option>
 				
-				<option value="file100">cogentcore.org/core/gi/recover.go (8.3%)</option>
+				<option value="file100">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.2%)</option>
 				
@@ -697,7 +697,7 @@
 				
 				<option value="file320">cogentcore.org/core/svg/rect.go (43.4%)</option>
 				
-				<option value="file321">cogentcore.org/core/svg/svg.go (63.0%)</option>
+				<option value="file321">cogentcore.org/core/svg/svg.go (63.6%)</option>
 				
 				<option value="file322">cogentcore.org/core/svg/text.go (46.9%)</option>
 				
@@ -28995,6 +28995,11 @@ import (
         "cogentcore.org/core/styles"
 )
 
+// timesCrashed is the number of times that the program has
+// crashed. It is used to prevent an infinite crash loop
+// when rendering the crash window.
+var timesCrashed int
+
 // HandleRecover is the gi value of [goosi.HandleRecover]. If r is not nil,
 // it makes a window displaying information about the panic. [goosi.HandleRecover]
 // is initialized to this in init.
@@ -29002,9 +29007,13 @@ func HandleRecover(r any) <span class="cov8" title="1">{
         if r == nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov0" title="0">goosi.HandleRecoverBase(r)
+        <span class="cov0" title="0">timesCrashed++
+        goosi.HandleRecoverBase(r)
+        if timesCrashed &gt; 1 </span><span class="cov0" title="0">{
+                return
+        }</span>
 
-        stack := string(debug.Stack())
+        <span class="cov0" title="0">stack := string(debug.Stack())
 
         // we have to handle the quit button indirectly so that it has the
         // right stack for debugging when panicking
@@ -102010,10 +102019,12 @@ type SVG struct {
         // Node bounding boxes are based on 0 Pos offset within Pixels image
         Geom mat32.Geom2DInt
 
-        // physical width of the drawing, e.g., when printed -- does not affect rendering -- metadata
+        // physical width of the drawing, e.g., when printed.
+        // Does not affect rendering, metadata.
         PhysWidth units.Value
 
-        // physical height of the drawing, e.g., when printed -- does not affect rendering -- metadata
+        // physical height of the drawing, e.g., when printed.
+        // Does not affect rendering, metadata.
         PhysHeight units.Value
 
         // InvertY, when applying the ViewBox transform, also flip the Y axis so that
@@ -102038,14 +102049,20 @@ type SVG struct {
         // all defs defined elements go here (gradients, symbols, etc)
         Defs Group
 
-        // root of the svg tree -- top-level viewbox and paint style here
+        // root of the svg tree.  top-level viewbox and paint style here
         Root SVGNode
 
-        // map of def names to index -- uses starting index to find element -- always updated after each search
+        // map of def names to index. uses starting index to find element.
+        // always updated after each search.
         DefIdxs map[string]int `view:"-" json:"-" xml:"-"`
 
-        // map of unique numeric ids for all elements -- used for allocating new unique id numbers, appended to end of elements -- see NewUniqueId, GatherIds
+        // map of unique numeric ids for all elements.
+        // Used for allocating new unique id numbers, appended to end of elements.
+        // See NewUniqueId, GatherIds
         UniqueIds map[int]struct{} `view:"-" json:"-" xml:"-"`
+
+        // flag is set when the SVG is rendering
+        IsRendering bool
 
         // mutex for protecting rendering
         RenderMu sync.Mutex `view:"-" json:"-" xml:"-"`
@@ -102182,10 +102199,9 @@ func (sv *SVG) Style() <span class="cov8" title="1">{
 
 func (sv *SVG) Render() <span class="cov8" title="1">{
         sv.RenderMu.Lock()
-        defer sv.RenderMu.Unlock()
+        sv.IsRendering = true
 
         sv.Style()
-
         sv.SetRootTransform()
 
         rs := &amp;sv.RenderState
@@ -102194,7 +102210,9 @@ func (sv *SVG) Render() <span class="cov8" title="1">{
                 sv.FillViewport()
         }</span>
         <span class="cov8" title="1">sv.Root.Render(sv)
-        rs.PopBounds()</span>
+        rs.PopBounds()
+        sv.RenderMu.Unlock()
+        sv.IsRendering = false</span>
 }
 
 func (sv *SVG) FillViewport() <span class="cov8" title="1">{
