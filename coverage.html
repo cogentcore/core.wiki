@@ -529,7 +529,7 @@
 				
 				<option value="file236">cogentcore.org/core/paint/font.go (37.8%)</option>
 				
-				<option value="file237">cogentcore.org/core/paint/fontlib.go (66.0%)</option>
+				<option value="file237">cogentcore.org/core/paint/fontlib.go (65.8%)</option>
 				
 				<option value="file238">cogentcore.org/core/paint/fontnames.go (48.6%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -74239,7 +74239,6 @@ import (
         "cogentcore.org/core/grr"
         "cogentcore.org/core/strcase"
         "cogentcore.org/core/styles"
-        "github.com/fatih/camelcase"
 )
 
 // loadFontMu protects the font loading calls, which are not concurrent-safe
@@ -74504,8 +74503,7 @@ func (fl *FontLib) FontsAvailFromFS(fsys fs.FS, root string) error <span class="
                         }</span>
                         <span class="cov0" title="0">fn = afn + sfx</span>
                 } else<span class="cov8" title="1"> {
-                        strs := camelcase.Split(strcase.ToCamel(fn))
-                        fn = strings.Join(strs, " ")
+                        fn = strcase.ToTitle(fn)
                         for sc, rp := range shortFontMods </span><span class="cov8" title="1">{
                                 if strings.HasSuffix(fn, sc) </span><span class="cov0" title="0">{
                                         fn = strings.TrimSuffix(fn, sc)
@@ -74626,7 +74624,7 @@ func addUniqueFontRobust(fns *[]string, fn string) bool <span class="cov8" title
         if FontLibrary.FontAvail(camel) </span><span class="cov0" title="0">{
                 return addUniqueFont(fns, camel)
         }</span>
-        <span class="cov8" title="1">spc := strings.Join(camelcase.Split(camel), " ")
+        <span class="cov8" title="1">spc := strcase.ToTitle(fn)
         if FontLibrary.FontAvail(spc) </span><span class="cov0" title="0">{
                 return addUniqueFont(fns, spc)
         }</span>
@@ -114163,7 +114161,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
