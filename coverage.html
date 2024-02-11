@@ -97,7 +97,7 @@
 				
 				<option value="file20">cogentcore.org/core/colors/gradient/gradient.go (68.8%)</option>
 				
-				<option value="file21">cogentcore.org/core/colors/gradient/gtigen.go (45.0%)</option>
+				<option value="file21">cogentcore.org/core/colors/gradient/gtigen.go (39.1%)</option>
 				
 				<option value="file22">cogentcore.org/core/colors/gradient/linear.go (92.0%)</option>
 				
@@ -4553,7 +4553,7 @@ import (
         "cogentcore.org/core/mat32"
 )
 
-var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/colors/gradient.Base", IDName: "base", Doc: "Base contains the data and logic common to all gradient types.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Fields: []gti.Field{{Name: "Stops", Doc: "the stops for the gradient; use AddStop to add stops"}, {Name: "Spread", Doc: "the spread method used for the gradient if it stops before the end"}, {Name: "Blend", Doc: "the colorspace algorithm to use for blending colors"}, {Name: "Units", Doc: "the units to use for the gradient"}, {Name: "Box", Doc: "the bounding box of the object with the gradient; this is used when rendering\ngradients with [Units] of [ObjectBoundingBox]."}, {Name: "Transform", Doc: "Transform is the transformation matrix applied to the gradient's points."}, {Name: "objectMatrix", Doc: "objectMatrix is the computed effective object transformation matrix\nfor a gradient with [Units] of [ObjectBoundingBox]."}}})
+var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/colors/gradient.Base", IDName: "base", Doc: "Base contains the data and logic common to all gradient types.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Fields: []gti.Field{{Name: "Stops", Doc: "the stops for the gradient; use AddStop to add stops"}, {Name: "Spread", Doc: "the spread method used for the gradient if it stops before the end"}, {Name: "Blend", Doc: "the colorspace algorithm to use for blending colors"}, {Name: "Units", Doc: "the units to use for the gradient"}, {Name: "Box", Doc: "the bounding box of the object with the gradient; this is used when rendering\ngradients with [Units] of [ObjectBoundingBox]."}, {Name: "Transform", Doc: "Transform is the gradient's own transformation matrix applied to the gradient's points.\nThis is a property of the Gradient itself."}, {Name: "Opacity", Doc: "Opacity is the overall object opacity multiplier, applied in conjunction with the\nstop-level opacity blending."}, {Name: "ApplyFuncs", Doc: "functions that are applied to the color after gradient color is generated.\nThis allows for efficient StateLayer and other post-processing effects\nto be applied.  The Applier handles other cases, but gradients always\nmust have the Update function called at render time, so they must\nremain Gradient types."}, {Name: "boxTransform", Doc: "boxTransform is the Transform applied to the bounding Box,\nonly for [Units] == [ObjectBoundingBox]."}}})
 
 // SetSpread sets the [Base.Spread]:
 // the spread method used for the gradient if it stops before the end
@@ -4573,10 +4573,16 @@ func (t *Base) SetUnits(v Units) *Base <span class="cov8" title="1">{ t.Units = 
 func (t *Base) SetBox(v mat32.Box2) *Base <span class="cov0" title="0">{ t.Box = v; return t }</span>
 
 // SetTransform sets the [Base.Transform]:
-// Transform is the transformation matrix applied to the gradient's points.
+// Transform is the gradient's own transformation matrix applied to the gradient's points.
+// This is a property of the Gradient itself.
 func (t *Base) SetTransform(v mat32.Mat2) *Base <span class="cov0" title="0">{ t.Transform = v; return t }</span>
 
-var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/colors/gradient.Linear", IDName: "linear", Doc: "Linear represents a linear gradient. It implements the [image.Image] interface.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Embeds: []gti.Field{{Name: "Base"}}, Fields: []gti.Field{{Name: "Start", Doc: "the starting point of the gradient (x1 and y1 in SVG)"}, {Name: "End", Doc: "the ending point of the gradient (x2 and y2 in SVG)"}, {Name: "effStart", Doc: "effStart is the computed effective transformed starting point of the gradient."}, {Name: "effEnd", Doc: "effEnd is the computed effective transformed ending point of the gradient."}}})
+// SetOpacity sets the [Base.Opacity]:
+// Opacity is the overall object opacity multiplier, applied in conjunction with the
+// stop-level opacity blending.
+func (t *Base) SetOpacity(v float32) *Base <span class="cov0" title="0">{ t.Opacity = v; return t }</span>
+
+var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/colors/gradient.Linear", IDName: "linear", Doc: "Linear represents a linear gradient. It implements the [image.Image] interface.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Embeds: []gti.Field{{Name: "Base"}}, Fields: []gti.Field{{Name: "Start", Doc: "the starting point of the gradient (x1 and y1 in SVG)"}, {Name: "End", Doc: "the ending point of the gradient (x2 and y2 in SVG)"}, {Name: "rStart", Doc: "current render version -- transformed by object matrix"}, {Name: "rEnd", Doc: "current render version -- transformed by object matrix"}}})
 
 // SetStart sets the [Linear.Start]:
 // the starting point of the gradient (x1 and y1 in SVG)
@@ -4601,7 +4607,10 @@ func (t *Linear) SetBox(v mat32.Box2) *Linear <span class="cov0" title="0">{ t.B
 // SetTransform sets the [Linear.Transform]
 func (t *Linear) SetTransform(v mat32.Mat2) *Linear <span class="cov8" title="1">{ t.Transform = v; return t }</span>
 
-var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/colors/gradient.Radial", IDName: "radial", Doc: "Radial represents a radial gradient. It implements the [image.Image] interface.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Embeds: []gti.Field{{Name: "Base"}}, Fields: []gti.Field{{Name: "Center", Doc: "the center point of the gradient (cx and cy in SVG)"}, {Name: "Focal", Doc: "the focal point of the gradient (fx and fy in SVG)"}, {Name: "Radius", Doc: "the radius of the gradient (rx and ry in SVG)"}}})
+// SetOpacity sets the [Linear.Opacity]
+func (t *Linear) SetOpacity(v float32) *Linear <span class="cov0" title="0">{ t.Opacity = v; return t }</span>
+
+var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/colors/gradient.Radial", IDName: "radial", Doc: "Radial represents a radial gradient. It implements the [image.Image] interface.", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Embeds: []gti.Field{{Name: "Base"}}, Fields: []gti.Field{{Name: "Center", Doc: "the center point of the gradient (cx and cy in SVG)"}, {Name: "Focal", Doc: "the focal point of the gradient (fx and fy in SVG)"}, {Name: "Radius", Doc: "the radius of the gradient (rx and ry in SVG)"}, {Name: "rCenter", Doc: "current render version -- transformed by object matrix"}, {Name: "rFocal", Doc: "current render version -- transformed by object matrix"}, {Name: "rRadius", Doc: "current render version -- transformed by object matrix"}}})
 
 // SetCenter sets the [Radial.Center]:
 // the center point of the gradient (cx and cy in SVG)
@@ -4629,6 +4638,9 @@ func (t *Radial) SetBox(v mat32.Box2) *Radial <span class="cov0" title="0">{ t.B
 
 // SetTransform sets the [Radial.Transform]
 func (t *Radial) SetTransform(v mat32.Mat2) *Radial <span class="cov8" title="1">{ t.Transform = v; return t }</span>
+
+// SetOpacity sets the [Radial.Opacity]
+func (t *Radial) SetOpacity(v float32) *Radial <span class="cov0" title="0">{ t.Opacity = v; return t }</span>
 </pre>
 		
 		<pre class="file" id="file22" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -5316,13 +5328,13 @@ type Radial struct { //gti:add -setters
         Radius mat32.Vec2
 
         // current render version -- transformed by object matrix
-        rCenter mat32.Vec2
+        rCenter mat32.Vec2 `set:"-"`
 
         // current render version -- transformed by object matrix
-        rFocal mat32.Vec2
+        rFocal mat32.Vec2 `set:"-"`
 
         // current render version -- transformed by object matrix
-        rRadius mat32.Vec2
+        rRadius mat32.Vec2 `set:"-"`
 }
 
 var _ Gradient = &amp;Radial{}
@@ -23850,7 +23862,7 @@ func (t *Meter) SetValueColor(v image.Image) *Meter <span class="cov0" title="0"
 func (t *Meter) SetTooltip(v string) *Meter <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SceneType is the [gti.Type] for [Scene]
-var SceneType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scene", IDName: "scene", Doc: "Scene contains a Widget tree, rooted in an embedded Frame layout,\nwhich renders into its Pixels image.\nThe Scene is set in a Stage (pointer retained in Scene).\nStage has a StageMgr manager for controlling things like Popups\n(Menus and Dialogs, etc).\n\nEach Scene and Widget tree contains state specific to its particular usage\nwithin a given Stage and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected widget through the inspect editor selection mode"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}}, Instance: &amp;Scene{}})
+var SceneType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scene", IDName: "scene", Doc: "Scene contains a Widget tree, rooted in an embedded Frame layout,\nwhich renders into its Pixels image.\nThe Scene is set in a Stage (pointer retained in Scene).\nStage has a StageMgr manager for controlling things like Popups\n(Menus and Dialogs, etc).\n\nEach Scene and Widget tree contains state specific to its particular usage\nwithin a given Stage and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected/hovered widget through the inspect editor selection mode\nthat should be highlighted with a background color"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}}, Instance: &amp;Scene{}})
 
 // KiType returns the [*gti.Type] of [Scene]
 func (t *Scene) KiType() *gti.Type <span class="cov8" title="1">{ return SceneType }</span>
@@ -23911,7 +23923,8 @@ func (t *Scene) SetBody(v *Body) *Scene <span class="cov0" title="0">{ t.Body = 
 func (t *Scene) SetData(v any) *Scene <span class="cov0" title="0">{ t.Data = v; return t }</span>
 
 // SetSelectedWidget sets the [Scene.SelectedWidget]:
-// the currently selected widget through the inspect editor selection mode
+// the currently selected/hovered widget through the inspect editor selection mode
+// that should be highlighted with a background color
 func (t *Scene) SetSelectedWidget(v Widget) *Scene <span class="cov0" title="0">{ t.SelectedWidget = v; return t }</span>
 
 // SetSelectedWidgetChan sets the [Scene.SelectedWidgetChan]:
@@ -43940,9 +43953,9 @@ func (t *MapView) SetValues(v ...Value) *MapView <span class="cov0" title="0">{ 
 // sort by values instead of keys
 func (t *MapView) SetSortVals(v bool) *MapView <span class="cov0" title="0">{ t.SortVals = v; return t }</span>
 
-// SetNcols sets the [MapView.NCols]:
+// SetNCols sets the [MapView.NCols]:
 // the number of columns in the map; do not set externally; generally only access internally
-func (t *MapView) SetNcols(v int) *MapView <span class="cov0" title="0">{ t.NCols = v; return t }</span>
+func (t *MapView) SetNCols(v int) *MapView <span class="cov0" title="0">{ t.NCols = v; return t }</span>
 
 // SetTmpSave sets the [MapView.TmpSave]:
 // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
@@ -90905,121 +90918,6 @@ import (
         "cogentcore.org/core/enums"
 )
 
-var _ObjectFitsValues = []ObjectFits{0, 1, 2, 3, 4}
-
-// ObjectFitsN is the highest valid value
-// for type ObjectFits, plus one.
-const ObjectFitsN ObjectFits = 5
-
-// An "invalid array index" compiler error signifies that the constant values have changed.
-// Re-run the enumgen command to generate them again.
-func _ObjectFitsNoOp() <span class="cov0" title="0">{
-        var x [1]struct{}
-        _ = x[FitFill-(0)]
-        _ = x[FitContain-(1)]
-        _ = x[FitCover-(2)]
-        _ = x[FitNone-(3)]
-        _ = x[FitScaleDown-(4)]
-}</span>
-
-var _ObjectFitsNameToValueMap = map[string]ObjectFits{
-        `fill`:       0,
-        `contain`:    1,
-        `cover`:      2,
-        `none`:       3,
-        `scale-down`: 4,
-}
-
-var _ObjectFitsDescMap = map[ObjectFits]string{
-        0: `FitFill indicates that the replaced object will fill the element&amp;#39;s entire content box, stretching if necessary.`,
-        1: `FitContain indicates that the replaced object will resize as large as possible while fully fitting within the element&amp;#39;s content box and maintaining its aspect ratio. Therefore, it may not fill the entire element.`,
-        2: `FitCover indicates that the replaced object will fill the element&amp;#39;s entire content box, clipping if necessary.`,
-        3: `FitNone indicates that the replaced object will not resize.`,
-        4: `FitScaleDown indicates that the replaced object will size as if [FitNone] or [FitContain] was specified, using whichever will result in a smaller final size.`,
-}
-
-var _ObjectFitsMap = map[ObjectFits]string{
-        0: `fill`,
-        1: `contain`,
-        2: `cover`,
-        3: `none`,
-        4: `scale-down`,
-}
-
-// String returns the string representation
-// of this ObjectFits value.
-func (i ObjectFits) String() string <span class="cov0" title="0">{
-        if str, ok := _ObjectFitsMap[i]; ok </span><span class="cov0" title="0">{
-                return str
-        }</span>
-        <span class="cov0" title="0">return strconv.FormatInt(int64(i), 10)</span>
-}
-
-// SetString sets the ObjectFits value from its
-// string representation, and returns an
-// error if the string is invalid.
-func (i *ObjectFits) SetString(s string) error <span class="cov0" title="0">{
-        if val, ok := _ObjectFitsNameToValueMap[s]; ok </span><span class="cov0" title="0">{
-                *i = val
-                return nil
-        }</span>
-        <span class="cov0" title="0">return errors.New(s + " is not a valid value for type ObjectFits")</span>
-}
-
-// Int64 returns the ObjectFits value as an int64.
-func (i ObjectFits) Int64() int64 <span class="cov0" title="0">{
-        return int64(i)
-}</span>
-
-// SetInt64 sets the ObjectFits value from an int64.
-func (i *ObjectFits) SetInt64(in int64) <span class="cov0" title="0">{
-        *i = ObjectFits(in)
-}</span>
-
-// Desc returns the description of the ObjectFits value.
-func (i ObjectFits) Desc() string <span class="cov0" title="0">{
-        if str, ok := _ObjectFitsDescMap[i]; ok </span><span class="cov0" title="0">{
-                return str
-        }</span>
-        <span class="cov0" title="0">return i.String()</span>
-}
-
-// ObjectFitsValues returns all possible values
-// for the type ObjectFits.
-func ObjectFitsValues() []ObjectFits <span class="cov0" title="0">{
-        return _ObjectFitsValues
-}</span>
-
-// Values returns all possible values
-// for the type ObjectFits.
-func (i ObjectFits) Values() []enums.Enum <span class="cov0" title="0">{
-        res := make([]enums.Enum, len(_ObjectFitsValues))
-        for i, d := range _ObjectFitsValues </span><span class="cov0" title="0">{
-                res[i] = d
-        }</span>
-        <span class="cov0" title="0">return res</span>
-}
-
-// IsValid returns whether the value is a
-// valid option for type ObjectFits.
-func (i ObjectFits) IsValid() bool <span class="cov0" title="0">{
-        _, ok := _ObjectFitsMap[i]
-        return ok
-}</span>
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i ObjectFits) MarshalText() ([]byte, error) <span class="cov0" title="0">{
-        return []byte(i.String()), nil
-}</span>
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *ObjectFits) UnmarshalText(text []byte) error <span class="cov0" title="0">{
-        if err := i.SetString(string(text)); err != nil </span><span class="cov0" title="0">{
-                log.Println("ObjectFits.UnmarshalText:", err)
-        }</span>
-        <span class="cov0" title="0">return nil</span>
-}
-
 var _BorderStylesValues = []BorderStyles{0, 1, 2, 3, 4, 5, 6, 7, 8}
 
 // BorderStylesN is the highest valid value
@@ -92431,6 +92329,121 @@ func (i *Overflows) UnmarshalText(text []byte) error <span class="cov0" title="0
         <span class="cov0" title="0">return nil</span>
 }
 
+var _ObjectFitsValues = []ObjectFits{0, 1, 2, 3, 4}
+
+// ObjectFitsN is the highest valid value
+// for type ObjectFits, plus one.
+const ObjectFitsN ObjectFits = 5
+
+// An "invalid array index" compiler error signifies that the constant values have changed.
+// Re-run the enumgen command to generate them again.
+func _ObjectFitsNoOp() <span class="cov0" title="0">{
+        var x [1]struct{}
+        _ = x[FitFill-(0)]
+        _ = x[FitContain-(1)]
+        _ = x[FitCover-(2)]
+        _ = x[FitNone-(3)]
+        _ = x[FitScaleDown-(4)]
+}</span>
+
+var _ObjectFitsNameToValueMap = map[string]ObjectFits{
+        `fill`:       0,
+        `contain`:    1,
+        `cover`:      2,
+        `none`:       3,
+        `scale-down`: 4,
+}
+
+var _ObjectFitsDescMap = map[ObjectFits]string{
+        0: `FitFill indicates that the replaced object will fill the element&amp;#39;s entire content box, stretching if necessary.`,
+        1: `FitContain indicates that the replaced object will resize as large as possible while fully fitting within the element&amp;#39;s content box and maintaining its aspect ratio. Therefore, it may not fill the entire element.`,
+        2: `FitCover indicates that the replaced object will fill the element&amp;#39;s entire content box, clipping if necessary.`,
+        3: `FitNone indicates that the replaced object will not resize.`,
+        4: `FitScaleDown indicates that the replaced object will size as if [FitNone] or [FitContain] was specified, using whichever will result in a smaller final size.`,
+}
+
+var _ObjectFitsMap = map[ObjectFits]string{
+        0: `fill`,
+        1: `contain`,
+        2: `cover`,
+        3: `none`,
+        4: `scale-down`,
+}
+
+// String returns the string representation
+// of this ObjectFits value.
+func (i ObjectFits) String() string <span class="cov0" title="0">{
+        if str, ok := _ObjectFitsMap[i]; ok </span><span class="cov0" title="0">{
+                return str
+        }</span>
+        <span class="cov0" title="0">return strconv.FormatInt(int64(i), 10)</span>
+}
+
+// SetString sets the ObjectFits value from its
+// string representation, and returns an
+// error if the string is invalid.
+func (i *ObjectFits) SetString(s string) error <span class="cov0" title="0">{
+        if val, ok := _ObjectFitsNameToValueMap[s]; ok </span><span class="cov0" title="0">{
+                *i = val
+                return nil
+        }</span>
+        <span class="cov0" title="0">return errors.New(s + " is not a valid value for type ObjectFits")</span>
+}
+
+// Int64 returns the ObjectFits value as an int64.
+func (i ObjectFits) Int64() int64 <span class="cov0" title="0">{
+        return int64(i)
+}</span>
+
+// SetInt64 sets the ObjectFits value from an int64.
+func (i *ObjectFits) SetInt64(in int64) <span class="cov0" title="0">{
+        *i = ObjectFits(in)
+}</span>
+
+// Desc returns the description of the ObjectFits value.
+func (i ObjectFits) Desc() string <span class="cov0" title="0">{
+        if str, ok := _ObjectFitsDescMap[i]; ok </span><span class="cov0" title="0">{
+                return str
+        }</span>
+        <span class="cov0" title="0">return i.String()</span>
+}
+
+// ObjectFitsValues returns all possible values
+// for the type ObjectFits.
+func ObjectFitsValues() []ObjectFits <span class="cov0" title="0">{
+        return _ObjectFitsValues
+}</span>
+
+// Values returns all possible values
+// for the type ObjectFits.
+func (i ObjectFits) Values() []enums.Enum <span class="cov0" title="0">{
+        res := make([]enums.Enum, len(_ObjectFitsValues))
+        for i, d := range _ObjectFitsValues </span><span class="cov0" title="0">{
+                res[i] = d
+        }</span>
+        <span class="cov0" title="0">return res</span>
+}
+
+// IsValid returns whether the value is a
+// valid option for type ObjectFits.
+func (i ObjectFits) IsValid() bool <span class="cov0" title="0">{
+        _, ok := _ObjectFitsMap[i]
+        return ok
+}</span>
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i ObjectFits) MarshalText() ([]byte, error) <span class="cov0" title="0">{
+        return []byte(i.String()), nil
+}</span>
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *ObjectFits) UnmarshalText(text []byte) error <span class="cov0" title="0">{
+        if err := i.SetString(string(text)); err != nil </span><span class="cov0" title="0">{
+                log.Println("ObjectFits.UnmarshalText:", err)
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
 var _FillRulesValues = []FillRules{0, 1}
 
 // FillRulesN is the highest valid value
@@ -93349,9 +93362,9 @@ var _WhiteSpacesNameToValueMap = map[string]WhiteSpaces{
 }
 
 var _WhiteSpacesDescMap = map[WhiteSpaces]string{
-        0: `WhiteSpaceNormal means that all white space is collapsed to a single space, and text wraps when necessary. To get full word wrapping to expand to all available space, you also need to set Grow.X = 1. Use the SetTextWrap convenience method to set both.`,
-        1: `WhiteSpaceNowrap means that sequences of whitespace will collapse into a single whitespace. Text will never wrap to the next line except if there is an explicit line break via a &amp;lt;br&amp;gt; tag. In general you also don&amp;#39;t want simple non-wrapping text labels to Grow (Grow.X = 0). Use the SetTextWrap method to set both.`,
-        2: `WhiteSpacePre means that whitespace is preserved. Text will only wrap on line breaks. Acts like the &amp;lt;pre&amp;gt; tag in HTML. This invokes a different hand-written parser because the default golang parser automatically throws away whitespace`,
+        0: `WhiteSpaceNormal means that all white space is collapsed to a single space, and text wraps when necessary. To get full word wrapping to expand to all available space, you also need to set GrowWrap = 1. Use the SetTextWrap convenience method to set both.`,
+        1: `WhiteSpaceNowrap means that sequences of whitespace will collapse into a single whitespace. Text will never wrap to the next line except if there is an explicit line break via a &amp;lt;br&amp;gt; tag. In general you also don&amp;#39;t want simple non-wrapping text labels to Grow (GrowWrap = 0). Use the SetTextWrap method to set both.`,
+        2: `WhiteSpacePre means that whitespace is preserved. Text will only wrap on line breaks. Acts like the &amp;lt;pre&amp;gt; tag in HTML. This invokes a different hand-written parser because the default Go parser automatically throws away whitespace.`,
         3: `WhiteSpacePreLine means that sequences of whitespace will collapse into a single whitespace. Text will wrap when necessary, and on line breaks`,
         4: `WhiteSpacePreWrap means that whitespace is preserved. Text will wrap when necessary, and on line breaks`,
 }
@@ -98205,7 +98218,7 @@ func (t *Marker) SetEffSize(v mat32.Vec2) *Marker <span class="cov0" title="0">{
 func (t *Marker) SetClass(v string) *Marker <span class="cov0" title="0">{ t.Class = v; return t }</span>
 
 // NodeBaseType is the [gti.Type] for [NodeBase]
-var NodeBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/svg.NodeBase", IDName: "node-base", Doc: "svg.NodeBase is the base type for elements within the SVG scenegraph", Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Class", Doc: "user-defined class name(s) used primarily for attaching CSS styles to different display elements -- multiple class names can be used to combine properties: use spaces to separate per css standard"}, {Name: "CSS", Doc: "cascading style sheet at this level -- these styles apply here and to everything below, until superceded -- use .class and #name Props elements to apply entire styles to given elements, and type for element type"}, {Name: "CSSAgg", Doc: "aggregated css properties from all higher nodes down to me"}, {Name: "BBox", Doc: "bounding box for the node within the SVG Pixels image -- this one can be outside the visible range of the SVG image -- VpBBox is intersected and only shows visible portion."}, {Name: "VisBBox", Doc: "visible bounding box for the node intersected with the SVG image geometry"}, {Name: "Paint", Doc: "paint style information for this node"}}, Instance: &amp;NodeBase{}})
+var NodeBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/svg.NodeBase", IDName: "node-base", Doc: "svg.NodeBase is the base type for elements within the SVG scenegraph", Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Class", Doc: "user-defined class name(s) used primarily for attaching\nCSS styles to different display elements.\nMultiple class names can be used to combine properties:\nuse spaces to separate per css standard."}, {Name: "CSS", Doc: "cascading style sheet at this level.\nThese styles apply here and to everything below, until superceded.\nUse .class and #name Props elements to apply entire styles\nto given elements, and type for element type."}, {Name: "CSSAgg", Doc: "aggregated css properties from all higher nodes down to me"}, {Name: "BBox", Doc: "bounding box for the node within the SVG Pixels image.\nThis one can be outside the visible range of the SVG image.\nVisBBox is intersected and only shows visible portion."}, {Name: "VisBBox", Doc: "visible bounding box for the node intersected with the SVG image geometry"}, {Name: "Paint", Doc: "paint style information for this node"}}, Instance: &amp;NodeBase{}})
 
 // NewNodeBase adds a new [NodeBase] with the given name to the given parent:
 // svg.NodeBase is the base type for elements within the SVG scenegraph
@@ -98220,7 +98233,10 @@ func (t *NodeBase) KiType() *gti.Type <span class="cov8" title="1">{ return Node
 func (t *NodeBase) New() ki.Ki <span class="cov0" title="0">{ return &amp;NodeBase{} }</span>
 
 // SetClass sets the [NodeBase.Class]:
-// user-defined class name(s) used primarily for attaching CSS styles to different display elements -- multiple class names can be used to combine properties: use spaces to separate per css standard
+// user-defined class name(s) used primarily for attaching
+// CSS styles to different display elements.
+// Multiple class names can be used to combine properties:
+// use spaces to separate per css standard.
 func (t *NodeBase) SetClass(v string) *NodeBase <span class="cov0" title="0">{ t.Class = v; return t }</span>
 
 // PathType is the [gti.Type] for [Path]
@@ -98378,13 +98394,13 @@ func (t *Text) SetCharPosX(v ...float32) *Text <span class="cov0" title="0">{ t.
 // character positions along Y axis, if specified
 func (t *Text) SetCharPosY(v ...float32) *Text <span class="cov0" title="0">{ t.CharPosY = v; return t }</span>
 
-// SetCharPosDx sets the [Text.CharPosDX]:
+// SetCharPosDX sets the [Text.CharPosDX]:
 // character delta-positions along X axis, if specified
-func (t *Text) SetCharPosDx(v ...float32) *Text <span class="cov0" title="0">{ t.CharPosDX = v; return t }</span>
+func (t *Text) SetCharPosDX(v ...float32) *Text <span class="cov0" title="0">{ t.CharPosDX = v; return t }</span>
 
-// SetCharPosDy sets the [Text.CharPosDY]:
+// SetCharPosDY sets the [Text.CharPosDY]:
 // character delta-positions along Y axis, if specified
-func (t *Text) SetCharPosDy(v ...float32) *Text <span class="cov0" title="0">{ t.CharPosDY = v; return t }</span>
+func (t *Text) SetCharPosDY(v ...float32) *Text <span class="cov0" title="0">{ t.CharPosDY = v; return t }</span>
 
 // SetCharRots sets the [Text.CharRots]:
 // character rotations, if specified
@@ -98402,9 +98418,9 @@ func (t *Text) SetAdjustGlyphs(v bool) *Text <span class="cov0" title="0">{ t.Ad
 // last text render position -- lower-left baseline of start
 func (t *Text) SetLastPos(v mat32.Vec2) *Text <span class="cov0" title="0">{ t.LastPos = v; return t }</span>
 
-// SetLastBbox sets the [Text.LastBBox]:
+// SetLastBBox sets the [Text.LastBBox]:
 // last actual bounding box in display units (dots)
-func (t *Text) SetLastBbox(v mat32.Box2) *Text <span class="cov0" title="0">{ t.LastBBox = v; return t }</span>
+func (t *Text) SetLastBBox(v mat32.Box2) *Text <span class="cov0" title="0">{ t.LastBBox = v; return t }</span>
 
 // SetClass sets the [Text.Class]
 func (t *Text) SetClass(v string) *Text <span class="cov0" title="0">{ t.Class = v; return t }</span>
