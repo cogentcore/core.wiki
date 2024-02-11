@@ -301,7 +301,7 @@
 				
 				<option value="file122">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file123">cogentcore.org/core/gi/textfield.go (32.4%)</option>
+				<option value="file123">cogentcore.org/core/gi/textfield.go (32.0%)</option>
 				
 				<option value="file124">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -37328,7 +37328,6 @@ import (
         "cogentcore.org/core/mimedata"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/pi/complete"
-        "cogentcore.org/core/pi/lex"
         "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -37828,7 +37827,7 @@ func (tf *TextField) CursorForwardWord(steps int) <span class="cov0" title="0">{
                                 if ch &lt; sz-1 </span><span class="cov0" title="0">{
                                         r2 = tf.EditTxt[ch+1]
                                 }</span>
-                                <span class="cov0" title="0">if lex.IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">if IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
                                         ch++
                                 }</span> else<span class="cov0" title="0"> {
                                         done = true
@@ -37841,7 +37840,7 @@ func (tf *TextField) CursorForwardWord(steps int) <span class="cov0" title="0">{
                                 if ch &lt; sz-1 </span><span class="cov0" title="0">{
                                         r2 = tf.EditTxt[ch+1]
                                 }</span>
-                                <span class="cov0" title="0">if !lex.IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">if !IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
                                         ch++
                                 }</span> else<span class="cov0" title="0"> {
                                         done = true
@@ -37896,7 +37895,7 @@ func (tf *TextField) CursorBackwardWord(steps int) <span class="cov0" title="0">
                                 if ch &gt; 0 </span><span class="cov0" title="0">{
                                         r2 = tf.EditTxt[ch-1]
                                 }</span>
-                                <span class="cov0" title="0">if lex.IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">if IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
                                         ch--
                                         if ch == -1 </span><span class="cov0" title="0">{
                                                 done = true
@@ -37912,7 +37911,7 @@ func (tf *TextField) CursorBackwardWord(steps int) <span class="cov0" title="0">
                                 if ch &gt; 0 </span><span class="cov0" title="0">{
                                         r2 = tf.EditTxt[ch-1]
                                 }</span>
-                                <span class="cov0" title="0">if !lex.IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">if !IsWordBreak(r1, r2) </span><span class="cov0" title="0">{
                                         ch--
                                 }</span> else<span class="cov0" title="0"> {
                                         done = true
@@ -39095,6 +39094,31 @@ func (tf *TextField) Render() <span class="cov8" title="1">{
                 tf.RenderChildren()
                 tf.PopBounds()</span>
         }
+}
+
+// IsWordBreak defines what counts as a word break for the purposes of selecting words.
+// r1 is the rune in question, r2 is the rune past r1 in the direction you are moving.
+// Pass -1 for r2 if there is no rune past r1.
+func IsWordBreak(r1, r2 rune) bool <span class="cov0" title="0">{
+        if r2 == -1 </span><span class="cov0" title="0">{
+                if unicode.IsSpace(r1) || unicode.IsSymbol(r1) || unicode.IsPunct(r1) </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+                <span class="cov0" title="0">return false</span>
+        }
+        <span class="cov0" title="0">if unicode.IsSpace(r1) || unicode.IsSymbol(r1) </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov0" title="0">if unicode.IsPunct(r1) &amp;&amp; r1 != rune('\'') </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov0" title="0">if unicode.IsPunct(r1) &amp;&amp; r1 == rune('\'') </span><span class="cov0" title="0">{
+                if unicode.IsSpace(r2) || unicode.IsSymbol(r2) || unicode.IsPunct(r2) </span><span class="cov0" title="0">{
+                        return true
+                }</span>
+                <span class="cov0" title="0">return false</span>
+        }
+        <span class="cov0" title="0">return false</span>
 }
 
 // concealDots creates an n-length []rune of bullet characters.
@@ -83360,31 +83384,6 @@ func FirstWordApostrophe(str string) string <span class="cov0" title="0">{
         }
         <span class="cov0" title="0">rstr = strings.TrimRight(rstr, "'") // get rid of any trailing ones!
         return rstr</span>
-}
-
-// IsWordBreak defines what counts as a word break for the purposes of selecting words.
-// r1 is the rune in question, r2 is the rune past r1 in the direction you are moving.
-// Pass rune(-1) for r2 if there is no rune past r1.
-func IsWordBreak(r1, r2 rune) bool <span class="cov0" title="0">{
-        if r2 == rune(-1) </span><span class="cov0" title="0">{
-                if unicode.IsSpace(r1) || unicode.IsSymbol(r1) || unicode.IsPunct(r1) </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-                <span class="cov0" title="0">return false</span>
-        }
-        <span class="cov0" title="0">if unicode.IsSpace(r1) || unicode.IsSymbol(r1) </span><span class="cov0" title="0">{
-                return true
-        }</span>
-        <span class="cov0" title="0">if unicode.IsPunct(r1) &amp;&amp; r1 != rune('\'') </span><span class="cov0" title="0">{
-                return true
-        }</span>
-        <span class="cov0" title="0">if unicode.IsPunct(r1) &amp;&amp; r1 == rune('\'') </span><span class="cov0" title="0">{
-                if unicode.IsSpace(r2) || unicode.IsSymbol(r2) || unicode.IsPunct(r2) </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-                <span class="cov0" title="0">return false</span>
-        }
-        <span class="cov0" title="0">return false</span>
 }
 
 // TrimLeftToAlpha returns string without any leading non-alpha runes
