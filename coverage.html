@@ -545,7 +545,7 @@
 				
 				<option value="file244">cogentcore.org/core/paint/text.go (38.4%)</option>
 				
-				<option value="file245">cogentcore.org/core/pi/complete/complete.go (36.8%)</option>
+				<option value="file245">cogentcore.org/core/pi/complete/complete.go (62.9%)</option>
 				
 				<option value="file246">cogentcore.org/core/pi/langs/golang/builtin.go (0.0%)</option>
 				
@@ -78268,8 +78268,6 @@ import (
         "strings"
         "unicode"
 
-        "cogentcore.org/core/pi/syms"
-        "cogentcore.org/core/pi/token"
         "cogentcore.org/core/strcase"
 )
 
@@ -78481,81 +78479,6 @@ func EditWord(text string, cp int, completion string, seed string) (ed Edit) <sp
         ed.ForwardDelete = fd + len(seed)
         ed.CursorAdjust = 0
         return ed</span>
-}
-
-// AddSyms adds given symbols as matches in the given match data
-// Scope is e.g., type name (label only)
-func AddSyms(sym syms.SymMap, scope string, md *Matches) <span class="cov0" title="0">{
-        if len(sym) == 0 </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">sys := sym.Slice(true) // sorted
-        for _, sy := range sys </span><span class="cov0" title="0">{
-                if sy.Name[0] == '_' </span><span class="cov0" title="0">{ // internal / import
-                        continue</span>
-                }
-                <span class="cov0" title="0">nm := sy.Name
-                lbl := sy.Label()
-                if sy.Kind.SubCat() == token.NameFunction </span><span class="cov0" title="0">{
-                        nm += "()"
-                }</span>
-                <span class="cov0" title="0">if scope != "" </span><span class="cov0" title="0">{
-                        lbl = lbl + " (" + scope + ".)"
-                }</span>
-                <span class="cov0" title="0">c := Completion{Text: nm, Label: lbl, Icon: sy.Kind.IconName(), Desc: sy.Detail}
-                // fmt.Printf("nm: %v  kind: %v  icon: %v\n", nm, sy.Kind, c.Icon)
-                md.Matches = append(md.Matches, c)</span>
-        }
-}
-
-// AddTypeNames adds names from given type as matches in the given match data
-// Scope is e.g., type name (label only), and seed is prefix filter for names
-func AddTypeNames(typ *syms.Type, scope, seed string, md *Matches) <span class="cov0" title="0">{
-        md.Seed = seed
-        for _, te := range typ.Els </span><span class="cov0" title="0">{
-                nm := te.Name
-                if seed != "" </span><span class="cov0" title="0">{
-                        if !strings.HasPrefix(nm, seed) </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                }
-                <span class="cov0" title="0">lbl := nm
-                if scope != "" </span><span class="cov0" title="0">{
-                        lbl = lbl + " (" + scope + ".)"
-                }</span>
-                <span class="cov0" title="0">icon := "field" // assume..
-                c := Completion{Text: nm, Label: lbl, Icon: icon}
-                // fmt.Printf("nm: %v  kind: %v  icon: %v\n", nm, sy.Kind, c.Icon)
-                md.Matches = append(md.Matches, c)</span>
-        }
-        <span class="cov0" title="0">for _, mt := range typ.Meths </span><span class="cov0" title="0">{
-                nm := mt.Name
-                if seed != "" </span><span class="cov0" title="0">{
-                        if !strings.HasPrefix(nm, seed) </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                }
-                <span class="cov0" title="0">lbl := nm + "(" + mt.ArgString() + ") " + mt.ReturnString()
-                if scope != "" </span><span class="cov0" title="0">{
-                        lbl = lbl + " (" + scope + ".)"
-                }</span>
-                <span class="cov0" title="0">nm += "()"
-                icon := "method" // assume..
-                c := Completion{Text: nm, Label: lbl, Icon: icon}
-                // fmt.Printf("nm: %v  kind: %v  icon: %v\n", nm, sy.Kind, c.Icon)
-                md.Matches = append(md.Matches, c)</span>
-        }
-}
-
-// AddSymsPrefix adds subset of symbols that match seed prefix to given match data
-func AddSymsPrefix(sym syms.SymMap, scope, seed string, md *Matches) <span class="cov0" title="0">{
-        matches := &amp;sym
-        if seed != "" </span><span class="cov0" title="0">{
-                matches = &amp;syms.SymMap{}
-                md.Seed = seed
-                sym.FindNamePrefixRecursive(seed, matches)
-        }</span>
-        <span class="cov0" title="0">AddSyms(*matches, scope, md)</span>
 }
 </pre>
 		
@@ -79051,7 +78974,7 @@ func (gl *GoLang) CompleteLine(fss *pi.FileStates, str string, pos lex.Pos) (md 
                         return
                 }</span>
                 <span class="cov0" title="0">if len(scopes) &gt; 0 </span><span class="cov0" title="0">{
-                        complete.AddSymsPrefix(scopes, "", seed, &amp;md)
+                        syms.AddCompleteSymsPrefix(scopes, "", seed, &amp;md)
                 }</span>
                 <span class="cov0" title="0">gl.CompletePkgSyms(fs, pkg, seed, &amp;md)
                 gl.CompleteBuiltins(fs, seed, &amp;md)
@@ -79065,7 +78988,7 @@ func (gl *GoLang) CompleteLine(fss *pi.FileStates, str string, pos lex.Pos) (md 
         }</span>
         <span class="cov0" title="0">if got </span><span class="cov0" title="0">{
                 // fmt.Printf("got completion type: %v, last str: %v\n", typ.String(), lststr)
-                complete.AddTypeNames(typ, typ.Name, lststr, &amp;md)
+                syms.AddCompleteTypeNames(typ, typ.Name, lststr, &amp;md)
         }</span> else<span class="cov0" title="0"> {
                 // see if it starts with a package name..
                 // todo: move this to a function as in lookup
@@ -79078,10 +79001,10 @@ func (gl *GoLang) CompleteLine(fss *pi.FileStates, str string, pos lex.Pos) (md 
                                 if lststr != "" &amp;&amp; lststr != ststr </span><span class="cov0" title="0">{
                                         var matches syms.SymMap
                                         psym.Children.FindNamePrefixScoped(lststr, &amp;matches)
-                                        complete.AddSyms(matches, ststr, &amp;md)
+                                        syms.AddCompleteSyms(matches, ststr, &amp;md)
                                         md.Seed = lststr
                                 }</span> else<span class="cov0" title="0"> {
-                                        complete.AddSyms(psym.Children, ststr, &amp;md)
+                                        syms.AddCompleteSyms(psym.Children, ststr, &amp;md)
                                 }</span>
                                 <span class="cov0" title="0">return</span>
                         }
@@ -79133,7 +79056,7 @@ func (gl *GoLang) CompletePkgSyms(fs *pi.FileState, pkg *syms.Symbol, seed strin
         md.Seed = seed
         var matches syms.SymMap
         pkg.Children.FindNamePrefixScoped(seed, &amp;matches)
-        complete.AddSyms(matches, "", md)
+        syms.AddCompleteSyms(matches, "", md)
 }</span>
 
 // CompleteTypeName matches builtin and package type names to seed
