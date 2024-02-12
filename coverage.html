@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.2%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (44.1%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (44.0%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (75.2%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -22905,7 +22905,7 @@ func (wb *WidgetBase) HandleWidgetStateFromFocus() <span class="cov8" title="1">
 func (wb *WidgetBase) HandleWidgetMagnify() <span class="cov8" title="1">{
         wb.On(events.Magnify, func(e events.Event) </span><span class="cov0" title="0">{
                 ev := e.(*events.TouchMagnify)
-                wb.EventMgr().RenderWin().StepZoom(ev.ScaleFactor)
+                wb.EventMgr().RenderWin().StepZoom(ev.ScaleFactor - 1)
         }</span>)
 }
 
@@ -27806,7 +27806,7 @@ func (ly *Layout) HandleEvents() <span class="cov8" title="1">{
         // we treat slide events on layouts as scroll events
         // we must reverse the delta for "natural" scrolling behavior
         <span class="cov8" title="1">ly.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
-                del := mat32.V2FromPoint(e.PrevDelta()).MulScalar(-0.2)
+                del := mat32.V2FromPoint(e.PrevDelta()).MulScalar(-0.1)
                 ly.ScrollDelta(events.NewScroll(e.WindowPos(), del, e.Modifiers()))
         }</span>)
 }
@@ -30066,19 +30066,21 @@ func (w *RenderWin) SetZoom(zoom float32) <span class="cov0" title="0">{
         UpdateAll()
         grr.Log(SaveSettings(AppearanceSettings))
 
-        b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", AppearanceSettings.Zoom))
-        NewStretch(b)
-        b.AddSnackbarIcon(icons.Remove, func(e events.Event) </span><span class="cov0" title="0">{
-                w.StepZoom(-1)
-        }</span>)
-        <span class="cov0" title="0">b.AddSnackbarIcon(icons.Add, func(e events.Event) </span><span class="cov0" title="0">{
-                w.StepZoom(1)
-        }</span>)
-        <span class="cov0" title="0">b.AddSnackbarButton("Reset", func(e events.Event) </span><span class="cov0" title="0">{
-                w.SetZoom(100)
-        }</span>)
-        <span class="cov0" title="0">b.DeleteChildByName("stretch", true)
-        b.NewSnackbar(w.MainScene()).Run()</span>
+        if ms := w.MainScene(); ms != nil </span><span class="cov0" title="0">{
+                b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", AppearanceSettings.Zoom))
+                NewStretch(b)
+                b.AddSnackbarIcon(icons.Remove, func(e events.Event) </span><span class="cov0" title="0">{
+                        w.StepZoom(-1)
+                }</span>)
+                <span class="cov0" title="0">b.AddSnackbarIcon(icons.Add, func(e events.Event) </span><span class="cov0" title="0">{
+                        w.StepZoom(1)
+                }</span>)
+                <span class="cov0" title="0">b.AddSnackbarButton("Reset", func(e events.Event) </span><span class="cov0" title="0">{
+                        w.SetZoom(100)
+                }</span>)
+                <span class="cov0" title="0">b.DeleteChildByName("stretch", true)
+                b.NewSnackbar(ms).Run()</span>
+        }
 }
 
 // SetWinSize requests that the window be resized to the given size
@@ -113960,7 +113962,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
