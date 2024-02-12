@@ -141,7 +141,7 @@
 				
 				<option value="file42">cogentcore.org/core/core/mobile/build_androidapp.go (71.6%)</option>
 				
-				<option value="file43">cogentcore.org/core/core/mobile/build_apple.go (12.9%)</option>
+				<option value="file43">cogentcore.org/core/core/mobile/build_apple.go (13.1%)</option>
 				
 				<option value="file44">cogentcore.org/core/core/mobile/cert.go (82.4%)</option>
 				
@@ -9427,7 +9427,6 @@ import (
 
         "cogentcore.org/core/core/config"
         "cogentcore.org/core/core/rendericon"
-        "cogentcore.org/core/glop/dirs"
         "cogentcore.org/core/xe"
         "github.com/jackmordaunt/icns/v2"
         "golang.org/x/tools/go/packages"
@@ -9583,11 +9582,9 @@ func SetupMoltenFramework() error <span class="cov0" title="0">{
                 return fmt.Errorf("error getting user home directory: %w", err)
         }</span>
         <span class="cov0" title="0">gdir := filepath.Join(hdir, "Library", "CogentCore")
-        exists, err := dirs.FileExists(filepath.Join(gdir, "MoltenVK.framework"))
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">if exists </span><span class="cov0" title="0">{
+        _, err = os.Stat(filepath.Join(gdir, "MoltenVK.framework"))
+        if err == nil </span><span class="cov0" title="0">{
+                // it already exists
                 return nil
         }</span>
 
