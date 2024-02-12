@@ -171,7 +171,7 @@
 				
 				<option value="file57">cogentcore.org/core/coredom/wikilink.go (0.0%)</option>
 				
-				<option value="file58">cogentcore.org/core/cursors/cursorimg/cursorimg.go (73.7%)</option>
+				<option value="file58">cogentcore.org/core/cursors/cursorimg/cursorimg.go (76.5%)</option>
 				
 				<option value="file59">cogentcore.org/core/difflib/bytes/bytes.go (93.6%)</option>
 				
@@ -553,9 +553,9 @@
 				
 				<option value="file248">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file249">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
+				<option value="file249">cogentcore.org/core/pi/langs/golang/golang.go (23.0%)</option>
 				
-				<option value="file250">cogentcore.org/core/pi/langs/golang/parsedir.go (14.7%)</option>
+				<option value="file250">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file251">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -12169,7 +12169,8 @@ import (
 
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/enums"
-        "cogentcore.org/core/grows/images"
+        "cogentcore.org/core/grr"
+        "cogentcore.org/core/svg"
 )
 
 // Cursor represents a cached rendered cursor, with the [image.Image]
@@ -12200,44 +12201,23 @@ func Get(cursor enums.Enum, size int) (*Cursor, error) <span class="cov8" title=
         }</span>
 
         <span class="cov8" title="1">name := cursor.String()
-        // TODO: maybe support more sizes
-        dir := ""
-        switch size </span>{
-        case 32:<span class="cov0" title="0">
-                dir = "32"</span>
-        case 64:<span class="cov8" title="1">
-                dir = "64"</span>
-        default:<span class="cov0" title="0">
-                return nil, fmt.Errorf("invalid cursor size %d; expected 32 or 64", size)</span>
-        }
-        <span class="cov8" title="1">img, _, err := images.OpenFS(cursors.Cursors, "png/"+dir+"/"+name+".png")
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("error opening image file for cursor %q: %w", name, err)
-        }</span>
-        <span class="cov8" title="1">hot, ok := cursors.Hotspots[cursor]
+        hot, ok := cursors.Hotspots[cursor]
         if !ok </span><span class="cov0" title="0">{
-                // slog.Info("programmer error: missing cursor hotspot", "cursor", cursor)
                 hot = image.Pt(128, 128)
         }</span>
-        <span class="cov8" title="1">return &amp;Cursor{
-                Image:   img,
+
+        <span class="cov8" title="1">sv := svg.NewSVG(size, size)
+        err := sv.OpenFS(cursors.Cursors, "svg/"+name+".svg")
+        if err != nil </span><span class="cov0" title="0">{
+                err := fmt.Errorf("error opening SVG file for cursor %q: %w", name, err)
+                return nil, grr.Log(err)
+        }</span>
+        <span class="cov8" title="1">sv.Render()
+        return &amp;Cursor{
+                Image:   sv.Pixels,
                 Size:    size,
                 Hotspot: hot.Mul(size).Div(256),
         }, nil</span>
-
-        // TODO: render from SVG at some point
-        // sv := svg.NewSVG(size, size)
-        // err := sv.OpenFS(cursors.Cursors, "svg/"+name+".svg") // TODO: support custom cursors
-        // if err != nil {
-        //         err := fmt.Errorf("error opening SVG file for cursor %q: %w", name, err)
-        //         slog.Error(err.Error())
-        //         return nil, err
-        // }
-        // sv.SetNormTransform()
-        // sv.Render()
-        // return &amp;Cursor{
-        //         Image: sv.Pixels,
-        // }, nil
 }
 </pre>
 		
@@ -68121,6 +68101,7 @@ import (
         "strings"
         "unicode"
 
+        "cogentcore.org/core/grr"
         "golang.org/x/image/math/fixed"
 )
 
@@ -68423,7 +68404,7 @@ func PointsCheckN(pts []float32, n int, errmsg string) error <span class="cov0" 
 
 // SetString processes the standard SVG-style transform strings
 func (a *Mat2) SetString(str string) error <span class="cov0" title="0">{
-        errmsg := "gi.Mat2 SetString"
+        errmsg := "mat32.Mat2.SetString:"
         str = strings.ToLower(strings.TrimSpace(str))
         *a = Identity2()
         if str == "none" </span><span class="cov0" title="0">{
@@ -68434,9 +68415,8 @@ func (a *Mat2) SetString(str string) error <span class="cov0" title="0">{
         <span class="cov0" title="0">for </span><span class="cov0" title="0">{
                 pidx := strings.IndexByte(str, '(')
                 if pidx &lt; 0 </span><span class="cov0" title="0">{
-                        err := fmt.Errorf("gi.Mat2 SetString: no params for transform: %v", str)
-                        log.Println(err)
-                        return err
+                        err := fmt.Errorf("%s no params for transform: %v", errmsg, str)
+                        return grr.Log(err)
                 }</span>
                 <span class="cov0" title="0">cmd := str[:pidx]
                 vals := str[pidx+1:]
@@ -68453,26 +68433,22 @@ func (a *Mat2) SetString(str string) error <span class="cov0" title="0">{
                 switch cmd </span>{
                 case "matrix":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 6, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = Mat2{pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]}</span>
                 case "translate":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 2, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Translate(pts[0], pts[1])</span>
                 case "translatex":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 1, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Translate(pts[0], 0)</span>
                 case "translatey":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 1, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Translate(0, pts[0])</span>
                 case "scale":<span class="cov0" title="0">
@@ -68482,18 +68458,16 @@ func (a *Mat2) SetString(str string) error <span class="cov0" title="0">{
                                 *a = a.Scale(pts[0], pts[1])
                         }</span> else<span class="cov0" title="0"> {
                                 err := fmt.Errorf("%v incorrect number of points: 2 != %v", errmsg, len(pts))
-                                log.Println(err)
+                                grr.Log(err)
                         }</span>
                 case "scalex":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 1, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Scale(pts[0], 1)</span>
                 case "scaley":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 1, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Scale(1, pts[0])</span>
                 case "rotate":<span class="cov0" title="0">
@@ -68507,20 +68481,17 @@ func (a *Mat2) SetString(str string) error <span class="cov0" title="0">{
                         }</span>
                 case "skew":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 2, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Skew(pts[0], pts[1])</span>
                 case "skewx":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 1, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Skew(pts[0], 0)</span>
                 case "skewy":<span class="cov0" title="0">
                         if err := PointsCheckN(pts, 1, errmsg); err != nil </span><span class="cov0" title="0">{
-                                log.Println(err)
-                                return err
+                                return grr.Log(err)
                         }</span>
                         <span class="cov0" title="0">*a = a.Skew(0, pts[0])</span>
                 }
@@ -79567,7 +79538,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 pfs.Syms[pkg.Name] = pkg // keep around..
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         pfs.WaitGp.Add(1)
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
@@ -79760,21 +79731,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -79798,22 +79769,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -79831,12 +79802,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -80100,7 +80071,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
