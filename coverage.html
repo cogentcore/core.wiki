@@ -243,7 +243,7 @@
 				
 				<option value="file93">cogentcore.org/core/gi/label.go (77.9%)</option>
 				
-				<option value="file94">cogentcore.org/core/gi/layimpl.go (79.1%)</option>
+				<option value="file94">cogentcore.org/core/gi/layimpl.go (79.6%)</option>
 				
 				<option value="file95">cogentcore.org/core/gi/layout.go (24.4%)</option>
 				
@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file122">cogentcore.org/core/gi/textfield.go (28.3%)</option>
+				<option value="file122">cogentcore.org/core/gi/textfield.go (29.4%)</option>
 				
 				<option value="file123">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -17901,6 +17901,7 @@ func (ch *Chooser) SetStyles() <span class="cov0" title="0">{
                         <span class="cov0" title="0">ch.HandleChooserTextFieldEvents(text)
                         text.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Grow = ch.Styles.Grow // we grow like our parent
+                                s.SetTextWrap(false)
                         }</span>)
                 case "parts/text.parts/trail-icon":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -26861,11 +26862,11 @@ func (ly *Layout) ManageOverflow(iter int, updtSize bool) bool <span class="cov8
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt;= 1 </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] </span><span class="cov0" title="0">{
+                                if ly.HasScroll[d] </span><span class="cov8" title="1">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(ly, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov0" title="0">change = true
+                                        <span class="cov8" title="1">change = true
                                         ly.HasScroll[d] = false
                                         ly.LayImpl.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -37082,7 +37083,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         s.Cursor = cursors.Text
                 }</span>
                 <span class="cov8" title="1">s.GrowWrap = true
-                s.Grow.Set(1, 0)
+                s.Grow.Set(0, 0)
                 s.Min.Y.Em(1.1)
                 s.Min.X.Ch(20)
                 s.Max.X.Ch(40)
@@ -38181,11 +38182,14 @@ func (tf *TextField) RenderSelect() <span class="cov8" title="1">{
 
 // AutoScroll scrolls the starting position to keep the cursor visible
 func (tf *TextField) AutoScroll() <span class="cov8" title="1">{
-        tf.ConfigTextSize(tf.Geom.Size.Actual.Content)
-        sz := len(tf.EditTxt)
+        sz := &amp;tf.Geom.Size
+        icsz := tf.IconsSize()
+        availSz := sz.Actual.Content.Sub(icsz)
+        tf.ConfigTextSize(availSz)
+        n := len(tf.EditTxt)
         if tf.HasWordWrap() </span><span class="cov8" title="1">{ // does not scroll
                 tf.StartPos = 0
-                tf.EndPos = sz
+                tf.EndPos = n
                 if len(tf.RenderAll.Spans) != tf.NLines </span><span class="cov0" title="0">{
                         tf.SetNeedsLayout(true)
                 }</span>
@@ -38193,7 +38197,7 @@ func (tf *TextField) AutoScroll() <span class="cov8" title="1">{
         }
         <span class="cov0" title="0">st := &amp;tf.Styles
 
-        if sz == 0 || tf.Geom.Size.Actual.Content.X &lt;= 0 </span><span class="cov0" title="0">{
+        if n == 0 || tf.Geom.Size.Actual.Content.X &lt;= 0 </span><span class="cov0" title="0">{
                 tf.CursorPos = 0
                 tf.EndPos = 0
                 tf.StartPos = 0
@@ -38209,13 +38213,13 @@ func (tf *TextField) AutoScroll() <span class="cov8" title="1">{
         }</span>
 
         // first rationalize all the values
-        <span class="cov0" title="0">if tf.EndPos == 0 || tf.EndPos &gt; sz </span><span class="cov0" title="0">{ // not init
-                tf.EndPos = sz
+        <span class="cov0" title="0">if tf.EndPos == 0 || tf.EndPos &gt; n </span><span class="cov0" title="0">{ // not init
+                tf.EndPos = n
         }</span>
         <span class="cov0" title="0">if tf.StartPos &gt;= tf.EndPos </span><span class="cov0" title="0">{
                 tf.StartPos = max(0, tf.EndPos-tf.CharWidth)
         }</span>
-        <span class="cov0" title="0">tf.CursorPos = mat32.ClampInt(tf.CursorPos, 0, sz)
+        <span class="cov0" title="0">tf.CursorPos = mat32.ClampInt(tf.CursorPos, 0, n)
 
         inc := int(mat32.Ceil(.1 * float32(tf.CharWidth)))
         inc = max(4, inc)
@@ -38226,10 +38230,10 @@ func (tf *TextField) AutoScroll() <span class="cov8" title="1">{
                 tf.StartPos -= inc
                 tf.StartPos = max(tf.StartPos, 0)
                 tf.EndPos = tf.StartPos + tf.CharWidth
-                tf.EndPos = min(sz, tf.EndPos)
+                tf.EndPos = min(n, tf.EndPos)
         }</span> else<span class="cov0" title="0"> if tf.CursorPos &gt; (tf.EndPos - inc) </span><span class="cov0" title="0">{
                 tf.EndPos += inc
-                tf.EndPos = min(tf.EndPos, sz)
+                tf.EndPos = min(tf.EndPos, n)
                 tf.StartPos = tf.EndPos - tf.CharWidth
                 tf.StartPos = max(0, tf.StartPos)
                 startIsAnchor = false
@@ -38244,7 +38248,7 @@ func (tf *TextField) AutoScroll() <span class="cov8" title="1">{
                 for </span><span class="cov0" title="0">{
                         w := tf.CharPos(tf.EndPos).X - spos
                         if w &lt; maxw </span><span class="cov0" title="0">{
-                                if tf.EndPos == sz </span><span class="cov0" title="0">{
+                                if tf.EndPos == n </span><span class="cov0" title="0">{
                                         break</span>
                                 }
                                 <span class="cov0" title="0">nw := tf.CharPos(tf.EndPos+1).X - spos
@@ -38301,9 +38305,9 @@ func (tf *TextField) PixelToCursor(pt image.Point) int <span class="cov0" title=
 
         px := float32(pr.X)
         st := &amp;tf.Styles
-        sz := len(tf.EditTxt)
+        n := len(tf.EditTxt)
         c := tf.StartPos + int(float64(px/st.UnContext.Dots(units.UnitCh)))
-        c = min(c, sz)
+        c = min(c, n)
 
         w := tf.RelCharPos(tf.StartPos, c).X
         if w &gt; px </span><span class="cov0" title="0">{
@@ -38648,10 +38652,21 @@ func (tf *TextField) ConfigTextSize(sz mat32.Vec2) mat32.Vec2 <span class="cov8"
                 txt = ConcealDots(len(tf.EditTxt))
         }</span>
         <span class="cov8" title="1">txs.Align, txs.AlignV = styles.Start, styles.Start // only works with this
-        tf.RenderAll.SetRunes(txt, fs, &amp;st.UnContext, &amp;st.Text, true, 0, 0)
+        tf.RenderAll.SetRunes(txt, fs, &amp;st.UnContext, txs, true, 0, 0)
         tf.RenderAll.Layout(txs, fs, &amp;st.UnContext, sz)
         rsz := tf.RenderAll.Size.Ceil()
         return rsz</span>
+}
+
+func (tf *TextField) IconsSize() mat32.Vec2 <span class="cov8" title="1">{
+        var sz mat32.Vec2
+        if lead := tf.LeadingIconButton(); lead != nil </span><span class="cov8" title="1">{
+                sz.X += lead.Geom.Size.Actual.Total.X
+        }</span>
+        <span class="cov8" title="1">if trail := tf.TrailingIconButton(); trail != nil </span><span class="cov8" title="1">{
+                sz.X += trail.Geom.Size.Actual.Total.X
+        }</span>
+        <span class="cov8" title="1">return sz</span>
 }
 
 func (tf *TextField) SizeUp() <span class="cov8" title="1">{
@@ -38667,19 +38682,18 @@ func (tf *TextField) SizeUp() <span class="cov8" title="1">{
         tf.EndPos = len(tf.EditTxt)
 
         sz := &amp;tf.Geom.Size
+        icsz := tf.IconsSize()
+        availSz := sz.Actual.Content.Sub(icsz)
+
         var rsz mat32.Vec2
         if tf.HasWordWrap() </span><span class="cov8" title="1">{
-                rsz = tf.ConfigTextSize(TextWrapSizeEstimate(tf.Geom.Size.Actual.Content, len(tf.EditTxt), &amp;tf.Styles.Font))
+                rsz = tf.ConfigTextSize(TextWrapSizeEstimate(availSz, len(tf.EditTxt), &amp;tf.Styles.Font))
         }</span> else<span class="cov0" title="0"> {
-                rsz = tf.ConfigTextSize(sz.Actual.Content)
+                rsz = tf.ConfigTextSize(availSz)
         }</span>
-        <span class="cov8" title="1">if lead := tf.LeadingIconButton(); lead != nil </span><span class="cov8" title="1">{
-                rsz.X += lead.Geom.Size.Actual.Total.X
-        }</span>
-        <span class="cov8" title="1">if trail := tf.TrailingIconButton(); trail != nil </span><span class="cov8" title="1">{
-                rsz.X += trail.Geom.Size.Actual.Total.X
-        }</span>
-        <span class="cov8" title="1">sz.FitSizeMax(&amp;sz.Actual.Content, rsz)
+        // fmt.Println(sz, icsz, availSz, rsz)
+        <span class="cov8" title="1">rsz.SetAdd(icsz)
+        sz.FitSizeMax(&amp;sz.Actual.Content, rsz)
         sz.SetTotalFromContent(&amp;sz.Actual)
         tf.FontHeight = tf.Styles.Font.Face.Metrics.Height
         tf.EditTxt = tmptxt
@@ -38689,11 +38703,14 @@ func (tf *TextField) SizeUp() <span class="cov8" title="1">{
 }
 
 func (tf *TextField) SizeDown(iter int) bool <span class="cov8" title="1">{
-        if !tf.HasWordWrap() || iter &gt; 1 </span><span class="cov0" title="0">{
+        if !tf.HasWordWrap() || iter &gt; 1 </span><span class="cov8" title="1">{
                 return tf.SizeDownParts(iter)
         }</span>
         <span class="cov8" title="1">sz := &amp;tf.Geom.Size
-        rsz := tf.ConfigTextSize(sz.Actual.Content)
+        icsz := tf.IconsSize()
+        availSz := sz.Actual.Content.Sub(icsz)
+        rsz := tf.ConfigTextSize(availSz)
+        rsz.SetAdd(icsz)
         prevContent := sz.Actual.Content
         // start over so we don't reflect hysteresis of prior guess
         sz.SetInitContentMin(tf.Styles.Min.Dots().Ceil())
@@ -38778,8 +38795,11 @@ func (tf *TextField) RenderTextField() <span class="cov8" title="1">{
         }</span> else<span class="cov8" title="1"> if tf.NoEcho </span><span class="cov0" title="0">{
                 cur = ConcealDots(len(cur))
         }</span>
-        <span class="cov8" title="1">tf.RenderVis.SetRunes(cur, fs, &amp;st.UnContext, &amp;st.Text, true, 0, 0)
-        tf.RenderVis.Layout(txs, fs, &amp;st.UnContext, tf.Geom.Size.Actual.Content)
+        <span class="cov8" title="1">sz := &amp;tf.Geom.Size
+        icsz := tf.IconsSize()
+        availSz := sz.Actual.Content.Sub(icsz)
+        tf.RenderVis.SetRunes(cur, fs, &amp;st.UnContext, &amp;st.Text, true, 0, 0)
+        tf.RenderVis.Layout(txs, fs, &amp;st.UnContext, availSz)
         if tf.HasWordWrap() </span><span class="cov8" title="1">{
                 tf.RenderVis.Render(pc, pos)
         }</span> else<span class="cov0" title="0"> {
