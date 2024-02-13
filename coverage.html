@@ -541,7 +541,7 @@
 				
 				<option value="file242">cogentcore.org/core/paint/state.go (42.6%)</option>
 				
-				<option value="file243">cogentcore.org/core/paint/text.go (35.6%)</option>
+				<option value="file243">cogentcore.org/core/paint/text.go (35.9%)</option>
 				
 				<option value="file244">cogentcore.org/core/paint/textlayout.go (48.4%)</option>
 				
@@ -77319,24 +77319,27 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                         ll := rp.Add(tx.MulVec2AsVec(mat32.V2(0, dsc32)))
                         ur := ll.Add(tx.MulVec2AsVec(mat32.V2(rr.Size.X, -rr.Size.Y)))
 
-                        doingOverflow := false
+                        if int(mat32.Ceil(ur.X)) &lt; pc.Bounds.Min.X || int(mat32.Ceil(ll.Y)) &lt; pc.Bounds.Min.Y </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+
+                        <span class="cov8" title="1">doingOverflow := false
                         if tr.HasOverflow </span><span class="cov8" title="1">{
                                 cmid := ll.Add(mat32.V2(0.5*rr.Size.X, -0.5*rr.Size.Y))
                                 if overBox.ContainsPoint(cmid) </span><span class="cov0" title="0">{
-                                        rendOverflow = true
                                         doingOverflow = true
-                                        hadOverflow = true
                                         r = elipses
                                 }</span>
                         }
 
-                        <span class="cov8" title="1">if int(mat32.Floor(ll.X)) &gt; pc.Bounds.Max.X || int(mat32.Floor(ur.Y)) &gt; pc.Bounds.Max.Y </span><span class="cov8" title="1">{
+                        <span class="cov8" title="1">if int(mat32.Floor(ll.X)) &gt; pc.Bounds.Max.X+1 || int(mat32.Floor(ur.Y)) &gt; pc.Bounds.Max.Y+1 </span><span class="cov8" title="1">{
                                 hadOverflow = true
                                 if !doingOverflow </span><span class="cov8" title="1">{
-                                        break</span>
+                                        continue</span>
                                 }
                         }
-                        <span class="cov8" title="1">if int(mat32.Ceil(ur.X)) &lt; pc.Bounds.Min.X || int(mat32.Ceil(ll.Y)) &lt; pc.Bounds.Min.Y </span><span class="cov0" title="0">{
+
+                        <span class="cov8" title="1">if rendOverflow </span><span class="cov0" title="0">{ // once you've rendered, no more rendering
                                 continue</span>
                         }
 
@@ -77373,8 +77376,8 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                                 })
                         }</span>
                         <span class="cov8" title="1">if doingOverflow </span><span class="cov0" title="0">{
-                                break</span>
-                        }
+                                rendOverflow = true
+                        }</span>
                 }
                 <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.LineThrough) </span><span class="cov0" title="0">{
                         sr.RenderLine(pc, tpos, styles.LineThrough, 0.25)
