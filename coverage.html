@@ -537,11 +537,11 @@
 				
 				<option value="file240">cogentcore.org/core/paint/rune.go (50.0%)</option>
 				
-				<option value="file241">cogentcore.org/core/paint/span.go (33.6%)</option>
+				<option value="file241">cogentcore.org/core/paint/span.go (34.1%)</option>
 				
 				<option value="file242">cogentcore.org/core/paint/state.go (42.6%)</option>
 				
-				<option value="file243">cogentcore.org/core/paint/text.go (31.1%)</option>
+				<option value="file243">cogentcore.org/core/paint/text.go (36.0%)</option>
 				
 				<option value="file244">cogentcore.org/core/paint/textlayout.go (48.4%)</option>
 				
@@ -44359,7 +44359,14 @@ func (is *Inspector) SetStyles() <span class="cov0" title="0">{
                 s.Margin.Set(units.Dp(8))
         }</span>)
         <span class="cov0" title="0">is.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
-                switch w.PathFrom(is) </span>{
+                if tw, ok := w.(*TreeView); ok </span><span class="cov0" title="0">{
+                        tw.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Max.X.Em(20)
+                        }</span>)
+                        <span class="cov0" title="0">return</span>
+                }
+                <span class="cov0" title="0">path := w.PathFrom(is)
+                switch path </span>{
                 case "title":<span class="cov0" title="0">
                         title := w.(*gi.Label)
                         title.Type = gi.LabelHeadlineSmall
@@ -76696,11 +76703,11 @@ func (sr *Span) RenderUnderline(pc *Context, tpos mat32.Vec2) <span class="cov8"
                 ll := rp.Add(tx.MulVec2AsVec(mat32.V2(0, dsc32)))
                 ur := ll.Add(tx.MulVec2AsVec(mat32.V2(rr.Size.X, -rr.Size.Y)))
                 if int(mat32.Floor(ll.X)) &gt; pc.Bounds.Max.X || int(mat32.Floor(ur.Y)) &gt; pc.Bounds.Max.Y ||
-                        int(mat32.Ceil(ur.X)) &lt; pc.Bounds.Min.X || int(mat32.Ceil(ll.Y)) &lt; pc.Bounds.Min.Y </span><span class="cov0" title="0">{
+                        int(mat32.Ceil(ur.X)) &lt; pc.Bounds.Min.X || int(mat32.Ceil(ll.Y)) &lt; pc.Bounds.Min.Y </span><span class="cov8" title="1">{
                         if didLast </span><span class="cov0" title="0">{
                                 pc.Stroke()
                         }</span>
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">dw := .05 * rr.Size.Y
                 if !didLast </span><span class="cov8" title="1">{
@@ -77006,6 +77013,7 @@ import (
         "encoding/xml"
         "html"
         "image"
+        "image/color"
         "io"
         "math"
         "strings"
@@ -77048,6 +77056,9 @@ type Text struct {
         // lineheight computed in last Layout
         LineHeight float32
 
+        // whether has had overflow in rendering
+        HasOverflow bool
+
         // where relevant, this is the (default, dominant) text direction for the span
         Dir styles.TextDirections
 
@@ -77073,7 +77084,7 @@ func (tr *Text) InsertSpan(at int, ns *Span) <span class="cov8" title="1">{
 // must be applied in advance in computing the relative positions of the
 // runes, and the overall font size, etc.  todo: does not currently support
 // stroking, only filling of text -- probably need to grab path from font and
-// use paint rendering for stroking
+// use paint rendering for stroking.
 func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1">{
         // pr := prof.Start("RenderText")
         // defer pr.End()
@@ -77088,16 +77099,37 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
         TextFontRenderMu.Lock()
         defer TextFontRenderMu.Unlock()
 
+        elipses := '…'
+        hadOverflow := false
+        rendOverflow := false
+        overBoxSet := false
+        var overStart mat32.Vec2
+        var overBox mat32.Box2
+        var overFace font.Face
+        var overColor color.Color
+
         for _, sr := range tr.Spans </span><span class="cov8" title="1">{
                 if sr.IsValid() != nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
+
                 <span class="cov8" title="1">curFace := sr.Render[0].Face
                 curColor := sr.Render[0].Color
                 curColor = colors.ApplyOpacity(curColor, pc.FontStyle.Opacity)
                 tpos := pos.Add(sr.RelPos)
 
-                d := &amp;font.Drawer{
+                if !overBoxSet </span><span class="cov8" title="1">{
+                        overWd, _ := curFace.GlyphAdvance(elipses)
+                        overWd32 := mat32.FromFixed(overWd)
+                        overEnd := mat32.V2FromPoint(pc.Bounds.Max)
+                        overStart = overEnd.Sub(mat32.V2(overWd32, 0.1*tr.FontHeight))
+                        overBox = mat32.Box2{Min: mat32.V2(overStart.X, overEnd.Y-tr.FontHeight), Max: overEnd}
+                        overFace = curFace
+                        overColor = curColor
+                        overBoxSet = true
+                }</span>
+
+                <span class="cov8" title="1">d := &amp;font.Drawer{
                         Dst:  pc.Image,
                         Src:  image.NewUniform(curColor),
                         Face: curFace,
@@ -77135,10 +77167,28 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                         <span class="cov8" title="1">tx := mat32.Scale2D(scx, 1).Rotate(rr.RotRad)
                         ll := rp.Add(tx.MulVec2AsVec(mat32.V2(0, dsc32)))
                         ur := ll.Add(tx.MulVec2AsVec(mat32.V2(rr.Size.X, -rr.Size.Y)))
-                        if int(mat32.Floor(ll.X)) &gt; pc.Bounds.Max.X || int(mat32.Floor(ur.Y)) &gt; pc.Bounds.Max.Y ||
-                                int(mat32.Ceil(ur.X)) &lt; pc.Bounds.Min.X || int(mat32.Ceil(ll.Y)) &lt; pc.Bounds.Min.Y </span><span class="cov0" title="0">{
+
+                        doingOverflow := false
+                        if tr.HasOverflow </span><span class="cov8" title="1">{
+                                cmid := ll.Add(mat32.V2(0.5*rr.Size.X, -0.5*rr.Size.Y))
+                                if overBox.ContainsPoint(cmid) </span><span class="cov0" title="0">{
+                                        rendOverflow = true
+                                        doingOverflow = true
+                                        hadOverflow = true
+                                        r = elipses
+                                }</span>
+                        }
+
+                        <span class="cov8" title="1">if int(mat32.Floor(ll.X)) &gt; pc.Bounds.Max.X || int(mat32.Floor(ur.Y)) &gt; pc.Bounds.Max.Y </span><span class="cov8" title="1">{
+                                hadOverflow = true
+                                if !doingOverflow </span><span class="cov8" title="1">{
+                                        break</span>
+                                }
+                        }
+                        <span class="cov8" title="1">if int(mat32.Ceil(ur.X)) &lt; pc.Bounds.Min.X || int(mat32.Ceil(ll.Y)) &lt; pc.Bounds.Min.Y </span><span class="cov0" title="0">{
                                 continue</span>
                         }
+
                         <span class="cov8" title="1">d.Face = curFace
                         d.Dot = rp.Fixed()
                         dr, mask, maskp, _, ok := d.Face.Glyph(d.Dot, r)
@@ -77171,11 +77221,28 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                                         SrcMaskP: maskp,
                                 })
                         }</span>
+                        <span class="cov8" title="1">if doingOverflow </span><span class="cov0" title="0">{
+                                break</span>
+                        }
                 }
                 <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.DecoLineThrough) </span><span class="cov0" title="0">{
                         sr.RenderLine(pc, tpos, styles.DecoLineThrough, 0.25)
                 }</span>
         }
+        <span class="cov8" title="1">tr.HasOverflow = hadOverflow
+
+        if hadOverflow &amp;&amp; !rendOverflow &amp;&amp; overBoxSet </span><span class="cov8" title="1">{
+                d := &amp;font.Drawer{
+                        Dst:  pc.Image,
+                        Src:  image.NewUniform(overColor),
+                        Face: overFace,
+                        Dot:  overStart.Fixed(),
+                }
+                dr, mask, maskp, _, _ := d.Face.Glyph(d.Dot, elipses)
+                idr := dr.Intersect(pc.Bounds)
+                soff := image.Point{}
+                draw.DrawMask(d.Dst, idr, d.Src, soff, mask, maskp, draw.Over)
+        }</span>
 
         <span class="cov8" title="1">pc.Paint.CopyStyleFrom(&amp;ppaint)</span>
 }
@@ -77906,21 +77973,18 @@ func (tx *Text) PosToRune(pos mat32.Vec2) (si, ri int, ok bool) <span class="cov
 
 // Layout does basic standard layout of text using Text style parameters, assigning
 // relative positions to spans and runes according to given styles, and given
-// size overall box (nonzero values used to constrain). Returns total
-// resulting size box for text.  Font face in styles.Font is used for
-// determining line spacing here -- other versions can do more expensive
-// calculations of variable line spacing as needed.
+// size overall box.  Nonzero values used to constrain, with the width used as a
+// hard constraint to drive word wrapping (if a word wrap style is present).
+// Returns total resulting size box for text, which can be larger than the given
+// size, if the text requires more size to fit everything.
+// Font face in styles.Font is used for determining line spacing here.
+// Other versions can do more expensive calculations of variable line spacing as needed.
 func (tr *Text) Layout(txtSty *styles.Text, fontSty *styles.FontRender, ctxt *units.Context, size mat32.Vec2) mat32.Vec2 <span class="cov8" title="1">{
         // todo: switch on layout types once others are supported
         return tr.LayoutStdLR(txtSty, fontSty, ctxt, size)
 }</span>
 
-// LayoutStdLR does basic standard layout of text in LR direction, assigning
-// relative positions to spans and runes according to given styles, and given
-// size overall box (nonzero values used to constrain). Returns total
-// resulting size box for text.  Font face in styles.Font is used for
-// determining line spacing here -- other versions can do more expensive
-// calculations of variable line spacing as needed.
+// LayoutStdLR does basic standard layout of text in LR direction.
 func (tr *Text) LayoutStdLR(txtSty *styles.Text, fontSty *styles.FontRender, ctxt *units.Context, size mat32.Vec2) mat32.Vec2 <span class="cov8" title="1">{
         if len(tr.Spans) == 0 </span><span class="cov0" title="0">{
                 return mat32.Vec2{}
@@ -96171,11 +96235,6 @@ type Text struct { //gti:add
         // determines the alignment relative to text position coordinate.
         // For RTL start is right, not left, and start is top for TB
         Anchor TextAnchors
-
-        // Overflow specifies the way in which overflowing text is handled.
-        // If it is "", overflowing text is directly clipped. Otherwise,
-        // overflowing text is terminated with this string (eg: …).
-        Overflow string
 
         // spacing between characters and lines
         LetterSpacing units.Value
