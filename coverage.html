@@ -637,7 +637,7 @@
 				
 				<option value="file290">cogentcore.org/core/styles/enumgen.go (0.0%)</option>
 				
-				<option value="file291">cogentcore.org/core/styles/font.go (53.2%)</option>
+				<option value="file291">cogentcore.org/core/styles/font.go (52.6%)</option>
 				
 				<option value="file292">cogentcore.org/core/styles/fontmetrics.go (0.0%)</option>
 				
@@ -74528,19 +74528,19 @@ iterloop:
                         }
                         <span class="cov0" title="0">continue</span>
                 }
-                <span class="cov0" title="0">if sty == styles.FontItalic </span><span class="cov0" title="0">{ // italic is more common, but maybe oblique exists
+                <span class="cov0" title="0">if sty == styles.Italic </span><span class="cov0" title="0">{ // italic is more common, but maybe oblique exists
                         didItalic = true
                         if !didOblique </span><span class="cov0" title="0">{
-                                sty = styles.FontOblique
+                                sty = styles.Oblique
                                 continue</span>
                         }
                         <span class="cov0" title="0">sty = styles.FontNormal
                         continue</span>
                 }
-                <span class="cov0" title="0">if sty == styles.FontOblique </span><span class="cov0" title="0">{ // by now we've tried both, try nothing
+                <span class="cov0" title="0">if sty == styles.Oblique </span><span class="cov0" title="0">{ // by now we've tried both, try nothing
                         didOblique = true
                         if !didItalic </span><span class="cov0" title="0">{
-                                sty = styles.FontItalic
+                                sty = styles.Italic
                                 continue</span>
                         }
                         <span class="cov0" title="0">sty = styles.FontNormal
@@ -76178,7 +76178,7 @@ func (sr *Span) SetRenders(sty *styles.FontRender, ctxt *units.Context, noBG boo
         ucfont.Size = sty.Size
         ucfont.Font = OpenFont(ucfont, ctxt)
 
-        sr.HasDecoUpdate(bgc, sty.Deco)
+        sr.HasDecoUpdate(bgc, sty.Decoration)
         sr.Render = make([]Rune, sz)
         if sty.Face == nil </span><span class="cov0" title="0">{
                 sr.Render[0].Face = ucfont.Face.Face
@@ -76200,9 +76200,9 @@ func (sr *Span) SetRenders(sty *styles.FontRender, ctxt *units.Context, noBG boo
                         sr.Render[i].ScaleX = scalex
                 }</span>
         }
-        <span class="cov0" title="0">if sty.Deco != styles.DecoNone </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if sty.Decoration != styles.DecoNone </span><span class="cov0" title="0">{
                 for i := range sr.Text </span><span class="cov0" title="0">{
-                        sr.Render[i].Deco = sty.Deco
+                        sr.Render[i].Deco = sty.Decoration
                 }</span>
         }
         // use unicode font for all non-ascii symbols
@@ -76682,7 +76682,7 @@ func (sr *Span) RenderUnderline(pc *Context, tpos mat32.Vec2) <span class="cov8"
                         continue</span>
                 }
                 <span class="cov8" title="1">rr := &amp;(sr.Render[i])
-                if !(rr.Deco.HasFlag(styles.DecoUnderline) || rr.Deco.HasFlag(styles.DecoDottedUnderline)) </span><span class="cov8" title="1">{
+                if !(rr.Deco.HasFlag(styles.Underline) || rr.Deco.HasFlag(styles.DecoDottedUnderline)) </span><span class="cov8" title="1">{
                         if didLast </span><span class="cov8" title="1">{
                                 pc.Stroke()
                         }</span>
@@ -77140,11 +77140,11 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                         // fmt.Println("rendering background color for span", rs)
                         sr.RenderBg(pc, tpos)
                 }</span>
-                <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.DecoUnderline) || sr.HasDeco.HasFlag(styles.DecoDottedUnderline) </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.Underline) || sr.HasDeco.HasFlag(styles.DecoDottedUnderline) </span><span class="cov8" title="1">{
                         sr.RenderUnderline(pc, tpos)
                 }</span>
-                <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.DecoOverline) </span><span class="cov0" title="0">{
-                        sr.RenderLine(pc, tpos, styles.DecoOverline, 1.1)
+                <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.Overline) </span><span class="cov0" title="0">{
+                        sr.RenderLine(pc, tpos, styles.Overline, 1.1)
                 }</span>
 
                 <span class="cov8" title="1">for i, r := range sr.Text </span><span class="cov8" title="1">{
@@ -77225,8 +77225,8 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                                 break</span>
                         }
                 }
-                <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.DecoLineThrough) </span><span class="cov0" title="0">{
-                        sr.RenderLine(pc, tpos, styles.DecoLineThrough, 0.25)
+                <span class="cov8" title="1">if sr.HasDeco.HasFlag(styles.LineThrough) </span><span class="cov0" title="0">{
+                        sr.RenderLine(pc, tpos, styles.LineThrough, 0.25)
                 }</span>
         }
         <span class="cov8" title="1">tr.HasOverflow = hadOverflow
@@ -77335,19 +77335,19 @@ func SetHTMLSimpleTag(tag string, fs *styles.FontRender, ctxt *units.Context, cs
                 fs.Font = OpenFont(fs, ctxt)
                 did = true</span>
         case "i", "em", "var", "cite":<span class="cov8" title="1">
-                fs.Style = styles.FontItalic
+                fs.Style = styles.Italic
                 fs.Font = OpenFont(fs, ctxt)
                 did = true</span>
         case "ins":<span class="cov0" title="0">
                 fallthrough</span>
         case "u":<span class="cov0" title="0">
-                fs.SetDeco(styles.DecoUnderline)
+                fs.SetDecoration(styles.Underline)
                 did = true</span>
         case "s", "del", "strike":<span class="cov0" title="0">
-                fs.SetDeco(styles.DecoLineThrough)
+                fs.SetDecoration(styles.LineThrough)
                 did = true</span>
         case "sup":<span class="cov0" title="0">
-                fs.SetDeco(styles.DecoSuper)
+                fs.SetDecoration(styles.DecoSuper)
                 curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Val))
                 curpts -= 2
                 fs.Size = units.Pt(float32(curpts))
@@ -77355,7 +77355,7 @@ func SetHTMLSimpleTag(tag string, fs *styles.FontRender, ctxt *units.Context, cs
                 fs.Font = OpenFont(fs, ctxt)
                 did = true</span>
         case "sub":<span class="cov0" title="0">
-                fs.SetDeco(styles.DecoSub)
+                fs.SetDecoration(styles.DecoSub)
                 fallthrough</span>
         case "small":<span class="cov0" title="0">
                 curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Val))
@@ -77380,7 +77380,7 @@ func SetHTMLSimpleTag(tag string, fs *styles.FontRender, ctxt *units.Context, cs
                 fs.Background = colors.C(colors.Scheme.Warn.Container)
                 did = true</span>
         case "abbr", "acronym":<span class="cov0" title="0">
-                fs.SetDeco(styles.DecoDottedUnderline)
+                fs.SetDecoration(styles.DecoDottedUnderline)
                 did = true</span>
         case "tt", "kbd", "samp", "code":<span class="cov0" title="0">
                 fs.Family = "monospace"
@@ -77469,7 +77469,7 @@ func (tr *Text) SetHTMLNoPre(str []byte, font *styles.FontRender, txtSty *styles
                                 switch nm </span>{
                                 case "a":<span class="cov8" title="1">
                                         fs.Color = colors.Scheme.Primary.Base
-                                        fs.SetDeco(styles.DecoUnderline)
+                                        fs.SetDecoration(styles.Underline)
                                         curLinkIdx = len(tr.Links)
                                         tl := &amp;TextLink{StartSpan: len(tr.Spans) - 1, StartIdx: len(curSp.Text)}
                                         sprop := make(map[string]any, len(se.Attr))
@@ -77486,7 +77486,7 @@ func (tr *Text) SetHTMLNoPre(str []byte, font *styles.FontRender, txtSty *styles
                                 case "q":<span class="cov0" title="0">
                                         curf := fstack[len(fstack)-1]
                                         atStart := len(curSp.Text) == 0
-                                        curSp.AppendRune('“', curf.Face.Face, curf.Color, curf.Background, curf.Deco)
+                                        curSp.AppendRune('“', curf.Face.Face, curf.Color, curf.Background, curf.Decoration)
                                         if nextIsParaStart &amp;&amp; atStart </span><span class="cov0" title="0">{
                                                 curSp.SetNewPara()
                                         }</span>
@@ -77543,7 +77543,7 @@ func (tr *Text) SetHTMLNoPre(str []byte, font *styles.FontRender, txtSty *styles
                                 curSp = &amp;(tr.Spans[len(tr.Spans)-1])</span>
                         case "q":<span class="cov0" title="0">
                                 curf := fstack[len(fstack)-1]
-                                curSp.AppendRune('”', curf.Face.Face, curf.Color, curf.Background, curf.Deco)</span>
+                                curSp.AppendRune('”', curf.Face.Face, curf.Color, curf.Background, curf.Decoration)</span>
                         case "a":<span class="cov8" title="1">
                                 if curLinkIdx &gt;= 0 </span><span class="cov8" title="1">{
                                         tl := &amp;tr.Links[curLinkIdx]
@@ -77564,7 +77564,7 @@ func (tr *Text) SetHTMLNoPre(str []byte, font *styles.FontRender, txtSty *styles
                                         return unicode.IsSpace(r)
                                 }</span>)
                         }
-                        <span class="cov8" title="1">curSp.AppendString(sstr, curf.Face.Face, curf.Color, curf.Background, curf.Deco, font, ctxt)
+                        <span class="cov8" title="1">curSp.AppendString(sstr, curf.Face.Face, curf.Color, curf.Background, curf.Decoration, font, ctxt)
                         if nextIsParaStart &amp;&amp; atStart </span><span class="cov0" title="0">{
                                 curSp.SetNewPara()
                         }</span>
@@ -77623,7 +77623,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                                 bidx += eidx + 2
                         }</span> else<span class="cov0" title="0"> { // get past &lt;
                                 curf := fstack[len(fstack)-1]
-                                curSp.AppendString(string(str[bidx:bidx+1]), curf.Face.Face, curf.Color, curf.Background, curf.Deco, font, ctxt)
+                                curSp.AppendString(string(str[bidx:bidx+1]), curf.Face.Face, curf.Color, curf.Background, curf.Decoration, font, ctxt)
                                 bidx++
                         }</span>
                 }
@@ -77647,7 +77647,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                                 //         curSp = &amp;(tr.Spans[len(tr.Spans)-1])
                                 case "q":<span class="cov0" title="0">
                                         curf := fstack[len(fstack)-1]
-                                        curSp.AppendRune('”', curf.Face.Face, curf.Color, curf.Background, curf.Deco)</span>
+                                        curSp.AppendRune('”', curf.Face.Face, curf.Color, curf.Background, curf.Decoration)</span>
                                 case "a":<span class="cov0" title="0">
                                         if curLinkIdx &gt;= 0 </span><span class="cov0" title="0">{
                                                 tl := &amp;tr.Links[curLinkIdx]
@@ -77681,7 +77681,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                                         switch stag </span>{
                                         case "a":<span class="cov0" title="0">
                                                 fs.Color = colors.Scheme.Primary.Base
-                                                fs.SetDeco(styles.DecoUnderline)
+                                                fs.SetDecoration(styles.Underline)
                                                 curLinkIdx = len(tr.Links)
                                                 tl := &amp;TextLink{StartSpan: len(tr.Spans) - 1, StartIdx: len(curSp.Text)}
                                                 if nattr &gt; 0 </span><span class="cov0" title="0">{
@@ -77702,7 +77702,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                                         case "q":<span class="cov0" title="0">
                                                 curf := fstack[len(fstack)-1]
                                                 atStart := len(curSp.Text) == 0
-                                                curSp.AppendRune('“', curf.Face.Face, curf.Color, curf.Background, curf.Deco)
+                                                curSp.AppendRune('“', curf.Face.Face, curf.Color, curf.Background, curf.Decoration)
                                                 if nextIsParaStart &amp;&amp; atStart </span><span class="cov0" title="0">{
                                                         curSp.SetNewPara()
                                                 }</span>
@@ -77778,7 +77778,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                                         }
                                 case '\n':<span class="cov0" title="0"> // todo absorb other line endings
                                         unestr := html.UnescapeString(string(tmpbuf))
-                                        curSp.AppendString(unestr, curf.Face.Face, curf.Color, curf.Background, curf.Deco, font, ctxt)
+                                        curSp.AppendString(unestr, curf.Face.Face, curf.Color, curf.Background, curf.Decoration, font, ctxt)
                                         tmpbuf = tmpbuf[0:0]
                                         tr.Spans = append(tr.Spans, Span{})
                                         curSp = &amp;(tr.Spans[len(tr.Spans)-1])
@@ -77791,7 +77791,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                         <span class="cov0" title="0">if !didNl </span><span class="cov0" title="0">{
                                 unestr := html.UnescapeString(string(tmpbuf))
                                 // fmt.Printf("%v added: %v\n", bidx, unestr)
-                                curSp.AppendString(unestr, curf.Face.Face, curf.Color, curf.Background, curf.Deco, font, ctxt)
+                                curSp.AppendString(unestr, curf.Face.Face, curf.Color, curf.Background, curf.Decoration, font, ctxt)
                                 if curLinkIdx &gt;= 0 </span><span class="cov0" title="0">{
                                         tl := &amp;tr.Links[curLinkIdx]
                                         tl.Label = unestr
@@ -90900,8 +90900,8 @@ const FontStylesN FontStyles = 3
 func _FontStylesNoOp() <span class="cov0" title="0">{
         var x [1]struct{}
         _ = x[FontNormal-(0)]
-        _ = x[FontItalic-(1)]
-        _ = x[FontOblique-(2)]
+        _ = x[Italic-(1)]
+        _ = x[Oblique-(2)]
 }</span>
 
 var _FontStylesNameToValueMap = map[string]FontStyles{
@@ -91321,9 +91321,9 @@ const TextDecorationsN TextDecorations = 10
 func _TextDecorationsNoOp() <span class="cov0" title="0">{
         var x [1]struct{}
         _ = x[DecoNone-(0)]
-        _ = x[DecoUnderline-(1)]
-        _ = x[DecoOverline-(2)]
-        _ = x[DecoLineThrough-(3)]
+        _ = x[Underline-(1)]
+        _ = x[Overline-(2)]
+        _ = x[LineThrough-(3)]
         _ = x[DecoBlink-(4)]
         _ = x[DecoDottedUnderline-(5)]
         _ = x[DecoParaStart-(6)]
@@ -93335,7 +93335,7 @@ type Font struct { //gti:add
         Variant FontVariants
 
         // underline, line-through, etc (not inherited)
-        Deco TextDecorations
+        Decoration TextDecorations
 
         // super / sub script (not inherited)
         Shift BaselineShifts
@@ -93371,10 +93371,13 @@ func (fs *Font) ToDots(uc *units.Context) <span class="cov0" title="0">{
         <span class="cov0" title="0">fs.Size.ToDots(uc)</span>
 }
 
-// SetDeco sets decoration (underline, etc), which uses bitflag to allow multiple combinations
-func (fs *Font) SetDeco(deco TextDecorations) <span class="cov0" title="0">{
-        fs.Deco.SetFlag(true, deco)
-}</span>
+// SetDecoration sets text decoration (underline, etc),
+// which uses bitflags to allow multiple combinations.
+func (fs *Font) SetDecoration(deco ...TextDecorations) <span class="cov0" title="0">{
+        for _, d := range deco </span><span class="cov0" title="0">{
+                fs.Decoration.SetFlag(true, d)
+        }</span>
+}
 
 // SetUnitContext sets the font-specific information in the given
 // units.Context, based on the currently-loaded face.
@@ -93472,8 +93475,12 @@ type FontStyles int32 //enums:enum -trim-prefix Font -transform kebab
 
 const (
         FontNormal FontStyles = iota
-        FontItalic
-        FontOblique
+
+        // Italic indicates to make font italic
+        Italic
+
+        // Oblique indicates to make font slanted
+        Oblique
 )
 
 // FontStyleNames contains the uppercase names of all the valid font styles
@@ -93576,9 +93583,16 @@ type TextDecorations int64 //enums:bitflag -trim-prefix Deco -transform kebab
 
 const (
         DecoNone TextDecorations = iota
-        DecoUnderline
-        DecoOverline
-        DecoLineThrough
+
+        // Underline indicates to place a line below text
+        Underline
+
+        // Overline indicates to place a line above text
+        Overline
+
+        // LineThrough indicates to place a line through text
+        LineThrough
+
         // Blink is not currently supported (and probably a bad idea generally ;)
         DecoBlink
 
@@ -95932,25 +95946,25 @@ var StyleFontFuncs = map[string]StyleFunc{
                 fs := obj.(*Font)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Deco = par.(*Font).Deco
+                                fs.Decoration = par.(*Font).Decoration
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
-                                fs.Deco = DecoNone
+                                fs.Decoration = DecoNone
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
                 <span class="cov0" title="0">switch vt := val.(type) </span>{
                 case string:<span class="cov0" title="0">
                         if vt == "none" </span><span class="cov0" title="0">{
-                                fs.Deco = DecoNone
+                                fs.Decoration = DecoNone
                         }</span> else<span class="cov0" title="0"> {
-                                fs.Deco.SetString(vt)
+                                fs.Decoration.SetString(vt)
                         }</span>
                 case TextDecorations:<span class="cov0" title="0">
-                        fs.Deco = vt</span>
+                        fs.Decoration = vt</span>
                 default:<span class="cov0" title="0">
                         iv, err := laser.ToInt(val)
                         if err == nil </span><span class="cov0" title="0">{
-                                fs.Deco = TextDecorations(iv)
+                                fs.Decoration = TextDecorations(iv)
                         }</span> else<span class="cov0" title="0"> {
                                 StyleSetError(key, val, err)
                         }</span>
