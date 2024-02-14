@@ -217,7 +217,7 @@
 				
 				<option value="file80">cogentcore.org/core/gi/completer.go (0.0%)</option>
 				
-				<option value="file81">cogentcore.org/core/gi/dialogs.go (3.9%)</option>
+				<option value="file81">cogentcore.org/core/gi/dialogs.go (3.7%)</option>
 				
 				<option value="file82">cogentcore.org/core/gi/enumgen.go (5.8%)</option>
 				
@@ -16804,6 +16804,13 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov0" titl
                 ch.CurrentItem = ChooserItem{}
                 ch.ShowCurrentItem()
         }</span>)
+        <span class="cov0" title="0">ch.OnFirst(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
+                kf := keyfun.Of(e.KeyChord())
+                if kf == keyfun.Menu </span><span class="cov0" title="0">{
+                        e.SetHandled()
+                        ch.Send(events.Click, e)
+                }</span>
+        })
         <span class="cov0" title="0">return ch</span>
 }
 
@@ -18315,6 +18322,7 @@ func (ch *Chooser) HandleEvents() <span class="cov0" title="0">{
                 }</span>
         })
         <span class="cov0" title="0">ch.OnFinal(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
+                tf := ch.TextField()
                 kf := keyfun.Of(e.KeyChord())
                 if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
                         slog.Info("Chooser KeyChordEvent", "widget", ch, "keyfun", kf)
@@ -18362,7 +18370,6 @@ func (ch *Chooser) HandleEvents() <span class="cov0" title="0">{
                         ch.Send(events.Click, e)</span>
                 // }
                 default:<span class="cov0" title="0">
-                        tf := ch.TextField()
                         if tf == nil </span><span class="cov0" title="0">{
                                 break</span>
                         }
@@ -18405,8 +18412,18 @@ func (ch *Chooser) HandleChooserTextFieldEvents(tf *TextField) <span class="cov0
                 <span class="cov0" title="0">ch.CallItemsFuncs()</span>
         })
         <span class="cov0" title="0">tf.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                ch.CallItemsFuncs()
                 tf.OfferComplete(dontForce)
         }</span>)
+        <span class="cov0" title="0">tf.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
+                kf := keyfun.Of(e.KeyChord())
+                if kf == keyfun.Abort </span><span class="cov0" title="0">{
+                        if tf.Error != nil </span><span class="cov0" title="0">{
+                                tf.Clear()
+                                e.SetHandled()
+                        }</span>
+                }
+        })
 }
 
 // CompleteMatch is the [complete.MatchFunc] used for the
@@ -18856,6 +18873,14 @@ func (bd *Body) AddCancel(pw Widget, name ...string) *Button <span class="cov0" 
                 bd.Close()
         }</span>)
         <span class="cov0" title="0">bd.OnFirst(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
+                kf := keyfun.Of(e.KeyChord())
+                if kf == keyfun.Abort </span><span class="cov0" title="0">{
+                        e.SetHandled()
+                        bt.Send(events.Click, e)
+                        bd.Close()
+                }</span>
+        })
+        <span class="cov0" title="0">bt.OnFirst(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
                 kf := keyfun.Of(e.KeyChord())
                 if kf == keyfun.Abort </span><span class="cov0" title="0">{
                         e.SetHandled()
