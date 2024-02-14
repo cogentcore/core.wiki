@@ -359,7 +359,7 @@
 				
 				<option value="file151">cogentcore.org/core/giv/value.go (32.4%)</option>
 				
-				<option value="file152">cogentcore.org/core/giv/values.go (9.5%)</option>
+				<option value="file152">cogentcore.org/core/giv/values.go (9.4%)</option>
 				
 				<option value="file153">cogentcore.org/core/glop/datasize/datasize.go (63.0%)</option>
 				
@@ -463,7 +463,7 @@
 				
 				<option value="file203">cogentcore.org/core/laser/structs.go (56.8%)</option>
 				
-				<option value="file204">cogentcore.org/core/laser/types.go (9.1%)</option>
+				<option value="file204">cogentcore.org/core/laser/types.go (8.3%)</option>
 				
 				<option value="file205">cogentcore.org/core/mat32/array.go (0.0%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -54590,8 +54590,13 @@ func (vv *MapValue) UpdateWidget() <span class="cov0" title="0">{
         if !npv.IsValid() || npv.IsNil() </span><span class="cov0" title="0">{
                 txt = "None"
         }</span> else<span class="cov0" title="0"> {
-                txt = strcase.ToSentence(fmt.Sprintf("%d %ss", npv.Len(), laser.FriendlyTypeName(laser.MapValueType(mpi))))
-        }</span>
+                bnm := laser.FriendlyTypeName(laser.MapValueType(mpi))
+                if strings.HasSuffix(bnm, "s") </span><span class="cov0" title="0">{
+                        txt = strcase.ToSentence(fmt.Sprintf("List of %d %s", npv.Len(), bnm))
+                }</span> else<span class="cov0" title="0"> {
+                        txt = strcase.ToSentence(fmt.Sprintf("%d %ss", npv.Len(), bnm))
+                }</span>
+        }
         <span class="cov0" title="0">bt.SetTextUpdate(txt)</span>
 }
 
@@ -66146,6 +66151,7 @@ package laser
 import (
         "path"
         "reflect"
+        "strings"
 
         "cogentcore.org/core/strcase"
 )
@@ -66200,7 +66206,14 @@ func FriendlyTypeName(typ reflect.Type) string <span class="cov0" title="0">{
         // otherwise, we fall back on Kind
         <span class="cov0" title="0">switch nptyp.Kind() </span>{
         case reflect.Slice, reflect.Array, reflect.Map:<span class="cov0" title="0">
-                return FriendlyTypeName(nptyp.Elem()) + "s"</span>
+                bnm := FriendlyTypeName(nptyp.Elem())
+                if strings.HasSuffix(bnm, "s") </span><span class="cov0" title="0">{
+                        return "List of " + bnm
+                }</span> else<span class="cov0" title="0"> if strings.Contains(bnm, "function ") </span><span class="cov0" title="0">{
+                        return strings.Replace(bnm, "function ", "functions ", 1)
+                }</span> else<span class="cov0" title="0"> {
+                        return bnm + "s"
+                }</span>
         case reflect.Func:<span class="cov0" title="0">
                 str := "Function of"
                 ni := nptyp.NumIn()
@@ -66221,13 +66234,6 @@ func FriendlyTypeName(typ reflect.Type) string <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">return nptyp.String()</span>
 }
-
-// TypeFor returns the [reflect.Type] that represents the type argument T.
-// It is a copy of [reflect.TypeFor], which will likely be added in Go 1.22
-// (see https://github.com/golang/go/issues/60088)
-func TypeFor[T any]() reflect.Type <span class="cov0" title="0">{
-        return reflect.TypeOf((*T)(nil)).Elem()
-}</span>
 
 // CloneToType creates a new object of given type, and uses SetRobust to copy
 // an existing value (of perhaps another type) into it
@@ -114311,7 +114317,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
