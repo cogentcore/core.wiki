@@ -43412,7 +43412,19 @@ func (fb *FuncButton) SetFunc(fun any) *FuncButton <span class="cov0" title="0">
                         return unicode.IsDigit(r) || r == '.'
                 }</span>)
                 <span class="cov0" title="0">fnm = strings.TrimSuffix(fnm, ".func")
-                f := &amp;gti.Func{Name: fnm, Doc: "Anonymous function defined in " + fnm}
+                // we replace the last period with a space so that
+                // the containing function name is included in the label
+                li := strings.LastIndex(fnm, ".")
+                if li &gt;= 0 </span><span class="cov0" title="0">{
+                        fnm = fnm[:li] + " " + fnm[li+1:]
+                }</span>
+                <span class="cov0" title="0">fnm = strings.Map(func(r rune) rune </span><span class="cov0" title="0">{
+                        if r == '(' || r == ')' || r == '*' </span><span class="cov0" title="0">{
+                                return -1
+                        }</span>
+                        <span class="cov0" title="0">return r</span>
+                }, fnm)
+                <span class="cov0" title="0">f := &amp;gti.Func{Name: fnm, Doc: "Anonymous function defined in " + fnm}
                 return fb.SetFuncImpl(f, reflect.ValueOf(fun))</span>
         }
 
