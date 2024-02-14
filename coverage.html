@@ -335,7 +335,7 @@
 				
 				<option value="file139">cogentcore.org/core/giv/mapviewinline.go (0.0%)</option>
 				
-				<option value="file140">cogentcore.org/core/giv/settingsview.go (4.2%)</option>
+				<option value="file140">cogentcore.org/core/giv/settingsview.go (3.6%)</option>
 				
 				<option value="file141">cogentcore.org/core/giv/sliceview.go (16.2%)</option>
 				
@@ -45674,6 +45674,8 @@ func (mv *MapViewInline) UpdateValues() <span class="cov0" title="0">{
 package giv
 
 import (
+        "fmt"
+
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
         "cogentcore.org/core/icons"
@@ -45686,9 +45688,15 @@ func init() <span class="cov8" title="1">{
 func SettingsConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0">{
         as := gi.AppearanceSettings
         tb.AddOverflowMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
-                NewFuncButton(m, as.DeleteSavedWindowGeoms).SetConfirm(true).SetIcon(icons.Delete)
-                gi.NewSeparator(tb)
-        }</span>)
+                bt := gi.NewButton(m).SetText("App version").SetIcon(icons.Info)
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := gi.NewBody().AddTitle("App version").AddText(fmt.Sprintf("App version: %s\nCore version: %s", gi.AppVersion, gi.CoreVersion))
+                        d.AddOkOnly().NewDialog(bt).Run()
+                }</span>)
+
+                <span class="cov0" title="0">NewFuncButton(m, as.DeleteSavedWindowGeoms).SetConfirm(true).SetIcon(icons.Delete)
+                gi.NewSeparator(tb)</span>
+        })
 }
 
 // SettingsWindow makes and runs a new window for viewing user settings.
