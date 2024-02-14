@@ -545,7 +545,7 @@
 				
 				<option value="file244">cogentcore.org/core/paint/textlayout.go (48.4%)</option>
 				
-				<option value="file245">cogentcore.org/core/pi/complete/complete.go (62.9%)</option>
+				<option value="file245">cogentcore.org/core/pi/complete/complete.go (64.1%)</option>
 				
 				<option value="file246">cogentcore.org/core/pi/langs/golang/builtin.go (0.0%)</option>
 				
@@ -78505,13 +78505,16 @@ func IsSeedMatching(lseed string, completion string) bool <span class="cov8" tit
 // MatchPrecedence returns the sorting precedence of the given
 // completion relative to the given lowercase seed. The completion
 // is assumed to already match the seed by [IsSeedMatching]. A
-// lower precedence indicates a high precedence.
+// lower return value indicates a higher precedence.
 func MatchPrecedence(lseed string, completion string) int <span class="cov8" title="1">{
         lc := strings.ToLower(completion)
         if strings.HasPrefix(lc, lseed) </span><span class="cov8" title="1">{
                 return 0
         }</span>
-        <span class="cov8" title="1">return 1</span>
+        <span class="cov8" title="1">if len(lseed) &gt; 0 &amp;&amp; strings.HasPrefix(lc, lseed[:1]) </span><span class="cov8" title="1">{
+                return 1
+        }</span>
+        <span class="cov8" title="1">return 2</span>
 }
 
 // SeedWhiteSpace returns the text after the last whitespace
