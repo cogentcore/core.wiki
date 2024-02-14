@@ -54448,17 +54448,19 @@ func (vv *SliceValue) UpdateWidget() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">vv.GetTypeInfo()
         ac := vv.Widget.(*gi.Button)
-        npv := laser.NonPtrValue(vv.Value)
+        npv := laser.OnePtrUnderlyingValue(vv.Value).Elem()
         txt := ""
         if !npv.IsValid() </span><span class="cov0" title="0">{
                 txt = "None"
         }</span> else<span class="cov0" title="0"> {
                 if npv.Kind() == reflect.Array || !npv.IsNil() </span><span class="cov0" title="0">{
-                        // txt = sentencecase.Of(fmt.Sprintf("%d %ss", npv.Len(), laser.FriendlyTypeName(vv.ElType)))
-                        // note: above crashes with:
-                        // panic: reflect: call of reflect.Value.Len on interface Value
-                        txt = strcase.ToSentence(fmt.Sprintf("%ss", laser.FriendlyTypeName(vv.ElType)))
-                }</span> else<span class="cov0" title="0"> {
+                        bnm := laser.FriendlyTypeName(vv.ElType)
+                        if strings.HasSuffix(bnm, "s") </span><span class="cov0" title="0">{
+                                txt = strcase.ToSentence(fmt.Sprintf("%d lists of %s", npv.Len(), bnm))
+                        }</span> else<span class="cov0" title="0"> {
+                                txt = strcase.ToSentence(fmt.Sprintf("%d %ss", npv.Len(), bnm))
+                        }</span>
+                } else<span class="cov0" title="0"> {
                         txt = "None"
                 }</span>
         }
