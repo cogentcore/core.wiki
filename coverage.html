@@ -267,7 +267,7 @@
 				
 				<option value="file105">cogentcore.org/core/gi/separator.go (0.0%)</option>
 				
-				<option value="file106">cogentcore.org/core/gi/settings.go (49.6%)</option>
+				<option value="file106">cogentcore.org/core/gi/settings.go (47.1%)</option>
 				
 				<option value="file107">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
@@ -24762,7 +24762,7 @@ func (t *WidgetBase) SetTooltip(v string) *WidgetBase <span class="cov0" title="
 
 var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.ProfileToggle", Doc: "ProfileToggle turns profiling on or off, which does both\ntargeted and global CPU and Memory profiling.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}})
 
-var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.ResetSettings", Doc: "ResetSettings resets the given settings to their default values.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"se"}, Returns: []string{"error"}})
+var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.ResetAllSettings", Doc: "ResetAllSettings resets all of the settings to their default values.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"error"}})
 
 var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.UpdateAll", Doc: "UpdateAll updates all windows and triggers a full render rebuild.\nIt is typically called when user settings are changed.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}})
 </pre>
@@ -32071,14 +32071,26 @@ func SaveSettings(se Settings) error <span class="cov0" title="0">{
 }
 
 // ResetSettings resets the given settings to their default values.
-func ResetSettings(se Settings) error <span class="cov0" title="0">{ //gti:add
-        err := os.Remove(se.Filename())
+func ResetSettings(se Settings) error <span class="cov0" title="0">{
+        err := os.RemoveAll(se.Filename())
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">npv := laser.NonPtrValue(reflect.ValueOf(se))
         npv.Set(reflect.Zero(npv.Type()))
         return LoadSettings(se)</span>
+}
+
+// ResetAllSettings resets all of the settings to their default values.
+func ResetAllSettings() error <span class="cov0" title="0">{ //gti:add
+        for _, se := range AllSettings </span><span class="cov0" title="0">{
+                err := ResetSettings(se)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov0" title="0">UpdateAll()
+        return nil</span>
 }
 
 // LoadSettings sets the defaults of, opens, and applies the given settings.
@@ -45758,6 +45770,7 @@ import (
 // SettingsViewToolbarBase is the base toolbar configuration function used in [SettingsView].
 func SettingsViewToolbarBase(tb *gi.Toolbar) <span class="cov0" title="0">{
         tb.AddOverflowMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
+                NewFuncButton(m, gi.ResetAllSettings).SetText("Reset settings").SetIcon(icons.Reset).SetConfirm(true)
                 gi.NewButton(m).SetText("App version").SetIcon(icons.Info).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         d := gi.NewBody().AddTitle("App version")
                         gi.NewLabel(d).SetText("App version: " + goosi.AppVersion)
