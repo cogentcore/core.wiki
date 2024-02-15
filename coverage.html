@@ -209,7 +209,7 @@
 				
 				<option value="file76">cogentcore.org/core/gi/box.go (100.0%)</option>
 				
-				<option value="file77">cogentcore.org/core/gi/button.go (60.1%)</option>
+				<option value="file77">cogentcore.org/core/gi/button.go (59.9%)</option>
 				
 				<option value="file78">cogentcore.org/core/gi/canvas.go (100.0%)</option>
 				
@@ -17425,9 +17425,7 @@ func (bt *Button) SetStyles() <span class="cov8" title="1">{
                 case ButtonFilled:<span class="cov8" title="1">
                         s.Background = colors.C(colors.Scheme.Primary.Base)
                         s.Color = colors.Scheme.Primary.On
-                        if s.Is(states.Focused) </span><span class="cov8" title="1">{
-                                s.Border.Color.Set(colors.Scheme.OnSurface) // primary is too hard to see
-                        }</span>
+                        s.Border.Offset.Set(units.Dp(2))</span>
                 case ButtonTonal:<span class="cov8" title="1">
                         s.Background = colors.C(colors.Scheme.Secondary.Container)
                         s.Color = colors.Scheme.Secondary.OnContainer</span>
@@ -74209,6 +74207,8 @@ func (pc *Context) DrawStdBox(st *styles.Style, pos mat32.Vec2, sz mat32.Vec2, p
         // above, we can draw the border
         <span class="cov8" title="1">mpos.SetAdd(st.Border.Width.Dots().Pos().MulScalar(0.5))
         msz.SetSub(st.Border.Width.Dots().Size().MulScalar(0.5))
+        mpos.SetSub(st.Border.Offset.Dots().Pos())
+        msz.SetAdd(st.Border.Offset.Dots().Size())
         pc.FillStyle.Color = nil
         pc.DrawBorder(mpos.X, mpos.Y, msz.X, msz.Y, st.Border)</span>
 }
@@ -90625,7 +90625,9 @@ type Border struct { //gti:add
         Radius SideValues `view:"inline"`
 
         // Offset specifies how much, if any, the border is offset
-        // from its element.
+        // from its element. It is only applicable in the standard
+        // box model, which is used by [paint.Context.DrawStdBox] and
+        // all standard GUI elements.
         Offset SideValues `view:"inline"`
 
         // TODO(kai/imageColor)
