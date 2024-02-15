@@ -223,7 +223,7 @@
 				
 				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.9%)</option>
 				
-				<option value="file84">cogentcore.org/core/gi/events.go (32.2%)</option>
+				<option value="file84">cogentcore.org/core/gi/events.go (31.9%)</option>
 				
 				<option value="file85">cogentcore.org/core/gi/flags.go (50.0%)</option>
 				
@@ -22601,14 +22601,9 @@ func (wb *WidgetBase) Clipboard() goosi.Clipboard <span class="cov0" title="0">{
 // OnFinal, which add event handlers that are called before and after those added
 // by this function, respectively.
 func (wb *WidgetBase) On(etype events.Types, fun func(e events.Event)) *WidgetBase <span class="cov8" title="1">{
-        wb.Listeners.Add(etype, func(e events.Event) </span><span class="cov8" title="1">{
-                if wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov8" title="1">fun(e)</span>
-        })
-        <span class="cov8" title="1">return wb</span>
-}
+        wb.Listeners.Add(etype, fun)
+        return wb
+}</span>
 
 // OnFirst adds the given event handler to the widget's FirstListeners for the given event type.
 // FirstListeners are called in sequential descending order, so this first listener will be called
@@ -22616,14 +22611,9 @@ func (wb *WidgetBase) On(etype events.Types, fun func(e events.Event)) *WidgetBa
 // and internal code to add an event handler to a widget, in addition to On and OnFinal,
 // which add event handlers that are called after those added by this function.
 func (wb *WidgetBase) OnFirst(etype events.Types, fun func(e events.Event)) Widget <span class="cov0" title="0">{
-        wb.FirstListeners.Add(etype, func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">fun(e)</span>
-        })
-        <span class="cov0" title="0">return wb.This().(Widget)</span>
-}
+        wb.FirstListeners.Add(etype, fun)
+        return wb.This().(Widget)
+}</span>
 
 // OnFinal adds the given event handler to the widget's FinalListeners for the given event type.
 // FinalListeners are called in sequential descending order, so this final listener will be called
@@ -22631,14 +22621,9 @@ func (wb *WidgetBase) OnFirst(etype events.Types, fun func(e events.Event)) Widg
 // and internal code to add an event handler to a widget, in addition to OnFirst and On,
 // which add event handlers that are called before those added by this function.
 func (wb *WidgetBase) OnFinal(etype events.Types, fun func(e events.Event)) Widget <span class="cov8" title="1">{
-        wb.FinalListeners.Add(etype, func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">fun(e)</span>
-        })
-        <span class="cov8" title="1">return wb.This().(Widget)</span>
-}
+        wb.FinalListeners.Add(etype, fun)
+        return wb.This().(Widget)
+}</span>
 
 // Helper functions for common event types
 
@@ -22778,28 +22763,16 @@ func (wb *WidgetBase) HandleEvent(ev events.Event) <span class="cov8" title="1">
         }</span>
         <span class="cov8" title="1">s := &amp;wb.Styles
         state := s.State
-        wb.FirstListeners.Call(ev)
-        // widget can be killed after event
-        if wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                return
+
+        shouldContinue := func() bool </span><span class="cov8" title="1">{
+                return wb.This() != nil &amp;&amp; !wb.Is(ki.Deleted)
         }</span>
-        <span class="cov8" title="1">if !ev.IsHandled() </span><span class="cov8" title="1">{
-                wb.Listeners.Call(ev)
-                // widget can be killed after event
-                if ev.IsHandled() || wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov8" title="1">{
-                        return
-                }</span>
-                <span class="cov8" title="1">if !ev.IsHandled() </span><span class="cov8" title="1">{
-                        wb.FinalListeners.Call(ev)
-                        // widget can be killed after event
-                        if wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                                return
-                        }</span>
-                }
-        }
-        <span class="cov8" title="1">if s.State != state </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">wb.FirstListeners.Call(ev, shouldContinue)
+        wb.Listeners.Call(ev, shouldContinue)
+        wb.FinalListeners.Call(ev, shouldContinue)
+
+        if s.State != state </span><span class="cov0" title="0">{
                 wb.ApplyStyleUpdate()
-                // wb.Transition(&amp;s.StateLayer, s.State.StateLayer(), 500*time.Millisecond, LinearTransition)
         }</span>
 }
 
@@ -22811,10 +22784,9 @@ func (wb *WidgetBase) FirstHandleEvent(ev events.Event) <span class="cov0" title
                         fmt.Println(ev, "first to", wb)
                 }</span>
         }
-        <span class="cov0" title="0">if wb == nil || wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">wb.FirstListeners.Call(ev)</span>
+        <span class="cov0" title="0">wb.FirstListeners.Call(ev, func() bool </span><span class="cov0" title="0">{
+                return wb.This() != nil &amp;&amp; !wb.Is(ki.Deleted)
+        }</span>)
 }
 
 // FinalHandleEvent sends the given event to the FinalListeners for that event type.
@@ -22825,10 +22797,9 @@ func (wb *WidgetBase) FinalHandleEvent(ev events.Event) <span class="cov0" title
                         fmt.Println(ev, "final to", wb)
                 }</span>
         }
-        <span class="cov0" title="0">if wb == nil || wb.This() == nil || wb.Is(ki.Deleted) </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">wb.FinalListeners.Call(ev)</span>
+        <span class="cov0" title="0">wb.FinalListeners.Call(ev, func() bool </span><span class="cov0" title="0">{
+                return wb.This() != nil &amp;&amp; !wb.Is(ki.Deleted)
+        }</span>)
 }
 
 // HandleEvents sets the default WidgetBase event handlers
