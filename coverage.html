@@ -24762,6 +24762,8 @@ func (t *WidgetBase) SetTooltip(v string) *WidgetBase <span class="cov0" title="
 
 var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.ProfileToggle", Doc: "ProfileToggle turns profiling on or off, which does both\ntargeted and global CPU and Memory profiling.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}})
 
+var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.ResetSettings", Doc: "ResetSettings resets the given settings to their default values.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"se"}, Returns: []string{"error"}})
+
 var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/gi.UpdateAll", Doc: "UpdateAll updates all windows and triggers a full render rebuild.\nIt is typically called when user settings are changed.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}})
 </pre>
 		
@@ -31944,6 +31946,7 @@ import (
         "os"
         "os/user"
         "path/filepath"
+        "reflect"
         "time"
 
         "cogentcore.org/core/colors"
@@ -32068,16 +32071,14 @@ func SaveSettings(se Settings) error <span class="cov0" title="0">{
 }
 
 // ResetSettings resets the given settings to their default values.
-// It process their `default:` struct tags in addition to calling their
-// [Settings.Default] method.
-func ResetSettings(se Settings) error <span class="cov0" title="0">{
+func ResetSettings(se Settings) error <span class="cov0" title="0">{ //gti:add
         err := os.Remove(se.Filename())
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">grr.Log(laser.SetFromDefaultTags(se))
-        se.Defaults()
-        return nil</span>
+        <span class="cov0" title="0">npv := laser.NonPtrValue(reflect.ValueOf(se))
+        npv.Set(reflect.Zero(npv.Type()))
+        return LoadSettings(se)</span>
 }
 
 // LoadSettings sets the defaults of, opens, and applies the given settings.
