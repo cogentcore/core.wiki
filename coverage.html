@@ -229,7 +229,7 @@
 				
 				<option value="file86">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file87">cogentcore.org/core/gi/gtigen.go (19.9%)</option>
+				<option value="file87">cogentcore.org/core/gi/gtigen.go (20.3%)</option>
 				
 				<option value="file88">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17743,34 +17743,39 @@ import (
         "golang.org/x/image/draw"
 )
 
-// Canvas is a widget that can be arbitrarily drawn to.
+// Canvas is a widget that can be arbitrarily drawn to by setting
+// its Draw function using [Canvas.SetDraw].
 type Canvas struct {
         WidgetBase
 
         // Context is the paint context that we use for drawing.
         Context *paint.Context `set:"-"`
+
+        // Draw is the function used to draw the content of the
+        // canvas every time that it is rendered. It renders directly
+        // to an image the size of the widget in real pixels (dots).
+        // The image is 256dp by 256dp by default. You can access the
+        // size of it in pixels by reading the bounds of pc.Image.
+        Draw func(pc *paint.Context)
 }
 
 func (c *Canvas) OnInit() <span class="cov8" title="1">{
-        c.Context = paint.NewContext(100, 100)
+        c.WidgetBase.OnInit()
         c.SetStyles()
 }</span>
 
 func (c *Canvas) SetStyles() <span class="cov8" title="1">{
         c.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Min.Set(units.Dp(float32(c.Context.Image.Bounds().Dx())), units.Dp(float32(c.Context.Image.Bounds().Dy())))
+                s.Min.Set(units.Dp(256))
         }</span>)
 }
 
-// Draw draws to the canvas by calling the given function with its paint context.
-func (c *Canvas) Draw(f func(pc *paint.Context)) <span class="cov8" title="1">{
-        c.Context.Lock()
-        f(c.Context)
-        c.Context.Unlock()
-        c.SetNeedsRender(true)
-}</span>
-
 func (c *Canvas) DrawIntoScene() <span class="cov8" title="1">{
+        c.Context = paint.NewContext(c.Geom.ContentBBox.Dx(), c.Geom.ContentBBox.Dy())
+        c.Context.Lock()
+        c.Draw(c.Context)
+        c.Context.Unlock()
+
         draw.Draw(c.Scene.Pixels, c.Geom.ContentBBox, c.Context.Image, image.Point{}, draw.Over)
 }</span>
 
@@ -23299,6 +23304,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/mat32"
+        "cogentcore.org/core/paint"
         "cogentcore.org/core/pi/complete"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -23436,7 +23442,7 @@ func (t *Button) SetMenu(v func(m *Scene)) *Button <span class="cov0" title="0">
 func (t *Button) SetTooltip(v string) *Button <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // CanvasType is the [gti.Type] for [Canvas]
-var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to.", Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Context", Doc: "Context is the paint context that we use for drawing."}}, Instance: &amp;Canvas{}})
+var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to.", Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Context", Doc: "Context is the paint context that we use for drawing."}, {Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered."}}, Instance: &amp;Canvas{}})
 
 // NewCanvas adds a new [Canvas] with the given name to the given parent:
 // Canvas is a widget that can be arbitrarily drawn to.
@@ -23449,6 +23455,11 @@ func (t *Canvas) KiType() *gti.Type <span class="cov8" title="1">{ return Canvas
 
 // New returns a new [*Canvas] value
 func (t *Canvas) New() ki.Ki <span class="cov8" title="1">{ return &amp;Canvas{} }</span>
+
+// SetDraw sets the [Canvas.Draw]:
+// Draw is the function used to draw the content of the
+// canvas every time that it is rendered.
+func (t *Canvas) SetDraw(v func(pc *paint.Context)) *Canvas <span class="cov8" title="1">{ t.Draw = v; return t }</span>
 
 // SetTooltip sets the [Canvas.Tooltip]
 func (t *Canvas) SetTooltip(v string) *Canvas <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -114320,7 +114331,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
