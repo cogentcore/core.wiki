@@ -90588,7 +90588,8 @@ const (
         // BorderDashed indicates to render a dashed border.
         BorderDashed
 
-        // TODO(kai): maybe implement these
+        // TODO(kai): maybe implement these at some point if there
+        // is ever an actual use case for them
 
         // BorderDouble is not currently supported.
         BorderDouble
@@ -90614,18 +90615,22 @@ const (
 // Border contains style parameters for borders
 type Border struct { //gti:add
 
-        // how to draw the border
+        // Style specifies how to draw the border
         Style Sides[BorderStyles]
 
-        // width of the border
+        // Width specifies the width of the border
         Width SideValues `view:"inline"`
 
-        // radius (rounding) of the corners
+        // Radius specifies the radius (rounding) of the corners
         Radius SideValues `view:"inline"`
+
+        // Offset specifies how much, if any, the border is offset
+        // from its element.
+        Offset SideValues `view:"inline"`
 
         // TODO(kai/imageColor)
 
-        // color of the border
+        // Color specifies the color of the border
         Color SideColors `view:"inline"`
 }
 
@@ -90633,6 +90638,7 @@ type Border struct { //gti:add
 func (bs *Border) ToDots(uc *units.Context) <span class="cov0" title="0">{
         bs.Width.ToDots(uc)
         bs.Radius.ToDots(uc)
+        bs.Offset.ToDots(uc)
 }</span>
 
 // Pre-configured border radius values, based on
@@ -95575,7 +95581,7 @@ type Style struct { //gti:add
         // the object (see ObjectFit).
         ObjectPosition units.XY
 
-        // Border is a line border around the box element
+        // Border is a rendered border around the element.
         Border Border
 
         // MaxBorder is the largest border that will ever be rendered
@@ -95791,8 +95797,13 @@ func (s *Style) TotalMargin() SideFloats <span class="cov0" title="0">{
         if SidesAreZero(mbw.Sides) </span><span class="cov0" title="0">{
                 mbw = s.Border.Width.Dots()
         }</span>
+        <span class="cov0" title="0">mbo := s.MaxBorder.Offset.Dots()
+        if SidesAreZero(mbo.Sides) </span><span class="cov0" title="0">{
+                mbo = s.Border.Offset.Dots()
+        }</span>
+        <span class="cov0" title="0">mbw = mbw.Add(mbo)
 
-        <span class="cov0" title="0">if s.Border.Style.Top == BorderNone </span><span class="cov0" title="0">{
+        if s.Border.Style.Top == BorderNone </span><span class="cov0" title="0">{
                 mbw.Top = 0
         }</span>
         <span class="cov0" title="0">if s.Border.Style.Right == BorderNone </span><span class="cov0" title="0">{
