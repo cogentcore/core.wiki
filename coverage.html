@@ -267,7 +267,7 @@
 				
 				<option value="file105">cogentcore.org/core/gi/separator.go (0.0%)</option>
 				
-				<option value="file106">cogentcore.org/core/gi/settings.go (47.1%)</option>
+				<option value="file106">cogentcore.org/core/gi/settings.go (45.9%)</option>
 				
 				<option value="file107">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
@@ -32077,8 +32077,14 @@ func ResetSettings(se Settings) error <span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">npv := laser.NonPtrValue(reflect.ValueOf(se))
-        npv.Set(reflect.Zero(npv.Type()))
-        return LoadSettings(se)</span>
+        // we only reset the non-default fields to avoid removing the base
+        // information (name, filename, etc)
+        ndf := laser.NonDefaultFields(se)
+        for f := range ndf </span><span class="cov0" title="0">{
+                rf := npv.FieldByName(f)
+                rf.Set(reflect.Zero(rf.Type()))
+        }</span>
+        <span class="cov0" title="0">return LoadSettings(se)</span>
 }
 
 // ResetAllSettings resets all of the settings to their default values.
