@@ -201,7 +201,7 @@
 				
 				<option value="file72">cogentcore.org/core/gi/app.go (0.0%)</option>
 				
-				<option value="file73">cogentcore.org/core/gi/bars.go (9.0%)</option>
+				<option value="file73">cogentcore.org/core/gi/bars.go (8.5%)</option>
 				
 				<option value="file74">cogentcore.org/core/gi/blinker.go (7.3%)</option>
 				
@@ -16926,23 +16926,29 @@ func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">if !sc.Bars.Top.IsEmpty() </span><span class="cov0" title="0">{
                 head := NewLayout(sc, "top-bar").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Grow.Set(1, 0)
+                        s.Align.Items = styles.Center
                 }</span>)
                 <span class="cov0" title="0">sc.Bars.Top.Call(head)</span>
         }
         <span class="cov8" title="1">if !sc.Bars.Left.IsEmpty() || !sc.Bars.Right.IsEmpty() </span><span class="cov0" title="0">{
                 mid := NewLayout(sc, "body-area")
                 if !sc.Bars.Left.IsEmpty() </span><span class="cov0" title="0">{
-                        left := NewLayout(mid, "left-bar")
-                        sc.Bars.Left.Call(left)
-                }</span>
+                        left := NewLayout(mid, "left-bar").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Direction = styles.Column
+                                s.Align.Items = styles.Center
+                        }</span>)
+                        <span class="cov0" title="0">sc.Bars.Left.Call(left)</span>
+                }
                 <span class="cov0" title="0">if sc.Body != nil </span><span class="cov0" title="0">{
                         mid.AddChild(sc.Body)
                 }</span>
                 <span class="cov0" title="0">if !sc.Bars.Right.IsEmpty() </span><span class="cov0" title="0">{
-                        right := NewLayout(mid, "right-bar")
-                        sc.Bars.Right.Call(right)
-                }</span>
+                        right := NewLayout(mid, "right-bar").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Direction = styles.Column
+                                s.Align.Items = styles.Center
+                        }</span>)
+                        <span class="cov0" title="0">sc.Bars.Right.Call(right)</span>
+                }
         } else<span class="cov8" title="1"> {
                 if sc.Body != nil </span><span class="cov8" title="1">{
                         sc.AddChild(sc.Body)
@@ -16951,7 +16957,7 @@ func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
         <span class="cov8" title="1">if !sc.Bars.Bottom.IsEmpty() </span><span class="cov0" title="0">{
                 foot := NewLayout(sc, "bottom-bar").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Justify.Content = styles.End
-                        s.Grow.Set(1, 0)
+                        s.Align.Items = styles.Center
                 }</span>)
                 <span class="cov0" title="0">sc.Bars.Bottom.Call(foot)</span>
         }
