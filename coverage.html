@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.5%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (43.7%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (43.9%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
 				
@@ -16712,7 +16712,7 @@ func (tb *Toolbar) StdOverflowMenu(m *Scene) <span class="cov0" title="0">{ //gt
                                 }</span>
                         })
                 <span class="cov0" title="0">NewSeparator(m)
-                NewButton(m).SetText("Close Window").SetIcon(icons.Close).SetKey(keyfun.WinClose).
+                NewButton(m).SetText("Close window").SetIcon(icons.Close).SetKey(keyfun.WinClose).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 win := tb.Scene.RenderWin()
                                 if win != nil </span><span class="cov0" title="0">{
@@ -30117,9 +30117,11 @@ func NewRenderWin(name, title string, opts *goosi.NewWindowOptions) *RenderWin <
         <span class="cov8" title="1">w.GoosiWin.SetName(title)
         w.GoosiWin.SetTitleBarIsDark(matcolor.SchemeIsDark)
         w.GoosiWin.SetCloseReqFunc(func(win goosi.Window) </span><span class="cov0" title="0">{
+                w.SetFlag(true, WinClosing)
                 // ensure that everyone is closed first
                 for _, kv := range w.MainStageMgr.Stack.Order </span><span class="cov0" title="0">{
                         if !kv.Value.Scene.Close() </span><span class="cov0" title="0">{
+                                w.SetFlag(false, WinClosing)
                                 return
                         }</span>
                 }
@@ -30376,19 +30378,6 @@ func (w *RenderWin) Minimize() <span class="cov0" title="0">{
         w.GoosiWin.Minimize()
 }</span>
 
-// Close closes the window -- this is not a request -- it means:
-// definitely close it -- flags window as such -- check Is(WinClosing)
-func (w *RenderWin) Close() <span class="cov0" title="0">{
-        if w.Is(WinClosing) </span><span class="cov0" title="0">{
-                return
-        }</span>
-        // this causes hangs etc: not good
-        // w.RenderCtx().Mu.Lock() // allow other stuff to finish
-        <span class="cov0" title="0">w.SetFlag(true, WinClosing)
-        // w.RenderCtx().Mu.Unlock()
-        w.GoosiWin.Close()</span>
-}
-
 // CloseReq requests that the window be closed -- could be rejected
 func (w *RenderWin) CloseReq() <span class="cov0" title="0">{
         w.GoosiWin.CloseReq()
@@ -30610,7 +30599,7 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
                 case events.WinClose:<span class="cov0" title="0">
                         // fmt.Printf("got close event for window %v \n", w.Name)
                         e.SetHandled()
-                        w.SetFlag(true, WinStopEventLoop)
+                        w.StopEventLoop()
                         w.RenderCtx().ReadUnlock() // one case where we need to break lock
                         w.Closed()
                         w.RenderCtx().ReadLock()</span>
@@ -31381,7 +31370,7 @@ func (sc *Scene) Close() bool <span class="cov8" title="1">{
                 return false // todo: needed, but not sure why
         }</span>
         <span class="cov8" title="1">mm.DeleteStage(sc.Stage)
-        if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() &amp;&amp; !mm.RenderWin.Is(WinStopEventLoop) &amp;&amp; !TheApp.IsQuitting() </span><span class="cov0" title="0">{
+        if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() &amp;&amp; !mm.RenderWin.Is(WinClosing) &amp;&amp; !mm.RenderWin.Is(WinStopEventLoop) &amp;&amp; !TheApp.IsQuitting() </span><span class="cov0" title="0">{
                 mm.RenderWin.CloseReq()
         }</span>
         <span class="cov8" title="1">return true</span>
