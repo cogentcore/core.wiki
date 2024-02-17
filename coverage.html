@@ -257,11 +257,11 @@
 				
 				<option value="file100">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
-				<option value="file101">cogentcore.org/core/gi/render.go (57.5%)</option>
+				<option value="file101">cogentcore.org/core/gi/render.go (57.7%)</option>
 				
 				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.1%)</option>
 				
-				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
+				<option value="file103">cogentcore.org/core/gi/scene.go (76.4%)</option>
 				
 				<option value="file104">cogentcore.org/core/gi/scroll.go (40.9%)</option>
 				
@@ -29241,14 +29241,15 @@ func (wb *WidgetBase) UpdateEnd(updt bool) {
 // updates, or other updates that can happen during standard layout / rendering.
 // It waits for any current Render update to finish, via RenderCtx().ReadLock().
 // It must be paired with an UpdateEndAsync.
+// If the RenderCtx() is nil, it blocks indefinitely.
 // These calls CANNOT be triggered during a standard render update,
 // (whereas UpdateStart / End can be, and typically are)
 // because it will cause a hang on the Read Lock which
 // was already write locked at the start of the render.
 func (wb *WidgetBase) UpdateStartAsync() bool <span class="cov0" title="0">{
         if wb.Scene == nil || wb.Scene.RenderCtx() == nil </span><span class="cov0" title="0">{
-                return wb.Node.UpdateStart()
-        }</span>
+                select </span>{}
+        }
         <span class="cov0" title="0">wb.Scene.RenderCtx().ReadLock()
         wb.Scene.SetFlag(true, ScUpdating)
         return wb.UpdateStart()</span>
@@ -29257,11 +29258,11 @@ func (wb *WidgetBase) UpdateStartAsync() bool <span class="cov0" title="0">{
 // UpdateEndAsync must be called after [UpdateStartAsync] for any
 // asynchronous update that happens outside of the usual user event-driven,
 // same-thread updates.
+// If the RenderCtx() is nil, it blocks indefinitely.
 func (wb *WidgetBase) UpdateEndAsync(updt bool) <span class="cov0" title="0">{
         if wb.Scene == nil || wb.Scene.RenderCtx() == nil </span><span class="cov0" title="0">{
-                wb.Node.UpdateEnd(updt)
-                return
-        }</span>
+                select </span>{}
+        }
         <span class="cov0" title="0">wb.Scene.SetFlag(false, ScUpdating)
         wb.Scene.RenderCtx().ReadUnlock()
         wb.UpdateEnd(updt)</span>
@@ -30892,7 +30893,10 @@ func (w *RenderWin) RenderWindow() <span class="cov8" title="1">{
 
         <span class="cov8" title="1">stageMods, sceneMods := w.MainStageMgr.UpdateAll() // handles all Scene / Widget updates!
         top := w.MainStageMgr.Top()
-        if !top.Sprites.Modified &amp;&amp; !rebuild &amp;&amp; !stageMods &amp;&amp; !sceneMods </span><span class="cov8" title="1">{ // nothing to do!
+        if top == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">if !top.Sprites.Modified &amp;&amp; !rebuild &amp;&amp; !stageMods &amp;&amp; !sceneMods </span><span class="cov8" title="1">{ // nothing to do!
                 // fmt.Println("no mods") // note: get a ton of these..
                 return
         }</span>
@@ -31343,7 +31347,10 @@ func (sc *Scene) Close() bool <span class="cov8" title="1">{
         if mm == nil </span><span class="cov0" title="0">{
                 return false // todo: needed, but not sure why
         }</span>
-        <span class="cov8" title="1">mm.DeleteStage(sc.Stage)
+        // we do an unterminated UpdateStart to prevent others from updating
+        // while the Scene is being deleted
+        <span class="cov8" title="1">sc.UpdateStart()
+        mm.DeleteStage(sc.Stage)
         if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() &amp;&amp; !mm.RenderWin.Is(WinClosing) &amp;&amp; !mm.RenderWin.Is(WinStopEventLoop) &amp;&amp; !TheApp.IsQuitting() </span><span class="cov0" title="0">{
                 mm.RenderWin.CloseReq()
         }</span>
