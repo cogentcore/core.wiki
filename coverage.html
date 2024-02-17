@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.5%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.2%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.1%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
 				
@@ -309,7 +309,7 @@
 				
 				<option value="file126">cogentcore.org/core/gi/wingeom.go (14.8%)</option>
 				
-				<option value="file127">cogentcore.org/core/gi/winlists.go (4.1%)</option>
+				<option value="file127">cogentcore.org/core/gi/winlists.go (4.7%)</option>
 				
 				<option value="file128">cogentcore.org/core/giv/argview.go (0.0%)</option>
 				
@@ -30589,7 +30589,13 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
                         }</span>
                         <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
                 case events.WinFocus:<span class="cov8" title="1">
-                        if !w.HasFlag(WinGotFocus) </span><span class="cov8" title="1">{
+                        // if we are not already the last in AllRenderWins, we go there,
+                        // as this allows focus to be restored to us in the future
+                        if len(AllRenderWins) &gt; 0 &amp;&amp; AllRenderWins[len(AllRenderWins)-1] != w </span><span class="cov0" title="0">{
+                                AllRenderWins.Delete(w)
+                                AllRenderWins.Add(w)
+                        }</span>
+                        <span class="cov8" title="1">if !w.HasFlag(WinGotFocus) </span><span class="cov8" title="1">{
                                 w.SetFlag(true, WinGotFocus)
                                 w.SendWinFocusEvent(events.WinFocus)
                                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
@@ -40632,6 +40638,7 @@ package gi
 
 import (
         "reflect"
+        "slices"
 
         "cogentcore.org/core/goosi"
         "cogentcore.org/core/laser"
@@ -40647,23 +40654,13 @@ func (wl *RenderWinList) Add(w *RenderWin) <span class="cov8" title="1">{
         RenderWinGlobalMu.Unlock()
 }</span>
 
-// Delete removes a window from the list -- returns true if deleted.
-func (wl *RenderWinList) Delete(w *RenderWin) bool <span class="cov0" title="0">{
+// Delete removes a window from the list.
+func (wl *RenderWinList) Delete(w *RenderWin) <span class="cov0" title="0">{
         RenderWinGlobalMu.Lock()
         defer RenderWinGlobalMu.Unlock()
-        sz := len(*wl)
-        got := false
-        for i := sz - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                wi := (*wl)[i]
-                if wi == w </span><span class="cov0" title="0">{
-                        copy((*wl)[i:], (*wl)[i+1:])
-                        (*wl)[sz-1] = nil
-                        (*wl) = (*wl)[:sz-1]
-                        sz = len(*wl)
-                        got = true
-                }</span>
-        }
-        <span class="cov0" title="0">return got</span>
+        *wl = slices.DeleteFunc(*wl, func(rw *RenderWin) bool </span><span class="cov0" title="0">{
+                return rw == w
+        }</span>)
 }
 
 // FindName finds window with given name on list (case sensitive) -- returns
