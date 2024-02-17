@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (57.5%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (43.9%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.7%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
 				
@@ -285,7 +285,7 @@
 				
 				<option value="file114">cogentcore.org/core/gi/stagemgr.go (52.2%)</option>
 				
-				<option value="file115">cogentcore.org/core/gi/strings.go (42.1%)</option>
+				<option value="file115">cogentcore.org/core/gi/strings.go (0.0%)</option>
 				
 				<option value="file116">cogentcore.org/core/gi/style.go (80.4%)</option>
 				
@@ -29950,7 +29950,6 @@ import (
         "log"
         "log/slog"
         "runtime"
-        "slices"
         "sync"
         "time"
 
@@ -30196,13 +30195,6 @@ func (w *RenderWin) SetName(name string) <span class="cov0" title="0">{
         if w.GoosiWin != nil </span><span class="cov0" title="0">{
                 w.GoosiWin.SetName(name)
         }</span>
-        <span class="cov0" title="0">if isdif </span><span class="cov0" title="0">{
-                for i, fw := range FocusRenderWins </span><span class="cov0" title="0">{ // rename focus windows so we get focus later..
-                        if fw == curnm </span><span class="cov0" title="0">{
-                                FocusRenderWins[i] = name
-                        }</span>
-                }
-        }
         <span class="cov0" title="0">if isdif &amp;&amp; w.GoosiWin != nil </span><span class="cov0" title="0">{
                 wgp := WinGeomMgr.Pref(w.Title, w.GoosiWin.Screen())
                 if wgp != nil </span><span class="cov0" title="0">{
@@ -30351,8 +30343,7 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">StringsInsertFirstUnique(&amp;FocusRenderWins, w.Name, 10)
-        rctx.Geom = rg
+        <span class="cov0" title="0">rctx.Geom = rg
         rctx.SetFlag(true, RenderVisible)
         rctx.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -30391,11 +30382,6 @@ func (w *RenderWin) Closed() <span class="cov0" title="0">{
         AllRenderWins.Delete(w)
         MainRenderWins.Delete(w)
         DialogRenderWins.Delete(w)
-        RenderWinGlobalMu.Lock()
-        FocusRenderWins = slices.DeleteFunc(FocusRenderWins, func(s string) bool </span><span class="cov0" title="0">{
-                return s == w.Name
-        }</span>)
-        <span class="cov0" title="0">RenderWinGlobalMu.Unlock()
         WinNewCloseStamp()
         if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Closed\n", w.Name)
@@ -30407,27 +30393,13 @@ func (w *RenderWin) Closed() <span class="cov0" title="0">{
                 <span class="cov0" title="0">return</span>
         }
         // w.FocusInactivate()
-        <span class="cov0" title="0">RenderWinGlobalMu.Lock()
-        if len(FocusRenderWins) &gt; 0 </span><span class="cov0" title="0">{
-                pf := FocusRenderWins[0]
-                RenderWinGlobalMu.Unlock()
-                pfw, has := AllRenderWins.FindName(pf)
-                if has </span><span class="cov0" title="0">{
-                        if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
-                                fmt.Printf("Win: %v getting restored focus after: %v closed\n", pfw.Name, w.Name)
-                        }</span>
-                        <span class="cov0" title="0">pfw.GoosiWin.Raise()
-                        if CurRenderWin == w </span><span class="cov0" title="0">{
-                                CurRenderWin = pfw
-                        }</span>
-                } else<span class="cov0" title="0"> {
-                        if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
-                                fmt.Printf("Win: %v not found to restored focus: %v closed\n", pf, w.Name)
-                        }</span>
-                }
-        } else<span class="cov0" title="0"> {
-                RenderWinGlobalMu.Unlock()
-        }</span>
+        <span class="cov0" title="0">if len(AllRenderWins) &gt; 0 </span><span class="cov0" title="0">{
+                pfw := AllRenderWins[len(AllRenderWins)-1]
+                if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                        fmt.Printf("Win: %v getting restored focus after: %v closed\n", pfw.Name, w.Name)
+                }</span>
+                <span class="cov0" title="0">pfw.Raise()</span>
+        }
         // these are managed by the window itself
         // w.Sprites.Reset()
 
@@ -30624,7 +30596,6 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
                         }</span>
                         <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
                 case events.WinFocus:<span class="cov8" title="1">
-                        StringsInsertFirstUnique(&amp;FocusRenderWins, w.Name, 10)
                         if !w.HasFlag(WinGotFocus) </span><span class="cov8" title="1">{
                                 w.SetFlag(true, WinGotFocus)
                                 w.SendWinFocusEvent(events.WinFocus)
@@ -35202,15 +35173,15 @@ package gi
 // while keeping the overall length to the given max value. If the item is already on the list,
 // then it is moved to the top and not re-added (unique items only). This is useful for a list
 // of recent items.
-func StringsInsertFirstUnique(strs *[]string, str string, max int) <span class="cov8" title="1">{
+func StringsInsertFirstUnique(strs *[]string, str string, max int) <span class="cov0" title="0">{
         if strs == nil </span><span class="cov0" title="0">{
                 *strs = make([]string, 0, max)
         }</span>
-        <span class="cov8" title="1">sz := len(*strs)
+        <span class="cov0" title="0">sz := len(*strs)
         if sz &gt; max </span><span class="cov0" title="0">{
                 *strs = (*strs)[:max]
         }</span>
-        <span class="cov8" title="1">for i, s := range *strs </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for i, s := range *strs </span><span class="cov0" title="0">{
                 if s == str </span><span class="cov0" title="0">{
                         if i == 0 </span><span class="cov0" title="0">{
                                 return
@@ -35220,15 +35191,15 @@ func StringsInsertFirstUnique(strs *[]string, str string, max int) <span class="
                         return</span>
                 }
         }
-        <span class="cov8" title="1">if sz &gt;= max </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if sz &gt;= max </span><span class="cov0" title="0">{
                 copy((*strs)[1:max], (*strs)[0:max-1])
                 (*strs)[0] = str
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 *strs = append(*strs, "")
                 if sz &gt; 0 </span><span class="cov0" title="0">{
                         copy((*strs)[1:], (*strs)[0:sz])
                 }</span>
-                <span class="cov8" title="1">(*strs)[0] = str</span>
+                <span class="cov0" title="0">(*strs)[0] = str</span>
         }
 }
 </pre>
@@ -40823,12 +40794,6 @@ var DialogRenderWins RenderWinList
 // MainRenderWins is the list of main windows (non-dialogs) that have been
 // created.
 var MainRenderWins RenderWinList
-
-// FocusRenderWins is a "recents" stack of window names that have focus
-// when a window gets focus, it pops to the top of this list
-// when a window is closed, it is removed from the list, and the top item
-// on the list gets focused.
-var FocusRenderWins []string
 </pre>
 		
 		<pre class="file" id="file128" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
