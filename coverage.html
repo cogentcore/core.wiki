@@ -223,7 +223,7 @@
 				
 				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.9%)</option>
 				
-				<option value="file84">cogentcore.org/core/gi/events.go (29.2%)</option>
+				<option value="file84">cogentcore.org/core/gi/events.go (29.0%)</option>
 				
 				<option value="file85">cogentcore.org/core/gi/flags.go (50.0%)</option>
 				
@@ -22693,18 +22693,17 @@ func (wb *WidgetBase) OnClose(fun func(e events.Event)) *WidgetBase <span class=
         return wb.Scene.On(events.Close, fun)
 }</span>
 
-// AddCloseDialog adds a dialog that confirms that the user wants
-// to close the Scene associated with this widget when they try
-// to close it. It calls the given config function to configure
-// the dialog. For example, in this function, you can add a title
-// and OK button to the dialog. If this function returns false, it
-// does not make the dialog. This can be used to make the dialog
-// conditional on other things, like whether something is saved.
+// AddCloseDialog adds a dialog that confirms that the user wants to close the Scene
+// associated with this widget when they try to close it. It calls the given config
+// function to configure the dialog. It is the responsibility of this config function
+// to add the title and close button to the dialog, which is necessary so that the close
+// dialog can be fully customized. If this function returns false, it does not make the dialog.
+// This can be used to make the dialog conditional on other things, like whether something is saved.
 func (wb *WidgetBase) AddCloseDialog(config func(d *Body) bool) *WidgetBase <span class="cov0" title="0">{
-        var inClose, closed bool
+        var inClose, canClose bool
         wb.OnClose(func(e events.Event) </span><span class="cov0" title="0">{
-                if closed </span><span class="cov0" title="0">{
-                        return
+                if canClose </span><span class="cov0" title="0">{
+                        return // let it close
                 }</span>
                 <span class="cov0" title="0">if inClose </span><span class="cov0" title="0">{
                         e.SetHandled()
@@ -22712,20 +22711,25 @@ func (wb *WidgetBase) AddCloseDialog(config func(d *Body) bool) *WidgetBase <spa
                 }</span>
                 <span class="cov0" title="0">inClose = true
                 d := NewBody()
-                if !config(d) </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">e.SetHandled()
                 d.AddBottomBar(func(pw Widget) </span><span class="cov0" title="0">{
                         d.AddCancel(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 inClose = false
+                                canClose = false
                         }</span>)
-                        <span class="cov0" title="0">d.AddOk(pw).SetText("Close").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                closed = true
-                                wb.Scene.Close()
-                        }</span>)
+                        <span class="cov0" title="0">pw.OnWidgetAdded(func(w Widget) </span><span class="cov0" title="0">{
+                                if bt := AsButton(w); bt != nil </span><span class="cov0" title="0">{
+                                        bt.OnFirst(events.Click, func(e events.Event) </span><span class="cov0" title="0">{
+                                                // any button click gives us permission to close
+                                                canClose = true
+                                        }</span>)
+                                }
+                        })
                 })
-                <span class="cov0" title="0">d.NewDialog(wb).Run()</span>
+                <span class="cov0" title="0">if !config(d) </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">e.SetHandled()
+                d.NewDialog(wb).Run()</span>
         })
         <span class="cov0" title="0">return wb</span>
 }
