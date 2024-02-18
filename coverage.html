@@ -113267,7 +113267,8 @@ func (sf *Surface) Init(gp *GPU, vs vk.Surface) error <span class="cov0" title="
 
 // ConfigSwapchain configures the swapchain for surface.
 // This assumes that all existing items have been destroyed.
-func (sf *Surface) ConfigSwapchain() <span class="cov0" title="0">{
+// It returns false if the swapchain size is zero.
+func (sf *Surface) ConfigSwapchain() bool <span class="cov0" title="0">{
         dev := sf.Device.Device
 
         // Read sf.Surface capabilities
@@ -113331,6 +113332,10 @@ func (sf *Surface) ConfigSwapchain() <span class="cov0" title="0">{
                 swapchainSize.Height = h
         }</span> else<span class="cov0" title="0"> {
                 swapchainSize = surfaceCapabilities.CurrentExtent
+        }</span>
+
+        <span class="cov0" title="0">if swapchainSize.Width == 0 || swapchainSize.Height == 0 </span><span class="cov0" title="0">{
+                return false
         }</span>
 
         // The FIFO present mode is guaranteed by the spec to be supported
@@ -113425,6 +113430,7 @@ func (sf *Surface) ConfigSwapchain() <span class="cov0" title="0">{
                 fr.ConfigSurfaceImage(sf.GPU, dev, sf.Format, swapchainImages[i])
                 sf.Frames[i] = fr
         }</span>
+        <span class="cov0" title="0">return true</span>
 }
 
 // FreeSwapchain frees any existing swawpchain (for ReInit or Destroy)
@@ -113448,10 +113454,12 @@ func (sf *Surface) FreeSwapchain() <span class="cov0" title="0">{
 // This must be called when the window is resized.
 func (sf *Surface) ReConfigSwapchain() <span class="cov0" title="0">{
         sf.FreeSwapchain()
-        sf.ConfigSwapchain()
-        sf.Render.SetSize(sf.Format.Size)
-        sf.ReConfigFrames()
-}</span>
+        if !sf.ConfigSwapchain() </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">sf.Render.SetSize(sf.Format.Size)
+        sf.ReConfigFrames()</span>
+}
 
 // SetRender sets the Render and updates frames accordingly
 func (sf *Surface) SetRender(rp *Render) <span class="cov0" title="0">{
