@@ -9291,12 +9291,12 @@ func GoAndroidBuild(c *config.Config, pkg *packages.Package, targets []config.Pl
                 return nil, err
         }</span>
 
-        <span class="cov8" title="1">err = os.MkdirAll(filepath.Join("bin", "android"), 0777)
+        <span class="cov8" title="1">err = os.MkdirAll(filepath.Join(".core", "bin", "android"), 0777)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">var out io.Writer
-        f, err := os.Create(filepath.Join("bin", "android", c.Name+".apk"))
+        f, err := os.Create(filepath.Join(".core", "bin", "android", c.Name+".apk"))
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
@@ -9638,11 +9638,11 @@ func GoAppleBuild(c *config.Config, pkg *packages.Package, targets []config.Plat
         }</span>
 
         // TODO(jbd): Fallback to copying if renaming fails.
-        <span class="cov0" title="0">err = os.MkdirAll(filepath.Join("bin", "ios"), 0777)
+        <span class="cov0" title="0">err = os.MkdirAll(filepath.Join(".core", "bin", "ios"), 0777)
         if err != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
-        <span class="cov0" title="0">output := filepath.Join("bin", "ios", c.Name+".app")
+        <span class="cov0" title="0">output := filepath.Join(".core", "bin", "ios", c.Name+".app")
         xe.PrintCmd(fmt.Sprintf("mv %s %s", TmpDir+"/build/Release-iphoneos/main.app", output), nil)
         // if output already exists, remove.
         if err := xe.RemoveAll(output); err != nil </span><span class="cov0" title="0">{
@@ -10878,9 +10878,9 @@ func Install(c *config.Config) error <span class="cov0" title="0">{
         <span class="cov0" title="0">t := c.Build.Target[0]
         switch t.OS </span>{
         case "android":<span class="cov0" title="0">
-                return xe.Run("adb", "install", "-r", filepath.Join("bin", "android", c.Name+".apk"))</span>
+                return xe.Run("adb", "install", "-r", filepath.Join(".core", "bin", "android", c.Name+".apk"))</span>
         case "ios":<span class="cov0" title="0">
-                return xe.Major().SetBuffer(false).Run("ios-deploy", "-b", filepath.Join("bin", "ios", c.Name+".app"))</span>
+                return xe.Major().SetBuffer(false).Run("ios-deploy", "-b", filepath.Join(".core", "bin", "ios", c.Name+".app"))</span>
         default:<span class="cov0" title="0">
                 return fmt.Errorf("mobile.Install only supports target platforms android and ios, but got %q", t.OS)</span>
         }
