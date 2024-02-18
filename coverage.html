@@ -543,7 +543,7 @@
 				
 				<option value="file243">cogentcore.org/core/paint/text.go (35.9%)</option>
 				
-				<option value="file244">cogentcore.org/core/paint/textlayout.go (48.4%)</option>
+				<option value="file244">cogentcore.org/core/paint/textlayout.go (46.6%)</option>
 				
 				<option value="file245">cogentcore.org/core/pi/complete/complete.go (64.1%)</option>
 				
@@ -38551,10 +38551,12 @@ func (tf *TextField) PixelToCursor(pt image.Point) int <span class="cov0" title=
         if rpt.X &lt;= 0 || rpt.Y &lt; 0 </span><span class="cov0" title="0">{
                 return tf.StartPos
         }</span>
-        <span class="cov0" title="0">if tf.HasWordWrap() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">n := len(tf.EditTxt)
+        if tf.HasWordWrap() </span><span class="cov0" title="0">{
                 si, ri, ok := tf.RenderAll.PosToRune(rpt)
                 if ok </span><span class="cov0" title="0">{
                         ix, _ := tf.RenderAll.SpanPosToRuneIdx(si, ri)
+                        ix = min(ix, n)
                         return ix
                 }</span>
                 <span class="cov0" title="0">return tf.StartPos</span>
@@ -38563,7 +38565,6 @@ func (tf *TextField) PixelToCursor(pt image.Point) int <span class="cov0" title=
 
         px := float32(pr.X)
         st := &amp;tf.Styles
-        n := len(tf.EditTxt)
         c := tf.StartPos + int(float64(px/st.UnContext.Dots(units.UnitCh)))
         c = min(c, n)
 
@@ -78207,7 +78208,7 @@ func (tx *Text) SpanPosToRuneIdx(si, ri int) (idx int, ok bool) <span class="cov
                 <span class="cov0" title="0">if ri &lt; len(sr.Render) </span><span class="cov0" title="0">{
                         return idx + ri, true
                 }</span>
-                <span class="cov0" title="0">return idx + (len(sr.Render) - 1), false</span>
+                <span class="cov0" title="0">return idx + (len(sr.Render)), false</span>
         }
         <span class="cov0" title="0">return 0, false</span>
 }
@@ -78261,10 +78262,18 @@ func (tx *Text) RuneEndPos(idx int) (pos mat32.Vec2, si, ri int, ok bool) <span 
 // returning the first or last rune index respectively.
 func (tx *Text) PosToRune(pos mat32.Vec2) (si, ri int, ok bool) <span class="cov0" title="0">{
         ok = false
-        if pos.X &lt; 0 || pos.X &gt;= tx.Size.X || pos.Y &lt; 0 || pos.Y &gt;= tx.Size.Y </span><span class="cov0" title="0">{
+        if pos.X &lt; 0 || pos.Y &lt; 0 </span><span class="cov0" title="0">{ // note: don't bail on X yet
+                return
+        }</span>
+        <span class="cov0" title="0">if pos.Y &gt;= tx.Size.Y </span><span class="cov0" title="0">{
+                si = len(tx.Spans) - 1
+                sr := tx.Spans[si]
+                ri = len(sr.Render)
+                ok = true
                 return
         }</span>
         <span class="cov0" title="0">if len(tx.Spans) == 0 </span><span class="cov0" title="0">{
+                ok = true
                 return
         }</span>
         <span class="cov0" title="0">yoff := tx.Spans[0].RelPos.Y // baseline offset applied to everything
@@ -78280,7 +78289,7 @@ func (tx *Text) PosToRune(pos mat32.Vec2) (si, ri int, ok bool) <span class="cov
                                 if pos.X &lt; st.X </span><span class="cov0" title="0">{
                                         return li, 0, true
                                 }</span>
-                                <span class="cov0" title="0">return li, max(0, nr-1), true</span>
+                                <span class="cov0" title="0">return li, nr + 1, true</span>
                         }
                         <span class="cov0" title="0">continue</span>
                 }
