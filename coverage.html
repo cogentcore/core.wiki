@@ -221,7 +221,7 @@
 				
 				<option value="file82">cogentcore.org/core/gi/enumgen.go (5.8%)</option>
 				
-				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.9%)</option>
+				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.8%)</option>
 				
 				<option value="file84">cogentcore.org/core/gi/events.go (29.0%)</option>
 				
@@ -253,15 +253,15 @@
 				
 				<option value="file98">cogentcore.org/core/gi/meter.go (96.7%)</option>
 				
-				<option value="file99">cogentcore.org/core/gi/popupstage.go (52.6%)</option>
+				<option value="file99">cogentcore.org/core/gi/popupstage.go (53.7%)</option>
 				
 				<option value="file100">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (56.6%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.1%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.3%)</option>
 				
-				<option value="file103">cogentcore.org/core/gi/scene.go (76.9%)</option>
+				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
 				
 				<option value="file104">cogentcore.org/core/gi/scroll.go (40.9%)</option>
 				
@@ -21968,6 +21968,13 @@ func (em *EventMgr) HandleLong(e events.Event, deep Widget, w *Widget, pos *imag
         *t = time.AfterFunc(stime, func() </span><span class="cov0" title="0">{
                 em.TimerMu.Lock()
                 defer em.TimerMu.Unlock()
+                win := em.RenderWin()
+                if win == nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">rc := win.RenderCtx()
+                rc.Lock()
+                defer rc.Unlock()
                 if *w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -28856,8 +28863,9 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
 
         // note: completer and potentially other things drive popup creation asynchronously
         // so we need to protect here *before* pushing the new guy on the stack, and during closing.
-        ms.RenderCtx.Mu.RLock()
-        defer ms.RenderCtx.Mu.RUnlock()
+        // rc := ms.RenderCtx
+        // rc.Lock()
+        // defer rc.Unlock()
 
         if st.Type == SnackbarStage </span><span class="cov8" title="1">{
                 // only one snackbar can exist
@@ -28939,10 +28947,11 @@ func (st *Stage) ClosePopup() <span class="cov0" title="0">{
                 return
         }</span>
         // note: essential to lock here for async popups like completer
-        <span class="cov0" title="0">st.MainMgr.RenderCtx.Mu.RLock()
-        defer st.MainMgr.RenderCtx.Mu.RUnlock()
+        // rc := st.MainMgr.RenderCtx
+        // rc.Lock()
+        // defer rc.Unlock()
 
-        st.PopupMgr.DeleteStage(st)</span>
+        <span class="cov0" title="0">st.PopupMgr.DeleteStage(st)</span>
 }
 
 // ClosePopupAndBelow closes this stage as a popup,
@@ -28954,10 +28963,11 @@ func (st *Stage) ClosePopupAndBelow() <span class="cov0" title="0">{
                 return
         }</span>
         // note: essential to lock here for async popups like completer
-        <span class="cov0" title="0">st.MainMgr.RenderCtx.Mu.RLock()
-        defer st.MainMgr.RenderCtx.Mu.RUnlock()
+        // rc := st.MainMgr.RenderCtx
+        // rc.Lock()
+        // defer rc.Unlock()
 
-        st.PopupMgr.DeleteStageAndBelow(st)</span>
+        <span class="cov0" title="0">st.PopupMgr.DeleteStageAndBelow(st)</span>
 }
 
 func (st *Stage) PopupHandleEvent(e events.Event) <span class="cov0" title="0">{
@@ -29239,7 +29249,8 @@ func (wb *WidgetBase) UpdateEnd(updt bool) {
 // UpdateStartAsync must be called for any asynchronous update
 // that happens outside of the usual user event-driven, same-thread
 // updates, or other updates that can happen during standard layout / rendering.
-// It waits for any current Render update to finish, via RenderCtx().ReadLock().
+// It waits for any current Render or Event update to finish,
+// via RenderCtx().Lock().
 // If the parent Scene has been deleted, or it is already updating, it will
 // just block indefinitely.
 // It must be paired with an UpdateEndAsync.
@@ -29252,10 +29263,10 @@ func (wb *WidgetBase) UpdateStartAsync() bool <span class="cov0" title="0">{
         if rc == nil </span><span class="cov0" title="0">{
                 select </span>{}
         }
-        <span class="cov0" title="0">rc.ReadLock()
+        <span class="cov0" title="0">rc.Lock()
         updt := wb.UpdateStart()
         if !updt </span><span class="cov0" title="0">{
-                rc.ReadUnlock()
+                rc.Unlock()
                 select </span>{}
         }
         <span class="cov0" title="0">wb.Scene.SetFlag(true, ScUpdating)
@@ -29270,9 +29281,9 @@ func (wb *WidgetBase) UpdateEndAsync(updt bool) <span class="cov0" title="0">{
         if rc == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wb.Scene.SetFlag(false, ScUpdating)
-        wb.UpdateEnd(updt)
-        rc.ReadUnlock()</span>
+        <span class="cov0" title="0">rc.Unlock()
+        wb.Scene.SetFlag(false, ScUpdating)
+        wb.UpdateEnd(updt)</span>
 }
 
 // UpdateEndAsyncLayout should be called instead of [UpdateEndAsync]
@@ -30316,19 +30327,17 @@ func StackAll() []byte <span class="cov0" title="0">{
 
 // Resized updates internal buffers after a window has been resized.
 func (w *RenderWin) Resized() <span class="cov8" title="1">{
-        rctx := w.RenderCtx()
+        rc := w.RenderCtx()
         if !w.IsVisible() </span><span class="cov0" title="0">{
-                rctx.SetFlag(false, RenderVisible)
+                rc.SetFlag(false, RenderVisible)
                 return
         }</span>
-        <span class="cov8" title="1">rctx.Mu.RLock()
-        defer rctx.Mu.RUnlock()
 
-        drw := w.GoosiWin.Drawer()
+        <span class="cov8" title="1">drw := w.GoosiWin.Drawer()
 
         rg := w.GoosiWin.RenderGeom()
 
-        curRg := rctx.Geom
+        curRg := rc.Geom
         if curRg == rg </span><span class="cov8" title="1">{
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v skipped same-size Resized: %v\n", w.Name, curRg)
@@ -30346,7 +30355,7 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         // w.FocusInactivate()
         // w.InactivateAllSprites()
         <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
-                rctx.SetFlag(false, RenderVisible)
+                rc.SetFlag(false, RenderVisible)
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
@@ -30355,9 +30364,9 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rctx.Geom = rg
-        rctx.SetFlag(true, RenderVisible)
-        rctx.LogicalDPI = w.LogicalDPI()
+        <span class="cov0" title="0">rc.Geom = rg
+        rc.SetFlag(true, RenderVisible)
+        rc.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
         w.MainStageMgr.Resize(rg)
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
@@ -30388,9 +30397,6 @@ func (w *RenderWin) CloseReq() <span class="cov0" title="0">{
 
 // Closed frees any resources after the window has been closed.
 func (w *RenderWin) Closed() <span class="cov0" title="0">{
-        w.RenderCtx().WriteLock()
-        defer w.RenderCtx().WriteUnlock()
-
         AllRenderWins.Delete(w)
         MainRenderWins.Delete(w)
         DialogRenderWins.Delete(w)
@@ -30530,15 +30536,16 @@ func (w *RenderWin) EventLoop() <span class="cov8" title="1">{
 }
 
 // HandleEvent processes given events.Event.
-// All event processing operates under a RenderCtx.ReadLock
+// All event processing operates under a RenderCtx.Lock
 // so that no rendering update can occur during event-driven updates.
 // Because rendering itself is event driven, this extra level of safety
 // is redundant in this case, but other non-event-driven updates require
 // the lock protection.
 func (w *RenderWin) HandleEvent(e events.Event) <span class="cov8" title="1">{
-        w.RenderCtx().ReadLock()
-        // we manually handle ReadUnlock's in this function instead of deferring
-        // it to avoid a cryptic "sync: can't unlock an already unlocked RWMutex"
+        rc := w.RenderCtx()
+        rc.Lock()
+        // we manually handle Unlock's in this function instead of deferring
+        // it to avoid a cryptic "sync: can't unlock an already unlocked Mutex"
         // error when panicking in the rendering goroutine. This is critical for
         // debugging on Android. TODO: maybe figure out a more sustainable approach to this.
 
@@ -30548,12 +30555,12 @@ func (w *RenderWin) HandleEvent(e events.Event) <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">if et &gt;= events.Window &amp;&amp; et &lt;= events.WindowPaint </span><span class="cov8" title="1">{
                 w.HandleWindowEvents(e)
-                w.RenderCtx().ReadUnlock()
+                rc.Unlock()
                 return
         }</span>
         // fmt.Printf("got event type: %v: %v\n", et.BitIndexString(), evi)
         <span class="cov8" title="1">w.MainStageMgr.MainHandleEvent(e)
-        w.RenderCtx().ReadUnlock()</span>
+        rc.Unlock()</span>
 }
 
 func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title="1">{
@@ -30561,9 +30568,10 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
         switch et </span>{
         case events.WindowPaint:<span class="cov8" title="1">
                 e.SetHandled()
-                w.RenderCtx().ReadUnlock() // one case where we need to break lock
+                rc := w.RenderCtx()
+                rc.Unlock() // one case where we need to break lock
                 w.RenderWindow()
-                w.RenderCtx().ReadLock()
+                rc.Lock()
                 w.SendShowEvents()</span>
 
         case events.WindowResize:<span class="cov8" title="1">
@@ -30577,9 +30585,7 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
                         // fmt.Printf("got close event for window %v \n", w.Name)
                         e.SetHandled()
                         w.StopEventLoop()
-                        w.RenderCtx().ReadUnlock() // one case where we need to break lock
-                        w.Closed()
-                        w.RenderCtx().ReadLock()</span>
+                        w.Closed()</span>
                 case events.WinMinimize:<span class="cov0" title="0">
                         e.SetHandled()</span>
                         // on mobile platforms, we need to set the size to 0 so that it detects a size difference
@@ -30703,10 +30709,11 @@ type RenderContext struct {
         Geom mat32.Geom2DInt
 
         // Mu is mutex for locking out rendering and any destructive updates.
-        // it is Write locked during rendering to provide exclusive blocking
-        // of any other updates, which are Read locked so that you don't
-        // get caught in deadlocks among all the different Read locks.
-        Mu sync.RWMutex
+        // It is locked at the RenderWin level during rendering and
+        // event processing to provide exclusive blocking of external updates.
+        // Use UpdateStartAsync from any outside routine to grab the lock before
+        // doing modifications.
+        Mu sync.Mutex
 }
 
 // NewRenderContext returns a new RenderContext initialized according to
@@ -30727,15 +30734,16 @@ func NewRenderContext() *RenderContext <span class="cov8" title="1">{
         return rc</span>
 }
 
-// WriteLock is only called by RenderWin during RenderWindow function
-// when updating all widgets and rendering the screen.  All others should
-// call ReadLock.  Always call corresponding Unlock in defer!
-func (rc *RenderContext) WriteLock() <span class="cov8" title="1">{
+// Lock is called by RenderWin during RenderWindow and HandleEvent
+// when updating all widgets and rendering the screen.
+// Any outside access to window contents / scene must acquire this
+// lock first.  In general, use UpdateStartAsync to do this.
+func (rc *RenderContext) Lock() <span class="cov8" title="1">{
         rc.Mu.Lock()
 }</span>
 
-// WriteUnlock must be called for each WriteLock, when done.
-func (rc *RenderContext) WriteUnlock() <span class="cov8" title="1">{
+// Unlock must be called for each Lock, when done.
+func (rc *RenderContext) Unlock() <span class="cov8" title="1">{
         rc.Mu.Unlock()
 }</span>
 
@@ -30747,24 +30755,6 @@ func (rc *RenderContext) HasFlag(flag enums.BitFlag) bool <span class="cov8" tit
 // SetFlag sets given flag(s) on or off
 func (rc *RenderContext) SetFlag(on bool, flag ...enums.BitFlag) <span class="cov8" title="1">{
         rc.Flags.SetFlag(on, flag...)
-}</span>
-
-// ReadLock should be called whenever modifying anything in the entire
-// RenderWin context.  Because it is a Read lock, it does _not_ block
-// any other updates happening at the same time -- it only prevents
-// the full Render from happening until these updates finish.
-// Other direct resources must have their own separate Write locks to protect them.
-// It is automatically called at the start of HandleEvents, so all
-// standard Event-driven updates are automatically covered.
-// Other update entry points, such as animations, need to call this.
-// Always call corresponding Unlock in defer!
-func (rc *RenderContext) ReadLock() <span class="cov8" title="1">{
-        rc.Mu.RLock()
-}</span>
-
-// ReadUnlock must be called for each ReadLock, when done.
-func (rc *RenderContext) ReadUnlock() <span class="cov8" title="1">{
-        rc.Mu.RUnlock()
 }</span>
 
 func (rc *RenderContext) String() string <span class="cov0" title="0">{
@@ -30890,15 +30880,14 @@ func (w *RenderWin) RenderCtx() *RenderContext <span class="cov8" title="1">{
 // won't interfere with each other.
 func (w *RenderWin) RenderWindow() <span class="cov8" title="1">{
         rc := w.RenderCtx()
-        rc.WriteLock()
-        rebuild := rc.HasFlag(RenderRebuild)
-
+        rc.Lock()
         defer func() </span><span class="cov8" title="1">{
-                rc.WriteUnlock()
                 rc.SetFlag(false, RenderRebuild)
+                rc.Unlock()
         }</span>()
+        <span class="cov8" title="1">rebuild := rc.HasFlag(RenderRebuild)
 
-        <span class="cov8" title="1">stageMods, sceneMods := w.MainStageMgr.UpdateAll() // handles all Scene / Widget updates!
+        stageMods, sceneMods := w.MainStageMgr.UpdateAll() // handles all Scene / Widget updates!
         top := w.MainStageMgr.Top()
         if top == nil </span><span class="cov0" title="0">{
                 return
@@ -31353,12 +31342,6 @@ func (sc *Scene) Close() bool <span class="cov8" title="1">{
         <span class="cov8" title="1">mm := sc.Stage.MainMgr
         if mm == nil </span><span class="cov0" title="0">{
                 return false // todo: needed, but not sure why
-        }</span>
-        // we have to prevent other people from updating while
-        // the scene is being deleted
-        <span class="cov8" title="1">if rc := sc.RenderCtx(); rc != nil </span><span class="cov8" title="1">{
-                rc.WriteLock()
-                defer rc.WriteUnlock()
         }</span>
         <span class="cov8" title="1">mm.DeleteStage(sc.Stage)
         if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() &amp;&amp; !mm.RenderWin.Is(WinClosing) &amp;&amp; !mm.RenderWin.Is(WinStopEventLoop) &amp;&amp; !TheApp.IsQuitting() </span><span class="cov0" title="0">{
@@ -35144,9 +35127,7 @@ func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov0" title="0">{
 // and sceneMods = true if any Scenes have been modified.
 // Stage calls DoUpdate on its Scene, ensuring everything is updated at the
 // Widget level.  If nothing is needed, nothing is done.
-//
-//        This is called only during RenderWin.RenderWindow,
-//
+// This is called only during RenderWin.RenderWindow,
 // under the global RenderCtx.Mu Write lock so nothing else can happen.
 func (sm *StageMgr) UpdateAll() (stageMods, sceneMods bool) <span class="cov8" title="1">{
         sm.Mu.Lock()
@@ -37298,7 +37279,7 @@ func (tf *TextField) OnInit() <span class="cov8" title="1">{
 func (tf *TextField) OnAdd() <span class="cov8" title="1">{
         tf.WidgetBase.OnAdd()
         tf.OnClose(func(e events.Event) </span><span class="cov8" title="1">{
-                tf.EditDone()
+                tf.EditDone() // todo: this must be protected against something else, for race detector
         }</span>)
 }
 
