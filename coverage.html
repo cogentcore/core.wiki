@@ -261,7 +261,7 @@
 				
 				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.6%)</option>
 				
-				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
+				<option value="file103">cogentcore.org/core/gi/scene.go (75.7%)</option>
 				
 				<option value="file104">cogentcore.org/core/gi/scroll.go (40.9%)</option>
 				
@@ -337,7 +337,7 @@
 				
 				<option value="file140">cogentcore.org/core/giv/settingsview.go (0.0%)</option>
 				
-				<option value="file141">cogentcore.org/core/giv/sliceview.go (16.6%)</option>
+				<option value="file141">cogentcore.org/core/giv/sliceview.go (16.7%)</option>
 				
 				<option value="file142">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -345,7 +345,7 @@
 				
 				<option value="file144">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
-				<option value="file145">cogentcore.org/core/giv/tableview.go (43.6%)</option>
+				<option value="file145">cogentcore.org/core/giv/tableview.go (43.2%)</option>
 				
 				<option value="file146">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -31340,7 +31340,10 @@ func (sc *Scene) ScIsVisible() bool <span class="cov0" title="0">{
 // This only works for main stages (windows and dialogs).
 // It returns whether the Stage was successfully closed.
 func (sc *Scene) Close() bool <span class="cov8" title="1">{
-        e := &amp;events.Base{Typ: events.Close}
+        if sc == nil </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov8" title="1">e := &amp;events.Base{Typ: events.Close}
         e.Init()
         sc.HandleEvent(e)
         // if they set the event as handled, we do not close the scene
@@ -46242,6 +46245,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                                 wb.SetReadOnly(true)
                                         }</span>
                                         <span class="cov8" title="1">row, col := sv.This().(SliceViewer).WidgetIndex(w)
+                                        row += sv.StartIdx
                                         sv.This().(SliceViewer).StyleValueWidget(w, s, row, col)
                                         if row &lt; sv.SliceSize </span><span class="cov0" title="0">{
                                                 sv.This().(SliceViewer).StyleRow(w, row, col)
@@ -46434,11 +46438,9 @@ func (sv *SliceViewBase) UpdtSliceSize() int <span class="cov8" title="1">{
 func (sv *SliceViewBase) WidgetIndex(w gi.Widget) (row, col int) <span class="cov0" title="0">{
         nm := w.Name()
         if strings.Contains(nm, "value-") </span><span class="cov0" title="0">{
-                idx := grr.Log1(strconv.Atoi(strings.TrimPrefix(nm, "value-")))
-                row = sv.StartIdx + idx
+                row = grr.Log1(strconv.Atoi(strings.TrimPrefix(nm, "value-")))
         }</span> else<span class="cov0" title="0"> if strings.Contains(nm, "index-") </span><span class="cov0" title="0">{
-                idx := grr.Log1(strconv.Atoi(strings.TrimPrefix(nm, "index-")))
-                row = sv.StartIdx + idx
+                row = grr.Log1(strconv.Atoi(strings.TrimPrefix(nm, "index-")))
         }</span>
         <span class="cov0" title="0">return</span>
 }
@@ -48052,8 +48054,8 @@ func (sg *SliceViewGrid) ChildBackground(child gi.Widget) image.Image <span clas
                 return bg
         }</span>
         <span class="cov8" title="1">sg.UpdateBackgrounds()
-        si, _ := svi.WidgetIndex(child)
-        row := si - sv.StartIdx
+        row, _ := svi.WidgetIndex(child)
+        si := row + sv.StartIdx
         return sg.RowBackground(sv.IdxIsSelected(si), si%2 == 1, row == sv.HoverRow)</span>
 }
 
@@ -49261,13 +49263,10 @@ func (tv *TableView) WidgetIndex(w gi.Widget) (row, col int) <span class="cov8" 
                 dp := strings.Index(fstr, ".")
                 istr := fstr[dp+1:] // index is after .
                 fstr = fstr[:dp]    // field idx is -X.
-                idx := grr.Log1(strconv.Atoi(istr))
-                fli := grr.Log1(strconv.Atoi(fstr))
-                row = tv.StartIdx + idx
-                col = fli
+                row = grr.Log1(strconv.Atoi(istr))
+                col = grr.Log1(strconv.Atoi(fstr))
         }</span> else<span class="cov8" title="1"> if strings.Contains(nm, "index-") </span><span class="cov8" title="1">{
-                idx := grr.Log1(strconv.Atoi(strings.TrimPrefix(nm, "index-")))
-                row = tv.StartIdx + idx
+                row = grr.Log1(strconv.Atoi(strings.TrimPrefix(nm, "index-")))
         }</span>
         <span class="cov8" title="1">return</span>
 }
