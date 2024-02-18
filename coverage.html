@@ -345,7 +345,7 @@
 				
 				<option value="file144">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
-				<option value="file145">cogentcore.org/core/giv/tableview.go (43.8%)</option>
+				<option value="file145">cogentcore.org/core/giv/tableview.go (43.6%)</option>
 				
 				<option value="file146">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -49848,7 +49848,7 @@ func StructSliceIdxByValue(struSlice any, fldName string, fldVal any) (int, erro
         struTyp := laser.NonPtrType(reflect.TypeOf(struSlice).Elem().Elem())
         fld, ok := struTyp.FieldByName(fldName)
         if !ok </span><span class="cov0" title="0">{
-                err := fmt.Errorf("gi.StructSliceRowByValue: field name: %v not found\n", fldName)
+                err := fmt.Errorf("gi.StructSliceRowByValue: field name: %v not found", fldName)
                 slog.Error(err.Error())
                 return -1, err
         }</span>
@@ -49867,7 +49867,10 @@ func StructSliceIdxByValue(struSlice any, fldName string, fldVal any) (int, erro
 }
 
 func (tv *TableView) EditIdx(idx int) <span class="cov0" title="0">{
-        val := laser.OnePtrUnderlyingValue(tv.SliceNPVal.Index(idx))
+        if idx &lt; 0 || idx &gt;= tv.SliceNPVal.Len() </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">val := laser.OnePtrUnderlyingValue(tv.SliceNPVal.Index(idx))
         stru := val.Interface()
         tynm := laser.NonPtrType(val.Type()).Name()
         lbl := gi.ToLabel(stru)
