@@ -253,7 +253,7 @@
 				
 				<option value="file98">cogentcore.org/core/gi/meter.go (96.7%)</option>
 				
-				<option value="file99">cogentcore.org/core/gi/popupstage.go (53.7%)</option>
+				<option value="file99">cogentcore.org/core/gi/popupstage.go (46.8%)</option>
 				
 				<option value="file100">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
@@ -341,7 +341,7 @@
 				
 				<option value="file142">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
-				<option value="file143">cogentcore.org/core/giv/structview.go (40.9%)</option>
+				<option value="file143">cogentcore.org/core/giv/structview.go (40.4%)</option>
 				
 				<option value="file144">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
@@ -18612,7 +18612,7 @@ func (c *Complete) ShowNow(ctx Widget, pos image.Point, text string, force bool)
                 return
         }</span>
         <span class="cov0" title="0">if c.Stage != nil </span><span class="cov0" title="0">{
-                c.Cancel()
+                c.CancelAsync()
         }</span>
         <span class="cov0" title="0">c.ShowMu.Lock()
         defer c.ShowMu.Unlock()
@@ -18659,7 +18659,7 @@ func (c *Complete) ShowNow(ctx Widget, pos image.Point, text string, force bool)
                         sc.EventMgr.SetStartFocus(mi)
                 }</span>
         }
-        <span class="cov0" title="0">c.Stage.RunPopup()</span>
+        <span class="cov0" title="0">c.Stage.RunPopupAsync()</span>
 }
 
 // Cancel cancels any existing *or* pending completion.
@@ -18671,7 +18671,21 @@ func (c *Complete) Cancel() bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">st := c.Stage
         c.Stage = nil
-        st.ClosePopup()
+        st.ClosePopup() // todo async
+        return true</span>
+}
+
+// CancelAsync cancels any existing *or* pending completion,
+// inside a delayed callback function (Async)
+// Call when new events nullify prior completions.
+// Returns true if canceled.
+func (c *Complete) CancelAsync() bool <span class="cov0" title="0">{
+        if c.Stage == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">st := c.Stage
+        c.Stage = nil
+        st.ClosePopupAsync()
         return true</span>
 }
 
@@ -18700,7 +18714,8 @@ func (c *Complete) Lookup(text string, posLn, posCh int, sc *Scene, pt image.Poi
 }
 
 // Complete sends Select event to listeners, indicating that the user has made a
-// selection from the list of possible completions
+// selection from the list of possible completions.
+// This is called inside the main event loop.
 func (c *Complete) Complete(s string) <span class="cov0" title="0">{
         c.Cancel()
         c.Completion = s
@@ -28839,6 +28854,21 @@ func NewPopupStage(typ StageTypes, sc *Scene, ctx Widget) *Stage <span class="co
         return st
 }</span>
 
+// RunPopupAsync runs a popup-style Stage in context widget's popups.
+// This version is for Asynchronous usage outside the main event loop,
+// for example in a delayed callback AfterFunc etc.
+func (st *Stage) RunPopupAsync() *Stage <span class="cov0" title="0">{
+        ctx := st.Context.AsWidget()
+        if ctx.Scene.Stage == nil </span><span class="cov0" title="0">{
+                return st.RunPopup()
+        }</span>
+        <span class="cov0" title="0">ms := ctx.Scene.Stage.Main
+        rc := ms.RenderContext
+        rc.Lock()
+        defer rc.Unlock()
+        return st.RunPopup()</span>
+}
+
 // RunPopup runs a popup-style Stage in context widget's popups.
 func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
         ctx := st.Context.AsWidget()
@@ -28859,12 +28889,6 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
 
         ms := ctx.Scene.Stage.Main
         msc := ms.Scene
-
-        // note: completer and potentially other things drive popup creation asynchronously
-        // so we need to protect here *before* pushing the new guy on the stack, and during closing.
-        // rc := ms.RenderContext
-        // rc.Lock()
-        // defer rc.Unlock()
 
         if st.Type == SnackbarStage </span><span class="cov8" title="1">{
                 // only one snackbar can exist
@@ -28938,6 +28962,16 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
         <span class="cov8" title="1">return st</span>
 }
 
+// ClosePopupAsync closes this stage as a popup.
+// This version is for Asynchronous usage outside the main event loop,
+// for example in a delayed callback AfterFunc etc.
+func (st *Stage) ClosePopupAsync() <span class="cov0" title="0">{
+        rc := st.MainMgr.RenderContext
+        rc.Lock()
+        defer rc.Unlock()
+        st.ClosePopup()
+}</span>
+
 // ClosePopup closes this stage as a popup
 func (st *Stage) ClosePopup() <span class="cov0" title="0">{
         // note: this is critical for Completer to not crash due to async closing:
@@ -28945,13 +28979,19 @@ func (st *Stage) ClosePopup() <span class="cov0" title="0">{
                 // fmt.Println("popup already gone")
                 return
         }</span>
-        // note: essential to lock here for async popups like completer
-        // rc := st.MainMgr.RenderContext
-        // rc.Lock()
-        // defer rc.Unlock()
-
         <span class="cov0" title="0">st.PopupMgr.DeleteStage(st)</span>
 }
+
+// ClosePopupAndBelowAsync closes this stage as a popup,
+// and all those immediately below it of the same type.
+// This version is for Asynchronous usage outside the main event loop,
+// for example in a delayed callback AfterFunc etc.
+func (st *Stage) ClosePopupAndBelowAsync() <span class="cov0" title="0">{
+        rc := st.MainMgr.RenderContext
+        rc.Lock()
+        defer rc.Unlock()
+        st.ClosePopupAndBelow()
+}</span>
 
 // ClosePopupAndBelow closes this stage as a popup,
 // and all those immediately below it of the same type.
@@ -28961,11 +29001,6 @@ func (st *Stage) ClosePopupAndBelow() <span class="cov0" title="0">{
                 // fmt.Println("popup already gone")
                 return
         }</span>
-        // note: essential to lock here for async popups like completer
-        // rc := st.MainMgr.RenderContext
-        // rc.Lock()
-        // defer rc.Unlock()
-
         <span class="cov0" title="0">st.PopupMgr.DeleteStageAndBelow(st)</span>
 }
 
@@ -48408,6 +48443,7 @@ import (
         "cogentcore.org/core/gti"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/laser"
+        "cogentcore.org/core/states"
         "cogentcore.org/core/strcase"
         "cogentcore.org/core/styles"
 )
@@ -48506,8 +48542,14 @@ func (sv *StructView) SetStruct(st any) *StructView <span class="cov8" title="1"
 func (sv *StructView) UpdateFields() <span class="cov0" title="0">{
         updt := sv.UpdateStart()
         for _, vv := range sv.FieldViews </span><span class="cov0" title="0">{
-                vv.UpdateWidget()
-        }</span>
+                // we do not update focused elements to prevent panics
+                if wb := vv.AsWidgetBase(); wb != nil </span><span class="cov0" title="0">{
+                        if wb.StateIs(states.Focused) </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                }
+                <span class="cov0" title="0">vv.UpdateWidget()</span>
+        }
         <span class="cov0" title="0">sv.UpdateEndRender(updt)</span>
 }
 
