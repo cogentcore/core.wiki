@@ -345,7 +345,7 @@
 				
 				<option value="file144">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
-				<option value="file145">cogentcore.org/core/giv/tableview.go (43.2%)</option>
+				<option value="file145">cogentcore.org/core/giv/tableview.go (43.0%)</option>
 				
 				<option value="file146">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -45924,11 +45924,13 @@ type SliceView struct {
 // check for interface impl
 var _ SliceViewer = (*SliceView)(nil)
 
-// SliceViewStyleFunc is a styling function for custom styling /
-// configuration of elements in the view.  If style properties are set
-// then you must call w.AsNode2dD().SetFullReRender() to trigger
-// re-styling during re-render
+// SliceViewStyleFunc is a styling function for custom styling and
+// configuration of elements in the slice view.
 type SliceViewStyleFunc func(w gi.Widget, s *styles.Style, row int)
+
+func (sv *SliceView) HasStyleFunc() bool <span class="cov0" title="0">{
+        return sv.StyleFunc != nil
+}</span>
 
 func (sv *SliceView) StyleRow(w gi.Widget, idx, fidx int) <span class="cov0" title="0">{
         if sv.StyleFunc != nil </span><span class="cov0" title="0">{
@@ -46019,6 +46021,9 @@ type SliceViewer interface {
         // including which range of data is being displayed.
         // This is called for scrolling, navigation etc.
         UpdateWidgets()
+
+        // HasStyleFunc returns whether there is a custom style function.
+        HasStyleFunc() bool
 
         // StyleRow calls a custom style function on given row (and field)
         StyleRow(w gi.Widget, idx, fidx int)
@@ -46679,6 +46684,9 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov0" title="0">{
         }
         <span class="cov0" title="0">if scrollTo &gt;= 0 </span><span class="cov0" title="0">{
                 sv.ScrollToIdx(scrollTo)
+        }</span>
+        <span class="cov0" title="0">if sv.This().(SliceViewer).HasStyleFunc() </span><span class="cov0" title="0">{
+                sv.ApplyStyleTree()
         }</span>
 }
 
@@ -49182,10 +49190,8 @@ type TableView struct {
 // check for interface impl
 var _ SliceViewer = (*TableView)(nil)
 
-// TableViewStyleFunc is a styling function for custom styling /
-// configuration of elements in the view.  If style properties are set
-// then you must call w.AsNode2dD().SetFullReRender() to trigger
-// re-styling during re-render
+// TableViewStyleFunc is a styling function for custom styling and
+// configuration of elements in the table view.
 type TableViewStyleFunc func(w gi.Widget, s *styles.Style, row, col int)
 
 func (tv *TableView) OnInit() <span class="cov8" title="1">{
@@ -49666,11 +49672,17 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
                         }
                 }
         }
-
         <span class="cov0" title="0">if scrollTo &gt;= 0 </span><span class="cov0" title="0">{
                 tv.ScrollToIdx(scrollTo)
         }</span>
+        <span class="cov0" title="0">if tv.This().(SliceViewer).HasStyleFunc() </span><span class="cov0" title="0">{
+                tv.ApplyStyleTree()
+        }</span>
 }
+
+func (tv *TableView) HasStyleFunc() bool <span class="cov0" title="0">{
+        return tv.StyleFunc != nil
+}</span>
 
 func (tv *TableView) StyleRow(w gi.Widget, idx, fidx int) <span class="cov0" title="0">{
         if tv.StyleFunc != nil </span><span class="cov0" title="0">{
