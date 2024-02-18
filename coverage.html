@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (56.6%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (46.3%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.6%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (76.2%)</option>
 				
@@ -30139,6 +30139,9 @@ func NewRenderWin(name, title string, opts *goosi.NewWindowOptions) *RenderWin <
         <span class="cov8" title="1">w.GoosiWin.SetName(title)
         w.GoosiWin.SetTitleBarIsDark(matcolor.SchemeIsDark)
         w.GoosiWin.SetCloseReqFunc(func(win goosi.Window) </span><span class="cov0" title="0">{
+                rc := w.RenderCtx()
+                rc.Lock()
+                defer rc.Unlock()
                 w.SetFlag(true, WinClosing)
                 // ensure that everyone is closed first
                 for _, kv := range w.MainStageMgr.Stack.Order </span><span class="cov0" title="0">{
@@ -30390,9 +30393,15 @@ func (w *RenderWin) Minimize() <span class="cov0" title="0">{
         w.GoosiWin.Minimize()
 }</span>
 
-// CloseReq requests that the window be closed -- could be rejected
+// CloseReq requests that the window be closed, which could be rejected.
+// It firsts unlocks and then locks the [RenderContext] to prevent deadlocks.
+// If this is called asynchronously outside of the main event loop,
+// [RenderWin.GoosWin.CloseReq] should be called directly instead.
 func (w *RenderWin) CloseReq() <span class="cov0" title="0">{
+        rc := w.RenderCtx()
+        rc.Unlock()
         w.GoosiWin.CloseReq()
+        rc.Lock()
 }</span>
 
 // Closed frees any resources after the window has been closed.
