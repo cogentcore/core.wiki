@@ -337,7 +337,7 @@
 				
 				<option value="file140">cogentcore.org/core/giv/settingsview.go (0.0%)</option>
 				
-				<option value="file141">cogentcore.org/core/giv/sliceview.go (16.3%)</option>
+				<option value="file141">cogentcore.org/core/giv/sliceview.go (16.6%)</option>
 				
 				<option value="file142">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -46168,13 +46168,17 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 s.Min.X.Ch(20)
                                 s.Min.Y.Em(6)
                         }</span>)
-                        <span class="cov8" title="1">sg.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">oc := func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.SetFocusEvent()
                                 row, _ := sg.IndexFromPixel(e.Pos())
                                 sv.UpdateSelectRow(row, e.SelectMode())
                                 sv.LastClick = row + sv.StartIdx
-                        }</span>)
-                        <span class="cov8" title="1">sg.ContextMenus = sv.ContextMenus</span>
+                        }</span>
+                        <span class="cov8" title="1">sg.OnClick(oc)
+                        // we must select the row on right click so that the context menu
+                        // corresponds to the right row
+                        sg.On(events.ContextMenu, oc)
+                        sg.ContextMenus = sv.ContextMenus</span>
                 }
                 <span class="cov8" title="1">if w.Parent().PathFrom(sv) == "grid" </span><span class="cov8" title="1">{
                         switch </span>{
@@ -46192,10 +46196,9 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                         s.GrowWrap = false
                                 }</span>)
                                 <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus
-                                wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                        sv.Send(events.DoubleClick, e)
-                                }</span>)
-                                <span class="cov8" title="1">w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
+                                wb.OnDoubleClick(sv.HandleEvent)
+                                wb.On(events.ContextMenu, sv.HandleEvent)
+                                w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
                                         if sv.This() == nil || sv.Is(ki.Deleted) </span><span class="cov0" title="0">{
                                                 return
                                         }</span>
@@ -46251,10 +46254,9 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                         sv.UpdateSelectRow(row, e.SelectMode())
                                         sv.LastClick = row + sv.StartIdx
                                 }</span>)
-                                <span class="cov8" title="1">wb.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                        sv.Send(events.DoubleClick, e)
-                                }</span>)
-                                <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus</span>
+                                <span class="cov8" title="1">wb.OnDoubleClick(sv.HandleEvent)
+                                wb.On(events.ContextMenu, sv.HandleEvent)
+                                wb.ContextMenus = sv.ContextMenus</span>
                         }
                 }
         })
@@ -47845,6 +47847,11 @@ func (sv *SliceViewBase) HandleEvents() <span class="cov8" title="1">{
         // events for rapid cross-row double clicking to work correctly
         <span class="cov8" title="1">sv.OnFirst(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
                 sv.Send(events.DoubleClick, e)
+        }</span>)
+        // it is the slice grid's responsibility to handle context menu events
+        <span class="cov8" title="1">sv.On(events.ContextMenu, func(e events.Event) </span><span class="cov0" title="0">{
+                sv.This().(SliceViewer).SliceGrid().Send(events.ContextMenu, e)
+                e.SetHandled()
         }</span>)
 }
 
