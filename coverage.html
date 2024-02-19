@@ -355,7 +355,7 @@
 				
 				<option value="file149">cogentcore.org/core/giv/treetableview.go (100.0%)</option>
 				
-				<option value="file150">cogentcore.org/core/giv/treeview.go (17.9%)</option>
+				<option value="file150">cogentcore.org/core/giv/treeview.go (17.8%)</option>
 				
 				<option value="file151">cogentcore.org/core/giv/value.go (31.9%)</option>
 				
@@ -52843,6 +52843,14 @@ func (tv *TreeView) DropExternal(md mimedata.Mimes, mod events.DropMods) {<span 
         // todo: not yet implemented
 }</span>
 
+// DragClearStates clears the drag-drop related states for this widget
+func (tv *TreeView) DragClearStates() <span class="cov0" title="0">{
+        tv.SetState(false, states.Active, states.Selected, states.Hovered, states.DragHovered)
+        tv.Parts.SetState(false, states.Active, states.Selected, states.Hovered, states.DragHovered)
+        tv.ApplyStyle()
+        tv.SetNeedsRender(true)
+}</span>
+
 // DragDrop handles drag drop event
 func (tv *TreeView) DragDrop(e events.Event) <span class="cov0" title="0">{
         // todo: some kind of validation for source
@@ -52851,10 +52859,7 @@ func (tv *TreeView) DragDrop(e events.Event) <span class="cov0" title="0">{
         de := e.(*events.DragDrop)
         stv := AsTreeView(de.Source.(gi.Widget).Parent()) // note: source is actually .parts!
         if stv != nil </span><span class="cov0" title="0">{
-                stv.SetState(false, states.Active, states.Selected, states.Hovered, states.DragHovered)
-                stv.Parts.SetState(false, states.Active, states.Selected, states.Hovered, states.DragHovered)
-                stv.ApplyStyleTree()
-                stv.SetNeedsRender(true)
+                stv.DragClearStates()
         }</span>
         <span class="cov0" title="0">md := de.Data.(mimedata.Mimes)
         mf := func(m *gi.Scene) </span><span class="cov0" title="0">{
@@ -52871,6 +52876,7 @@ func (tv *TreeView) DragDrop(e events.Event) <span class="cov0" title="0">{
 // Only relevant for DropMod == DropMove.
 func (tv *TreeView) DropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
         tv.UnselectAll()
+        tv.DragClearStates()
         tv.Scene.EventMgr.DropFinalize(de) // sends DropDeleteSource to Source
 }</span>
 
