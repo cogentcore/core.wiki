@@ -263,7 +263,7 @@
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (75.7%)</option>
 				
-				<option value="file104">cogentcore.org/core/gi/scroll.go (40.9%)</option>
+				<option value="file104">cogentcore.org/core/gi/scroll.go (41.2%)</option>
 				
 				<option value="file105">cogentcore.org/core/gi/separator.go (0.0%)</option>
 				
@@ -277,7 +277,7 @@
 				
 				<option value="file110">cogentcore.org/core/gi/spinner.go (30.7%)</option>
 				
-				<option value="file111">cogentcore.org/core/gi/splits.go (53.3%)</option>
+				<option value="file111">cogentcore.org/core/gi/splits.go (53.2%)</option>
 				
 				<option value="file112">cogentcore.org/core/gi/sprite.go (20.9%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -27688,17 +27688,21 @@ func (ly *Layout) ScenePos() <span class="cov8" title="1">{
         ly.ScenePosLay()
 }</span>
 
+// ScrollResetIfNone resets the scroll offsets if there are no scrollbars
+func (ly *Layout) ScrollResetIfNone() <span class="cov8" title="1">{
+        for d := mat32.X; d &lt;= mat32.Y; d++ </span><span class="cov8" title="1">{
+                if !ly.HasScroll[d] </span><span class="cov8" title="1">{
+                        ly.Geom.Scroll.SetDim(d, 0)
+                }</span>
+        }
+}
+
 func (ly *Layout) ScenePosLay() <span class="cov8" title="1">{
+        ly.ScrollResetIfNone()
+        // note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
         if !ly.HasChildren() || !ly.LayImpl.ShapeCheck(ly, "ScenePos") </span><span class="cov8" title="1">{
                 ly.ScenePosWidget() // behave like a widget
                 return
-        }</span>
-        // note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
-        <span class="cov8" title="1">if !ly.HasScroll[mat32.X] </span><span class="cov8" title="1">{
-                ly.Geom.Scroll.X = 0
-        }</span>
-        <span class="cov8" title="1">if !ly.HasScroll[mat32.Y] </span><span class="cov8" title="1">{
-                ly.Geom.Scroll.Y = 0
         }</span>
         <span class="cov8" title="1">ly.ScenePosWidget()
         ly.ScenePosChildren()
@@ -31625,6 +31629,8 @@ func (ly *Layout) PositionScrolls() <span class="cov8" title="1">{
         for d := mat32.X; d &lt;= mat32.Y; d++ </span><span class="cov8" title="1">{
                 if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov8" title="1">{
                         ly.PositionScroll(d)
+                }</span> else<span class="cov8" title="1"> {
+                        ly.Geom.Scroll.SetDim(d, 0)
                 }</span>
         }
 }
@@ -34177,7 +34183,10 @@ func (sl *Splits) Position() <span class="cov8" title="1">{
 }
 
 func (sl *Splits) PositionSplits() <span class="cov8" title="1">{
-        if sl.Parts != nil </span><span class="cov8" title="1">{
+        if sl.NumChildren() &lt;= 1 </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">if sl.Parts != nil </span><span class="cov8" title="1">{
                 sl.Parts.Geom.Size = sl.Geom.Size // inherit: allows bbox to include handle
         }</span>
         <span class="cov8" title="1">dim := sl.Styles.Direction.Dim()
@@ -114608,7 +114617,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
