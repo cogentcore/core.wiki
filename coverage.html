@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (85.4%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -76218,7 +76218,7 @@ type Rune struct {
         // background color to fill background of color, for highlighting,
         // &lt;mark&gt; tag, etc.  Unlike Face, Color, this must be non-nil for every case
         // that uses it, as nil is also used for default transparent background.
-        BackgroundColor image.Image `json:"-"`
+        Background image.Image `json:"-"`
 
         // dditional decoration to apply: underline, strike-through, etc.
         // Also used for encoding a few special layout hints to pass info
@@ -76386,8 +76386,8 @@ func (sr *Span) SetBackground(bg image.Image) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">for i := range sr.Render </span><span class="cov0" title="0">{
                 rr := &amp;sr.Render[i]
-                if rr.BackgroundColor != nil </span><span class="cov0" title="0">{
-                        rr.BackgroundColor = bg
+                if rr.Background != nil </span><span class="cov0" title="0">{
+                        rr.Background = bg
                 }</span>
         }
 }
@@ -76441,7 +76441,7 @@ func (sr *Span) SetNewPara() <span class="cov0" title="0">{
 // AppendRune adds one rune and associated formatting info
 func (sr *Span) AppendRune(r rune, face font.Face, clr image.Image, bg image.Image, deco styles.TextDecorations) <span class="cov0" title="0">{
         sr.Text = append(sr.Text, r)
-        rr := Rune{Face: face, Color: clr, BackgroundColor: bg, Deco: deco}
+        rr := Rune{Face: face, Color: clr, Background: bg, Deco: deco}
         sr.Render = append(sr.Render, rr)
         sr.HasDecoUpdate(bg, deco)
 }</span>
@@ -76468,7 +76468,7 @@ func (sr *Span) AppendString(str string, face font.Face, clr image.Image, bg ima
         nwr := []rune(str)
         sz := len(nwr)
         sr.Text = append(sr.Text, nwr...)
-        rr := Rune{Face: face, Color: clr, BackgroundColor: bg, Deco: deco}
+        rr := Rune{Face: face, Color: clr, Background: bg, Deco: deco}
         r := nwr[0]
         lastUc := false
         if _, ok := face.GlyphAdvance(r); !ok </span><span class="cov0" title="0">{
@@ -76478,7 +76478,7 @@ func (sr *Span) AppendString(str string, face font.Face, clr image.Image, bg ima
         <span class="cov8" title="1">sr.HasDecoUpdate(bg, deco)
         sr.Render = append(sr.Render, rr)
         for i := 1; i &lt; sz; i++ </span><span class="cov8" title="1">{ // optimize by setting rest to nil for same
-                rp := Rune{Deco: deco, BackgroundColor: bg}
+                rp := Rune{Deco: deco, Background: bg}
                 r := nwr[i]
                 // if oswin.TheApp != nil &amp;&amp; oswin.TheApp.Platform() == oswin.MacOS {
                 if _, ok := face.GlyphAdvance(r); !ok </span><span class="cov0" title="0">{
@@ -76519,12 +76519,12 @@ func (sr *Span) SetRenders(sty *styles.FontRender, uc *units.Context, noBG bool,
                 sr.Render[0].Face = sty.Face.Face
         }</span>
         <span class="cov0" title="0">sr.Render[0].Color = sty.Color
-        sr.Render[0].BackgroundColor = bgc
+        sr.Render[0].Background = bgc
         sr.Render[0].RotRad = rot
         sr.Render[0].ScaleX = scalex
         if bgc != nil </span><span class="cov0" title="0">{
                 for i := range sr.Text </span><span class="cov0" title="0">{
-                        sr.Render[i].BackgroundColor = bgc
+                        sr.Render[i].Background = bgc
                 }</span>
         }
         <span class="cov0" title="0">if rot != 0 || scalex != 0 </span><span class="cov0" title="0">{
@@ -76966,7 +76966,7 @@ func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov0" title=
 
         for i := range sr.Text </span><span class="cov0" title="0">{
                 rr := &amp;(sr.Render[i])
-                if rr.BackgroundColor == nil </span><span class="cov0" title="0">{
+                if rr.Background == nil </span><span class="cov0" title="0">{
                         if didLast </span><span class="cov0" title="0">{
                                 pc.Fill()
                         }</span>
@@ -76991,7 +76991,7 @@ func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov0" title=
                         <span class="cov0" title="0">didLast = false
                         continue</span>
                 }
-                <span class="cov0" title="0">pc.FillStyle.Color = rr.BackgroundColor
+                <span class="cov0" title="0">pc.FillStyle.Color = rr.Background
                 szt := mat32.V2(rr.Size.X, -rr.Size.Y)
                 sp := rp.Add(tx.MulVec2AsVec(mat32.V2(0, dsc32)))
                 ul := sp.Add(tx.MulVec2AsVec(mat32.V2(0, szt.Y)))
@@ -114559,17 +114559,17 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 for j, ga := range gpallocs </span><span class="cov8" title="1">{
                         xi, yi := XYfmGpi(j, nxi)
                         na := len(ga)
-                        if na &lt;= low </span><span class="cov0" title="0">{
-                                if rand.Intn(2) == 0 </span><span class="cov0" title="0">{
-                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov0" title="0">{
+                        if na &lt;= low </span><span class="cov8" title="1">{
+                                if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
+                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov0" title="0"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
+                                } else<span class="cov8" title="1"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
-                                <span class="cov0" title="0">chg = true</span>
+                                <span class="cov8" title="1">chg = true</span>
                         } else<span class="cov8" title="1"> if na &gt; sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                                 if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
                                         if xidxs[xi] &gt; 0 </span><span class="cov8" title="1">{
@@ -114589,14 +114589,14 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
                 }</span>
                 // gps := sa.SizesFmIdxs(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
                         break</span>
                 }
         }
