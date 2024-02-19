@@ -32280,8 +32280,9 @@ type AppearanceSettingsData struct { //gti:add
         MonoFont FontName `default:"Roboto Mono"`
 }
 
-// OverrideSettingsColor is whether to override the color specified in [Prefs.Color]
-// with whatever the developer specifies, typically through [colors.SetSchemes].
+// OverrideSettingsColor is whether to override the color specified in
+// [AppearanceSettings.Color] with whatever the developer specifies,
+// typically through [colors.SetSchemes].
 // The intended usage is:
 //
 //        gi.OverrideSettingsColor = true
@@ -32291,7 +32292,7 @@ type AppearanceSettingsData struct { //gti:add
 // their experience, but you can if you wish to enforce brand colors.
 //
 // The user preference color will always be overridden if it is the default value
-// of Google Blue (#4285f4), so a more recommended option would be to set your
+// of Google Blue (#4285\\f4), so a more recommended option would be to set your
 // own custom scheme but not OverrideSettingsColor, giving you brand colors unless
 // your user explicitly states a preference for a specific color.
 var OverrideSettingsColor = false
@@ -32302,9 +32303,6 @@ func (as *AppearanceSettingsData) Apply() <span class="cov8" title="1">{ //gti:a
         if !OverrideSettingsColor &amp;&amp; as.Color != (color.RGBA{66, 133, 244, 255}) </span><span class="cov0" title="0">{
                 colors.SetSchemes(as.Color)
         }</span>
-        // TODO(kai): figure out transparency approach
-        // colors.Schemes.Dark.Background.A = 250
-        // colors.Schemes.Light.Background.A = 250
         <span class="cov8" title="1">switch as.Theme </span>{
         case ThemeLight:<span class="cov0" title="0">
                 colors.SetScheme(false)</span>
@@ -41768,8 +41766,7 @@ func (vv *ColorValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                 s.Background = colors.C(dclr)
                 s.Color = colors.C(hct.ContrastColor(dclr, hct.ContrastAAA))
         }</span>)
-        <span class="cov0" title="0">bt.Config()
-        vv.UpdateWidget()</span>
+        <span class="cov0" title="0">vv.UpdateWidget()</span>
 }
 
 func (vv *ColorValue) HasDialog() bool <span class="cov0" title="0">{ return true }</span>
@@ -49036,8 +49033,10 @@ package giv
 
 import (
         "reflect"
+        "strings"
 
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
         "cogentcore.org/core/ki"
@@ -49158,8 +49157,28 @@ func (sv *StructViewInline) ConfigStruct() bool <span class="cov0" title="0">{
                         lbl.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 dtag, _ := vv.Tag("default")
                                 isDef, _ := StructFieldIsDef(dtag, vv.Val().Interface(), laser.NonPtrValue(vv.Val()).Kind())
+                                dcr := "(Double click to reset to default) "
                                 if !isDef </span><span class="cov0" title="0">{
                                         s.Color = colors.C(colors.Scheme.Primary.Base)
+                                        s.Cursor = cursors.Poof
+                                        if !strings.HasPrefix(lbl.Tooltip, dcr) </span><span class="cov0" title="0">{
+                                                lbl.Tooltip = dcr + lbl.Tooltip
+                                        }</span>
+                                } else<span class="cov0" title="0"> {
+                                        lbl.Tooltip = strings.TrimPrefix(lbl.Tooltip, dcr)
+                                }</span>
+                        })
+                        <span class="cov0" title="0">lbl.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                dtag, _ := vv.Tag("default")
+                                isDef, _ := StructFieldIsDef(dtag, vv.Val().Interface(), laser.NonPtrValue(vv.Val()).Kind())
+                                if isDef </span><span class="cov0" title="0">{
+                                        return
+                                }</span>
+                                <span class="cov0" title="0">err := laser.SetFromDefaultTag(vv.Val(), dtag)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        gi.ErrorSnackbar(lbl, err, "Error setting default value")
+                                }</span> else<span class="cov0" title="0"> {
+                                        vv.SendChange(e)
                                 }</span>
                         })
                 }
