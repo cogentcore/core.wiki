@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -25728,8 +25728,8 @@ func (lb *Label) ConfigLabelSize(sz mat32.Vec2) <span class="cov8" title="1">{
         // todo: last arg is CSSAgg.  Can synthesize that some other way?
         fs := lb.Styles.FontRender()
         txs := &amp;lb.Styles.Text
-        lb.TextRender.SetHTML(lb.Text, fs, txs, &amp;lb.Styles.UnContext, nil)
-        lb.TextRender.Layout(txs, fs, &amp;lb.Styles.UnContext, sz)
+        lb.TextRender.SetHTML(lb.Text, fs, txs, &amp;lb.Styles.UnitContext, nil)
+        lb.TextRender.Layout(txs, fs, &amp;lb.Styles.UnitContext, sz)
 }</span>
 
 // ConfigLabelAlloc is used for determining how much space the label
@@ -25746,11 +25746,11 @@ func (lb *Label) ConfigLabelAlloc(sz mat32.Vec2) mat32.Vec2 <span class="cov8" t
         txs := &amp;lb.Styles.Text
         align, alignV := txs.Align, txs.AlignV
         txs.Align, txs.AlignV = styles.Start, styles.Start
-        lb.TextRender.SetHTML(lb.Text, fs, txs, &amp;lb.Styles.UnContext, nil)
-        lb.TextRender.Layout(txs, fs, &amp;lb.Styles.UnContext, sz)
+        lb.TextRender.SetHTML(lb.Text, fs, txs, &amp;lb.Styles.UnitContext, nil)
+        lb.TextRender.Layout(txs, fs, &amp;lb.Styles.UnitContext, sz)
         rsz := lb.TextRender.Size.Ceil()
         txs.Align, txs.AlignV = align, alignV
-        lb.TextRender.Layout(txs, fs, &amp;lb.Styles.UnContext, rsz)
+        lb.TextRender.Layout(txs, fs, &amp;lb.Styles.UnitContext, rsz)
         return rsz
 }</span>
 
@@ -27418,7 +27418,7 @@ func (wb *WidgetBase) StyleSizeUpdate() bool <span class="cov8" title="1">{
                 par = pwb.Geom.Size.Actual.Content
         }</span>
         <span class="cov8" title="1">sz := wb.Scene.SceneGeom.Size
-        chg := wb.Styles.UnContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
+        chg := wb.Styles.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
         if chg </span><span class="cov8" title="1">{
                 wb.Styles.ToDots()
         }</span>
@@ -32769,8 +32769,8 @@ const (
 // SizeClass returns the size class of the scene in which it is contained.
 func (wb *WidgetBase) SizeClass() SizeClasses <span class="cov8" title="1">{
         dots := float32(wb.Scene.SceneGeom.Size.X)
-        dpd := wb.Scene.Styles.UnContext.Dp(1) // dots per dp
-        dp := dots / dpd                       // dots / (dots / dp) = dots * (dp / dots) = dp
+        dpd := wb.Scene.Styles.UnitContext.Dp(1) // dots per dp
+        dp := dots / dpd                         // dots / (dots / dp) = dots * (dp / dots) = dp
         switch </span>{
         case dp &lt; 600:<span class="cov8" title="1">
                 return SizeCompact</span>
@@ -35525,13 +35525,13 @@ func SetUnitContext(st *styles.Style, sc *Scene, el, par mat32.Vec2) <span class
                 sz = sc.SceneGeom.Size
         }</span>
         <span class="cov8" title="1">if rc != nil </span><span class="cov8" title="1">{
-                st.UnContext.DPI = rc.LogicalDPI
+                st.UnitContext.DPI = rc.LogicalDPI
         }</span> else<span class="cov8" title="1"> {
-                st.UnContext.DPI = 160
+                st.UnitContext.DPI = 160
         }</span>
-        <span class="cov8" title="1">st.UnContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
+        <span class="cov8" title="1">st.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
         if st.Font.Face == nil || rebuild </span><span class="cov8" title="1">{
-                st.Font = paint.OpenFont(st.FontRender(), &amp;st.UnContext) // calls SetUnContext after updating metrics
+                st.Font = paint.OpenFont(st.FontRender(), &amp;st.UnitContext) // calls SetUnContext after updating metrics
         }</span>
         <span class="cov8" title="1">st.ToDots()</span>
 }
@@ -38472,7 +38472,7 @@ func (tf *TextField) AutoScroll() <span class="cov8" title="1">{
         if maxw &lt; 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">tf.CharWidth = int(maxw / st.UnContext.Dots(units.UnitCh)) // rough guess in chars
+        <span class="cov0" title="0">tf.CharWidth = int(maxw / st.UnitContext.Dots(units.UnitCh)) // rough guess in chars
         if tf.CharWidth &lt; 1 </span><span class="cov0" title="0">{
                 tf.CharWidth = 1
         }</span>
@@ -38572,7 +38572,7 @@ func (tf *TextField) PixelToCursor(pt image.Point) int <span class="cov0" title=
 
         px := float32(pr.X)
         st := &amp;tf.Styles
-        c := tf.StartPos + int(float64(px/st.UnContext.Dots(units.UnitCh)))
+        c := tf.StartPos + int(float64(px/st.UnitContext.Dots(units.UnitCh)))
         c = min(c, n)
 
         w := tf.RelCharPos(tf.StartPos, c).X
@@ -38889,7 +38889,7 @@ func (tf *TextField) StyleTextField() <span class="cov8" title="1">{
         tf.StyMu.Lock()
         tf.SetAbilities(!tf.IsReadOnly(), abilities.Focusable)
         tf.ApplyStyleWidget()
-        tf.CursorWidth.ToDots(&amp;tf.Styles.UnContext)
+        tf.CursorWidth.ToDots(&amp;tf.Styles.UnitContext)
         tf.StyMu.Unlock()
 }</span>
 
@@ -38901,15 +38901,15 @@ func (tf *TextField) ConfigTextSize(sz mat32.Vec2) mat32.Vec2 <span class="cov8"
         st := &amp;tf.Styles
         txs := &amp;st.Text
         fs := st.FontRender()
-        st.Font = paint.OpenFont(fs, &amp;st.UnContext)
+        st.Font = paint.OpenFont(fs, &amp;st.UnitContext)
         txt := tf.EditTxt
         if tf.NoEcho </span><span class="cov0" title="0">{
                 txt = ConcealDots(len(tf.EditTxt))
         }</span>
         <span class="cov8" title="1">align, alignV := txs.Align, txs.AlignV
         txs.Align, txs.AlignV = styles.Start, styles.Start // only works with this
-        tf.RenderAll.SetRunes(txt, fs, &amp;st.UnContext, txs, true, 0, 0)
-        tf.RenderAll.Layout(txs, fs, &amp;st.UnContext, sz)
+        tf.RenderAll.SetRunes(txt, fs, &amp;st.UnitContext, txs, true, 0, 0)
+        tf.RenderAll.Layout(txs, fs, &amp;st.UnitContext, sz)
         txs.Align, txs.AlignV = align, alignV
         rsz := tf.RenderAll.Size.Ceil()
         return rsz</span>
@@ -39040,7 +39040,7 @@ func (tf *TextField) RenderTextField() <span class="cov8" title="1">{
         tf.AutoScroll() // inits paint with our style
         fs := st.FontRender()
         txs := &amp;st.Text
-        st.Font = paint.OpenFont(fs, &amp;st.UnContext)
+        st.Font = paint.OpenFont(fs, &amp;st.UnitContext)
         tf.RenderStdBox(st)
         if tf.StartPos &lt; 0 || tf.EndPos &gt; len(tf.EditTxt) </span><span class="cov0" title="0">{
                 return
@@ -39058,8 +39058,8 @@ func (tf *TextField) RenderTextField() <span class="cov8" title="1">{
         <span class="cov8" title="1">sz := &amp;tf.Geom.Size
         icsz := tf.IconsSize()
         availSz := sz.Actual.Content.Sub(icsz)
-        tf.RenderVis.SetRunes(cur, fs, &amp;st.UnContext, &amp;st.Text, true, 0, 0)
-        tf.RenderVis.Layout(txs, fs, &amp;st.UnContext, availSz)
+        tf.RenderVis.SetRunes(cur, fs, &amp;st.UnitContext, &amp;st.Text, true, 0, 0)
+        tf.RenderVis.Layout(txs, fs, &amp;st.UnitContext, availSz)
         if tf.HasWordWrap() </span><span class="cov8" title="1">{
                 tf.RenderVis.Render(pc, pos)
         }</span> else<span class="cov0" title="0"> {
@@ -46307,7 +46307,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
 func (sv *SliceViewBase) StyleValueWidget(w gi.Widget, s *styles.Style, row, col int) <span class="cov0" title="0">{
         if sv.MaxWidth &gt; 0 </span><span class="cov0" title="0">{
                 hv := units.Ch(float32(sv.MaxWidth))
-                s.Min.X.Val = max(s.Min.X.Val, hv.Convert(s.Min.X.Un, &amp;s.UnContext).Val)
+                s.Min.X.Val = max(s.Min.X.Val, hv.Convert(s.Min.X.Un, &amp;s.UnitContext).Val)
                 // s.Max.X.Val = max(s.Max.X.Val, hv.Convert(s.Max.X.Un, &amp;s.UnContext).Val)
         }</span>
         <span class="cov0" title="0">s.SetTextWrap(false)</span>
@@ -49260,7 +49260,7 @@ func (tv *TableView) StyleValueWidget(w gi.Widget, s *styles.Style, row, col int
                 hw = max(float32(tv.ColMaxWidths[col]), hw)
         }</span>
         <span class="cov8" title="1">hv := units.Ch(hw)
-        s.Min.X.Val = max(s.Min.X.Val, hv.Convert(s.Min.X.Un, &amp;s.UnContext).Val)
+        s.Min.X.Val = max(s.Min.X.Val, hv.Convert(s.Min.X.Un, &amp;s.UnitContext).Val)
         // s.Max.X.Val = max(s.Max.X.Val, hv.Convert(s.Max.X.Un, &amp;s.UnContext).Val)
         s.Grow.Set(0, 0)
         s.SetTextWrap(false)</span>
@@ -51720,7 +51720,7 @@ func (tv *TreeView) StyleTreeView() <span class="cov8" title="1">{
         if !tv.HasChildren() </span><span class="cov8" title="1">{
                 tv.SetClosed(true)
         }</span>
-        <span class="cov8" title="1">tv.Indent.ToDots(&amp;tv.Styles.UnContext)
+        <span class="cov8" title="1">tv.Indent.ToDots(&amp;tv.Styles.UnitContext)
         tv.ApplyStyleWidget()</span>
 }
 
@@ -55491,7 +55491,7 @@ var FontChooserSize = units.Pt(18)
 func (vv *FontValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
         si := 0
         wb := vv.Widget.AsWidget()
-        FontChooserSize.ToDots(&amp;wb.Styles.UnContext)
+        FontChooserSize.ToDots(&amp;wb.Styles.UnitContext)
         paint.FontLibrary.OpenAllFonts(int(FontChooserSize.Dots))
         fi := paint.FontLibrary.FontInfo
         cur := gi.FontName(laser.ToString(vv.Value.Interface()))
@@ -94801,7 +94801,7 @@ func (pc *Paint) SetStyleProps(par *Paint, props map[string]any, ctxt colors.Con
 }
 
 func (pc *Paint) FromStyle(st *Style) <span class="cov0" title="0">{
-        pc.UnContext = st.UnContext
+        pc.UnContext = st.UnitContext
         pc.FontStyle = *st.FontRender()
         pc.TextStyle = st.Text
 }</span>
@@ -95809,19 +95809,19 @@ type Style struct { //gti:add
         // width of a layout scrollbar
         ScrollBarWidth units.Value
 
-        // font parameters -- no xml prefix -- also has color, background-color
+        // font styling parameters
         Font Font
 
-        // text parameters -- no xml prefix
+        // text styling parameters
         Text Text
 
-        // units context -- parameters necessary for anchoring relative units
-        UnContext units.Context
+        // unit context: parameters necessary for anchoring relative units
+        UnitContext units.Context
 }
 
 func (s *Style) Defaults() <span class="cov0" title="0">{
         // mostly all the defaults are 0 initial values, except these..
-        s.UnContext.Defaults()
+        s.UnitContext.Defaults()
         s.LayoutDefaults()
         s.Color = colors.Scheme.OnSurface
         s.Opacity = 1
@@ -95963,7 +95963,7 @@ func (s *Style) ToDotsImpl(uc *units.Context) <span class="cov0" title="0">{
 // ToDots caches all style elements in terms of raw pixel
 // dots for rendering.
 func (s *Style) ToDots() <span class="cov0" title="0">{
-        s.ToDotsImpl(&amp;s.UnContext)
+        s.ToDotsImpl(&amp;s.UnitContext)
 }</span>
 
 // BoxSpace returns the extra space around the central content in the box model in dots.
@@ -114577,7 +114577,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
