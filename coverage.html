@@ -533,15 +533,15 @@
 				
 				<option value="file238">cogentcore.org/core/paint/link.go (0.0%)</option>
 				
-				<option value="file239">cogentcore.org/core/paint/paint.go (55.8%)</option>
+				<option value="file239">cogentcore.org/core/paint/paint.go (57.7%)</option>
 				
 				<option value="file240">cogentcore.org/core/paint/rune.go (50.0%)</option>
 				
-				<option value="file241">cogentcore.org/core/paint/span.go (34.1%)</option>
+				<option value="file241">cogentcore.org/core/paint/span.go (39.3%)</option>
 				
 				<option value="file242">cogentcore.org/core/paint/state.go (40.7%)</option>
 				
-				<option value="file243">cogentcore.org/core/paint/text.go (35.9%)</option>
+				<option value="file243">cogentcore.org/core/paint/text.go (36.4%)</option>
 				
 				<option value="file244">cogentcore.org/core/paint/textlayout.go (46.6%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -75357,7 +75357,7 @@ func (pc *Context) StrokePreserve() <span class="cov8" title="1">{
         fbox := pc.Raster.Scanner.GetPathExtent()
         pc.LastRenderBBox = image.Rectangle{Min: image.Point{fbox.Min.X.Floor(), fbox.Min.Y.Floor()},
                 Max: image.Point{fbox.Max.X.Ceil(), fbox.Max.Y.Ceil()}}
-        if g, ok := pc.StrokeStyle.Color.(gradient.Gradient); ok </span><span class="cov0" title="0">{
+        if g, ok := pc.StrokeStyle.Color.(gradient.Gradient); ok </span><span class="cov8" title="1">{
                 g.Update(pc.StrokeStyle.Opacity, mat32.B2FromRect(pc.LastRenderBBox), pc.CurTransform)
                 pc.Raster.SetColor(pc.StrokeStyle.Color)
         }</span> else<span class="cov8" title="1"> {
@@ -75547,13 +75547,13 @@ func (pc *Context) DrawLine(x1, y1, x2, y2 float32) <span class="cov0" title="0"
         pc.LineTo(x2, y2)
 }</span>
 
-func (pc *Context) DrawPolyline(points []mat32.Vec2) <span class="cov0" title="0">{
+func (pc *Context) DrawPolyline(points []mat32.Vec2) <span class="cov8" title="1">{
         sz := len(points)
         if sz &lt; 2 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">pc.MoveTo(points[0].X, points[0].Y)
-        for i := 1; i &lt; sz; i++ </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">pc.MoveTo(points[0].X, points[0].Y)
+        for i := 1; i &lt; sz; i++ </span><span class="cov8" title="1">{
                 pc.LineTo(points[i].X, points[i].Y)
         }</span>
 }
@@ -75570,7 +75570,7 @@ func (pc *Context) DrawPolylinePxToDots(points []mat32.Vec2) <span class="cov0" 
         }</span>
 }
 
-func (pc *Context) DrawPolygon(points []mat32.Vec2) <span class="cov0" title="0">{
+func (pc *Context) DrawPolygon(points []mat32.Vec2) <span class="cov8" title="1">{
         pc.DrawPolyline(points)
         pc.ClosePath()
 }</span>
@@ -76418,7 +76418,7 @@ func (sr *Span) RuneEndPos(idx int) mat32.Vec2 <span class="cov0" title="0">{
 // AppendRune adds one rune and associated formatting info
 func (sr *Span) HasDecoUpdate(bg image.Image, deco styles.TextDecorations) <span class="cov8" title="1">{
         sr.HasDeco |= deco
-        if bg != nil </span><span class="cov0" title="0">{
+        if bg != nil </span><span class="cov8" title="1">{
                 sr.HasDeco.SetFlag(true, styles.DecoBackgroundColor)
         }</span>
 }
@@ -76959,12 +76959,12 @@ func (sr *Span) LastFont() (face font.Face, color image.Image) <span class="cov8
 }
 
 // RenderBg renders the background behind chars
-func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov0" title="0">{
+func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov8" title="1">{
         curFace := sr.Render[0].Face
         didLast := false
         // first := true
 
-        for i := range sr.Text </span><span class="cov0" title="0">{
+        for i := range sr.Text </span><span class="cov8" title="1">{
                 rr := &amp;(sr.Render[i])
                 if rr.Background == nil </span><span class="cov0" title="0">{
                         if didLast </span><span class="cov0" title="0">{
@@ -76973,14 +76973,14 @@ func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov0" title=
                         <span class="cov0" title="0">didLast = false
                         continue</span>
                 }
-                <span class="cov0" title="0">curFace = rr.CurFace(curFace)
+                <span class="cov8" title="1">curFace = rr.CurFace(curFace)
                 dsc32 := mat32.FromFixed(curFace.Metrics().Descent)
                 rp := tpos.Add(rr.RelPos)
                 scx := float32(1)
                 if rr.ScaleX != 0 </span><span class="cov0" title="0">{
                         scx = rr.ScaleX
                 }</span>
-                <span class="cov0" title="0">tx := mat32.Scale2D(scx, 1).Rotate(rr.RotRad)
+                <span class="cov8" title="1">tx := mat32.Scale2D(scx, 1).Rotate(rr.RotRad)
                 ll := rp.Add(tx.MulVec2AsVec(mat32.V2(0, dsc32)))
                 ur := ll.Add(tx.MulVec2AsVec(mat32.V2(rr.Size.X, -rr.Size.Y)))
                 if int(mat32.Floor(ll.X)) &gt; pc.Bounds.Max.X || int(mat32.Floor(ur.Y)) &gt; pc.Bounds.Max.Y ||
@@ -76991,7 +76991,7 @@ func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov0" title=
                         <span class="cov0" title="0">didLast = false
                         continue</span>
                 }
-                <span class="cov0" title="0">pc.FillStyle.Color = rr.Background
+                <span class="cov8" title="1">pc.FillStyle.Color = rr.Background
                 szt := mat32.V2(rr.Size.X, -rr.Size.Y)
                 sp := rp.Add(tx.MulVec2AsVec(mat32.V2(0, dsc32)))
                 ul := sp.Add(tx.MulVec2AsVec(mat32.V2(0, szt.Y)))
@@ -76999,7 +76999,7 @@ func (sr *Span) RenderBg(pc *Context, tpos mat32.Vec2) <span class="cov0" title=
                 pc.DrawPolygon([]mat32.Vec2{sp, ul, ur, lr})
                 didLast = true</span>
         }
-        <span class="cov0" title="0">if didLast </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if didLast </span><span class="cov8" title="1">{
                 pc.Fill()
         }</span>
 }
@@ -77448,8 +77448,12 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
 
                 <span class="cov8" title="1">curFace := sr.Render[0].Face
                 curColor := sr.Render[0].Color
-                curColor = gradient.ApplyOpacityImage(curColor, pc.FontStyle.Opacity)
-                tpos := pos.Add(sr.RelPos)
+                if g, ok := curColor.(gradient.Gradient); ok </span><span class="cov8" title="1">{
+                        g.Update(pc.FontStyle.Opacity, mat32.B2FromRect(pc.LastRenderBBox), pc.CurTransform)
+                }</span> else<span class="cov8" title="1"> {
+                        curColor = gradient.ApplyOpacityImage(curColor, pc.FontStyle.Opacity)
+                }</span>
+                <span class="cov8" title="1">tpos := pos.Add(sr.RelPos)
 
                 if !overBoxSet </span><span class="cov8" title="1">{
                         overWd, _ := curFace.GlyphAdvance(elipses)
@@ -77469,7 +77473,7 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                 }
 
                 // todo: cache flags if these are actually needed
-                if sr.HasDeco.HasFlag(styles.DecoBackgroundColor) </span><span class="cov0" title="0">{
+                if sr.HasDeco.HasFlag(styles.DecoBackgroundColor) </span><span class="cov8" title="1">{
                         // fmt.Println("rendering background color for span", rs)
                         sr.RenderBg(pc, tpos)
                 }</span>
@@ -114589,7 +114593,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
