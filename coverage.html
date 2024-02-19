@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file122">cogentcore.org/core/gi/textfield.go (29.8%)</option>
+				<option value="file122">cogentcore.org/core/gi/textfield.go (29.7%)</option>
 				
 				<option value="file123">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -39052,6 +39052,7 @@ func (tf *TextField) RenderTextField() <span class="cov8" title="1">{
         prevColor := st.Color
         if len(tf.EditTxt) == 0 &amp;&amp; len(tf.Placeholder) &gt; 0 </span><span class="cov0" title="0">{
                 st.Color = tf.PlaceholderColor
+                fs = st.FontRender() // need to update
                 cur = []rune(tf.Placeholder)
         }</span> else<span class="cov8" title="1"> if tf.NoEcho </span><span class="cov0" title="0">{
                 cur = ConcealDots(len(cur))
@@ -39061,12 +39062,8 @@ func (tf *TextField) RenderTextField() <span class="cov8" title="1">{
         availSz := sz.Actual.Content.Sub(icsz)
         tf.RenderVis.SetRunes(cur, fs, &amp;st.UnitContext, &amp;st.Text, true, 0, 0)
         tf.RenderVis.Layout(txs, fs, &amp;st.UnitContext, availSz)
-        if tf.HasWordWrap() </span><span class="cov8" title="1">{
-                tf.RenderVis.Render(pc, pos)
-        }</span> else<span class="cov0" title="0"> {
-                tf.RenderVis.Render(pc, pos)
-        }</span>
-        <span class="cov8" title="1">st.Color = prevColor</span>
+        tf.RenderVis.Render(pc, pos)
+        st.Color = prevColor</span>
 }
 
 func (tf *TextField) Render() <span class="cov8" title="1">{
