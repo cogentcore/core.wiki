@@ -295,7 +295,7 @@
 				
 				<option value="file119">cogentcore.org/core/gi/switches.go (0.0%)</option>
 				
-				<option value="file120">cogentcore.org/core/gi/tabs.go (50.8%)</option>
+				<option value="file120">cogentcore.org/core/gi/tabs.go (50.3%)</option>
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
@@ -697,7 +697,7 @@
 				
 				<option value="file320">cogentcore.org/core/svg/rect.go (43.4%)</option>
 				
-				<option value="file321">cogentcore.org/core/svg/svg.go (63.6%)</option>
+				<option value="file321">cogentcore.org/core/svg/svg.go (64.0%)</option>
 				
 				<option value="file322">cogentcore.org/core/svg/text.go (46.9%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (85.4%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -5590,7 +5590,6 @@ func C(c color.Color) image.Image <span class="cov0" title="0">{
 
 // ToUniform converts the given image to a uniform color.
 func ToUniform(img image.Image) color.RGBA <span class="cov0" title="0">{
-        // TODO(kai/imageColor): we probably shouldn't need this anymore once everyone is an image
         if img == nil </span><span class="cov0" title="0">{
                 return color.RGBA{}
         }</span>
@@ -11600,7 +11599,7 @@ func (c *Context) Config(w gi.Widget) <span class="cov8" title="1">{
                 for _, rule := range rules </span><span class="cov8" title="1">{
                         for _, decl := range rule.Declarations </span><span class="cov8" title="1">{
                                 // TODO(kai/styprops): parent style and context
-                                s.StyleFromProp(s, decl.Property, decl.Value, colors.BaseContext(s.Color))
+                                s.StyleFromProp(s, decl.Property, decl.Value, colors.BaseContext(colors.ToUniform(s.Color)))
                         }</span>
                 }
         })
@@ -17248,7 +17247,7 @@ func (bd *Body) AddTitle(title string) *Body <span class="cov0" title="0">{
 func (bd *Body) AddText(text string) *Body <span class="cov0" title="0">{
         NewLabel(bd, "text").SetText(text).
                 SetType(LabelBodyMedium).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Color = colors.Scheme.OnSurfaceVariant
+                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
         }</span>)
         <span class="cov0" title="0">return bd</span>
 }
@@ -17428,26 +17427,26 @@ func (bt *Button) SetStyles() <span class="cov8" title="1">{
                 switch bt.Type </span>{
                 case ButtonFilled:<span class="cov8" title="1">
                         s.Background = colors.C(colors.Scheme.Primary.Base)
-                        s.Color = colors.Scheme.Primary.On
+                        s.Color = colors.C(colors.Scheme.Primary.On)
                         s.Border.Offset.Set(units.Dp(2))</span>
                 case ButtonTonal:<span class="cov8" title="1">
                         s.Background = colors.C(colors.Scheme.Secondary.Container)
-                        s.Color = colors.Scheme.Secondary.OnContainer</span>
+                        s.Color = colors.C(colors.Scheme.Secondary.OnContainer)</span>
                 case ButtonElevated:<span class="cov8" title="1">
                         s.Background = colors.C(colors.Scheme.SurfaceContainerLow)
-                        s.Color = colors.Scheme.Primary.Base
+                        s.Color = colors.C(colors.Scheme.Primary.Base)
                         s.MaxBoxShadow = styles.BoxShadow2()
                         s.BoxShadow = styles.BoxShadow1()</span>
                 case ButtonOutlined:<span class="cov8" title="1">
-                        s.Color = colors.Scheme.Primary.Base
+                        s.Color = colors.C(colors.Scheme.Primary.Base)
                         s.Border.Style.Set(styles.BorderSolid)
                         s.Border.Width.Set(units.Dp(1))
                         // if focused then default primary
                         if !s.Is(states.Focused) </span><span class="cov8" title="1">{
-                                s.Border.Color.Set(colors.Scheme.Outline)
+                                s.Border.Color.Set(colors.C(colors.Scheme.Outline))
                         }</span>
                 case ButtonText:<span class="cov8" title="1">
-                        s.Color = colors.Scheme.Primary.Base</span>
+                        s.Color = colors.C(colors.Scheme.Primary.Base)</span>
                 case ButtonAction:<span class="cov8" title="1">
                         s.MaxBoxShadow = styles.BoxShadow0()
                         s.Justify.Content = styles.Start</span>
@@ -17817,6 +17816,7 @@ import (
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/pi/complete"
+        "cogentcore.org/core/states"
         "cogentcore.org/core/strcase"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -17950,11 +17950,13 @@ func (ch *Chooser) SetStyles() <span class="cov0" title="0">{
                 switch ch.Type </span>{
                 case ChooserFilled:<span class="cov0" title="0">
                         s.Background = colors.C(colors.Scheme.Secondary.Container)
-                        s.Color = colors.Scheme.Secondary.OnContainer</span>
+                        s.Color = colors.C(colors.Scheme.Secondary.OnContainer)</span>
                 case ChooserOutlined:<span class="cov0" title="0">
-                        s.Border.Style.Set(styles.BorderSolid)
-                        s.Border.Width.Set(units.Dp(1))
-                        s.Border.Color.Set(colors.Scheme.OnSurfaceVariant)</span>
+                        if !s.Is(states.Focused) </span><span class="cov0" title="0">{
+                                s.Border.Style.Set(styles.BorderSolid)
+                                s.Border.Width.Set(units.Dp(1))
+                                s.Border.Color.Set(colors.C(colors.Scheme.OnSurfaceVariant))
+                        }</span>
                 }
                 // textfield handles everything
                 <span class="cov0" title="0">if ch.Editable </span><span class="cov0" title="0">{
@@ -18926,7 +18928,7 @@ func (bd *Body) DialogStyles() <span class="cov0" title="0">{
         bd.Scene.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 // s.Border.Radius = styles.BorderRadiusExtraLarge
                 s.Direction = styles.Column
-                s.Color = colors.Scheme.OnSurface
+                s.Color = colors.C(colors.Scheme.OnSurface)
                 if !bd.Scene.Stage.NewWindow &amp;&amp; !bd.Scene.Stage.FullWindow </span><span class="cov0" title="0">{
                         s.Padding.Set(units.Dp(24))
                         // s.Justify.Content = styles.Center // vert
@@ -23371,7 +23373,6 @@ package gi
 
 import (
         "image"
-        "image/color"
         "time"
 
         "cogentcore.org/core/events"
@@ -23446,7 +23447,7 @@ func (t *Box) New() ki.Ki <span class="cov8" title="1">{ return &amp;Box{} }</sp
 func (t *Box) SetTooltip(v string) *Box <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // ButtonType is the [gti.Type] for [Button]
-var ButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Button", IDName: "button", Doc: "Button is an interactive button with text, an icon, an indicator, a shortcut,\nand/or a menu. The standard behavior is to register a click event handler with\nOnClick.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Type", Doc: "the type of button"}, {Name: "Text", Doc: "Text is the label text for the button.\nIf it is blank, no label is shown."}, {Name: "Icon", Doc: "Icon is the icon for the button.\nIf it is \"\" or [icons.None], no icon is shown."}, {Name: "Indicator", Doc: "Indicator is the menu indicator icon to present.\nIf it is \"\" or [icons.None],, no indicator is shown.\nIt is automatically set to [icons.KeyboardArrowDown]\nwhen there is a Menu elements present unless it is\nset to [icons.None]."}, {Name: "Shortcut", Doc: "Shortcut is an optional shortcut keyboard chord to trigger this button,\nactive in window-wide scope. Avoid conflicts with other shortcuts\n(a log message will be emitted if so). Shortcuts are processed after\nall other processing of keyboard input. Use Command for\nControl / Meta (Mac Command key) per platform."}, {Name: "Menu", Doc: "Menu is a menu constructor function used to build and display\na menu whenever the button is clicked. There will be no menu\nif it is nil. The constructor function should add buttons\nto the Scene that it is passed."}}, Instance: &amp;Button{}})
+var ButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Button", IDName: "button", Doc: "Button is an interactive button with text, an icon, an indicator, a shortcut,\nand/or a menu. The standard behavior is to register a click event handler with\nOnClick.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Type", Doc: "Type is the type of button."}, {Name: "Text", Doc: "Text is the label text for the button.\nIf it is blank, no label is shown."}, {Name: "Icon", Doc: "Icon is the icon for the button.\nIf it is \"\" or [icons.None], no icon is shown."}, {Name: "Indicator", Doc: "Indicator is the menu indicator icon to present.\nIf it is \"\" or [icons.None],, no indicator is shown.\nIt is automatically set to [icons.KeyboardArrowDown]\nwhen there is a Menu elements present unless it is\nset to [icons.None]."}, {Name: "Shortcut", Doc: "Shortcut is an optional shortcut keyboard chord to trigger this button,\nactive in window-wide scope. Avoid conflicts with other shortcuts\n(a log message will be emitted if so). Shortcuts are processed after\nall other processing of keyboard input. Use Command for\nControl / Meta (Mac Command key) per platform."}, {Name: "Menu", Doc: "Menu is a menu constructor function used to build and display\na menu whenever the button is clicked. There will be no menu\nif it is nil. The constructor function should add buttons\nto the Scene that it is passed."}}, Instance: &amp;Button{}})
 
 // NewButton adds a new [Button] with the given name to the given parent:
 // Button is an interactive button with text, an icon, an indicator, a shortcut,
@@ -23483,7 +23484,7 @@ func AsButton(k ki.Ki) *Button <span class="cov8" title="1">{
 func (t *Button) AsButton() *Button <span class="cov8" title="1">{ return t }</span>
 
 // SetType sets the [Button.Type]:
-// the type of button
+// Type is the type of button.
 func (t *Button) SetType(v ButtonTypes) *Button <span class="cov8" title="1">{ t.Type = v; return t }</span>
 
 // SetIcon sets the [Button.Icon]:
@@ -24234,7 +24235,7 @@ func (t *Spinner) SetCursorWidth(v units.Value) *Spinner <span class="cov0" titl
 func (t *Spinner) SetCursorColor(v image.Image) *Spinner <span class="cov0" title="0">{ t.CursorColor = v; return t }</span>
 
 // SetPlaceholderColor sets the [Spinner.PlaceholderColor]
-func (t *Spinner) SetPlaceholderColor(v color.RGBA) *Spinner <span class="cov0" title="0">{ t.PlaceholderColor = v; return t }</span>
+func (t *Spinner) SetPlaceholderColor(v image.Image) *Spinner <span class="cov0" title="0">{ t.PlaceholderColor = v; return t }</span>
 
 // SetSelectColor sets the [Spinner.SelectColor]
 func (t *Spinner) SetSelectColor(v image.Image) *Spinner <span class="cov0" title="0">{ t.SelectColor = v; return t }</span>
@@ -24701,7 +24702,7 @@ func (t *TextField) SetCursorColor(v image.Image) *TextField <span class="cov0" 
 // PlaceholderColor is the color used for the Placeholder text.
 // It should be set in Style like all other style properties.
 // By default, it is [colors.Scheme.OnSurfaceVariant].
-func (t *TextField) SetPlaceholderColor(v color.RGBA) *TextField <span class="cov0" title="0">{ t.PlaceholderColor = v; return t }</span>
+func (t *TextField) SetPlaceholderColor(v image.Image) *TextField <span class="cov0" title="0">{ t.PlaceholderColor = v; return t }</span>
 
 // SetSelectColor sets the [TextField.SelectColor]:
 // SelectColor is the color used for the text selection background color.
@@ -24798,7 +24799,7 @@ func (t *BasicBar) SetTooltip(v string) *BasicBar <span class="cov0" title="0">{
 func (t *BasicBar) SetStackTop(v int) *BasicBar <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // WidgetBaseType is the [gti.Type] for [WidgetBase]
-var WidgetBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.WidgetBase", IDName: "widget-base", Doc: "WidgetBase is the base type for all Widget Widget elements, which are\nmanaged by a containing Layout, and use all 5 rendering passes.  All\nelemental widgets must support the ReadOnly and Selected states in a\nreasonable way (Selected only essential when also ReadOnly), so they can\nfunction appropriately in a chooser (e.g., SliceView or TableView) -- this\nincludes toggling selection on left mouse press.", Methods: []gti.Method{{Name: "Update", Doc: "Update calls Config and then ApplyStyle\non every Widget in the tree from me.\nThis should be used after any structural changes\nto currently-displayed widgets.\nIt wraps everything in UpdateStart / UpdateEndRender\nso node will render on next pass.\nCall SetNeedsLayout to also trigger a layout where needed.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that implement discrete parts\nof a widget.  Positions are relative to the parent widget.\nThese are fully managed by the parent widget"}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this Widget"}, {Name: "OverrideStyle", Doc: "If true, Override the computed styles and allow directly editing Style"}, {Name: "Styles", Doc: "Styles are styling settings for this widget.\nThese are set in SetApplyStyle which should be called after any Config\nchange (e.g., as done by the Update method).  See Stylers for functions\nthat set all of the styles, ordered from initial base defaults to later\nadded overrides."}, {Name: "Stylers", Doc: "Stylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using Style function. FirstStylers and\nFinalStylers are called before and after these stylers, respectively."}, {Name: "FirstStylers", Doc: "FirstStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFirst function. These stylers\nare called before Stylers and FinalStylers."}, {Name: "FinalStylers", Doc: "FinalStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFinal function. These stylers\nare called after FirstStylers and Stylers."}, {Name: "Listeners", Doc: "Listeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the On function. FirstListeners\nand FinalListeners are called before and after these listeners, respectively."}, {Name: "FirstListeners", Doc: "FirstListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFirst function. These listeners\nare called before Listeners and FinalListeners."}, {Name: "FinalListeners", Doc: "FinalListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFinal function. These listeners\nare called after FirstListeners and Listeners."}, {Name: "OnWidgetAdders", Doc: "A slice of functions to call on all widgets that are added as children\nto this widget or its children.  These functions are called in sequential\nascending order, so the last added one is called last and thus can\noverride anything set by the other ones. These should be set using\nOnWidgetAdded, which can be called by both end-user and internal code."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [Widget.AddContextMenu].\nSeparators will be added between each context menu function."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}, {Name: "StyMu", Doc: "mutex protecting the Style field"}, {Name: "BBoxMu", Doc: "mutex protecting the BBox fields"}}, Instance: &amp;WidgetBase{}})
+var WidgetBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.WidgetBase", IDName: "widget-base", Doc: "WidgetBase is the base type for all Widget Widget elements, which are\nmanaged by a containing Layout, and use all 5 rendering passes.  All\nelemental widgets must support the ReadOnly and Selected states in a\nreasonable way (Selected only essential when also ReadOnly), so they can\nfunction appropriately in a chooser (e.g., SliceView or TableView) -- this\nincludes toggling selection on left mouse press.", Methods: []gti.Method{{Name: "Update", Doc: "Update calls Config and then ApplyStyle\non every Widget in the tree from me.\nThis should be used after any structural changes\nto currently-displayed widgets.\nIt wraps everything in UpdateStart / UpdateEndRender\nso node will render on next pass.\nCall SetNeedsLayout to also trigger a layout where needed.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that implement discrete parts\nof a widget.  Positions are relative to the parent widget.\nThese are fully managed by the parent widget"}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this Widget"}, {Name: "OverrideStyle", Doc: "If true, Override the computed styles and allow directly editing Style"}, {Name: "Styles", Doc: "Styles are styling settings for this widget.\nThese are set in SetApplyStyle which should be called after any Config\nchange (e.g., as done by the Update method).  See Stylers for functions\nthat set all of the styles, ordered from initial base defaults to later\nadded overrides."}, {Name: "Stylers", Doc: "Stylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using Style function. FirstStylers and\nFinalStylers are called before and after these stylers, respectively."}, {Name: "FirstStylers", Doc: "FirstStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFirst function. These stylers\nare called before Stylers and FinalStylers."}, {Name: "FinalStylers", Doc: "FinalStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFinal function. These stylers\nare called after FirstStylers and Stylers."}, {Name: "Listeners", Doc: "Listeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the On function. FirstListeners\nand FinalListeners are called before and after these listeners, respectively."}, {Name: "FirstListeners", Doc: "FirstListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFirst function. These listeners\nare called before Listeners and FinalListeners."}, {Name: "FinalListeners", Doc: "FinalListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFinal function. These listeners\nare called after FirstListeners and Listeners."}, {Name: "OnWidgetAdders", Doc: "A slice of functions to call on all widgets that are added as children\nto this widget or its children.  These functions are called in sequential\nascending order, so the last added one is called last and thus can\noverride anything set by the other ones. These should be set using\nOnWidgetAdded, which can be called by both end-user and internal code."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [Widget.AddContextMenu].\nSeparators will be added between each context menu function."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}}, Instance: &amp;WidgetBase{}})
 
 // NewWidgetBase adds a new [WidgetBase] with the given name to the given parent:
 // WidgetBase is the base type for all Widget Widget elements, which are
@@ -24921,7 +24922,7 @@ import (
         "image"
         "log/slog"
 
-        "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/svg"
@@ -25019,11 +25020,11 @@ func (ic *Icon) RenderSVG() <span class="cov8" title="1">{
         rc := ic.Scene.RenderContext()
         sv := &amp;ic.SVG
         sz := ic.Geom.Size.Actual.Content.ToPoint()
-        clr := colors.ApplyOpacity(ic.Styles.Color, ic.Styles.Opacity)
+        clr := gradient.ApplyOpacityImage(ic.Styles.Color, ic.Styles.Opacity)
         if !rc.HasFlag(RenderRebuild) &amp;&amp; sv.Pixels != nil </span><span class="cov8" title="1">{ // if rebuilding rebuild..
                 isz := sv.Pixels.Bounds().Size()
                 // if nothing has changed, we don't need to re-render
-                if isz == sz &amp;&amp; sv.Name == string(ic.Icon) &amp;&amp; colors.ToUniform(sv.Color) == clr </span><span class="cov8" title="1">{
+                if isz == sz &amp;&amp; sv.Name == string(ic.Icon) &amp;&amp; sv.Color == clr </span><span class="cov8" title="1">{
                         return
                 }</span>
         }
@@ -25040,8 +25041,7 @@ func (ic *Icon) RenderSVG() <span class="cov8" title="1">{
 
         sv.Resize(sz) // does Config if needed
 
-        // TODO(kai): what about gradient icons?
-        sv.Color = colors.C(clr)
+        sv.Color = clr
 
         sv.Scale = 1
         sv.Render()
@@ -31261,7 +31261,7 @@ func (sc *Scene) SetStyles() <span class="cov8" title="1">{
         sc.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Cursor = cursors.Arrow
                 s.Background = colors.C(colors.Scheme.Background)
-                s.Color = colors.Scheme.OnBackground
+                s.Color = colors.C(colors.Scheme.OnBackground)
                 // we never want borders on scenes
                 s.MaxBorder = styles.Border{}
                 s.Direction = styles.Column
@@ -32945,7 +32945,7 @@ func (sr *Slider) SetStyles() <span class="cov8" title="1">{
                 // we use a different color for the thumb and value color
                 // (compared to the background color) so that they get the
                 // correct state layer
-                s.Color = colors.Scheme.Primary.On
+                s.Color = colors.C(colors.Scheme.Primary.On)
 
                 if sr.Type == SliderSlider </span><span class="cov0" title="0">{
                         sr.ValueColor = colors.C(colors.Scheme.Primary.Base)
@@ -32960,7 +32960,7 @@ func (sr *Slider) SetStyles() <span class="cov8" title="1">{
 
                 // sr.ValueColor = s.StateBackgroundColor(sr.ValueColor)
                 // sr.ThumbColor = s.StateBackgroundColor(sr.ThumbColor)
-                <span class="cov8" title="1">s.Color = colors.Scheme.OnSurface
+                <span class="cov8" title="1">s.Color = colors.C(colors.Scheme.OnSurface)
 
                 s.Border.Radius = styles.BorderRadiusFull
                 if !sr.IsReadOnly() </span><span class="cov8" title="1">{
@@ -33461,7 +33461,7 @@ func (bd *Body) SnackbarStyles() <span class="cov8" title="1">{
                 s.Border.Radius = styles.BorderRadiusExtraSmall
                 s.Padding.SetHoriz(units.Dp(16))
                 s.Background = colors.C(colors.Scheme.InverseSurface)
-                s.Color = colors.Scheme.InverseOnSurface
+                s.Color = colors.C(colors.Scheme.InverseOnSurface)
                 // we go on top of things so we want no margin background
                 s.FillMargin = false
                 s.Align.Content = styles.Center
@@ -33486,7 +33486,7 @@ func (bd *Body) AddSnackbarText(text string) *Body <span class="cov8" title="1">
                 Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                         s.SetTextWrap(false)
                         if s.Is(states.Selected) </span><span class="cov0" title="0">{
-                                s.Color = colors.Scheme.Select.OnContainer
+                                s.Color = colors.C(colors.Scheme.Select.OnContainer)
                         }</span>
                 })
         <span class="cov8" title="1">return bd</span>
@@ -33500,7 +33500,7 @@ func (bd *Body) AddSnackbarButton(text string, onClick ...func(e events.Event)) 
         NewStretch(bd, "stretch")
         bt := NewButton(bd, "button").SetType(ButtonText).SetText(text)
         bt.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Color = colors.Scheme.InversePrimary
+                s.Color = colors.C(colors.Scheme.InversePrimary)
         }</span>)
         <span class="cov8" title="1">bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 if len(onClick) &gt; 0 </span><span class="cov0" title="0">{
@@ -33518,7 +33518,7 @@ func (bd *Body) AddSnackbarButton(text string, onClick ...func(e events.Event)) 
 func (bd *Body) AddSnackbarIcon(icon icons.Icon, onClick ...func(e events.Event)) *Body <span class="cov8" title="1">{
         ic := NewButton(bd, "icon").SetType(ButtonAction).SetIcon(icon)
         ic.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Color = colors.Scheme.InverseOnSurface
+                s.Color = colors.C(colors.Scheme.InverseOnSurface)
         }</span>)
         <span class="cov8" title="1">ic.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 if len(onClick) &gt; 0 </span><span class="cov0" title="0">{
@@ -35432,7 +35432,7 @@ func (wb *WidgetBase) ResetStyleWidget() <span class="cov8" title="1">{
 func (wb *WidgetBase) SetStyles() <span class="cov8" title="1">{
         wb.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.MaxBorder.Style.Set(styles.BorderSolid)
-                s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
+                s.MaxBorder.Color.Set(colors.C(colors.Scheme.Primary.Base))
                 s.MaxBorder.Width.Set(units.Dp(1))
 
                 // if we are disabled, we do not react to any state changes,
@@ -35450,7 +35450,7 @@ func (wb *WidgetBase) SetStyles() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">if s.Is(states.Selected) </span><span class="cov8" title="1">{
                         s.Background = colors.C(colors.Scheme.Select.Container)
-                        s.Color = colors.Scheme.Select.OnContainer
+                        s.Color = colors.C(colors.Scheme.Select.OnContainer)
                 }</span>
         })
 }
@@ -35869,20 +35869,20 @@ func (sw *Switch) SetStyles() <span class="cov0" title="0">{
                 if sw.Type == SwitchChip </span><span class="cov0" title="0">{
                         if s.Is(states.Checked) </span><span class="cov0" title="0">{
                                 s.Background = colors.C(colors.Scheme.SurfaceVariant)
-                                s.Color = colors.Scheme.OnSurfaceVariant
+                                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                         }</span> else<span class="cov0" title="0"> if !s.Is(states.Focused) </span><span class="cov0" title="0">{
-                                s.Border.Color.Set(colors.Scheme.Outline)
+                                s.Border.Color.Set(colors.C(colors.Scheme.Outline))
                                 s.Border.Width.Set(units.Dp(1))
                         }</span>
                 }
                 <span class="cov0" title="0">if sw.Type == SwitchSegmentedButton </span><span class="cov0" title="0">{
                         if !s.Is(states.Focused) </span><span class="cov0" title="0">{
-                                s.Border.Color.Set(colors.Scheme.Outline)
+                                s.Border.Color.Set(colors.C(colors.Scheme.Outline))
                                 s.Border.Width.Set(units.Dp(1))
                         }</span>
                         <span class="cov0" title="0">if s.Is(states.Checked) </span><span class="cov0" title="0">{
                                 s.Background = colors.C(colors.Scheme.SurfaceVariant)
-                                s.Color = colors.Scheme.OnSurfaceVariant
+                                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                         }</span>
                 }
 
@@ -35908,9 +35908,9 @@ func (sw *Switch) SetStyles() <span class="cov0" title="0">{
                 case "parts/stack/icon0":<span class="cov0" title="0"> // on
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 if sw.Type == SwitchChip </span><span class="cov0" title="0">{
-                                        s.Color = colors.Scheme.OnSurfaceVariant
+                                        s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                                 }</span> else<span class="cov0" title="0"> {
-                                        s.Color = colors.Scheme.Primary.Base
+                                        s.Color = colors.C(colors.Scheme.Primary.Base)
                                 }</span>
                                 // switches need to be bigger
                                 <span class="cov0" title="0">if sw.Type == SwitchSwitch </span><span class="cov0" title="0">{
@@ -36088,6 +36088,7 @@ import (
         "cogentcore.org/core/events"
         "cogentcore.org/core/gti"
         "cogentcore.org/core/ki"
+        "cogentcore.org/core/states"
         "cogentcore.org/core/strcase"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -36149,18 +36150,27 @@ func (sw *Switches) SetStyles() <span class="cov0" title="0">{
                                 }</span>
                         } else<span class="cov0" title="0"> if ip == sw.NumChildren()-1 </span><span class="cov0" title="0">{
                                 if ps.Direction == styles.Row </span><span class="cov0" title="0">{
-                                        s.Border.Width.SetLeft(units.Zero())
-                                        s.Border.Radius.Set(units.Zero(), brf, brf, units.Zero())
-                                }</span> else<span class="cov0" title="0"> {
-                                        s.Border.Width.SetTop(units.Zero())
-                                        s.Border.Radius.Set(units.Zero(), units.Zero(), brf, brf)
-                                }</span>
+                                        if !s.Is(states.Focused) </span><span class="cov0" title="0">{
+                                                s.Border.Width.SetLeft(units.Zero())
+                                                s.MaxBorder.Width = s.Border.Width
+                                        }</span>
+                                        <span class="cov0" title="0">s.Border.Radius.Set(units.Zero(), brf, brf, units.Zero())</span>
+                                } else<span class="cov0" title="0"> {
+                                        if !s.Is(states.Focused) </span><span class="cov0" title="0">{
+                                                s.Border.Width.SetTop(units.Zero())
+                                                s.MaxBorder.Width = s.Border.Width
+                                        }</span>
+                                        <span class="cov0" title="0">s.Border.Radius.Set(units.Zero(), units.Zero(), brf, brf)</span>
+                                }
                         } else<span class="cov0" title="0"> {
-                                if ps.Direction == styles.Row </span><span class="cov0" title="0">{
-                                        s.Border.Width.SetLeft(units.Zero())
-                                }</span> else<span class="cov0" title="0"> {
-                                        s.Border.Width.SetTop(units.Zero())
-                                }</span>
+                                if !s.Is(states.Focused) </span><span class="cov0" title="0">{
+                                        if ps.Direction == styles.Row </span><span class="cov0" title="0">{
+                                                s.Border.Width.SetLeft(units.Zero())
+                                        }</span> else<span class="cov0" title="0"> {
+                                                s.Border.Width.SetTop(units.Zero())
+                                        }</span>
+                                        <span class="cov0" title="0">s.MaxBorder.Width = s.Border.Width</span>
+                                }
                                 <span class="cov0" title="0">s.Border.Radius.Zero()</span>
                         }
                 })
@@ -36490,12 +36500,7 @@ func (ts *Tabs) SetStyles() <span class="cov8" title="1">{
         ts.MaxChars = 16
         ts.CloseIcon = icons.Close
         ts.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                // need border for separators (see RenderTabSeps)
-                // TODO: maybe better solution for tab sep styles?
-                s.Border.Style.Set(styles.BorderSolid)
-                s.Border.Width.Set(units.Dp(1))
-                s.Border.Color.Set(colors.Scheme.OutlineVariant)
-                s.Color = colors.Scheme.OnBackground
+                s.Color = colors.C(colors.Scheme.OnBackground)
                 s.Grow.Set(1, 1)
                 if ts.Type.Effective(ts).IsColumn() </span><span class="cov8" title="1">{
                         s.Direction = styles.Row
@@ -36951,9 +36956,9 @@ func (tb *Tab) SetStyles() <span class="cov8" title="1">{
                 }</span>
 
                 <span class="cov8" title="1">if tb.StateIs(states.Selected) </span><span class="cov8" title="1">{
-                        s.Color = colors.Scheme.Select.OnContainer
+                        s.Color = colors.C(colors.Scheme.Select.OnContainer)
                 }</span> else<span class="cov8" title="1"> {
-                        s.Color = colors.Scheme.OnSurfaceVariant
+                        s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                         if tb.Type.Effective(tb) == FunctionalTabs </span><span class="cov8" title="1">{
                                 s.Background = colors.C(colors.Scheme.SurfaceContainer)
                         }</span>
@@ -37158,7 +37163,6 @@ package gi
 import (
         "fmt"
         "image"
-        "image/color"
         "log/slog"
         "sync"
         "unicode"
@@ -37243,7 +37247,7 @@ type TextField struct { //core:embedder
         // PlaceholderColor is the color used for the Placeholder text.
         // It should be set in Style like all other style properties.
         // By default, it is [colors.Scheme.OnSurfaceVariant].
-        PlaceholderColor color.RGBA
+        PlaceholderColor image.Image
 
         // SelectColor is the color used for the text selection background color.
         // It should be set in Style like all other style properties.
@@ -37353,7 +37357,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                 s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Hoverable, abilities.Slideable, abilities.DoubleClickable, abilities.TripleClickable)
                 tf.CursorWidth.Dp(1)
                 tf.SelectColor = colors.C(colors.Scheme.Select.Container)
-                tf.PlaceholderColor = colors.Scheme.OnSurfaceVariant
+                tf.PlaceholderColor = colors.C(colors.Scheme.OnSurfaceVariant)
                 tf.CursorColor = colors.C(colors.Scheme.Primary.Base)
 
                 s.VirtualKeyboard = styles.KeyboardSingleLine
@@ -37373,7 +37377,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         s.Padding.Right.Dp(12)
                 }</span>
                 <span class="cov8" title="1">s.Text.Align = styles.Start
-                s.Color = colors.Scheme.OnSurface
+                s.Color = colors.C(colors.Scheme.OnSurface)
                 switch tf.Type </span>{
                 case TextFieldFilled:<span class="cov8" title="1">
                         s.Border.Style.Set(styles.BorderNone)
@@ -37385,16 +37389,16 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
 
                         s.MaxBorder = s.Border
                         s.MaxBorder.Width.Bottom = units.Dp(2)
-                        s.MaxBorder.Color.Bottom = colors.Scheme.Primary.Base
+                        s.MaxBorder.Color.Bottom = colors.C(colors.Scheme.Primary.Base)
 
                         if !tf.IsReadOnly() &amp;&amp; s.Is(states.Focused) </span><span class="cov0" title="0">{
                                 s.Border = s.MaxBorder
                         }</span> else<span class="cov8" title="1"> {
                                 s.Border.Width.Bottom = units.Dp(1)
-                                s.Border.Color.Bottom = colors.Scheme.OnSurfaceVariant
+                                s.Border.Color.Bottom = colors.C(colors.Scheme.OnSurfaceVariant)
                         }</span>
                         <span class="cov8" title="1">if tf.Error != nil </span><span class="cov8" title="1">{
-                                s.Border.Color.Bottom = colors.Scheme.Error.Base
+                                s.Border.Color.Bottom = colors.C(colors.Scheme.Error.Base)
                         }</span>
                 case TextFieldOutlined:<span class="cov8" title="1">
                         s.Border.Style.Set(styles.BorderSolid)
@@ -37402,15 +37406,15 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
 
                         s.MaxBorder = s.Border
                         s.MaxBorder.Width.Set(units.Dp(2))
-                        s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
+                        s.MaxBorder.Color.Set(colors.C(colors.Scheme.Primary.Base))
                         if !tf.IsReadOnly() &amp;&amp; s.Is(states.Focused) </span><span class="cov0" title="0">{
                                 s.Border = s.MaxBorder
                         }</span> else<span class="cov8" title="1"> {
                                 s.Border.Width.Set(units.Dp(1))
-                                s.Border.Color.Set(colors.Scheme.Outline)
+                                s.Border.Color.Set(colors.C(colors.Scheme.Outline))
                         }</span>
                         <span class="cov8" title="1">if tf.Error != nil </span><span class="cov0" title="0">{
-                                s.Border.Color.Set(colors.Scheme.Error.Base)
+                                s.Border.Color.Set(colors.C(colors.Scheme.Error.Base))
                         }</span>
                 }
                 <span class="cov8" title="1">if tf.IsReadOnly() </span><span class="cov0" title="0">{
@@ -37438,7 +37442,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         lead.Type = ButtonAction
                         lead.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.Padding.Zero()
-                                s.Color = colors.Scheme.OnSurfaceVariant
+                                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                                 s.Margin.SetRight(units.Dp(8))
                                 if tf.LeadingIconOnClick == nil </span><span class="cov8" title="1">{
                                         s.SetAbilities(false, abilities.Activatable, abilities.Focusable, abilities.Hoverable)
@@ -37467,9 +37471,9 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         trail.Type = ButtonAction
                         trail.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.Padding.Zero()
-                                s.Color = colors.Scheme.OnSurfaceVariant
+                                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                                 if tf.Error != nil </span><span class="cov8" title="1">{
-                                        s.Color = colors.Scheme.Error.Base
+                                        s.Color = colors.C(colors.Scheme.Error.Base)
                                 }</span>
                                 <span class="cov8" title="1">s.Margin.SetLeft(units.Dp(8))
                                 if tf.TrailingIconOnClick == nil || tf.Error != nil </span><span class="cov8" title="1">{
@@ -37493,7 +37497,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                         })
                 case "parts/error":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Color = colors.Scheme.Error.Base
+                                s.Color = colors.C(colors.Scheme.Error.Base)
                         }</span>)
                 }
         })
@@ -39540,7 +39544,7 @@ func NewTooltipScene(w Widget, tooltip string, pos, sz image.Point) *Scene <span
                 s.Overflow.Set(styles.OverflowVisible) // key for avoiding sizing errors when re-rendering with small pref size
                 s.Padding.Set(units.Dp(8))
                 s.Background = colors.C(colors.Scheme.InverseSurface)
-                s.Color = colors.Scheme.InverseOnSurface
+                s.Color = colors.C(colors.Scheme.InverseOnSurface)
                 s.BoxShadow = styles.BoxShadow1()
         }</span>)
         <span class="cov8" title="1">NewLabel(sc, "text").SetType(LabelBodyMedium).SetText(tooltip).
@@ -41728,7 +41732,7 @@ func (vv *ColorValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                 // so that it can be seen
                 dclr := colors.WithAF32(clr, 1)
                 s.Background = colors.C(dclr)
-                s.Color = colors.AsRGBA(hct.ContrastColor(dclr, hct.ContrastAAA))
+                s.Color = colors.C(hct.ContrastColor(dclr, hct.ContrastAAA))
         }</span>)
         <span class="cov0" title="0">bt.Config()
         vv.UpdateWidget()</span>
@@ -42441,6 +42445,7 @@ import (
         "unicode"
 
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/fi"
@@ -42796,15 +42801,15 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
         fsv.SetSlice(&amp;fv.Files)
         fsv.StyleFunc = func(w gi.Widget, s *styles.Style, row, col int) </span><span class="cov0" title="0">{
                 if clr, got := FileViewKindColorMap[fv.Files[row].Kind]; got </span><span class="cov0" title="0">{
-                        s.Color = grr.Log1(colors.FromName(clr))
+                        s.Color = grr.Log1(gradient.FromString(clr))
                         return
                 }</span>
                 <span class="cov0" title="0">fn := fv.Files[row].Name
                 ext := strings.ToLower(filepath.Ext(fn))
                 if _, has := fv.ExtMap[ext]; has </span><span class="cov0" title="0">{
-                        s.Color = colors.Scheme.Primary.Base
+                        s.Color = colors.C(colors.Scheme.Primary.Base)
                 }</span> else<span class="cov0" title="0"> {
-                        s.Color = colors.Scheme.OnSurface
+                        s.Color = colors.C(colors.Scheme.OnSurface)
                 }</span>
         }
 
@@ -44640,7 +44645,7 @@ func (is *Inspector) OnInit() <span class="cov0" title="0">{
 
 func (is *Inspector) SetStyles() <span class="cov0" title="0">{
         is.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Color = colors.Scheme.OnBackground
+                s.Color = colors.C(colors.Scheme.OnBackground)
                 s.Grow.Set(1, 1)
                 s.Margin.Set(units.Dp(8))
         }</span>)
@@ -45050,13 +45055,9 @@ func (kc *KeyChordEdit) SetStyles() <span class="cov0" title="0">{
                 s.Min.X.Ch(20)
                 s.Padding.Set(units.Dp(8))
                 s.SetTextWrap(false)
-                if s.Is(states.Selected) </span><span class="cov0" title="0">{
-                        s.Background = colors.C(colors.Scheme.Select.Container)
-                        s.Color = colors.Scheme.Select.OnContainer
-                }</span> else<span class="cov0" title="0"> {
-                        // STYTODO: get state styles working
+                if !s.Is(states.Selected) </span><span class="cov0" title="0">{
                         s.Background = colors.C(colors.Scheme.Secondary.Container)
-                        s.Color = colors.Scheme.Secondary.OnContainer
+                        s.Color = colors.C(colors.Scheme.Secondary.OnContainer)
                 }</span>
         })
 }
@@ -45283,12 +45284,12 @@ func (mv *MapView) SetStyles() <span class="cov0" title="0">{
                 <span class="cov0" title="0">if w.Parent().Name() == "map-grid" </span><span class="cov0" title="0">{
                         if strings.HasPrefix(w.Name(), "del-") </span><span class="cov0" title="0">{
                                 delbt := w.(*gi.Button)
+                                delbt.SetType(gi.ButtonAction)
                                 delbt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         mv.MapDelete(delbt.Prop("value").(Value).Val())
                                 }</span>)
                                 <span class="cov0" title="0">delbt.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                        delbt.SetType(gi.ButtonAction)
-                                        s.Color = colors.Scheme.Error.Base
+                                        s.Color = colors.C(colors.Scheme.Error.Base)
                                 }</span>)
                         }
                 }
@@ -48050,17 +48051,17 @@ func (sg *SliceViewGrid) UpdateBackgrounds() <span class="cov8" title="1">{
 
         // we take our zebra intensity applied foreground color and then overlay it onto our background color
 
-        zclr := colors.WithAF32(sg.Styles.Color, gi.AppearanceSettings.ZebraStripesWeight())
+        zclr := colors.WithAF32(colors.ToUniform(sg.Styles.Color), gi.AppearanceSettings.ZebraStripesWeight())
         sg.BgStripe = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
                 return colors.AlphaBlend(c, zclr)
         }</span>)
 
-        <span class="cov8" title="1">hclr := colors.WithAF32(sg.Styles.Color, 0.08)
+        <span class="cov8" title="1">hclr := colors.WithAF32(colors.ToUniform(sg.Styles.Color), 0.08)
         sg.BgHover = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
                 return colors.AlphaBlend(c, hclr)
         }</span>)
 
-        <span class="cov8" title="1">zhclr := colors.WithAF32(sg.Styles.Color, gi.AppearanceSettings.ZebraStripesWeight()+0.08)
+        <span class="cov8" title="1">zhclr := colors.WithAF32(colors.ToUniform(sg.Styles.Color), gi.AppearanceSettings.ZebraStripesWeight()+0.08)
         sg.BgHoverStripe = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov8" title="1">{
                 return colors.AlphaBlend(c, zhclr)
         }</span>)
@@ -48746,7 +48747,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                 dtag, _ := vv.Tag("default")
                                 isDef, _ := StructFieldIsDef(dtag, vv.Val().Interface(), laser.NonPtrValue(vv.Val()).Kind())
                                 if !isDef </span><span class="cov0" title="0">{
-                                        s.Color = colors.Scheme.Primary.Base
+                                        s.Color = colors.C(colors.Scheme.Primary.Base)
                                 }</span>
                         })
                 }
@@ -49094,7 +49095,7 @@ func (sv *StructViewInline) ConfigStruct() bool <span class="cov0" title="0">{
                                 dtag, _ := vv.Tag("default")
                                 isDef, _ := StructFieldIsDef(dtag, vv.Val().Interface(), laser.NonPtrValue(vv.Val()).Kind())
                                 if !isDef </span><span class="cov0" title="0">{
-                                        s.Color = colors.Scheme.Primary.Base
+                                        s.Color = colors.C(colors.Scheme.Primary.Base)
                                 }</span>
                         })
                 }
@@ -50197,7 +50198,7 @@ func (dv *DateView) ConfigWidget() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">arrowStyle := func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Padding.SetHoriz(units.Dp(12))
-                s.Color = colors.Scheme.OnSurfaceVariant
+                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
         }</span>
 
         <span class="cov0" title="0">gi.NewButton(trow).SetType(gi.ButtonAction).SetIcon(icons.NavigateBefore).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -50286,16 +50287,16 @@ func (dv *DateView) ConfigDateGrid() <span class="cov0" title="0">{
                         s.Min.Y.Dp(32)
                         s.Padding.Set(units.Dp(6))
                         if dt.Month() != som.Month() </span><span class="cov0" title="0">{
-                                s.Color = colors.Scheme.OnSurfaceVariant
+                                s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
                         }</span>
                         <span class="cov0" title="0">if dt.Year() == time.Now().Year() &amp;&amp; dt.YearDay() == time.Now().YearDay() </span><span class="cov0" title="0">{
                                 s.Border.Width.Set(units.Dp(1))
-                                s.Border.Color.Set(colors.Scheme.Primary.Base)
-                                s.Color = colors.Scheme.Primary.Base
+                                s.Border.Color.Set(colors.C(colors.Scheme.Primary.Base))
+                                s.Color = colors.C(colors.Scheme.Primary.Base)
                         }</span>
                         <span class="cov0" title="0">if dt.Year() == dv.Time.Year() &amp;&amp; dt.YearDay() == dv.Time.YearDay() </span><span class="cov0" title="0">{
                                 s.Background = colors.C(colors.Scheme.Primary.Base)
-                                s.Color = colors.Scheme.Primary.On
+                                s.Color = colors.C(colors.Scheme.Primary.On)
                         }</span>
                 })
                 <span class="cov0" title="0">bt.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
@@ -51424,7 +51425,7 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
                         // render handles manually, similar to with actStateLayer
                         s.Background = nil
                 }</span> else<span class="cov8" title="1"> {
-                        s.Color = colors.Scheme.OnSurface
+                        s.Color = colors.C(colors.Scheme.OnSurface)
                 }</span>
         })
         <span class="cov8" title="1">tv.OnWidgetAdded(func(w gi.Widget) </span><span class="cov8" title="1">{
@@ -51552,7 +51553,7 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
                                 s.SetAbilities(false, abilities.Focusable)
                                 // parent will handle our cursor
                                 s.Cursor = cursors.None
-                                s.Color = colors.Scheme.Primary.Base
+                                s.Color = colors.C(colors.Scheme.Primary.Base)
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                                 s.Min.X.Em(0.8)
@@ -74161,7 +74162,7 @@ package paint
 import (
         "image"
 
-        "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
 )
@@ -74209,12 +74210,9 @@ func (pc *Context) DrawStdBox(st *styles.Style, pos mat32.Vec2, sz mat32.Vec2, p
                 for i := len(st.BoxShadow) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                         shadow := st.BoxShadow[i]
                         pc.StrokeStyle.Color = nil
-                        // note: diving by 2 here does a reasonable job of matching
+                        // note: applying 0.5 here does a reasonable job of matching
                         // material design shadows, at their specified alpha levels.
-                        // This does not modify the value of the original shadow
-                        // because it is not a pointer.
-                        shadow.Color.A /= 2
-                        pc.FillStyle.Color = colors.C(shadow.Color)
+                        pc.FillStyle.Color = gradient.ApplyOpacityImage(shadow.Color, 0.5)
                         spos := shadow.BasePos(mpos)
                         ssz := shadow.BaseSize(msz)
 
@@ -75602,11 +75600,11 @@ func (pc *Context) DrawPolygonPxToDots(points []mat32.Vec2) <span class="cov0" t
 // an potentially rounded border box with the given position, size, and border styles.
 func (pc *Context) DrawBorder(x, y, w, h float32, bs styles.Border) <span class="cov8" title="1">{
         r := bs.Radius.Dots()
-        if styles.SidesAreSame(bs.Style) &amp;&amp; styles.SidesAreSame(bs.Color.Sides) &amp;&amp; styles.SidesAreSame(bs.Width.Dots().Sides) </span><span class="cov8" title="1">{
+        if styles.SidesAreSame(bs.Style) &amp;&amp; styles.SidesAreSame(bs.Color) &amp;&amp; styles.SidesAreSame(bs.Width.Dots().Sides) </span><span class="cov8" title="1">{
                 // set the color if it is not nil and the stroke style
                 // is not set to the correct color
-                if !colors.IsNil(bs.Color.Top) &amp;&amp; bs.Color.Top != colors.ToUniform(pc.StrokeStyle.Color) </span><span class="cov8" title="1">{
-                        pc.StrokeStyle.Color = colors.C(bs.Color.Top)
+                if bs.Color.Top != nil &amp;&amp; bs.Color.Top != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
+                        pc.StrokeStyle.Color = bs.Color.Top
                 }</span>
                 <span class="cov8" title="1">pc.StrokeStyle.Width = bs.Width.Top
                 pc.StrokeStyle.ApplyBorderStyle(bs.Style.Top)
@@ -75652,8 +75650,8 @@ func (pc *Context) DrawBorder(x, y, w, h float32, bs styles.Border) <span class=
         pc.MoveTo(xtli, ytl)
 
         // set the color if it is not the same as the already set color
-        if colors.C(bs.Color.Top) != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
-                pc.StrokeStyle.Color = colors.C(bs.Color.Top)
+        if bs.Color.Top != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
+                pc.StrokeStyle.Color = bs.Color.Top
         }</span>
         <span class="cov8" title="1">pc.StrokeStyle.Width = bs.Width.Top
         pc.LineTo(xtri, ytr)
@@ -75667,8 +75665,8 @@ func (pc *Context) DrawBorder(x, y, w, h float32, bs styles.Border) <span class=
                 pc.MoveTo(xtr, ytri)
         }</span>
 
-        <span class="cov8" title="1">if colors.C(bs.Color.Right) != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
-                pc.StrokeStyle.Color = colors.C(bs.Color.Right)
+        <span class="cov8" title="1">if bs.Color.Right != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
+                pc.StrokeStyle.Color = bs.Color.Right
         }</span>
         <span class="cov8" title="1">pc.StrokeStyle.Width = bs.Width.Right
         pc.LineTo(xbr, ybri)
@@ -75681,8 +75679,8 @@ func (pc *Context) DrawBorder(x, y, w, h float32, bs styles.Border) <span class=
                 pc.MoveTo(xbri, ybr)
         }</span>
 
-        <span class="cov8" title="1">if colors.C(bs.Color.Bottom) != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
-                pc.StrokeStyle.Color = colors.C(bs.Color.Bottom)
+        <span class="cov8" title="1">if bs.Color.Bottom != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
+                pc.StrokeStyle.Color = bs.Color.Bottom
         }</span>
         <span class="cov8" title="1">pc.StrokeStyle.Width = bs.Width.Bottom
         pc.LineTo(xbli, ybl)
@@ -75695,8 +75693,8 @@ func (pc *Context) DrawBorder(x, y, w, h float32, bs styles.Border) <span class=
                 pc.MoveTo(xbl, ybli)
         }</span>
 
-        <span class="cov8" title="1">if colors.C(bs.Color.Left) != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
-                pc.StrokeStyle.Color = colors.C(bs.Color.Left)
+        <span class="cov8" title="1">if bs.Color.Left != pc.StrokeStyle.Color </span><span class="cov8" title="1">{
+                pc.StrokeStyle.Color = bs.Color.Left
         }</span>
         <span class="cov8" title="1">pc.StrokeStyle.Width = bs.Width.Left
         pc.LineTo(xtl, ytli)
@@ -76197,7 +76195,6 @@ package paint
 import (
         "errors"
         "image"
-        "image/color"
 
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
@@ -76215,8 +76212,8 @@ type Rune struct {
         // This is exactly what will be drawn, with no further transforms.
         Face font.Face `json:"-"`
 
-        // color to draw characters in
-        Color color.Color `json:"-"`
+        // Color is the color to draw characters in
+        Color image.Image `json:"-"`
 
         // background color to fill background of color, for highlighting,
         // &lt;mark&gt; tag, etc.  Unlike Face, Color, this must be non-nil for every case
@@ -76265,7 +76262,7 @@ func (rr *Rune) CurFace(curFace font.Face) font.Face <span class="cov8" title="1
 }
 
 // CurColor is convenience for updating current color if non-nil
-func (rr *Rune) CurColor(curColor color.Color) color.Color <span class="cov0" title="0">{
+func (rr *Rune) CurColor(curColor image.Image) image.Image <span class="cov0" title="0">{
         if rr.Color != nil </span><span class="cov0" title="0">{
                 return rr.Color
         }</span>
@@ -76298,11 +76295,9 @@ import (
         "errors"
         "fmt"
         "image"
-        "image/color"
         "sync"
         "unicode"
 
-        "cogentcore.org/core/colors"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -76444,7 +76439,7 @@ func (sr *Span) SetNewPara() <span class="cov0" title="0">{
 }
 
 // AppendRune adds one rune and associated formatting info
-func (sr *Span) AppendRune(r rune, face font.Face, clr color.Color, bg image.Image, deco styles.TextDecorations) <span class="cov0" title="0">{
+func (sr *Span) AppendRune(r rune, face font.Face, clr image.Image, bg image.Image, deco styles.TextDecorations) <span class="cov0" title="0">{
         sr.Text = append(sr.Text, r)
         rr := Rune{Face: face, Color: clr, BackgroundColor: bg, Deco: deco}
         sr.Render = append(sr.Render, rr)
@@ -76453,7 +76448,7 @@ func (sr *Span) AppendRune(r rune, face font.Face, clr color.Color, bg image.Ima
 
 // AppendString adds string and associated formatting info, optimized with
 // only first rune having non-nil face and color settings
-func (sr *Span) AppendString(str string, face font.Face, clr color.Color, bg image.Image, deco styles.TextDecorations, sty *styles.FontRender, ctxt *units.Context) <span class="cov8" title="1">{
+func (sr *Span) AppendString(str string, face font.Face, clr image.Image, bg image.Image, deco styles.TextDecorations, sty *styles.FontRender, ctxt *units.Context) <span class="cov8" title="1">{
         if len(str) == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -76503,7 +76498,7 @@ func (sr *Span) AppendString(str string, face font.Face, clr color.Color, bg ima
 }
 
 // SetRenders sets rendering parameters based on style
-func (sr *Span) SetRenders(sty *styles.FontRender, ctxt *units.Context, noBG bool, rot, scalex float32) <span class="cov0" title="0">{
+func (sr *Span) SetRenders(sty *styles.FontRender, uc *units.Context, noBG bool, rot, scalex float32) <span class="cov0" title="0">{
         sz := len(sr.Text)
         if sz == 0 </span><span class="cov0" title="0">{
                 return
@@ -76514,7 +76509,7 @@ func (sr *Span) SetRenders(sty *styles.FontRender, ctxt *units.Context, noBG boo
         ucfont := &amp;styles.FontRender{}
         ucfont.Family = "Arial Unicode"
         ucfont.Size = sty.Size
-        ucfont.Font = OpenFont(ucfont, ctxt)
+        ucfont.Font = OpenFont(ucfont, uc)
 
         sr.HasDecoUpdate(bgc, sty.Decoration)
         sr.Render = make([]Rune, sz)
@@ -76944,7 +76939,7 @@ func (sr *Span) SplitAtLR(idx int) *Span <span class="cov8" title="1">{
 }
 
 // LastFont finds the last font and color from given span
-func (sr *Span) LastFont() (face font.Face, color color.Color) <span class="cov8" title="1">{
+func (sr *Span) LastFont() (face font.Face, color image.Image) <span class="cov8" title="1">{
         for i := len(sr.Render) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                 srr := sr.Render[i]
                 if face == nil &amp;&amp; srr.Face != nil </span><span class="cov8" title="1">{
@@ -77050,7 +77045,7 @@ func (sr *Span) RenderUnderline(pc *Context, tpos mat32.Vec2) <span class="cov8"
                 <span class="cov8" title="1">dw := .05 * rr.Size.Y
                 if !didLast </span><span class="cov8" title="1">{
                         pc.StrokeStyle.Width.Dots = dw
-                        pc.StrokeStyle.Color = colors.C(curColor)
+                        pc.StrokeStyle.Color = curColor
                 }</span>
                 <span class="cov8" title="1">if rr.Deco.HasFlag(styles.DecoDottedUnderline) </span><span class="cov0" title="0">{
                         pc.StrokeStyle.Dashes = []float32{2, 2}
@@ -77115,7 +77110,7 @@ func (sr *Span) RenderLine(pc *Context, tpos mat32.Vec2, deco styles.TextDecorat
                 <span class="cov0" title="0">dw := 0.05 * rr.Size.Y
                 if !didLast </span><span class="cov0" title="0">{
                         pc.StrokeStyle.Width.Dots = dw
-                        pc.StrokeStyle.Color = colors.C(curColor)
+                        pc.StrokeStyle.Color = curColor
                 }</span>
                 <span class="cov0" title="0">yo := ascPct * asc32
                 sp := rp.Add(tx.MulVec2AsVec(mat32.V2(0, -yo)))
@@ -77351,7 +77346,6 @@ import (
         "encoding/xml"
         "html"
         "image"
-        "image/color"
         "io"
         "math"
         "strings"
@@ -77360,6 +77354,7 @@ import (
         "unicode"
 
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -77444,7 +77439,7 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
         var overStart mat32.Vec2
         var overBox mat32.Box2
         var overFace font.Face
-        var overColor color.Color
+        var overColor image.Image
 
         for _, sr := range tr.Spans </span><span class="cov8" title="1">{
                 if sr.IsValid() != nil </span><span class="cov0" title="0">{
@@ -77453,7 +77448,7 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
 
                 <span class="cov8" title="1">curFace := sr.Render[0].Face
                 curColor := sr.Render[0].Color
-                curColor = colors.ApplyOpacity(curColor, pc.FontStyle.Opacity)
+                curColor = gradient.ApplyOpacityImage(curColor, pc.FontStyle.Opacity)
                 tpos := pos.Add(sr.RelPos)
 
                 if !overBoxSet </span><span class="cov8" title="1">{
@@ -77469,7 +77464,7 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
 
                 <span class="cov8" title="1">d := &amp;font.Drawer{
                         Dst:  pc.Image,
-                        Src:  image.NewUniform(curColor),
+                        Src:  curColor,
                         Face: curFace,
                 }
 
@@ -77489,8 +77484,8 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
                         rr := &amp;(sr.Render[i])
                         if rr.Color != nil </span><span class="cov8" title="1">{
                                 curColor := rr.Color
-                                curColor = colors.ApplyOpacity(curColor, pc.FontStyle.Opacity)
-                                d.Src = image.NewUniform(curColor)
+                                curColor = gradient.ApplyOpacityImage(curColor, pc.FontStyle.Opacity)
+                                d.Src = curColor
                         }</span>
                         <span class="cov8" title="1">curFace = rr.CurFace(curFace)
                         if !unicode.IsPrint(r) </span><span class="cov0" title="0">{
@@ -77575,7 +77570,7 @@ func (tr *Text) Render(pc *Context, pos mat32.Vec2) <span class="cov8" title="1"
         if hadOverflow &amp;&amp; !rendOverflow &amp;&amp; overBoxSet </span><span class="cov8" title="1">{
                 d := &amp;font.Drawer{
                         Dst:  pc.Image,
-                        Src:  image.NewUniform(overColor),
+                        Src:  overColor,
                         Face: overFace,
                         Dot:  overStart.Fixed(),
                 }
@@ -77809,7 +77804,7 @@ func (tr *Text) SetHTMLNoPre(str []byte, font *styles.FontRender, txtSty *styles
                         if !SetHTMLSimpleTag(nm, &amp;fs, ctxt, cssAgg) </span><span class="cov8" title="1">{
                                 switch nm </span>{
                                 case "a":<span class="cov8" title="1">
-                                        fs.Color = colors.Scheme.Primary.Base
+                                        fs.Color = colors.C(colors.Scheme.Primary.Base)
                                         fs.SetDecoration(styles.Underline)
                                         curLinkIdx = len(tr.Links)
                                         tl := &amp;TextLink{StartSpan: len(tr.Spans) - 1, StartIdx: len(curSp.Text)}
@@ -78021,7 +78016,7 @@ func (tr *Text) SetHTMLPre(str []byte, font *styles.FontRender, txtSty *styles.T
                                 if !SetHTMLSimpleTag(stag, &amp;fs, ctxt, cssAgg) </span><span class="cov0" title="0">{
                                         switch stag </span>{
                                         case "a":<span class="cov0" title="0">
-                                                fs.Color = colors.Scheme.Primary.Base
+                                                fs.Color = colors.C(colors.Scheme.Primary.Base)
                                                 fs.SetDecoration(styles.Underline)
                                                 curLinkIdx = len(tr.Links)
                                                 tl := &amp;TextLink{StartSpan: len(tr.Spans) - 1, StartIdx: len(curSp.Text)}
@@ -90601,7 +90596,7 @@ func toLower(r rune) rune <span class="cov8" title="1">{
 package styles
 
 import (
-        "image/color"
+        "image"
 
         "cogentcore.org/core/colors"
         "cogentcore.org/core/mat32"
@@ -90682,10 +90677,8 @@ type Border struct { //gti:add
         // all standard GUI elements.
         Offset SideValues `view:"inline"`
 
-        // TODO(kai/imageColor)
-
         // Color specifies the color of the border
-        Color SideColors `view:"inline"`
+        Color Sides[image.Image] `view:"inline"`
 }
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
@@ -90754,36 +90747,40 @@ var (
 // style parameters for shadows
 type Shadow struct { //gti:add
 
-        // horizontal offset of shadow; positive = right side, negative = left side
-        HOffset units.Value
+        // OffsetX is th horizontal offset of the shadow.
+        // Positive moves it right, negative moves it left.
+        OffsetX units.Value
 
-        // vertical offset of shadow; positive = below, negative = above
-        VOffset units.Value
+        // OffsetY is the vertical offset of the shadow.
+        // Positive moves it down, negative moves it up.
+        OffsetY units.Value
 
-        // blur radius; higher numbers = more blurry
+        // Blur specifies the blur radius of the shadow.
+        // Higher numbers make it more blurry.
         Blur units.Value
 
-        // spread radius; positive number increases size of shadow, negative decreases size
+        // Spread specifies the spread radius of the shadow.
+        // Positive numbers increase the size of the shadow,
+        // and negative numbers decrease the size.
         Spread units.Value
 
-        // TODO(kai/imageColor)
+        // Color specifies the color of the shadow.
+        Color image.Image
 
-        // color of the shadow
-        Color color.RGBA
-
-        // if true, shadow is inset within box instead of outset outside of box;
-        // TODO: implement
+        // Inset specifies whether the shadow is inset within the
+        // box instead of outset outside of the box.
+        // TODO: implement.
         Inset bool
 }
 
 func (s *Shadow) HasShadow() bool <span class="cov0" title="0">{
-        return s.HOffset.Dots != 0 || s.VOffset.Dots != 0 || s.Blur.Dots != 0 || s.Spread.Dots != 0
+        return s.OffsetX.Dots != 0 || s.OffsetY.Dots != 0 || s.Blur.Dots != 0 || s.Spread.Dots != 0
 }</span>
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
 func (s *Shadow) ToDots(uc *units.Context) <span class="cov0" title="0">{
-        s.HOffset.ToDots(uc)
-        s.VOffset.ToDots(uc)
+        s.OffsetX.ToDots(uc)
+        s.OffsetY.ToDots(uc)
         s.Blur.ToDots(uc)
         s.Spread.ToDots(uc)
 }</span>
@@ -90795,7 +90792,7 @@ func (s *Shadow) BasePos(startPos mat32.Vec2) mat32.Vec2 <span class="cov0" titl
         // Offset directly affects position.
         // We need to subtract spread
         // to compensate for size changes and stay centered.
-        return startPos.Add(mat32.V2(s.HOffset.Dots, s.VOffset.Dots)).SubScalar(s.Spread.Dots)
+        return startPos.Add(mat32.V2(s.OffsetX.Dots, s.OffsetY.Dots)).SubScalar(s.Spread.Dots)
 }</span>
 
 // BaseSize returns the total size the base box shadow
@@ -90850,10 +90847,10 @@ func (s *Shadow) Margin() SideFloats <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">return NewSideFloats(
-                mat32.Max(s.Spread.Dots-s.VOffset.Dots+sdots, 0),
-                mat32.Max(s.Spread.Dots+s.HOffset.Dots+sdots, 0),
-                mat32.Max(s.Spread.Dots+s.VOffset.Dots+sdots, 0),
-                mat32.Max(s.Spread.Dots-s.HOffset.Dots+sdots, 0),
+                mat32.Max(s.Spread.Dots-s.OffsetY.Dots+sdots, 0),
+                mat32.Max(s.Spread.Dots+s.OffsetX.Dots+sdots, 0),
+                mat32.Max(s.Spread.Dots+s.OffsetY.Dots+sdots, 0),
+                mat32.Max(s.Spread.Dots-s.OffsetX.Dots+sdots, 0),
         )</span>
 }
 
@@ -90925,25 +90922,25 @@ func BoxShadow0() []Shadow <span class="cov0" title="0">{
 func BoxShadow1() []Shadow <span class="cov0" title="0">{
         return []Shadow{
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(3),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(3),
                         Blur:    units.Dp(1),
                         Spread:  units.Dp(-2),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.2),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.2)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(2),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(2),
                         Blur:    units.Dp(2),
                         Spread:  units.Zero(),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.14),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.14)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(1),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(1),
                         Blur:    units.Dp(5),
                         Spread:  units.Zero(),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.12),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.12)),
                 },
         }
 }</span>
@@ -90953,25 +90950,25 @@ func BoxShadow1() []Shadow <span class="cov0" title="0">{
 func BoxShadow2() []Shadow <span class="cov0" title="0">{
         return []Shadow{
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(2),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(2),
                         Blur:    units.Dp(4),
                         Spread:  units.Dp(-1),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.2),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.2)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(4),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(4),
                         Blur:    units.Dp(5),
                         Spread:  units.Zero(),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.14),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.14)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(1),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(1),
                         Blur:    units.Dp(10),
                         Spread:  units.Zero(),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.12),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.12)),
                 },
         }
 }</span>
@@ -90983,25 +90980,25 @@ func BoxShadow2() []Shadow <span class="cov0" title="0">{
 func BoxShadow3() []Shadow <span class="cov0" title="0">{
         return []Shadow{
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(5),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(5),
                         Blur:    units.Dp(5),
                         Spread:  units.Dp(-3),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.2),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.2)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(8),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(8),
                         Blur:    units.Dp(10),
                         Spread:  units.Dp(1),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.14),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.14)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(3),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(3),
                         Blur:    units.Dp(14),
                         Spread:  units.Dp(2),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.12),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.12)),
                 },
         }
 }</span>
@@ -91011,25 +91008,25 @@ func BoxShadow3() []Shadow <span class="cov0" title="0">{
 func BoxShadow4() []Shadow <span class="cov0" title="0">{
         return []Shadow{
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(5),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(5),
                         Blur:    units.Dp(5),
                         Spread:  units.Dp(-3),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.2),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.2)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(8),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(8),
                         Blur:    units.Dp(10),
                         Spread:  units.Dp(1),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.14),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.14)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(3),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(3),
                         Blur:    units.Dp(14),
                         Spread:  units.Dp(2),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.12),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.12)),
                 },
         }
 }</span>
@@ -91039,25 +91036,25 @@ func BoxShadow4() []Shadow <span class="cov0" title="0">{
 func BoxShadow5() []Shadow <span class="cov0" title="0">{
         return []Shadow{
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(8),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(8),
                         Blur:    units.Dp(10),
                         Spread:  units.Dp(-6),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.2),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.2)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(16),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(16),
                         Blur:    units.Dp(24),
                         Spread:  units.Dp(2),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.14),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.14)),
                 },
                 {
-                        HOffset: units.Zero(),
-                        VOffset: units.Dp(6),
+                        OffsetX: units.Zero(),
+                        OffsetY: units.Dp(6),
                         Blur:    units.Dp(30),
                         Spread:  units.Dp(5),
-                        Color:   colors.WithAF32(colors.Scheme.Shadow, 0.12),
+                        Color:   colors.C(colors.WithAF32(colors.Scheme.Shadow, 0.12)),
                 },
         }
 }</span>
@@ -93816,7 +93813,6 @@ package styles
 
 import (
         "image"
-        "image/color"
         "log/slog"
         "strings"
 
@@ -94248,7 +94244,7 @@ type FontRender struct { //gti:add
         Font
 
         // text color (inhereted)
-        Color color.RGBA
+        Color image.Image
 
         // background color (not inherited, transparent by default)
         Background image.Image
@@ -94270,7 +94266,7 @@ func (s *Style) FontRender() *FontRender <span class="cov0" title="0">{
 }</span>
 
 func (fr *FontRender) Defaults() <span class="cov0" title="0">{
-        fr.Color = colors.Black
+        fr.Color = colors.C(colors.Scheme.OnSurface)
         fr.Opacity = 1
         fr.Font.Defaults()
 }</span>
@@ -95778,10 +95774,8 @@ type Style struct { //gti:add
         // effective margin to allocate for the element.
         MaxBoxShadow []Shadow
 
-        // TODO(kai/imageColor)
-
         // Color specifies the text / content color, and it is inherited.
-        Color color.RGBA
+        Color image.Image
 
         // Background specifies the background of the element. It is not inherited,
         // and it is nil (transparent) by default.
@@ -95794,9 +95788,9 @@ type Style struct { //gti:add
         // color Color (or StateColor if it defined). It is automatically set based on State, but can be overridden in stylers.
         StateLayer float32
 
-        // StateColor, if not the zero color, is the color to use for the StateLayer instead of Color. If you want to disable state layers
+        // StateColor, if not nil, is the color to use for the StateLayer instead of Color. If you want to disable state layers
         // for an element, do not use this; instead, set StateLayer to 0.
-        StateColor color.RGBA
+        StateColor image.Image
 
         // ActualBackground is the computed actual background rendered for the element,
         // taking into account its Background, Opacity, StateLayer, and parent
@@ -95845,7 +95839,7 @@ func (s *Style) Defaults() <span class="cov0" title="0">{
         // mostly all the defaults are 0 initial values, except these..
         s.UnitContext.Defaults()
         s.LayoutDefaults()
-        s.Color = colors.Scheme.OnSurface
+        s.Color = colors.C(colors.Scheme.OnSurface)
         s.Opacity = 1
         s.FillMargin = true
         s.Font.Defaults()
@@ -96088,7 +96082,8 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image <sp
                 return bg
         }</span>
 
-        // TODO(kai): maybe improve this function to handle all use cases correctly
+        // TODO(kai): maybe improve this function to handle all
+        // use cases correctly (image parents, image state colors, etc)
 
         <span class="cov0" title="0">upabg := colors.ToUniform(pabg)
 
@@ -96101,11 +96096,11 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image <sp
         }
         <span class="cov0" title="0">if s.StateLayer &gt; 0 </span><span class="cov0" title="0">{
                 sc := s.Color
-                if !colors.IsNil(s.StateColor) </span><span class="cov0" title="0">{
+                if s.StateColor != nil </span><span class="cov0" title="0">{
                         sc = s.StateColor
                 }</span>
                 // we take our state-layer-applied state color and then overlay it onto our background color
-                <span class="cov0" title="0">sclr := colors.WithAF32(sc, s.StateLayer)
+                <span class="cov0" title="0">sclr := colors.WithAF32(colors.ToUniform(sc), s.StateLayer)
                 bg = gradient.Apply(bg, func(c color.Color) color.Color </span><span class="cov0" title="0">{
                         return colors.AlphaBlend(c, sclr)
                 }</span>)
@@ -96175,7 +96170,7 @@ func StyleInhInit(val, par any) (inh, init bool) <span class="cov0" title="0">{
 
 // StyleFuncInt returns a style function for any numerical value
 func StyleFuncInt[T any, F num.Integer](initVal F, getField func(obj *T) *F) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, ctxt colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96192,7 +96187,7 @@ func StyleFuncInt[T any, F num.Integer](initVal F, getField func(obj *T) *F) Sty
 
 // StyleFuncFloat returns a style function for any numerical value
 func StyleFuncFloat[T any, F num.Float](initVal F, getField func(obj *T) *F) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, ctxt colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96209,7 +96204,7 @@ func StyleFuncFloat[T any, F num.Float](initVal F, getField func(obj *T) *F) Sty
 
 // StyleFuncBool returns a style function for a bool value
 func StyleFuncBool[T any](initVal bool, getField func(obj *T) *bool) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, ctxt colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96226,7 +96221,7 @@ func StyleFuncBool[T any](initVal bool, getField func(obj *T) *bool) StyleFunc <
 
 // StyleFuncUnits returns a style function for units.Value
 func StyleFuncUnits[T any](initVal units.Value, getField func(obj *T) *units.Value) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, ctxt colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96242,7 +96237,7 @@ func StyleFuncUnits[T any](initVal units.Value, getField func(obj *T) *units.Val
 
 // StyleFuncEnum returns a style function for any enum value
 func StyleFuncEnum[T any](initVal enums.Enum, getField func(obj *T) enums.EnumSetter) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, ctxt colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96281,52 +96276,52 @@ func StyleSetError(key string, val any, err error) <span class="cov0" title="0">
         slog.Error("styles.Style: error setting value", "key", key, "value", val, "err", err)
 }</span>
 
-type StyleFunc func(obj any, key string, val any, par any, ctxt colors.Context)
+type StyleFunc func(obj any, key string, val any, par any, cc colors.Context)
 
 // StyleFromProp sets style field values based on the given property key and value
-func (s *Style) StyleFromProp(par *Style, key string, val any, ctxt colors.Context) <span class="cov0" title="0">{
+func (s *Style) StyleFromProp(par *Style, key string, val any, cc colors.Context) <span class="cov0" title="0">{
         if sfunc, ok := StyleLayoutFuncs[key]; ok </span><span class="cov0" title="0">{
                 if par != nil </span><span class="cov0" title="0">{
-                        sfunc(s, key, val, par, ctxt)
+                        sfunc(s, key, val, par, cc)
                 }</span> else<span class="cov0" title="0"> {
-                        sfunc(s, key, val, nil, ctxt)
+                        sfunc(s, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleFontFuncs[key]; ok </span><span class="cov0" title="0">{
                 if par != nil </span><span class="cov0" title="0">{
-                        sfunc(&amp;s.Font, key, val, &amp;par.Font, ctxt)
+                        sfunc(&amp;s.Font, key, val, &amp;par.Font, cc)
                 }</span> else<span class="cov0" title="0"> {
-                        sfunc(&amp;s.Font, key, val, nil, ctxt)
+                        sfunc(&amp;s.Font, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleTextFuncs[key]; ok </span><span class="cov0" title="0">{
                 if par != nil </span><span class="cov0" title="0">{
-                        sfunc(&amp;s.Text, key, val, &amp;par.Text, ctxt)
+                        sfunc(&amp;s.Text, key, val, &amp;par.Text, cc)
                 }</span> else<span class="cov0" title="0"> {
-                        sfunc(&amp;s.Text, key, val, nil, ctxt)
+                        sfunc(&amp;s.Text, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleBorderFuncs[key]; ok </span><span class="cov0" title="0">{
                 if par != nil </span><span class="cov0" title="0">{
-                        sfunc(&amp;s.Border, key, val, &amp;par.Border, ctxt)
+                        sfunc(&amp;s.Border, key, val, &amp;par.Border, cc)
                 }</span> else<span class="cov0" title="0"> {
-                        sfunc(&amp;s.Border, key, val, nil, ctxt)
+                        sfunc(&amp;s.Border, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleStyleFuncs[key]; ok </span><span class="cov0" title="0">{
-                sfunc(s, key, val, par, ctxt)
+                sfunc(s, key, val, par, cc)
                 return
         }</span>
         // doesn't work with multiple shadows
         // if sfunc, ok := StyleShadowFuncs[key]; ok {
         //         if par != nil {
-        //                 sfunc(&amp;s.BoxShadow, key, val, &amp;par.BoxShadow, ctxt)
+        //                 sfunc(&amp;s.BoxShadow, key, val, &amp;par.BoxShadow, cc)
         //         } else {
-        //                 sfunc(&amp;s.BoxShadow, key, val, nil, ctxt)
+        //                 sfunc(&amp;s.BoxShadow, key, val, nil, cc)
         //         }
         //         return
         // }
@@ -96337,19 +96332,19 @@ func (s *Style) StyleFromProp(par *Style, key string, val any, ctxt colors.Conte
 
 // StyleStyleFuncs are functions for styling the Style object itself
 var StyleStyleFuncs = map[string]StyleFunc{
-        "color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Style)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
                                 fs.Color = par.(*Style).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
-                                fs.Color = colors.Black
+                                fs.Color = colors.C(colors.Scheme.OnSurface)
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">fs.Color = grr.Log1(colors.FromAny(val, ctxt.Base()))</span>
+                <span class="cov0" title="0">fs.Color = grr.Log1(gradient.FromAny(val, cc))</span>
         },
-        "background-color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "background-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Style)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96359,7 +96354,7 @@ var StyleStyleFuncs = map[string]StyleFunc{
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">fs.Background = grr.Log1(gradient.FromAny(val, ctxt))</span>
+                <span class="cov0" title="0">fs.Background = grr.Log1(gradient.FromAny(val, cc))</span>
         },
         "opacity": StyleFuncFloat(float32(1),
                 func(obj *Style) *float32 <span class="cov0" title="0">{ return &amp;obj.Opacity }</span>),
@@ -96374,7 +96369,7 @@ var StyleStyleFuncs = map[string]StyleFunc{
 var StyleLayoutFuncs = map[string]StyleFunc{
         "display": StyleFuncEnum(Flex,
                 func(obj *Style) enums.EnumSetter <span class="cov0" title="0">{ return &amp;obj.Display }</span>),
-        "flex-direction": func(obj any, key string, val, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "flex-direction": func(obj any, key string, val, par any, cc colors.Context) <span class="cov0" title="0">{
                 s := obj.(*Style)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96421,7 +96416,7 @@ var StyleLayoutFuncs = map[string]StyleFunc{
                 func(obj *Style) *units.Value <span class="cov0" title="0">{ return &amp;obj.Min.X }</span>),
         "min-height": StyleFuncUnits(units.Dp(2),
                 func(obj *Style) *units.Value <span class="cov0" title="0">{ return &amp;obj.Min.Y }</span>),
-        "margin": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "margin": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 s := obj.(*Style)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96433,7 +96428,7 @@ var StyleLayoutFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">s.Margin.SetAny(val)</span>
         },
-        "padding": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "padding": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 s := obj.(*Style)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96469,7 +96464,7 @@ var StyleLayoutFuncs = map[string]StyleFunc{
 
 // StyleFontFuncs are functions for styling the Font object
 var StyleFontFuncs = map[string]StyleFunc{
-        "font-size": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "font-size": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Font)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96490,7 +96485,7 @@ var StyleFontFuncs = map[string]StyleFunc{
                         fs.Size.SetAny(val, key)</span>
                 }
         },
-        "font-family": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "font-family": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Font)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96512,7 +96507,7 @@ var StyleFontFuncs = map[string]StyleFunc{
                 func(obj *Font) enums.EnumSetter <span class="cov0" title="0">{ return &amp;obj.Variant }</span>),
         "baseline-shift": StyleFuncEnum(ShiftBaseline,
                 func(obj *Font) enums.EnumSetter <span class="cov0" title="0">{ return &amp;obj.Shift }</span>),
-        "text-decoration": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "text-decoration": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Font)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96545,23 +96540,19 @@ var StyleFontFuncs = map[string]StyleFunc{
 // StyleFontRenderFuncs are _extra_ functions for styling
 // the FontRender object in addition to base Font
 var StyleFontRenderFuncs = map[string]StyleFunc{
-        "color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*FontRender)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
                                 fs.Color = par.(*FontRender).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
-                                fs.Color = colors.Black
+                                fs.Color = colors.C(colors.Scheme.OnSurface)
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">base := colors.Black
-                if ctxt != nil </span><span class="cov0" title="0">{
-                        base = ctxt.Base()
-                }</span>
-                <span class="cov0" title="0">fs.Color = grr.Log1(colors.FromAny(val, base))</span>
+                <span class="cov0" title="0">fs.Color = grr.Log1(gradient.FromAny(val, cc))</span>
         },
-        "background-color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "background-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*FontRender)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96571,7 +96562,7 @@ var StyleFontRenderFuncs = map[string]StyleFunc{
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">fs.Background = grr.Log1(gradient.FromAny(val, ctxt))</span>
+                <span class="cov0" title="0">fs.Background = grr.Log1(gradient.FromAny(val, cc))</span>
         },
         "opacity": StyleFuncFloat(float32(1),
                 func(obj *FontRender) *float32 <span class="cov0" title="0">{ return &amp;obj.Opacity }</span>),
@@ -96621,7 +96612,7 @@ var StyleTextFuncs = map[string]StyleFunc{
 var StyleBorderFuncs = map[string]StyleFunc{
         // SidesTODO: need to figure out how to get key and context information for side SetAny calls
         // with padding, margin, border, etc
-        "border-style": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "border-style": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96647,7 +96638,7 @@ var StyleBorderFuncs = map[string]StyleFunc{
                         }</span>
                 }
         },
-        "border-width": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "border-width": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96659,7 +96650,7 @@ var StyleBorderFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Width.SetAny(val)</span>
         },
-        "border-radius": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "border-radius": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96671,17 +96662,18 @@ var StyleBorderFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Radius.SetAny(val)</span>
         },
-        "border-color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "border-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
                                 bs.Color = par.(*Border).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
-                                bs.Color.Set(colors.Black)
+                                bs.Color.Set(colors.C(colors.Scheme.Outline))
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">grr.Log(bs.Color.SetAny(val, ctxt.Base()))</span>
+                // TODO(kai): support side-specific border colors
+                <span class="cov0" title="0">bs.Color.Set(grr.Log1(gradient.FromAny(val, cc)))</span>
         },
 }
 
@@ -96690,7 +96682,7 @@ var StyleBorderFuncs = map[string]StyleFunc{
 
 // StyleOutlineFuncs are functions for styling the OutlineStyle object
 var StyleOutlineFuncs = map[string]StyleFunc{
-        "outline-style": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "outline-style": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96716,7 +96708,7 @@ var StyleOutlineFuncs = map[string]StyleFunc{
                         }</span>
                 }
         },
-        "outline-width": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "outline-width": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96728,7 +96720,7 @@ var StyleOutlineFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Width.SetAny(val)</span>
         },
-        "outline-radius": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "outline-radius": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
@@ -96740,17 +96732,18 @@ var StyleOutlineFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Radius.SetAny(val)</span>
         },
-        "outline-color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "outline-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
                                 bs.Color = par.(*Border).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
-                                bs.Color.Set(colors.Black)
+                                bs.Color.Set(colors.C(colors.Scheme.Outline))
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">grr.Log(bs.Color.SetAny(val, ctxt.Base()))</span>
+                // TODO(kai): support side-specific border colors
+                <span class="cov0" title="0">bs.Color.Set(grr.Log1(gradient.FromAny(val, cc)))</span>
         },
 }
 
@@ -96759,25 +96752,25 @@ var StyleOutlineFuncs = map[string]StyleFunc{
 
 // StyleShadowFuncs are functions for styling the Shadow object
 var StyleShadowFuncs = map[string]StyleFunc{
-        "box-shadow.h-offset": StyleFuncUnits(units.Value{},
-                func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.HOffset }</span>),
-        "box-shadow.v-offset": StyleFuncUnits(units.Value{},
-                func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.VOffset }</span>),
+        "box-shadow.offset-x": StyleFuncUnits(units.Value{},
+                func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.OffsetX }</span>),
+        "box-shadow.offset-y": StyleFuncUnits(units.Value{},
+                func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.OffsetY }</span>),
         "box-shadow.blur": StyleFuncUnits(units.Value{},
                 func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.Blur }</span>),
         "box-shadow.spread": StyleFuncUnits(units.Value{},
                 func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.Spread }</span>),
-        "box-shadow.color": func(obj any, key string, val any, par any, ctxt colors.Context) <span class="cov0" title="0">{
+        "box-shadow.color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 ss := obj.(*Shadow)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
                                 ss.Color = par.(*Shadow).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
-                                ss.Color = colors.Black
+                                ss.Color = colors.C(colors.Scheme.Shadow)
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">ss.Color = grr.Log1(colors.FromAny(val, ctxt.Base()))</span>
+                <span class="cov0" title="0">ss.Color = grr.Log1(gradient.FromAny(val, cc))</span>
         },
         "box-shadow.inset": StyleFuncBool(false,
                 func(obj *Shadow) *bool <span class="cov0" title="0">{ return &amp;obj.Inset }</span>),
@@ -102264,7 +102257,6 @@ func (g *Polyline) ReadGeom(sv *SVG, dat []float32) <span class="cov0" title="0"
 package svg
 
 import (
-        "cogentcore.org/core/colors"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -102308,7 +102300,7 @@ func (g *Rect) Render(sv *SVG) <span class="cov8" title="1">{
         bs := styles.Border{}
         bs.Style.Set(styles.BorderSolid)
         bs.Width.Set(pc.StrokeStyle.Width)
-        bs.Color.Set(colors.ToUniform(pc.StrokeStyle.Color))
+        bs.Color.Set(pc.StrokeStyle.Color)
         bs.Radius.Set(units.Px(g.Radius.X))
         if g.Radius.X == 0 &amp;&amp; g.Radius.Y == 0 </span><span class="cov8" title="1">{
                 pc.DrawRectangle(g.Pos.X, g.Pos.Y, g.Size.X, g.Size.Y)
@@ -102416,10 +102408,8 @@ type SVG struct {
         // the description of the svg
         Desc string `xml:"desc"`
 
-        // fill the viewport with Background
-        Fill bool
-
-        // image/color to fill background with if Fill is on
+        // Background is the image/color to fill the background with,
+        // if any.
         Background image.Image
 
         // Color can be set to provide a default Fill and Stroke Color value
@@ -102491,7 +102481,6 @@ func (sv *SVG) Config(width, height int) <span class="cov8" title="1">{
         sz := image.Point{width, height}
         sv.Geom.Size = sz
         sv.Scale = 1
-        sv.Background = colors.C(colors.White)
         sv.Pixels = image.NewRGBA(image.Rectangle{Max: sz})
         sv.RenderState.Init(width, height, sv.Pixels)
         sv.Root.InitName(&amp;sv.Root, "svg")
@@ -102521,18 +102510,6 @@ func (sv *SVG) Resize(nwsz image.Point) <span class="cov0" title="0">{
         sv.RenderState.Init(nwsz.X, nwsz.Y, sv.Pixels)
         sv.Geom.Size = nwsz</span> // make sure
 }
-
-func (sv *SVG) CopyFrom(fr *SVG) <span class="cov0" title="0">{
-        sv.Title = fr.Title
-        sv.Desc = fr.Desc
-        sv.Fill = fr.Fill
-        sv.Background = fr.Background
-        sv.Geom = fr.Geom
-        sv.InvertY = fr.InvertY
-        sv.Defs.CopyFrom(&amp;fr.Defs)
-        sv.Root.CopyFrom(&amp;fr.Root)
-        sv.UniqueIds = nil
-}</span>
 
 // DeleteAll deletes any existing elements in this svg
 func (sv *SVG) DeleteAll() <span class="cov8" title="1">{
@@ -102590,7 +102567,7 @@ func (sv *SVG) Style() <span class="cov8" title="1">{
 
         <span class="cov8" title="1">sv.Root.Paint.Defaults()
         if sv.Color != nil </span><span class="cov0" title="0">{
-                // TODO(kai/imageColor): handle non-uniform colors here
+                // TODO(kai): consider handling non-uniform colors here
                 c := colors.ToUniform(sv.Color)
                 sv.Root.SetColorProps("stroke", colors.AsHex(c))
                 sv.Root.SetColorProps("fill", colors.AsHex(c))
@@ -102616,7 +102593,7 @@ func (sv *SVG) Render() <span class="cov8" title="1">{
 
         rs := &amp;sv.RenderState
         rs.PushBounds(sv.Pixels.Bounds())
-        if sv.Fill </span><span class="cov8" title="1">{
+        if sv.Background != nil </span><span class="cov0" title="0">{
                 sv.FillViewport()
         }</span>
         <span class="cov8" title="1">sv.Root.Render(sv)
@@ -102625,7 +102602,7 @@ func (sv *SVG) Render() <span class="cov8" title="1">{
         sv.IsRendering = false</span>
 }
 
-func (sv *SVG) FillViewport() <span class="cov8" title="1">{
+func (sv *SVG) FillViewport() <span class="cov0" title="0">{
         pc := &amp;paint.Context{&amp;sv.RenderState, &amp;sv.Root.Paint}
         pc.Lock()
         pc.FillBox(mat32.Vec2{}, mat32.V2FromPoint(sv.Geom.Size), sv.Background)
@@ -102719,7 +102696,6 @@ package svg
 import (
         "image"
 
-        "cogentcore.org/core/colors"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/styles"
@@ -102892,7 +102868,7 @@ func (g *Text) RenderText(sv *SVG) <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnContext) // use original size font
         if pc.FillStyle.Color != nil </span><span class="cov8" title="1">{
-                pc.FontStyle.Color = colors.ToUniform(pc.FillStyle.Color)
+                pc.FontStyle.Color = pc.FillStyle.Color
         }</span>
         <span class="cov8" title="1">g.TextRender.SetString(g.Text, &amp;pc.FontStyle, &amp;pc.UnContext, &amp;pc.TextStyle, true, rot, scalex)
         pc.FontStyle.Size = units.Value{Val: orgsz.Val * scy, Un: orgsz.Un, Dots: orgsz.Dots * scy} // rescale by y
@@ -114583,17 +114559,17 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 for j, ga := range gpallocs </span><span class="cov8" title="1">{
                         xi, yi := XYfmGpi(j, nxi)
                         na := len(ga)
-                        if na &lt;= low </span><span class="cov8" title="1">{
-                                if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
-                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
+                        if na &lt;= low </span><span class="cov0" title="0">{
+                                if rand.Intn(2) == 0 </span><span class="cov0" title="0">{
+                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov0" title="0">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov8" title="1"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
+                                } else<span class="cov0" title="0"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
-                                <span class="cov8" title="1">chg = true</span>
+                                <span class="cov0" title="0">chg = true</span>
                         } else<span class="cov8" title="1"> if na &gt; sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                                 if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
                                         if xidxs[xi] &gt; 0 </span><span class="cov8" title="1">{
@@ -114620,7 +114596,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }</span>
                 // gps := sa.SizesFmIdxs(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
