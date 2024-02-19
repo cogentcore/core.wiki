@@ -309,7 +309,7 @@
 				
 				<option value="file126">cogentcore.org/core/gi/wingeom.go (14.8%)</option>
 				
-				<option value="file127">cogentcore.org/core/gi/winlists.go (4.7%)</option>
+				<option value="file127">cogentcore.org/core/gi/winlists.go (4.6%)</option>
 				
 				<option value="file128">cogentcore.org/core/giv/argview.go (0.0%)</option>
 				
@@ -40693,6 +40693,7 @@ func (wg *RenderWinGeom) ConstrainGeom(sc *goosi.Screen) <span class="cov0" titl
 package gi
 
 import (
+        "fmt"
         "reflect"
         "slices"
 
@@ -40741,6 +40742,7 @@ func (wl *RenderWinList) FindData(data any) (*RenderWin, bool) <span class="cov0
         }</span>
         <span class="cov0" title="0">typ := reflect.TypeOf(data)
         if !typ.Comparable() </span><span class="cov0" title="0">{
+                fmt.Printf("programmer error in RenderWinList.FindData: gi.Scene.Data type %s not comparable (value: %v)\n", typ.String(), data)
                 return nil, false
         }</span>
         <span class="cov0" title="0">RenderWinGlobalMu.Lock()
@@ -44941,7 +44943,7 @@ func InspectorWindow(k ki.Ki) <span class="cov0" title="0">{
 // InspectorView configures the given body to have an interactive inspector
 // of the given Ki tree.
 func InspectorView(b *gi.Body, k ki.Ki) <span class="cov0" title="0">{
-        b.SetTitle("Inspector").SetName("inspector")
+        b.SetTitle("Inspector").SetData(k).SetName("inspector")
         if k != nil </span><span class="cov0" title="0">{
                 b.Nm += "-" + k.Name()
                 b.Title += " of " + k.Name()
@@ -45105,7 +45107,7 @@ func KeyMapsView(km *keyfun.Maps) <span class="cov0" title="0">{
         if gi.ActivateExistingMainWindow(km) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">d := gi.NewBody("gogi-key-maps")
+        <span class="cov0" title="0">d := gi.NewBody("gogi-key-maps").SetData(km)
         d.AddTitle("Available Key Maps: Duplicate an existing map (using Ctxt Menu) as starting point for creating a custom map")
         tv := NewTableView(d).SetSlice(km)
         keyfun.AvailMapsChanged = false
@@ -45836,10 +45838,10 @@ func SettingsViewToolbarBase(tb *gi.Toolbar) <span class="cov0" title="0">{
 
 // SettingsWindow makes and runs a new window for viewing user settings.
 func SettingsWindow() <span class="cov0" title="0">{
-        if gi.ActivateExistingMainWindow(gi.AllSettings) </span><span class="cov0" title="0">{
+        if gi.ActivateExistingMainWindow(&amp;gi.AllSettings) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">d := gi.NewBody("settings").SetTitle("Settings").SetData(gi.AllSettings)
+        <span class="cov0" title="0">d := gi.NewBody("settings").SetTitle("Settings").SetData(&amp;gi.AllSettings)
         SettingsView(d)
         d.NewWindow().Run()</span>
 }
