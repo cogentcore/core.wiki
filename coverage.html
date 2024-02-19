@@ -223,7 +223,7 @@
 				
 				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.8%)</option>
 				
-				<option value="file84">cogentcore.org/core/gi/events.go (29.0%)</option>
+				<option value="file84">cogentcore.org/core/gi/events.go (28.5%)</option>
 				
 				<option value="file85">cogentcore.org/core/gi/flags.go (50.0%)</option>
 				
@@ -275,7 +275,7 @@
 				
 				<option value="file109">cogentcore.org/core/gi/snackbar.go (86.5%)</option>
 				
-				<option value="file110">cogentcore.org/core/gi/spinner.go (30.2%)</option>
+				<option value="file110">cogentcore.org/core/gi/spinner.go (30.7%)</option>
 				
 				<option value="file111">cogentcore.org/core/gi/splits.go (53.3%)</option>
 				
@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file122">cogentcore.org/core/gi/textfield.go (29.6%)</option>
+				<option value="file122">cogentcore.org/core/gi/textfield.go (29.8%)</option>
 				
 				<option value="file123">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -555,9 +555,9 @@
 				
 				<option value="file249">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file250">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
+				<option value="file250">cogentcore.org/core/pi/langs/golang/golang.go (23.0%)</option>
 				
-				<option value="file251">cogentcore.org/core/pi/langs/golang/parsedir.go (14.7%)</option>
+				<option value="file251">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file252">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -22606,6 +22606,7 @@ import (
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/states"
+        "cogentcore.org/core/styles"
 )
 
 // EventMgr returns the higher-level gi event manager
@@ -23043,12 +23044,18 @@ func (wb *WidgetBase) HandleWidgetStateFromFocus() <span class="cov8" title="1">
                 if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
                         wb.ScrollToMe()
                         wb.SetState(true, states.Focused)
-                }</span>
+                        if wb.Styles.VirtualKeyboard != styles.NoKeyboard </span><span class="cov0" title="0">{
+                                TheApp.ShowVirtualKeyboard(wb.Styles.VirtualKeyboard)
+                        }</span>
+                }
         })
         <span class="cov8" title="1">wb.OnFocusLost(func(e events.Event) </span><span class="cov0" title="0">{
                 if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
                         wb.SetState(false, states.Focused)
-                }</span>
+                        if wb.Styles.VirtualKeyboard != styles.NoKeyboard </span><span class="cov0" title="0">{
+                                TheApp.HideVirtualKeyboard()
+                        }</span>
+                }
         })
 }
 
@@ -33596,6 +33603,7 @@ func (sp *Spinner) SetStyles() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">sp.TextField.SetStyles()
         sp.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.VirtualKeyboard = styles.NumberKeyboard
                 s.Grow.Set(0, 0) // TODO: remove
                 if sp.IsReadOnly() </span><span class="cov0" title="0">{
                         s.Min.X.Ch(4)
@@ -37148,7 +37156,6 @@ import (
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/events/key"
-        "cogentcore.org/core/goosi"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/ki"
@@ -37337,6 +37344,7 @@ func (tf *TextField) SetStyles() <span class="cov8" title="1">{
                 tf.PlaceholderColor = colors.Scheme.OnSurfaceVariant
                 tf.CursorColor = colors.C(colors.Scheme.Primary.Base)
 
+                s.VirtualKeyboard = styles.SingleLineKeyboard
                 if !tf.IsReadOnly() </span><span class="cov8" title="1">{
                         s.Cursor = cursors.Text
                 }</span>
@@ -37572,7 +37580,6 @@ func (tf *TextField) EditDone() <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">tf.ClearSelected()
         tf.ClearCursor()
-        goosi.TheApp.HideVirtualKeyboard()
         tf.SetNeedsLayout(true)</span>
 }
 
@@ -38832,26 +38839,15 @@ func (tf *TextField) HandleKeyEvents() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">tf.OnFocus(func(e events.Event) </span><span class="cov0" title="0">{
                 if tf.IsReadOnly() </span><span class="cov0" title="0">{
-                        return
+                        e.SetHandled()
                 }</span>
-                <span class="cov0" title="0">if tf.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
-                        tf.ScrollToMe()
-                        if _, ok := tf.Parent().Parent().(*Spinner); ok </span><span class="cov0" title="0">{
-                                goosi.TheApp.ShowVirtualKeyboard(goosi.NumberKeyboard)
-                        }</span> else<span class="cov0" title="0"> {
-                                goosi.TheApp.ShowVirtualKeyboard(goosi.SingleLineKeyboard)
-                        }</span>
-                        <span class="cov0" title="0">tf.SetState(true, states.Focused)</span>
-                }
         })
         <span class="cov8" title="1">tf.OnFocusLost(func(e events.Event) </span><span class="cov0" title="0">{
                 if tf.IsReadOnly() </span><span class="cov0" title="0">{
+                        e.SetHandled()
                         return
                 }</span>
-                <span class="cov0" title="0">if tf.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
-                        tf.EditDone()
-                        tf.SetState(false, states.Focused)
-                }</span>
+                <span class="cov0" title="0">tf.EditDone()</span>
         })
 }
 
@@ -80200,7 +80196,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 pfs.Syms[pkg.Name] = pkg // keep around..
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         pfs.WaitGp.Add(1)
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
@@ -80393,21 +80389,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -80431,22 +80427,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -80464,12 +80460,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -80733,7 +80729,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -91168,14 +91164,14 @@ var _BorderStylesNameToValueMap = map[string]BorderStyles{
 
 var _BorderStylesDescMap = map[BorderStyles]string{
         0: `BorderSolid indicates to render a solid border.`,
-        1: `BorderDotted indicates to render a dotted border`,
-        2: `BorderDashed indicates to render a dashed border`,
-        3: `TODO(kai): implement these`,
-        4: ``,
-        5: ``,
-        6: ``,
-        7: ``,
-        8: `BorderNone indicates to render no border`,
+        1: `BorderDotted indicates to render a dotted border.`,
+        2: `BorderDashed indicates to render a dashed border.`,
+        3: `BorderDouble is not currently supported.`,
+        4: `BorderGroove is not currently supported.`,
+        5: `BorderRidge is not currently supported.`,
+        6: `BorderInset is not currently supported.`,
+        7: `BorderOutset is not currently supported.`,
+        8: `BorderNone indicates to render no border.`,
 }
 
 var _BorderStylesMap = map[BorderStyles]string{
@@ -91287,8 +91283,8 @@ var _FontStylesNameToValueMap = map[string]FontStyles{
 
 var _FontStylesDescMap = map[FontStyles]string{
         0: ``,
-        1: ``,
-        2: ``,
+        1: `Italic indicates to make font italic`,
+        2: `Oblique indicates to make font slanted`,
 }
 
 var _FontStylesMap = map[FontStyles]string{
@@ -91722,9 +91718,9 @@ var _TextDecorationsNameToValueMap = map[string]TextDecorations{
 
 var _TextDecorationsDescMap = map[TextDecorations]string{
         0: ``,
-        1: ``,
-        2: ``,
-        3: ``,
+        1: `Underline indicates to place a line below text`,
+        2: `Overline indicates to place a line above text`,
+        3: `LineThrough indicates to place a line through text`,
         4: `Blink is not currently supported (and probably a bad idea generally ;)`,
         5: `DottedUnderline is used for abbr tag -- otherwise not a standard text-decoration option afaik`,
         6: `DecoParaStart at start of a SpanRender indicates that it should be styled as the start of a new paragraph and not just the start of a new line`,
@@ -93206,6 +93202,117 @@ func (i SideIndexes) MarshalText() ([]byte, error) <span class="cov0" title="0">
 func (i *SideIndexes) UnmarshalText(text []byte) error <span class="cov0" title="0">{
         if err := i.SetString(string(text)); err != nil </span><span class="cov0" title="0">{
                 log.Println("SideIndexes.UnmarshalText:", err)
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
+var _VirtualKeyboardsValues = []VirtualKeyboards{0, 1, 2, 3}
+
+// VirtualKeyboardsN is the highest valid value
+// for type VirtualKeyboards, plus one.
+const VirtualKeyboardsN VirtualKeyboards = 4
+
+// An "invalid array index" compiler error signifies that the constant values have changed.
+// Re-run the enumgen command to generate them again.
+func _VirtualKeyboardsNoOp() <span class="cov0" title="0">{
+        var x [1]struct{}
+        _ = x[NoKeyboard-(0)]
+        _ = x[DefaultKeyboard-(1)]
+        _ = x[SingleLineKeyboard-(2)]
+        _ = x[NumberKeyboard-(3)]
+}</span>
+
+var _VirtualKeyboardsNameToValueMap = map[string]VirtualKeyboards{
+        `NoKeyboard`:         0,
+        `DefaultKeyboard`:    1,
+        `SingleLineKeyboard`: 2,
+        `NumberKeyboard`:     3,
+}
+
+var _VirtualKeyboardsDescMap = map[VirtualKeyboards]string{
+        0: `NoKeyboard indicates to display no virtual keyboard.`,
+        1: `DefaultKeyboard indicates to display a virtual keyboard with a default input style and a &amp;#34;Return&amp;#34; return key.`,
+        2: `SingleLineKeyboard indicates to display a virtual keyboard with a default input style and a &amp;#34;Done&amp;#34; return key.`,
+        3: `NumberKeyboard indicates to display a virtual keyboard with a number input style and a &amp;#34;Done&amp;#34; return key.`,
+}
+
+var _VirtualKeyboardsMap = map[VirtualKeyboards]string{
+        0: `NoKeyboard`,
+        1: `DefaultKeyboard`,
+        2: `SingleLineKeyboard`,
+        3: `NumberKeyboard`,
+}
+
+// String returns the string representation
+// of this VirtualKeyboards value.
+func (i VirtualKeyboards) String() string <span class="cov0" title="0">{
+        if str, ok := _VirtualKeyboardsMap[i]; ok </span><span class="cov0" title="0">{
+                return str
+        }</span>
+        <span class="cov0" title="0">return strconv.FormatInt(int64(i), 10)</span>
+}
+
+// SetString sets the VirtualKeyboards value from its
+// string representation, and returns an
+// error if the string is invalid.
+func (i *VirtualKeyboards) SetString(s string) error <span class="cov0" title="0">{
+        if val, ok := _VirtualKeyboardsNameToValueMap[s]; ok </span><span class="cov0" title="0">{
+                *i = val
+                return nil
+        }</span>
+        <span class="cov0" title="0">return errors.New(s + " is not a valid value for type VirtualKeyboards")</span>
+}
+
+// Int64 returns the VirtualKeyboards value as an int64.
+func (i VirtualKeyboards) Int64() int64 <span class="cov0" title="0">{
+        return int64(i)
+}</span>
+
+// SetInt64 sets the VirtualKeyboards value from an int64.
+func (i *VirtualKeyboards) SetInt64(in int64) <span class="cov0" title="0">{
+        *i = VirtualKeyboards(in)
+}</span>
+
+// Desc returns the description of the VirtualKeyboards value.
+func (i VirtualKeyboards) Desc() string <span class="cov0" title="0">{
+        if str, ok := _VirtualKeyboardsDescMap[i]; ok </span><span class="cov0" title="0">{
+                return str
+        }</span>
+        <span class="cov0" title="0">return i.String()</span>
+}
+
+// VirtualKeyboardsValues returns all possible values
+// for the type VirtualKeyboards.
+func VirtualKeyboardsValues() []VirtualKeyboards <span class="cov0" title="0">{
+        return _VirtualKeyboardsValues
+}</span>
+
+// Values returns all possible values
+// for the type VirtualKeyboards.
+func (i VirtualKeyboards) Values() []enums.Enum <span class="cov0" title="0">{
+        res := make([]enums.Enum, len(_VirtualKeyboardsValues))
+        for i, d := range _VirtualKeyboardsValues </span><span class="cov0" title="0">{
+                res[i] = d
+        }</span>
+        <span class="cov0" title="0">return res</span>
+}
+
+// IsValid returns whether the value is a
+// valid option for type VirtualKeyboards.
+func (i VirtualKeyboards) IsValid() bool <span class="cov0" title="0">{
+        _, ok := _VirtualKeyboardsMap[i]
+        return ok
+}</span>
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i VirtualKeyboards) MarshalText() ([]byte, error) <span class="cov0" title="0">{
+        return []byte(i.String()), nil
+}</span>
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *VirtualKeyboards) UnmarshalText(text []byte) error <span class="cov0" title="0">{
+        if err := i.SetString(string(text)); err != nil </span><span class="cov0" title="0">{
+                log.Println("VirtualKeyboards.UnmarshalText:", err)
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
@@ -95662,6 +95769,10 @@ type Style struct { //gti:add
         // ActualBackground. It is automatically computed and should not be set manually.
         ActualBackground image.Image
 
+        // VirtualKeyboard is the virtual keyboard to display, if any,
+        // on mobile platforms when this element is focused.
+        VirtualKeyboard VirtualKeyboards
+
         // position is only used for Layout = Nil cases
         Pos units.XY `view:"inline"`
 
@@ -95706,6 +95817,29 @@ func (s *Style) Defaults() <span class="cov0" title="0">{
         s.Font.Defaults()
         s.Text.Defaults()
 }</span>
+
+// VirtualKeyboards are all of the supported virtual keyboard types
+// to display on mobile platforms.
+type VirtualKeyboards int32 //enums:enum
+
+// TOOD(kai): support more of these (see https://developer.android.com/reference/android/view/inputmethod/EditorInfo), implement type on web
+
+const (
+        // NoKeyboard indicates to display no virtual keyboard.
+        NoKeyboard VirtualKeyboards = iota
+
+        // DefaultKeyboard indicates to display a virtual keyboard
+        // with a default input style and a "Return" return key.
+        DefaultKeyboard
+
+        // SingleLineKeyboard indicates to display a virtual keyboard
+        // with a default input style and a "Done" return key.
+        SingleLineKeyboard
+
+        // NumberKeyboard indicates to display a virtual keyboard
+        // with a number input style and a "Done" return key.
+        NumberKeyboard
+)
 
 // todo: Animation
 
