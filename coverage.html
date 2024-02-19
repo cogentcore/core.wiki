@@ -341,7 +341,7 @@
 				
 				<option value="file142">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
-				<option value="file143">cogentcore.org/core/giv/structview.go (39.8%)</option>
+				<option value="file143">cogentcore.org/core/giv/structview.go (37.6%)</option>
 				
 				<option value="file144">cogentcore.org/core/giv/structviewinline.go (0.0%)</option>
 				
@@ -461,7 +461,7 @@
 				
 				<option value="file202">cogentcore.org/core/laser/slices.go (13.7%)</option>
 				
-				<option value="file203">cogentcore.org/core/laser/structs.go (56.8%)</option>
+				<option value="file203">cogentcore.org/core/laser/structs.go (56.6%)</option>
 				
 				<option value="file204">cogentcore.org/core/laser/types.go (8.0%)</option>
 				
@@ -48502,6 +48502,7 @@ import (
         "strings"
 
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
         "cogentcore.org/core/gti"
@@ -48789,8 +48790,28 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                         lbl.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 dtag, _ := vv.Tag("default")
                                 isDef, _ := StructFieldIsDef(dtag, vv.Val().Interface(), laser.NonPtrValue(vv.Val()).Kind())
+                                dcr := "(Double click to reset to default) "
                                 if !isDef </span><span class="cov0" title="0">{
                                         s.Color = colors.C(colors.Scheme.Primary.Base)
+                                        s.Cursor = cursors.Poof
+                                        if !strings.HasPrefix(lbl.Tooltip, dcr) </span><span class="cov0" title="0">{
+                                                lbl.Tooltip = dcr + lbl.Tooltip
+                                        }</span>
+                                } else<span class="cov0" title="0"> {
+                                        lbl.Tooltip = strings.TrimPrefix(lbl.Tooltip, dcr)
+                                }</span>
+                        })
+                        <span class="cov0" title="0">lbl.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                dtag, _ := vv.Tag("default")
+                                isDef, _ := StructFieldIsDef(dtag, vv.Val().Interface(), laser.NonPtrValue(vv.Val()).Kind())
+                                if isDef </span><span class="cov0" title="0">{
+                                        return
+                                }</span>
+                                <span class="cov0" title="0">err := laser.SetFromDefaultTag(vv.Val(), dtag)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        gi.ErrorSnackbar(lbl, err, "Error setting default value")
+                                }</span> else<span class="cov0" title="0"> {
+                                        vv.SendChange(e)
                                 }</span>
                         })
                 }
@@ -66143,16 +66164,21 @@ func SetFromDefaultTags(obj any) error <span class="cov0" title="0">{
                         SetFromDefaultTags(PtrValue(fv).Interface())
                         continue</span>
                 }
-                <span class="cov0" title="0">def = FormatDefault(def)
-                if def == "" </span><span class="cov0" title="0">{
-                        continue</span>
-                }
-                <span class="cov0" title="0">err := SetRobust(PtrValue(fv).Interface(), def) // overkill but whatever
+                <span class="cov0" title="0">err := SetFromDefaultTag(fv, def)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("laser.SetFromDefaultTags: error setting field %q in object of type %q from val %q: %w", f.Name, typ.Name(), def, err)
                 }</span>
         }
         <span class="cov0" title="0">return nil</span>
+}
+
+// SetFromDefaultTag sets the given value from the given default tag.
+func SetFromDefaultTag(v reflect.Value, def string) error <span class="cov0" title="0">{
+        def = FormatDefault(def)
+        if def == "" </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">return SetRobust(PtrValue(v).Interface(), def)</span>
 }
 
 // NonDefaultFields returns a map representing all of the fields of the given
