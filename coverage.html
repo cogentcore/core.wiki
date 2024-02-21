@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -113499,6 +113499,11 @@ type Surface struct {
 
         // fence for rendering command running
         RenderFence vk.Fence `view:"-"`
+
+        // NeedsConfig is whether the surface needs to be configured again without freeing the swapchain.
+        // This is set internally to allow for correct recovery from sudden minimization events that are
+        // only detected at the point of swapchain reconfiguration.
+        NeedsConfig bool
 }
 
 // NewSurface returns a new surface initialized for given GPU and vulkan
@@ -113796,14 +113801,28 @@ func (sf *Surface) AcquireNextImage() (uint32, bool) <span class="cov0" title="0
                 vk.WaitForFences(dev, 1, []vk.Fence{sf.RenderFence}, vk.True, vk.MaxUint64)
                 vk.ResetFences(dev, 1, []vk.Fence{sf.RenderFence})
                 var idx uint32
-                ret := vk.AcquireNextImage(dev, sf.Swapchain, vk.MaxUint64, sf.ImageAcquired, vk.NullFence, &amp;idx)
+                if sf.NeedsConfig </span><span class="cov0" title="0">{
+                        // we must skip FreeSwapchain for NeedsConfig
+                        if !sf.ConfigSwapchain() </span><span class="cov0" title="0">{
+                                if Debug </span><span class="cov0" title="0">{
+                                        fmt.Println("vgpu.Surface.AcquireNextImage: bailing on ConfigSwapchain caused by NeedsConfig (somewhat unexpected)")
+                                }</span>
+                                <span class="cov0" title="0">return idx, false</span>
+                        }
+                        <span class="cov0" title="0">sf.Render.SetSize(sf.Format.Size)
+                        sf.ReConfigFrames()
+                        sf.NeedsConfig = false
+                        continue</span>
+                }
+                <span class="cov0" title="0">ret := vk.AcquireNextImage(dev, sf.Swapchain, vk.MaxUint64, sf.ImageAcquired, vk.NullFence, &amp;idx)
                 switch ret </span>{
                 case vk.ErrorOutOfDate, vk.Suboptimal:<span class="cov0" title="0">
                         if !sf.ReConfigSwapchain() </span><span class="cov0" title="0">{
                                 if Debug </span><span class="cov0" title="0">{
                                         fmt.Println("vgpu.Surface.AcquireNextImage: bailing on zero swapchain size")
                                 }</span>
-                                <span class="cov0" title="0">return idx, false</span>
+                                <span class="cov0" title="0">sf.NeedsConfig = true
+                                return idx, false</span>
                         }
                         <span class="cov0" title="0">if Debug </span><span class="cov0" title="0">{
                                 fmt.Printf("vgpu.Surface.AcquireNextImage: new format: %#v\n", sf.Format)
@@ -114713,7 +114732,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
