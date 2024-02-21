@@ -221,7 +221,7 @@
 				
 				<option value="file82">cogentcore.org/core/gi/enumgen.go (5.8%)</option>
 				
-				<option value="file83">cogentcore.org/core/gi/eventmgr.go (10.8%)</option>
+				<option value="file83">cogentcore.org/core/gi/eventmgr.go (11.4%)</option>
 				
 				<option value="file84">cogentcore.org/core/gi/events.go (27.9%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -16835,8 +16835,8 @@ func AddButtonItems(items *[]ChooserItem, par ki.Ki, path string) <span class="c
                         lbl = bt.Tooltip
                 }</span>
                 <span class="cov0" title="0">if bt.HasMenu() </span><span class="cov0" title="0">{
-                        tmpms := NewScene()
-                        bt.Menu(tmpms)
+                        tmps := NewScene()
+                        bt.Menu(tmps)
                         npath := path
                         if npath != "" </span><span class="cov0" title="0">{
                                 npath += " &gt; "
@@ -16844,7 +16844,7 @@ func AddButtonItems(items *[]ChooserItem, par ki.Ki, path string) <span class="c
                         <span class="cov0" title="0">if bt.Name() != "overflow-menu" </span><span class="cov0" title="0">{
                                 npath += lbl
                         }</span>
-                        <span class="cov0" title="0">AddButtonItems(items, tmpms, npath)
+                        <span class="cov0" title="0">AddButtonItems(items, tmps, npath)
                         continue</span>
                 }
                 <span class="cov0" title="0">if path != "" </span><span class="cov0" title="0">{
@@ -22509,15 +22509,29 @@ func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" tit
 /////////////////////////////////////////////////////////////////////////////////
 // Shortcuts
 
-// GetPriorityWidgets gathers all Widgets with Shortcuts
-func (em *EventMgr) GetPriorityWidgets() <span class="cov8" title="1">{
+// GetShortcuts gathers all [Button]s in the Scene with a shortcut specified.
+// It recursively navigates [Button.Menu]s.
+func (em *EventMgr) GetShortcuts() <span class="cov8" title="1">{
         em.Shortcuts = nil
-        em.Scene.WidgetWalkPre(func(wi Widget, wb *WidgetBase) bool </span><span class="cov8" title="1">{
-                if bt := AsButton(wi.This()); bt != nil </span><span class="cov8" title="1">{
-                        if bt.Shortcut != "" </span><span class="cov0" title="0">{
-                                em.AddShortcut(bt.Shortcut, bt)
-                        }</span>
-                }
+        em.GetShortcutsIn(em.Scene)
+}</span>
+
+// GetShortcutsIn gathers all [Button]s in the given parent widget with
+// a shortcut specified. It recursively navigates [Button.Menu]s.
+func (em *EventMgr) GetShortcutsIn(pw Widget) <span class="cov8" title="1">{
+        pw.AsWidget().WidgetWalkPre(func(wi Widget, wb *WidgetBase) bool </span><span class="cov8" title="1">{
+                bt := AsButton(wi.This())
+                if bt == nil </span><span class="cov8" title="1">{
+                        return ki.Continue
+                }</span>
+                <span class="cov8" title="1">if bt.Shortcut != "" </span><span class="cov0" title="0">{
+                        em.AddShortcut(bt.Shortcut, bt)
+                }</span>
+                <span class="cov8" title="1">if bt.HasMenu() </span><span class="cov0" title="0">{
+                        tmps := NewScene()
+                        bt.Menu(tmps)
+                        em.GetShortcutsIn(tmps)
+                }</span>
                 <span class="cov8" title="1">return ki.Continue</span>
         })
 }
@@ -29639,7 +29653,7 @@ func (sc *Scene) DoUpdate() bool <span class="cov8" title="1">{
 
         if sc.ShowIter &lt; SceneShowIters </span><span class="cov8" title="1">{
                 if sc.ShowIter == 0 </span><span class="cov8" title="1">{ // first time
-                        sc.EventMgr.GetPriorityWidgets()
+                        sc.EventMgr.GetShortcuts()
                 }</span>
                 <span class="cov8" title="1">sc.SetFlag(true, ScNeedsLayout)
                 sc.ShowIter++</span>
@@ -114714,7 +114728,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
