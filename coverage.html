@@ -283,7 +283,7 @@
 				
 				<option value="file113">cogentcore.org/core/gi/stage.go (59.8%)</option>
 				
-				<option value="file114">cogentcore.org/core/gi/stagemgr.go (52.2%)</option>
+				<option value="file114">cogentcore.org/core/gi/stagemgr.go (52.9%)</option>
 				
 				<option value="file115">cogentcore.org/core/gi/strings.go (0.0%)</option>
 				
@@ -31236,6 +31236,10 @@ type Scene struct {
 
         // ReRender items are re-rendered after the current pass
         ReRender []Widget
+
+        // hasShown is whether this scene has already been shown.
+        // This is used to ensure that [events.Show] is only sent once.
+        hasShown bool
 }
 
 func (sc *Scene) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
@@ -35260,8 +35264,11 @@ func (sm *StageMgr) SendShowEvents() <span class="cov8" title="1">{
                 <span class="cov8" title="1">sc := st.Scene
                 if sc.ShowIter == SceneShowIters+1 </span><span class="cov8" title="1">{
                         sc.ShowIter++
-                        sc.Send(events.Show)
-                }</span>
+                        if !sc.hasShown </span><span class="cov8" title="1">{
+                                sc.hasShown = true
+                                sc.Send(events.Show)
+                        }</span>
+                }
         }
 }
 </pre>
