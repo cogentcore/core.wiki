@@ -337,7 +337,7 @@
 				
 				<option value="file140">cogentcore.org/core/giv/settingsview.go (0.0%)</option>
 				
-				<option value="file141">cogentcore.org/core/giv/sliceview.go (17.7%)</option>
+				<option value="file141">cogentcore.org/core/giv/sliceview.go (17.5%)</option>
 				
 				<option value="file142">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -46257,11 +46257,9 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                 }</span>)
                 <span class="cov8" title="1">sv.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
                         e.SetHandled()
-                        return
                 }</span>)
                 <span class="cov8" title="1">sv.On(events.DragLeave, func(e events.Event) </span><span class="cov0" title="0">{
                         e.SetHandled()
-                        return
                 }</span>)
                 <span class="cov8" title="1">sv.On(events.Drop, func(e events.Event) </span><span class="cov0" title="0">{
                         svi.DragDrop(e)
@@ -46297,10 +46295,12 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 sv.LastClick = row + sv.StartIdx
                         }</span>
                         <span class="cov8" title="1">sg.OnClick(oc)
-                        // we must select the row on right click so that the context menu
-                        // corresponds to the right row
-                        sg.On(events.ContextMenu, oc)
-                        sg.ContextMenus = sv.ContextMenus</span>
+                        sg.On(events.ContextMenu, func(e events.Event) </span><span class="cov0" title="0">{
+                                // we must select the row on right click so that the context menu
+                                // corresponds to the right row
+                                oc(e)
+                                sv.HandleEvent(e)
+                        }</span>)
                 }
                 <span class="cov8" title="1">if w.Parent().PathFrom(sv) == "grid" </span><span class="cov8" title="1">{
                         switch </span>{
@@ -46318,8 +46318,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                         s.Min.Y.Em(1)
                                         s.GrowWrap = false
                                 }</span>)
-                                <span class="cov8" title="1">wb.ContextMenus = sv.ContextMenus
-                                wb.OnDoubleClick(sv.HandleEvent)
+                                <span class="cov8" title="1">wb.OnDoubleClick(sv.HandleEvent)
                                 wb.On(events.ContextMenu, sv.HandleEvent)
                                 if !sv.IsReadOnly() </span><span class="cov8" title="1">{
                                         w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
@@ -46328,11 +46327,9 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                         }</span>)
                                         <span class="cov8" title="1">w.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
                                                 e.SetHandled()
-                                                return
                                         }</span>)
                                         <span class="cov8" title="1">w.On(events.DragLeave, func(e events.Event) </span><span class="cov0" title="0">{
                                                 e.SetHandled()
-                                                return
                                         }</span>)
                                         <span class="cov8" title="1">w.On(events.Drop, func(e events.Event) </span><span class="cov0" title="0">{
                                                 svi.DragDrop(e)
@@ -46363,8 +46360,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                         sv.LastClick = row + sv.StartIdx
                                 }</span>)
                                 <span class="cov8" title="1">wb.OnDoubleClick(sv.HandleEvent)
-                                wb.On(events.ContextMenu, sv.HandleEvent)
-                                wb.ContextMenus = sv.ContextMenus</span>
+                                wb.On(events.ContextMenu, sv.HandleEvent)</span>
                         }
                 }
         })
@@ -47979,11 +47975,6 @@ func (sv *SliceViewBase) HandleEvents() <span class="cov8" title="1">{
         // events for rapid cross-row double clicking to work correctly
         <span class="cov8" title="1">sv.OnFirst(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
                 sv.Send(events.DoubleClick, e)
-        }</span>)
-        // it is the slice grid's responsibility to handle context menu events
-        <span class="cov8" title="1">sv.On(events.ContextMenu, func(e events.Event) </span><span class="cov0" title="0">{
-                sv.This().(SliceViewer).SliceGrid().Send(events.ContextMenu, e)
-                e.SetHandled()
         }</span>)
 }
 
@@ -114735,7 +114726,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
