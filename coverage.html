@@ -113812,7 +113812,10 @@ func (sf *Surface) AcquireNextImage() (uint32, bool) <span class="cov0" title="0
                         <span class="cov0" title="0">sf.Render.SetSize(sf.Format.Size)
                         sf.ReConfigFrames()
                         sf.NeedsConfig = false
-                        continue</span>
+                        if Debug </span><span class="cov0" title="0">{
+                                fmt.Println("vgpu.Surface.AcquireNextImage: did NeedsConfig update")
+                        }</span>
+                        <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">ret := vk.AcquireNextImage(dev, sf.Swapchain, vk.MaxUint64, sf.ImageAcquired, vk.NullFence, &amp;idx)
                 switch ret </span>{
@@ -113881,9 +113884,9 @@ func (sf *Surface) PresentImage(frameIdx uint32) error <span class="cov0" title=
                 }</span>
                 <span class="cov0" title="0">sf.ReConfigSwapchain()
                 if Debug </span><span class="cov0" title="0">{
-                        fmt.Printf("vgpu.Surface:PresentImage, new format: %#v\n", sf.Format)
+                        fmt.Printf("vgpu.Surface.PresentImage, new format: %#v\n", sf.Format)
                 }</span>
-                <span class="cov0" title="0">return fmt.Errorf("vgpu.Surface:PresentImage: swapchain was out of date, reinitialized -- not rendered")</span>
+                <span class="cov0" title="0">return fmt.Errorf("vgpu.Surface.PresentImage: swapchain was out of date, reinitialized; not rendered")</span>
         case vk.Success:<span class="cov0" title="0">
                 return nil</span>
         default:<span class="cov0" title="0">
