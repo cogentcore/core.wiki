@@ -251,7 +251,7 @@
 				
 				<option value="file97">cogentcore.org/core/gi/menu.go (6.2%)</option>
 				
-				<option value="file98">cogentcore.org/core/gi/meter.go (91.7%)</option>
+				<option value="file98">cogentcore.org/core/gi/meter.go (71.4%)</option>
 				
 				<option value="file99">cogentcore.org/core/gi/popupstage.go (46.8%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -28742,6 +28742,7 @@ import (
 
         "cogentcore.org/core/colors"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/units"
 )
 
 // Meter is a widget that renders a current value on as a filled
@@ -28796,20 +28797,14 @@ func (m *Meter) SetStyles() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">m.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
                 if s.Direction == styles.Row </span><span class="cov8" title="1">{
-                        s.Min.X.Em(20)
                         if m.Type == MeterLinear </span><span class="cov8" title="1">{
-                                s.Min.Y.Em(0.5)
+                                s.Min.Set(units.Em(20), units.Em(0.5))
                         }</span> else<span class="cov0" title="0"> {
-                                s.Min.Y.Em(2)
+                                s.Min.Set(units.Em(8), units.Em(4))
                         }</span>
                 } else<span class="cov8" title="1"> {
-                        s.Min.Y.Em(20)
-                        if m.Type == MeterLinear </span><span class="cov8" title="1">{
-                                s.Min.X.Em(0.5)
-                        }</span> else<span class="cov0" title="0"> {
-                                s.Min.X.Em(2)
-                        }</span>
-                }
+                        s.Min.Set(units.Em(0.5), units.Em(20))
+                }</span>
         })
 }
 
@@ -28845,7 +28840,18 @@ func (m *Meter) RenderMeter() <span class="cov8" title="1">{
                 <span class="cov8" title="1">return</span>
         }
 
-        // pc.DrawArc()
+        <span class="cov0" title="0">pc.FillStyle.Color = nil
+        pc.StrokeStyle.Color = st.Background
+        pc.StrokeStyle.Width = units.Dp(20)
+        pc.StrokeStyle.Width.ToDots(&amp;st.UnitContext)
+
+        pos := m.Geom.Pos.Content.AddScalar(pc.StrokeWidth())
+        size := m.Geom.Size.Actual.Content.SubScalar(pc.StrokeWidth())
+
+        cx := (pos.X + size.X) / 2
+        cy := pos.Y + size.Y
+        pc.DrawEllipticalArc(cx, cy, cx-pos.X, size.Y, 0, 180)
+        pc.FillStrokeClear()</span>
 }
 </pre>
 		
@@ -75572,7 +75578,7 @@ func (pc *Context) DrawPolyline(points []mat32.Vec2) <span class="cov8" title="1
 }
 
 func (pc *Context) DrawPolylinePxToDots(points []mat32.Vec2) <span class="cov0" title="0">{
-        pu := &amp;pc.UnContext
+        pu := &amp;pc.UnitContext
         sz := len(points)
         if sz &lt; 2 </span><span class="cov0" title="0">{
                 return
@@ -94781,8 +94787,8 @@ type Paint struct { //gti:add
         // our additions to transform -- pushed to render state
         Transform mat32.Mat2
 
-        // units context -- parameters necessary for anchoring relative units
-        UnContext units.Context
+        // unit context -- parameters necessary for anchoring relative units
+        UnitContext units.Context
 
         // have the styles already been set?
         StyleSet bool
@@ -94807,7 +94813,7 @@ func (pc *Paint) Defaults() <span class="cov0" title="0">{
 func (pc *Paint) CopyStyleFrom(cp *Paint) <span class="cov0" title="0">{
         pc.Off = cp.Off
         pc.Display = cp.Display
-        pc.UnContext = cp.UnContext
+        pc.UnitContext = cp.UnitContext
         pc.StrokeStyle = cp.StrokeStyle
         pc.FillStyle = cp.FillStyle
         pc.FontStyle = cp.FontStyle
@@ -94836,7 +94842,7 @@ func (pc *Paint) SetStyleProps(par *Paint, props map[string]any, ctxt colors.Con
 }
 
 func (pc *Paint) FromStyle(st *Style) <span class="cov0" title="0">{
-        pc.UnContext = st.UnitContext
+        pc.UnitContext = st.UnitContext
         pc.FontStyle = *st.FontRender()
         pc.TextStyle = st.Text
 }</span>
@@ -94854,22 +94860,22 @@ func (pc *Paint) ToDotsImpl(uc *units.Context) <span class="cov0" title="0">{
 // caches everything out in terms of raw pixel dots for rendering
 // call at start of render.
 func (pc *Paint) SetUnitContextExt(size image.Point) <span class="cov0" title="0">{
-        pc.UnContext.Defaults()
+        pc.UnitContext.Defaults()
         // paint (SVG) context is always 96 = 1to1
-        pc.UnContext.DPI = 96
+        pc.UnitContext.DPI = 96
         // TODO: maybe should have different values for these sizes?
-        pc.UnContext.SetSizes(float32(size.X), float32(size.Y), float32(size.X), float32(size.Y), float32(size.X), float32(size.Y))
-        pc.FontStyle.SetUnitContext(&amp;pc.UnContext)
-        pc.ToDotsImpl(&amp;pc.UnContext)
+        pc.UnitContext.SetSizes(float32(size.X), float32(size.Y), float32(size.X), float32(size.Y), float32(size.X), float32(size.Y))
+        pc.FontStyle.SetUnitContext(&amp;pc.UnitContext)
+        pc.ToDotsImpl(&amp;pc.UnitContext)
         pc.dotsSet = true
 }</span>
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
 func (pc *Paint) ToDots() <span class="cov0" title="0">{
-        if !(pc.dotsSet &amp;&amp; pc.UnContext == pc.lastUnCtxt &amp;&amp; pc.PropsNil) </span><span class="cov0" title="0">{
-                pc.ToDotsImpl(&amp;pc.UnContext)
+        if !(pc.dotsSet &amp;&amp; pc.UnitContext == pc.lastUnCtxt &amp;&amp; pc.PropsNil) </span><span class="cov0" title="0">{
+                pc.ToDotsImpl(&amp;pc.UnitContext)
                 pc.dotsSet = true
-                pc.lastUnCtxt = pc.UnContext
+                pc.lastUnCtxt = pc.UnitContext
         }</span>
 }
 
@@ -99228,10 +99234,10 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error <sp
                                                 curSvg.ViewBox.Size.Y = pts[3]</span>
                                         case "width":<span class="cov8" title="1">
                                                 sv.PhysWidth.SetString(attr.Value)
-                                                sv.PhysWidth.ToDots(&amp;curSvg.Paint.UnContext)</span>
+                                                sv.PhysWidth.ToDots(&amp;curSvg.Paint.UnitContext)</span>
                                         case "height":<span class="cov8" title="1">
                                                 sv.PhysHeight.SetString(attr.Value)
-                                                sv.PhysHeight.ToDots(&amp;curSvg.Paint.UnContext)</span>
+                                                sv.PhysHeight.ToDots(&amp;curSvg.Paint.UnitContext)</span>
                                         case "preserveAspectRatio":<span class="cov0" title="0">
                                                 curSvg.ViewBox.PreserveAspectRatio.SetString(attr.Value)</span>
                                         default:<span class="cov8" title="1">
@@ -100810,7 +100816,7 @@ func (g *NodeBase) Style(sv *SVG) <span class="cov8" title="1">{
         }</span> else<span class="cov8" title="1"> {
                 pc.SetStyleProps(nil, *g.Properties(), ctxt)
         }</span>
-        <span class="cov8" title="1">pc.ToDotsImpl(&amp;pc.UnContext) // we always inherit parent's unit context -- SVG sets it once-and-for-all
+        <span class="cov8" title="1">pc.ToDotsImpl(&amp;pc.UnitContext) // we always inherit parent's unit context -- SVG sets it once-and-for-all
 
         if parCSSAgg != nil </span><span class="cov8" title="1">{
                 AggCSS(&amp;g.CSSAgg, parCSSAgg)
@@ -102692,15 +102698,15 @@ func (g *SVGNode) NodeBBox(sv *SVG) image.Rectangle <span class="cov8" title="1"
 // and parent element (from bbox) and then caches everything out in terms of raw pixel
 // dots for rendering -- call at start of render
 func (sv *SVG) SetUnitContext(pc *styles.Paint, el, par mat32.Vec2) <span class="cov8" title="1">{
-        pc.UnContext.Defaults()
-        pc.UnContext.DPI = 96 // paint (SVG) context is always 96 = 1to1
+        pc.UnitContext.Defaults()
+        pc.UnitContext.DPI = 96 // paint (SVG) context is always 96 = 1to1
         if sv.RenderState.Image != nil </span><span class="cov8" title="1">{
                 sz := sv.RenderState.Image.Bounds().Size()
-                pc.UnContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
+                pc.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
         }</span> else<span class="cov0" title="0"> {
-                pc.UnContext.SetSizes(0, 0, el.X, el.Y, par.X, par.Y)
+                pc.UnitContext.SetSizes(0, 0, el.X, el.Y, par.X, par.Y)
         }</span>
-        <span class="cov8" title="1">pc.FontStyle.SetUnitContext(&amp;pc.UnContext)
+        <span class="cov8" title="1">pc.FontStyle.SetUnitContext(&amp;pc.UnitContext)
         pc.ToDots()</span>
 }
 </pre>
@@ -102812,8 +102818,8 @@ func (g *Text) TextBBox() mat32.Box2 <span class="cov8" title="1">{
                 return mat32.Box2{}
         }</span>
         <span class="cov8" title="1">pc := &amp;g.Paint
-        pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnContext) // use original size font
-        g.TextRender.SetString(g.Text, &amp;pc.FontStyle, &amp;pc.UnContext, &amp;pc.TextStyle, true, 0, 1)
+        pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnitContext) // use original size font
+        g.TextRender.SetString(g.Text, &amp;pc.FontStyle, &amp;pc.UnitContext, &amp;pc.TextStyle, true, 0, 1)
         sr := &amp;(g.TextRender.Spans[0])
         sr.Render[0].Face = pc.FontStyle.Face.Face // upscale
 
@@ -102884,13 +102890,13 @@ func (g *Text) RenderText(sv *SVG) <span class="cov8" title="1">{
         if scalex == 1 </span><span class="cov8" title="1">{
                 scalex = 0
         }</span>
-        <span class="cov8" title="1">pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnContext) // use original size font
+        <span class="cov8" title="1">pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnitContext) // use original size font
         if pc.FillStyle.Color != nil </span><span class="cov8" title="1">{
                 pc.FontStyle.Color = pc.FillStyle.Color
         }</span>
-        <span class="cov8" title="1">g.TextRender.SetString(g.Text, &amp;pc.FontStyle, &amp;pc.UnContext, &amp;pc.TextStyle, true, rot, scalex)
+        <span class="cov8" title="1">g.TextRender.SetString(g.Text, &amp;pc.FontStyle, &amp;pc.UnitContext, &amp;pc.TextStyle, true, rot, scalex)
         pc.FontStyle.Size = units.Value{Val: orgsz.Val * scy, Un: orgsz.Un, Dots: orgsz.Dots * scy} // rescale by y
-        pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnContext)
+        pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnitContext)
         sr := &amp;(g.TextRender.Spans[0])
         sr.Render[0].Face = pc.FontStyle.Face.Face // upscale
         g.TextRender.Size = g.TextRender.Size.Mul(mat32.V2(scx, scy))
@@ -114636,7 +114642,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
