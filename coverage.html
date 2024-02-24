@@ -229,7 +229,7 @@
 				
 				<option value="file86">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file87">cogentcore.org/core/gi/gtigen.go (20.9%)</option>
+				<option value="file87">cogentcore.org/core/gi/gtigen.go (20.8%)</option>
 				
 				<option value="file88">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (56.4%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.4%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (48.1%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (75.7%)</option>
 				
@@ -283,7 +283,7 @@
 				
 				<option value="file113">cogentcore.org/core/gi/stage.go (62.5%)</option>
 				
-				<option value="file114">cogentcore.org/core/gi/stagemgr.go (52.9%)</option>
+				<option value="file114">cogentcore.org/core/gi/stagemgr.go (55.9%)</option>
 				
 				<option value="file115">cogentcore.org/core/gi/strings.go (0.0%)</option>
 				
@@ -307,7 +307,7 @@
 				
 				<option value="file125">cogentcore.org/core/gi/widget.go (73.1%)</option>
 				
-				<option value="file126">cogentcore.org/core/gi/wingeom.go (14.8%)</option>
+				<option value="file126">cogentcore.org/core/gi/wingeom.go (45.9%)</option>
 				
 				<option value="file127">cogentcore.org/core/gi/winlists.go (4.6%)</option>
 				
@@ -337,7 +337,7 @@
 				
 				<option value="file140">cogentcore.org/core/giv/settingsview.go (0.0%)</option>
 				
-				<option value="file141">cogentcore.org/core/giv/sliceview.go (17.5%)</option>
+				<option value="file141">cogentcore.org/core/giv/sliceview.go (17.3%)</option>
 				
 				<option value="file142">cogentcore.org/core/giv/sliceviewinline.go (0.0%)</option>
 				
@@ -21615,10 +21615,10 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
         case events.MouseDown:<span class="cov0" title="0">
                 em.ResetOnMouseDown()</span>
         case events.MouseDrag:<span class="cov0" title="0">
-                // we can not SlideMove if we are dragging
-                if em.Slide != nil &amp;&amp; em.Drag == nil </span><span class="cov0" title="0">{
+                if em.Slide != nil </span><span class="cov0" title="0">{
                         em.Slide.HandleEvent(e)
                         em.Slide.Send(events.SlideMove, e)
+                        return
                 }</span>
         case events.Scroll:<span class="cov8" title="1">
                 if em.Scroll != nil </span><span class="cov0" title="0">{
@@ -21727,18 +21727,12 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                         em.Drag.HandleEvent(e)           // raw drag
                         em.Drag.Send(events.DragMove, e)</span> // usually ignored
                 } else<span class="cov0" title="0"> {
-                        if em.DragPress != nil </span><span class="cov0" title="0">{
-                                if em.DragStartCheck(e, DeviceSettings.DragStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
-                                        em.Drag = em.DragPress
-                                        em.Drag.Send(events.DragStart, e)
-                                }</span>
-                        }
-                        <span class="cov0" title="0">if em.SlidePress != nil </span><span class="cov0" title="0">{
-                                if em.DragStartCheck(e, DeviceSettings.DragStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
-                                        em.Slide = em.SlidePress
-                                        em.Slide.Send(events.SlideStart, e)
-                                }</span>
-                        }
+                        if em.DragPress != nil &amp;&amp; em.DragStartCheck(e, DeviceSettings.DragStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
+                                em.DragPress.Send(events.DragStart, e)
+                        }</span> else<span class="cov0" title="0"> if em.SlidePress != nil &amp;&amp; em.DragStartCheck(e, DeviceSettings.SlideStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
+                                em.Slide = em.SlidePress
+                                em.Slide.Send(events.SlideStart, e)
+                        }</span>
                 }
                 // if we already have a long press widget, we update it based on our dragging movement
                 <span class="cov0" title="0">if em.LongPressWidget != nil </span><span class="cov0" title="0">{
@@ -22047,13 +22041,15 @@ func (em *EventMgr) DragStartCheck(e events.Event, dur time.Duration, dist int) 
 }
 
 // DragStart starts a drag event, capturing a sprite image of the given widget
-// and storing the data for later use during Drop
+// and storing the data for later use during Drop.
+// A drag does not officially start until this is called.
 func (em *EventMgr) DragStart(w Widget, data any, e events.Event) <span class="cov0" title="0">{
         ms := em.Scene.Stage.Main
         if ms == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">em.DragData = data
+        <span class="cov0" title="0">em.Drag = w
+        em.DragData = data
         sp := NewSprite(DragSpriteName, image.Point{}, e.WindowPos())
         sp.GrabRenderFrom(w) // todo: show number of items?
         ImageClearer(sp.Pixels, 50.0)
@@ -23989,6 +23985,11 @@ func (t *Scene) SetSelectedWidgetChan(v chan Widget) *Scene <span class="cov0" t
 // ReRender items are re-rendered after the current pass
 func (t *Scene) SetReRender(v ...Widget) *Scene <span class="cov0" title="0">{ t.ReRender = v; return t }</span>
 
+// SetHasShown sets the [Scene.hasShown]:
+// hasShown is whether this scene has already been shown.
+// This is used to ensure that [events.Show] is only sent once.
+func (t *Scene) SetHasShown(v bool) *Scene <span class="cov0" title="0">{ t.hasShown = v; return t }</span>
+
 // SetTooltip sets the [Scene.Tooltip]
 func (t *Scene) SetTooltip(v string) *Scene <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
@@ -24016,7 +24017,7 @@ func (t *Separator) SetTooltip(v string) *Separator <span class="cov0" title="0"
 
 var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.AppearanceSettingsData", IDName: "appearance-settings-data", Doc: "AppearanceSettingsData is the data type for the global Cogent Core appearance settings.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Methods: []gti.Method{{Name: "Apply", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DeleteSavedWindowGeoms", Doc: "DeleteSavedWindowGeoms deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "SettingsBase"}}, Fields: []gti.Field{{Name: "Theme", Doc: "the color theme"}, {Name: "Color", Doc: "the primary color used to generate the color scheme"}, {Name: "Zoom", Doc: "overall zoom factor as a percentage of the default zoom"}, {Name: "Spacing", Doc: "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density)"}, {Name: "FontSize", Doc: "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)"}, {Name: "ZebraStripes", Doc: "the amount that alternating rows are highlighted when showing tabular data (set to 0 to disable zebra striping)"}, {Name: "Screens", Doc: "screen-specific settings, which will override overall defaults if set"}, {Name: "HiStyle", Doc: "text highlighting style / theme"}, {Name: "FontFamily", Doc: "default font family when otherwise not specified"}, {Name: "MonoFont", Doc: "default mono-spaced font family"}}})
 
-var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.DeviceSettingsData", IDName: "device-settings-data", Doc: "DeviceSettingsData is the data type for the device settings.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Embeds: []gti.Field{{Name: "SettingsBase"}}, Fields: []gti.Field{{Name: "KeyMap", Doc: "The keyboard shortcut map to use"}, {Name: "KeyMaps", Doc: "The keyboard shortcut maps available as options for Key map.\nIf you do not want to have custom key maps, you should leave\nthis unset so that you always have the latest standard key maps."}, {Name: "DoubleClickInterval", Doc: "The maximum time interval between button press events to count as a double-click"}, {Name: "ScrollWheelSpeed", Doc: "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here."}, {Name: "DragStartTime", Doc: "The amount of time to wait before initiating a slide/drag event\n(as opposed to a basic press event)"}, {Name: "DragStartDistance", Doc: "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)"}, {Name: "LongHoverTime", Doc: "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)"}, {Name: "LongHoverStopDistance", Doc: "The maximum number of pixels that mouse can move and still register a long hover event"}, {Name: "LongPressTime", Doc: "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)"}, {Name: "LongPressStopDistance", Doc: "The maximum number of pixels that mouse/finger can move and still register a long press event"}}})
+var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.DeviceSettingsData", IDName: "device-settings-data", Doc: "DeviceSettingsData is the data type for the device settings.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Embeds: []gti.Field{{Name: "SettingsBase"}}, Fields: []gti.Field{{Name: "KeyMap", Doc: "The keyboard shortcut map to use"}, {Name: "KeyMaps", Doc: "The keyboard shortcut maps available as options for Key map.\nIf you do not want to have custom key maps, you should leave\nthis unset so that you always have the latest standard key maps."}, {Name: "DoubleClickInterval", Doc: "The maximum time interval between button press events to count as a double-click"}, {Name: "ScrollWheelSpeed", Doc: "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here."}, {Name: "SlideStartTime", Doc: "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)"}, {Name: "DragStartTime", Doc: "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)"}, {Name: "DragStartDistance", Doc: "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)"}, {Name: "LongHoverTime", Doc: "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)"}, {Name: "LongHoverStopDistance", Doc: "The maximum number of pixels that mouse can move and still register a long hover event"}, {Name: "LongPressTime", Doc: "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)"}, {Name: "LongPressStopDistance", Doc: "The maximum number of pixels that mouse/finger can move and still register a long press event"}}})
 
 var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.ScreenSettings", IDName: "screen-settings", Doc: "ScreenSettings are the per-screen settings -- see [goosi.App.Screen] for\ninfo on the different screens -- these prefs are indexed by the Screen.Name\n-- settings here override those in the global settings.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Fields: []gti.Field{{Name: "Zoom", Doc: "overall zoom factor as a percentage of the default zoom"}}})
 
@@ -30360,7 +30361,7 @@ func (w *RenderWin) SetStageTitle(title string) <span class="cov8" title="1">{
 // LogicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *RenderWin) LogicalDPI() float32 <span class="cov8" title="1">{
         if w.GoosiWin == nil </span><span class="cov0" title="0">{
                 sc := goosi.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -30368,7 +30369,7 @@ func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.GoosiWin.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.GoosiWin.LogicalDPI()</span>
 }
 
 // StepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -30454,22 +30455,22 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov0" title="0">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov8" title="1">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(goosi.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.IsVisible() </span><span class="cov0" title="0">{
                 rc.SetFlag(false, RenderVisible)
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.Geom = rg
+        <span class="cov8" title="1">rc.Geom = rg
         rc.SetFlag(true, RenderVisible)
         rc.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -30477,7 +30478,7 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WinGeomPrefs: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
+        <span class="cov8" title="1">WinGeomMgr.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -32434,9 +32435,13 @@ type DeviceSettingsData struct { //gti:add
         // so unfortunately you have to set it here.
         ScrollWheelSpeed float32 `default:"1" min:"0.01" step:"1"`
 
-        // The amount of time to wait before initiating a slide/drag event
+        // The amount of time to wait before initiating a slide event
         // (as opposed to a basic press event)
-        DragStartTime time.Duration `default:"50ms" min:"5ms" max:"1s" step:"5ms"`
+        SlideStartTime time.Duration `default:"50ms" min:"5ms" max:"1s" step:"5ms"`
+
+        // The amount of time to wait before initiating a drag (drag and drop) event
+        // (as opposed to a basic press or slide event)
+        DragStartTime time.Duration `default:"250ms" min:"5ms" max:"1s" step:"5ms"`
 
         // The number of pixels that must be moved before initiating a slide/drag
         // event (as opposed to a basic press event)
@@ -35218,10 +35223,10 @@ func (sm *StageMgr) DeleteAll() <span class="cov8" title="1">{
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
+func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.Resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.FitInWindow(rg)
@@ -40339,14 +40344,14 @@ func (mgr *WinGeomPrefsMgr) ResetCache() <span class="cov8" title="1">{
 }</span>
 
 // LockFile attempts to create the win_geom_prefs lock file
-func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -40374,7 +40379,7 @@ func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the win_geom_prefs lock file (just removes it)
-func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
@@ -40407,7 +40412,7 @@ func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
@@ -40450,24 +40455,24 @@ func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
 
 // Save RenderWin Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WinGeomPrefsMgr) Save() error <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) Save() error <span class="cov8" title="1">{
         if mgr.Geoms == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := json.MarshalIndent(mgr.Geoms, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 mgr.SaveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // WinName returns window name before first colon, if exists.
@@ -40496,25 +40501,25 @@ func (mgr *WinGeomPrefsMgr) SettingEnd() <span class="cov8" title="1">{
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov8" title="1">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wsz := win.GoosiWin.Size()
+        <span class="cov8" title="1">wsz := win.GoosiWin.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.GoosiWin.Position()
+        <span class="cov8" title="1">pos := win.GoosiWin.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">mgr.Mu.Lock()
+        <span class="cov8" title="1">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
@@ -40522,7 +40527,7 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">mgr.Init()
+        <span class="cov8" title="1">mgr.Init()
 
         winName := mgr.WinName(win.Title)
         sc := win.GoosiWin.Screen()
@@ -40530,19 +40535,19 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
         wgr.SetPos(pos)
         wgr.SetSize(wsz)
 
-        if mgr.Cache[winName] == nil </span><span class="cov0" title="0">{
+        if mgr.Cache[winName] == nil </span><span class="cov8" title="1">{
                 mgr.Cache[winName] = make(map[string]RenderWinGeom)
         }</span>
-        <span class="cov0" title="0">mgr.Cache[winName][sc.Name] = wgr
-        if mgr.saveTimer == nil </span><span class="cov0" title="0">{
-                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">mgr.Cache[winName][sc.Name] = wgr
+        if mgr.saveTimer == nil </span><span class="cov8" title="1">{
+                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov8" title="1">{
                         mgr.Mu.Lock()
                         mgr.SaveCached()
                         mgr.saveTimer = nil
                         mgr.Mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">mgr.Mu.Unlock()</span>
+        <span class="cov8" title="1">mgr.Mu.Unlock()</span>
 }
 
 // AbortSave cancels any pending saving of the currently-cached info.
@@ -40570,27 +40575,27 @@ func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
+func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov8" title="1">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range mgr.Cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range mgr.Cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := goosi.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if mgr.Geoms[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if mgr.Geoms[winName] == nil </span><span class="cov8" title="1">{
                                 mgr.Geoms[winName] = make(map[string]RenderWinGeom)
                         }</span>
-                        <span class="cov0" title="0">mgr.Geoms[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">mgr.Geoms[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WinGeomPrefs: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">mgr.ResetCache()
+        <span class="cov8" title="1">mgr.ResetCache()
         mgr.Save()
         mgr.UnlockFile()</span>
 }
@@ -40686,7 +40691,7 @@ func (wg *RenderWinGeom) Size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -40695,7 +40700,7 @@ func (wg *RenderWinGeom) Pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -46229,7 +46234,6 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">if !sv.IsReadOnly() </span><span class="cov8" title="1">{
                 sv.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
-                        e.SetHandled()
                         svi.DragStart(e)
                 }</span>)
                 <span class="cov8" title="1">sv.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
@@ -46267,10 +46271,12 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                         }</span>)
                         <span class="cov8" title="1">oc := func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.SetFocusEvent()
-                                row, _ := sg.IndexFromPixel(e.Pos())
-                                sv.UpdateSelectRow(row, e.SelectMode())
-                                sv.LastClick = row + sv.StartIdx
-                        }</span>
+                                row, _, isValid := sg.IndexFromPixel(e.Pos())
+                                if isValid </span><span class="cov0" title="0">{
+                                        sv.UpdateSelectRow(row, e.SelectMode())
+                                        sv.LastClick = row + sv.StartIdx
+                                }</span>
+                        }
                         <span class="cov8" title="1">sg.OnClick(oc)
                         sg.On(events.ContextMenu, func(e events.Event) </span><span class="cov0" title="0">{
                                 // we must select the row on right click so that the context menu
@@ -46299,7 +46305,6 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
                                 wb.On(events.ContextMenu, sv.HandleEvent)
                                 if !sv.IsReadOnly() </span><span class="cov8" title="1">{
                                         w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
-                                                e.SetHandled()
                                                 svi.DragStart(e)
                                         }</span>)
                                         <span class="cov8" title="1">w.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
@@ -46417,9 +46422,11 @@ func (sv *SliceViewBase) IsNil() bool <span class="cov8" title="1">{
 // whether the index is in slice range, for given event position.
 func (sv *SliceViewBase) RowFromEventPos(e events.Event) (row, idx int, isValid bool) <span class="cov0" title="0">{
         sg := sv.This().(SliceViewer).SliceGrid()
-        row, _ = sg.IndexFromPixel(e.Pos())
-        idx = row + sv.StartIdx
-        isValid = true
+        row, _, isValid = sg.IndexFromPixel(e.Pos())
+        if !isValid </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">idx = row + sv.StartIdx
         if row &lt; 0 || idx &gt;= sv.SliceSize </span><span class="cov0" title="0">{
                 isValid = false
         }</span>
@@ -47656,25 +47663,48 @@ func (sv *SliceViewBase) Duplicate() int <span class="cov0" title="0">{ //gti:ad
 //////////////////////////////////////////////////////////////////////////////
 //    Drag-n-Drop
 
-func (sv *SliceViewBase) DragStart(e events.Event) <span class="cov0" title="0">{
+// SelectRowIfNone selects the row the mouse is on if there
+// are no currently selected items.  Returns false if no valid mouse row.
+func (sv *SliceViewBase) SelectRowIfNone(e events.Event) bool <span class="cov0" title="0">{
         nitms := len(sv.SelIdxs)
-        if nitms == 0 </span><span class="cov0" title="0">{
-                row, _ := sv.This().(SliceViewer).SliceGrid().IndexFromPixel(e.Pos())
-                sv.UpdateSelectRow(row, e.SelectMode())
+        if nitms &gt; 0 </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov0" title="0">row, _, isValid := sv.This().(SliceViewer).SliceGrid().IndexFromPixel(e.Pos())
+        if !isValid </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">sv.UpdateSelectRow(row, e.SelectMode())
+        return true</span>
+}
+
+// MousePosInGrid returns true if the event mouse position is
+// located within the slicegrid.
+func (sv *SliceViewBase) MousePosInGrid(e events.Event) bool <span class="cov0" title="0">{
+        return sv.This().(SliceViewer).SliceGrid().MousePosInGrid(e.Pos())
+}</span>
+
+func (sv *SliceViewBase) DragStart(e events.Event) <span class="cov0" title="0">{
+        if !sv.SelectRowIfNone(e) || !sv.MousePosInGrid(e) </span><span class="cov0" title="0">{
+                return
         }</span>
         <span class="cov0" title="0">md := sv.This().(SliceViewer).CopySelToMime()
         ixs := sv.SelectedIdxsList(false) // ascending
         w, ok := sv.This().(SliceViewer).RowFirstWidget(ixs[0] - sv.StartIdx)
         if ok </span><span class="cov0" title="0">{
                 sv.Scene.EventMgr.DragStart(w, md, e)
-        }</span> else<span class="cov0" title="0"> {
-                fmt.Println("SliceView DND programmer error")
+                e.SetHandled()
+                // } else {
+                //         fmt.Println("SliceView DND programmer error")
         }</span>
 }
 
 func (sv *SliceViewBase) DragDrop(e events.Event) <span class="cov0" title="0">{
         de := e.(*events.DragDrop)
-        svi := sv.This().(SliceViewer)
+        if de.Data == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">svi := sv.This().(SliceViewer)
         pos := de.Pos()
         idx, ok := sv.IdxFromPos(pos.Y)
         if ok </span><span class="cov0" title="0">{
@@ -47924,7 +47954,10 @@ func (sv *SliceViewBase) HandleEvents() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">sv.On(events.MouseDrag, func(e events.Event) </span><span class="cov0" title="0">{
                 row, idx, isValid := sv.RowFromEventPos(e)
-                sv.This().(SliceViewer).SliceGrid().AutoScroll(mat32.V2(0, float32(idx)))
+                if !isValid </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">sv.This().(SliceViewer).SliceGrid().AutoScroll(mat32.V2(0, float32(idx)))
                 prevHoverRow := sv.HoverRow
                 if !isValid </span><span class="cov0" title="0">{
                         sv.HoverRow = -1
@@ -48198,18 +48231,30 @@ func (sg *SliceViewGrid) RenderStripes() <span class="cov8" title="1">{
         }
 }
 
+// MousePosInGrid returns true if the event mouse position is
+// located within the slicegrid.
+func (sg *SliceViewGrid) MousePosInGrid(pt image.Point) bool <span class="cov0" title="0">{
+        ptrel := sg.PointToRelPos(pt)
+        sz := sg.Geom.ContentBBox.Size()
+        if sg.VisRows == 0 || sz.Y == 0 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">if ptrel.Y &lt; 0 || ptrel.Y &gt;= sz.Y || ptrel.X &lt; 0 || ptrel.X &gt;= sz.X-50 </span><span class="cov0" title="0">{ // leave margin on rhs around scroll
+                return false
+        }</span>
+        <span class="cov0" title="0">return true</span>
+}
+
 // IndexFromPixel returns the row, column indexes of given pixel point within grid.
 // Takes a scene-level position.
-func (sg *SliceViewGrid) IndexFromPixel(pt image.Point) (row, col int) <span class="cov0" title="0">{
-        ptf := mat32.V2FromPoint(sg.PointToRelPos(pt))
-        sz := sg.Geom.Size.Actual.Content
-        if sg.VisRows == 0 || sz.Y == 0 </span><span class="cov0" title="0">{
+func (sg *SliceViewGrid) IndexFromPixel(pt image.Point) (row, col int, isValid bool) <span class="cov0" title="0">{
+        if !sg.MousePosInGrid(pt) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ptf.Y &lt; 0 || ptf.Y &gt;= sz.Y </span><span class="cov0" title="0">{
-                return -1, 0
-        }</span>
-        <span class="cov0" title="0">rows := sg.LayImpl.Shape.Y
+        <span class="cov0" title="0">ptf := mat32.V2FromPoint(sg.PointToRelPos(pt))
+        sz := mat32.V2FromPoint(sg.Geom.ContentBBox.Size())
+        isValid = true
+        rows := sg.LayImpl.Shape.Y
         cols := sg.LayImpl.Shape.X
         st := mat32.Vec2{}
         got := false
