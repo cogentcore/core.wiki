@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file122">cogentcore.org/core/gi/textfield.go (29.5%)</option>
+				<option value="file122">cogentcore.org/core/gi/textfield.go (29.4%)</option>
 				
 				<option value="file123">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -38036,11 +38036,14 @@ func (tf *TextField) SelectRegUpdate(pos int) <span class="cov0" title="0">{
 // SelectAll selects all the text
 func (tf *TextField) SelectAll() <span class="cov0" title="0">{
         updt := tf.UpdateStart()
+        defer tf.UpdateEndRender(updt)
         tf.SelectStart = 0
         tf.SelectInit = 0
         tf.SelectEnd = len(tf.EditTxt)
-        tf.UpdateEndRender(updt)
-}</span>
+        if TheApp.SystemPlatform().IsMobile() </span><span class="cov0" title="0">{
+                tf.Send(events.ContextMenu)
+        }</span>
+}
 
 // IsWordBreak defines what counts as a word break for the purposes of selecting words
 func (tf *TextField) IsWordBreak(r rune) bool <span class="cov0" title="0">{
@@ -38089,7 +38092,10 @@ func (tf *TextField) SelectWord() <span class="cov0" title="0">{
                         <span class="cov0" title="0">tf.SelectEnd++</span>
                 }
         }
-        <span class="cov0" title="0">tf.SelectInit = tf.SelectStart</span>
+        <span class="cov0" title="0">tf.SelectInit = tf.SelectStart
+        if TheApp.SystemPlatform().IsMobile() </span><span class="cov0" title="0">{
+                tf.Send(events.ContextMenu)
+        }</span>
 }
 
 // SelectReset resets the selection
