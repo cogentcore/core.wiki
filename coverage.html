@@ -259,7 +259,7 @@
 				
 				<option value="file101">cogentcore.org/core/gi/render.go (56.4%)</option>
 				
-				<option value="file102">cogentcore.org/core/gi/renderwin.go (48.1%)</option>
+				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.4%)</option>
 				
 				<option value="file103">cogentcore.org/core/gi/scene.go (75.7%)</option>
 				
@@ -283,7 +283,7 @@
 				
 				<option value="file113">cogentcore.org/core/gi/stage.go (62.5%)</option>
 				
-				<option value="file114">cogentcore.org/core/gi/stagemgr.go (55.9%)</option>
+				<option value="file114">cogentcore.org/core/gi/stagemgr.go (52.9%)</option>
 				
 				<option value="file115">cogentcore.org/core/gi/strings.go (0.0%)</option>
 				
@@ -307,7 +307,7 @@
 				
 				<option value="file125">cogentcore.org/core/gi/widget.go (73.1%)</option>
 				
-				<option value="file126">cogentcore.org/core/gi/wingeom.go (45.9%)</option>
+				<option value="file126">cogentcore.org/core/gi/wingeom.go (14.8%)</option>
 				
 				<option value="file127">cogentcore.org/core/gi/winlists.go (4.6%)</option>
 				
@@ -30360,7 +30360,7 @@ func (w *RenderWin) SetStageTitle(title string) <span class="cov8" title="1">{
 // LogicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *RenderWin) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *RenderWin) LogicalDPI() float32 <span class="cov0" title="0">{
         if w.GoosiWin == nil </span><span class="cov0" title="0">{
                 sc := goosi.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -30368,7 +30368,7 @@ func (w *RenderWin) LogicalDPI() float32 <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov8" title="1">return w.GoosiWin.LogicalDPI()</span>
+        <span class="cov0" title="0">return w.GoosiWin.LogicalDPI()</span>
 }
 
 // StepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -30454,22 +30454,22 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov8" title="1">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov0" title="0">if drw.MaxTextures() != goosi.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(goosi.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov8" title="1">if !w.IsVisible() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
                 rc.SetFlag(false, RenderVisible)
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov8" title="1">rc.Geom = rg
+        <span class="cov0" title="0">rc.Geom = rg
         rc.SetFlag(true, RenderVisible)
         rc.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -30477,7 +30477,7 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WinGeomPrefs: recording from Resize\n")
         }</span>
-        <span class="cov8" title="1">WinGeomMgr.RecordPref(w)</span>
+        <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -35218,10 +35218,10 @@ func (sm *StageMgr) DeleteAll() <span class="cov8" title="1">{
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov8" title="1">{
-        for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
+func (sm *StageMgr) Resize(rg mat32.Geom2DInt) <span class="cov0" title="0">{
+        for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
                         st.Scene.Resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.FitInWindow(rg)
@@ -40339,14 +40339,14 @@ func (mgr *WinGeomPrefsMgr) ResetCache() <span class="cov8" title="1">{
 }</span>
 
 // LockFile attempts to create the win_geom_prefs lock file
-func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov8" title="1">{
+func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov8" title="1">{
+                        if err == nil </span><span class="cov0" title="0">{
                                 return nil
                         }</span>
                 }
@@ -40374,7 +40374,7 @@ func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov8" title="1">{
 }
 
 // UnLockFile unlocks the win_geom_prefs lock file (just removes it)
-func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov8" title="1">{
+func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
@@ -40407,7 +40407,7 @@ func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov8" title="1">{
+func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
@@ -40450,24 +40450,24 @@ func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
 
 // Save RenderWin Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WinGeomPrefsMgr) Save() error <span class="cov8" title="1">{
+func (mgr *WinGeomPrefsMgr) Save() error <span class="cov0" title="0">{
         if mgr.Geoms == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := json.MarshalIndent(mgr.Geoms, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 mgr.SaveLastSave()
         }</span>
-        <span class="cov8" title="1">return err</span>
+        <span class="cov0" title="0">return err</span>
 }
 
 // WinName returns window name before first colon, if exists.
@@ -40496,25 +40496,25 @@ func (mgr *WinGeomPrefsMgr) SettingEnd() <span class="cov8" title="1">{
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov8" title="1">{
+func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title="0">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">wsz := win.GoosiWin.Size()
+        <span class="cov0" title="0">wsz := win.GoosiWin.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">pos := win.GoosiWin.Position()
+        <span class="cov0" title="0">pos := win.GoosiWin.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">mgr.Mu.Lock()
+        <span class="cov0" title="0">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WinGeomPrefs: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
@@ -40522,7 +40522,7 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov8" title=
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
         }
-        <span class="cov8" title="1">mgr.Init()
+        <span class="cov0" title="0">mgr.Init()
 
         winName := mgr.WinName(win.Title)
         sc := win.GoosiWin.Screen()
@@ -40530,19 +40530,19 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov8" title=
         wgr.SetPos(pos)
         wgr.SetSize(wsz)
 
-        if mgr.Cache[winName] == nil </span><span class="cov8" title="1">{
+        if mgr.Cache[winName] == nil </span><span class="cov0" title="0">{
                 mgr.Cache[winName] = make(map[string]RenderWinGeom)
         }</span>
-        <span class="cov8" title="1">mgr.Cache[winName][sc.Name] = wgr
-        if mgr.saveTimer == nil </span><span class="cov8" title="1">{
-                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">mgr.Cache[winName][sc.Name] = wgr
+        if mgr.saveTimer == nil </span><span class="cov0" title="0">{
+                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov0" title="0">{
                         mgr.Mu.Lock()
                         mgr.SaveCached()
                         mgr.saveTimer = nil
                         mgr.Mu.Unlock()
                 }</span>)
         }
-        <span class="cov8" title="1">mgr.Mu.Unlock()</span>
+        <span class="cov0" title="0">mgr.Mu.Unlock()</span>
 }
 
 // AbortSave cancels any pending saving of the currently-cached info.
@@ -40570,27 +40570,27 @@ func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov8" title="1">{
+func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
         }</span>
-        <span class="cov8" title="1">for winName, scmap := range mgr.Cache </span><span class="cov8" title="1">{
-                for scName, wgr := range scmap </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for winName, scmap := range mgr.Cache </span><span class="cov0" title="0">{
+                for scName, wgr := range scmap </span><span class="cov0" title="0">{
                         sc := goosi.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov8" title="1">if mgr.Geoms[winName] == nil </span><span class="cov8" title="1">{
+                        <span class="cov0" title="0">if mgr.Geoms[winName] == nil </span><span class="cov0" title="0">{
                                 mgr.Geoms[winName] = make(map[string]RenderWinGeom)
                         }</span>
-                        <span class="cov8" title="1">mgr.Geoms[winName][sc.Name] = wgr
+                        <span class="cov0" title="0">mgr.Geoms[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WinGeomPrefs: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov8" title="1">mgr.ResetCache()
+        <span class="cov0" title="0">mgr.ResetCache()
         mgr.Save()
         mgr.UnlockFile()</span>
 }
@@ -40686,7 +40686,7 @@ func (wg *RenderWinGeom) Size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov8" title="1">{
+func (wg *RenderWinGeom) SetSize(sz image.Point) <span class="cov0" title="0">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -40695,7 +40695,7 @@ func (wg *RenderWinGeom) Pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov8" title="1">{
+func (wg *RenderWinGeom) SetPos(ps image.Point) <span class="cov0" title="0">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -98173,8 +98173,8 @@ func (sv *SVG) GradientNew(radial bool) (*Gradient, string) <span class="cov0" t
         }</span> else<span class="cov0" title="0"> {
                 gnm = "linearGradient"
         }</span>
-        <span class="cov0" title="0">id := sv.NewUniqueId()
-        gnm = NameId(gnm, id)
+        <span class="cov0" title="0">id := sv.NewUniqueID()
+        gnm = NameID(gnm, id)
         gr := sv.Defs.NewChild(GradientType, gnm).(*Gradient)
         url := NameToURL(gnm)
         if radial </span><span class="cov0" title="0">{
@@ -100852,12 +100852,6 @@ func NodesContainingPoint(n Node, pt image.Point, leavesOnly bool) []Node <span 
 //////////////////////////////////////////////////////////////////
 // Standard Node infrastructure
 
-// todo: remove if not needed:
-
-// Init does any needed initialization
-func (g *NodeBase) Init() {<span class="cov0" title="0">
-}</span>
-
 // Style styles the Paint values directly from node properties
 func (g *NodeBase) Style(sv *SVG) <span class="cov8" title="1">{
         pc := &amp;g.Paint
@@ -102541,7 +102535,7 @@ type SVG struct {
 
         // map of unique numeric ids for all elements.
         // Used for allocating new unique id numbers, appended to end of elements.
-        // See NewUniqueId, GatherIds
+        // See NewUniqueID, GatherIds
         UniqueIds map[int]struct{} `view:"-" json:"-" xml:"-"`
 
         // flag is set when the SVG is rendering
@@ -103190,11 +103184,11 @@ import (
 /////////////////////////////////////////////////////////////////////////////
 //   Naming elements with unique id's
 
-// SplitNameIdDig splits name into numerical end part and preceding name,
+// SplitNameIDDig splits name into numerical end part and preceding name,
 // based on string of digits from end of name.
 // If Id == 0 then it was not specified or didn't parse.
 // SVG object names are element names + numerical id
-func SplitNameIdDig(nm string) (string, int) <span class="cov0" title="0">{
+func SplitNameIDDig(nm string) (string, int) <span class="cov0" title="0">{
         sz := len(nm)
 
         for i := sz - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
@@ -103211,12 +103205,12 @@ func SplitNameIdDig(nm string) (string, int) <span class="cov0" title="0">{
         <span class="cov0" title="0">return nm, 0</span>
 }
 
-// SplitNameId splits name after the element name (e.g., 'rect')
+// SplitNameID splits name after the element name (e.g., 'rect')
 // returning true if it starts with element name,
 // and numerical id part after that element.
 // if numerical id part is 0, then it didn't parse.
 // SVG object names are element names + numerical id
-func SplitNameId(elnm, nm string) (bool, int) <span class="cov0" title="0">{
+func SplitNameID(elnm, nm string) (bool, int) <span class="cov0" title="0">{
         if !strings.HasPrefix(nm, elnm) </span><span class="cov0" title="0">{
                 // fmt.Printf("not elnm: %s  %s\n", nm, elnm)
                 return false, 0
@@ -103226,9 +103220,9 @@ func SplitNameId(elnm, nm string) (bool, int) <span class="cov0" title="0">{
         return true, id</span>
 }
 
-// NameId returns the name with given unique id.
+// NameID returns the name with given unique id.
 // returns plain name if id == 0
-func NameId(nm string, id int) string <span class="cov0" title="0">{
+func NameID(nm string, id int) string <span class="cov0" title="0">{
         if id == 0 </span><span class="cov0" title="0">{
                 return nm
         }</span>
@@ -103252,31 +103246,31 @@ func (sv *SVG) NodeEnsureUniqueId(ni Node) <span class="cov0" title="0">{
         if elnm == "" </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">elpfx, id := SplitNameId(elnm, ni.Name())
+        <span class="cov0" title="0">elpfx, id := SplitNameID(elnm, ni.Name())
         if !elpfx </span><span class="cov0" title="0">{
                 if !ni.EnforceSVGName() </span><span class="cov0" title="0">{ // if we end in a number, just register it anyway
-                        _, id = SplitNameIdDig(ni.Name())
+                        _, id = SplitNameIDDig(ni.Name())
                         if id &gt; 0 </span><span class="cov0" title="0">{
                                 sv.UniqueIds[id] = struct{}{}
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">_, id = SplitNameIdDig(ni.Name())
+                <span class="cov0" title="0">_, id = SplitNameIDDig(ni.Name())
                 if id &gt; 0 </span><span class="cov0" title="0">{
-                        ni.SetName(NameId(elnm, id))
+                        ni.SetName(NameID(elnm, id))
                 }</span>
         }
         <span class="cov0" title="0">_, exists := sv.UniqueIds[id]
         if id &lt;= 0 || exists </span><span class="cov0" title="0">{
-                id = sv.NewUniqueId() // automatically registers it
-                ni.SetName(NameId(elnm, id))
+                id = sv.NewUniqueID() // automatically registers it
+                ni.SetName(NameID(elnm, id))
         }</span> else<span class="cov0" title="0"> {
                 sv.UniqueIds[id] = struct{}{}
         }</span>
 }
 
-// NewUniqueId returns a new unique numerical id number, for naming an object
-func (sv *SVG) NewUniqueId() int <span class="cov0" title="0">{
+// NewUniqueID returns a new unique numerical id number, for naming an object
+func (sv *SVG) NewUniqueID() int <span class="cov0" title="0">{
         if sv.UniqueIds == nil </span><span class="cov0" title="0">{
                 sv.GatherIds()
         }</span>
