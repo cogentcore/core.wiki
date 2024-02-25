@@ -39316,8 +39316,9 @@ func (tb *Toolbar) SizeDown(iter int) bool <span class="cov0" title="0">{
 func (tb *Toolbar) SizeFromChildren(iter int, pass LayoutPasses) mat32.Vec2 <span class="cov0" title="0">{
         csz := tb.Frame.SizeFromChildren(iter, pass)
         if pass == SizeUpPass || (pass == SizeDownPass &amp;&amp; iter == 0) </span><span class="cov0" title="0">{
-                ovsz := tb.OverflowButton.Geom.Size.Actual.Total.X
-                csz.X = ovsz // present the minimum size initially
+                dim := tb.Styles.Direction.Dim()
+                ovsz := tb.OverflowButton.Geom.Size.Actual.Total.Dim(dim)
+                csz.SetDim(dim, ovsz) // present the minimum size initially
                 return csz
         }</span>
         <span class="cov0" title="0">return csz</span>
@@ -39530,13 +39531,20 @@ func (bf *ToolbarFuncs) IsEmpty() bool <span class="cov0" title="0">{
 func ToolbarStyles(ly Layouter) <span class="cov0" title="0">{
         lb := ly.AsLayout()
         ly.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Grow.Set(1, 0)
                 s.Border.Radius = styles.BorderRadiusFull
                 s.Background = colors.C(colors.Scheme.SurfaceContainer)
-                s.Padding.SetHoriz(units.Dp(16))
                 s.Gap.Zero()
                 s.Align.Items = styles.Center
         }</span>)
+        <span class="cov0" title="0">ly.AsWidget().StyleFinal(func(s *styles.Style) </span><span class="cov0" title="0">{
+                if s.Direction == styles.Row </span><span class="cov0" title="0">{
+                        s.Grow.Set(1, 0)
+                        s.Padding.SetHoriz(units.Dp(16))
+                }</span> else<span class="cov0" title="0"> {
+                        s.Grow.Set(0, 1)
+                        s.Padding.SetVert(units.Dp(16))
+                }</span>
+        })
         <span class="cov0" title="0">ly.OnWidgetAdded(func(w Widget) </span><span class="cov0" title="0">{
                 if bt := AsButton(w); bt != nil </span><span class="cov0" title="0">{
                         bt.Type = ButtonAction
