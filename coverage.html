@@ -21744,17 +21744,20 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                 } else<span class="cov0" title="0"> {
                         if em.DragPress != nil &amp;&amp; em.DragStartCheck(e, DeviceSettings.DragStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
                                 em.CancelRepeatClick()
+                                em.CancelLongPress()
                                 em.DragPress.Send(events.DragStart, e)
                         }</span> else<span class="cov0" title="0"> if em.SlidePress != nil &amp;&amp; em.DragStartCheck(e, DeviceSettings.SlideStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
                                 em.CancelRepeatClick()
+                                em.CancelLongPress()
                                 em.Slide = em.SlidePress
                                 em.Slide.Send(events.SlideStart, e)
-                        }</span>
+                        }</span> else<span class="cov0" title="0"> {
+                                // if we already have a long press widget, we update it based on our dragging movement
+                                if em.LongPressWidget != nil </span><span class="cov0" title="0">{
+                                        em.HandleLongPress(e)
+                                }</span>
+                        }
                 }
-                // if we already have a long press widget, we update it based on our dragging movement
-                <span class="cov0" title="0">if em.LongPressWidget != nil </span><span class="cov0" title="0">{
-                        em.HandleLongPress(e)
-                }</span>
         case events.MouseUp:<span class="cov0" title="0">
                 em.CancelRepeatClick()
                 if em.Slide != nil </span><span class="cov0" title="0">{
@@ -21823,16 +21826,11 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                 if em.LongPressWidget != nil &amp;&amp; em.LongPressTimer == nil </span><span class="cov0" title="0">{
                         em.LongPressWidget.Send(events.LongPressEnd, e)
                 }</span>
-                <span class="cov0" title="0">em.LongPressWidget = nil
-                em.LongPressPos = image.Point{}
-                if em.LongPressTimer != nil </span><span class="cov0" title="0">{
-                        em.LongPressTimer.Stop()
-                        em.LongPressTimer = nil
-                }</span>
+                <span class="cov0" title="0">em.CancelLongPress()
                 // a mouse up event acts also acts as a mouse leave
                 // event on mobile, as that is needed to clear any
                 // hovered state
-                <span class="cov0" title="0">if up != nil &amp;&amp; TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
+                if up != nil &amp;&amp; TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
                         up.Send(events.MouseLeave, e)
                 }</span>
         case events.Scroll:<span class="cov8" title="1">
@@ -22047,6 +22045,15 @@ func (em *EventMgr) GetMouseInBBox(w Widget, pos image.Point) <span class="cov8"
                 }
                 <span class="cov8" title="1">return ki.Continue</span>
         })
+}
+
+func (em *EventMgr) CancelLongPress() <span class="cov0" title="0">{
+        em.LongPressWidget = nil
+        em.LongPressPos = image.Point{}
+        if em.LongPressTimer != nil </span><span class="cov0" title="0">{
+                em.LongPressTimer.Stop()
+                em.LongPressTimer = nil
+        }</span>
 }
 
 func (em *EventMgr) CancelRepeatClick() <span class="cov0" title="0">{
@@ -47814,10 +47821,10 @@ func (sv *SliceViewBase) ContextMenu(m *gi.Scene) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">gi.NewButton(m).SetText("Add row").SetIcon(icons.Add).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                sv.SliceNewAtRow(sv.SelIdx + 1)
+                sv.SliceNewAtRow((sv.SelIdx - sv.StartIdx) + 1)
         }</span>)
         <span class="cov0" title="0">gi.NewButton(m).SetText("Delete row").SetIcon(icons.Delete).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                sv.SliceDeleteAtRow(sv.SelIdx)
+                sv.SliceDeleteAtRow(sv.SelIdx - sv.StartIdx)
         }</span>)
         <span class="cov0" title="0">gi.NewSeparator(m)
         gi.NewButton(m).SetText("Copy").SetIcon(icons.Copy).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
