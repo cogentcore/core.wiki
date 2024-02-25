@@ -247,7 +247,7 @@
 				
 				<option value="file95">cogentcore.org/core/gi/layout.go (25.0%)</option>
 				
-				<option value="file96">cogentcore.org/core/gi/mainstage.go (47.0%)</option>
+				<option value="file96">cogentcore.org/core/gi/mainstage.go (47.8%)</option>
 				
 				<option value="file97">cogentcore.org/core/gi/menu.go (6.2%)</option>
 				
@@ -261,7 +261,7 @@
 				
 				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.4%)</option>
 				
-				<option value="file103">cogentcore.org/core/gi/scene.go (75.7%)</option>
+				<option value="file103">cogentcore.org/core/gi/scene.go (73.7%)</option>
 				
 				<option value="file104">cogentcore.org/core/gi/scroll.go (41.9%)</option>
 				
@@ -28331,12 +28331,13 @@ func (st *Stage) AddDialogDecor() *Stage <span class="cov0" title="0">{
                 s.Justify.Content = styles.Center
         }</span>)
         <span class="cov0" title="0">hl := NewHandle(parts).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Padding.Zero()
-                s.Margin.Zero()
+                // s.Padding.Zero()
+                // s.Margin.Zero()
                 s.Direction = styles.Column
-        }</span>).StyleFinal(func(s *styles.Style) <span class="cov0" title="0">{
-                s.Margin.Zero()
         }</span>)
+        // .StyleFinal(func(s *styles.Style) {
+        //         s.Margin.Zero()
+        // })
         <span class="cov0" title="0">hl.Styles.Direction = styles.Column
         hl.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 pd := e.PrevDelta()
@@ -31609,32 +31610,16 @@ func (sc *Scene) UpdateTitle(title string) <span class="cov0" title="0">{
         }
 }
 
-/*
-
-todo: failed attempt to get parts to render in top margin
-
-func (sc *Scene) ScenePos() {
+func (sc *Scene) ScenePos() <span class="cov8" title="1">{
         sc.Frame.ScenePos()
-        if sc.Parts == nil {
+        if sc.Parts == nil </span><span class="cov8" title="1">{
                 return
-        }
-        sc.Parts.Geom.Pos.Total.Y -= 10
+        }</span>
+        <span class="cov0" title="0">sc.Parts.Geom.Pos.Total.Y = mat32.Ceil(0.5 * sc.Parts.Geom.Size.Actual.Total.Y)
         sc.Parts.SetContentPosFromPos()
-        sc.Parts.SetBBoxes()
-        sc.Parts.ScenePosChildren()
-        fmt.Println(sc.Parts.Geom.Pos.String())
+        sc.Parts.SetBBoxesFromAllocs()
+        sc.Parts.ScenePosChildren()</span>
 }
-
-func (sc *Scene) Render() {
-        if sc.PushBounds() {
-                sc.RenderFrame()
-                sc.RenderChildren()
-                sc.RenderScrolls()
-                sc.PopBounds()
-        }
-        sc.RenderParts()
-}
-*/
 
 //////////////////////////////////////////////////////////////////
 //  Image utilities
