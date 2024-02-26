@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file122">cogentcore.org/core/gi/textfield.go (29.4%)</option>
+				<option value="file122">cogentcore.org/core/gi/textfield.go (29.2%)</option>
 				
 				<option value="file123">cogentcore.org/core/gi/toolbar.go (0.0%)</option>
 				
@@ -18590,7 +18590,6 @@ func (c *Complete) Show(ctx Widget, pos image.Point, text string, force bool) <s
         if c.MatchFunc == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-
         <span class="cov0" title="0">wait := SystemSettings.CompleteWaitDuration
         if force </span><span class="cov0" title="0">{
                 wait = 0
@@ -18598,14 +18597,17 @@ func (c *Complete) Show(ctx Widget, pos image.Point, text string, force bool) <s
         <span class="cov0" title="0">if c.Stage != nil </span><span class="cov0" title="0">{
                 c.Cancel()
         }</span>
+        <span class="cov0" title="0">if wait == 0 </span><span class="cov0" title="0">{
+                c.ShowNow(ctx, pos, text, force)
+                return
+        }</span>
         <span class="cov0" title="0">c.DelayMu.Lock()
         if c.DelayTimer != nil </span><span class="cov0" title="0">{
                 c.DelayTimer.Stop()
         }</span>
-
         <span class="cov0" title="0">c.DelayTimer = time.AfterFunc(wait,
                 func() </span><span class="cov0" title="0">{
-                        c.ShowNow(ctx, pos, text, force)
+                        c.ShowNowAsync(ctx, pos, text, force)
                         c.DelayMu.Lock()
                         c.DelayTimer = nil
                         c.DelayMu.Unlock()
@@ -18614,22 +18616,39 @@ func (c *Complete) Show(ctx Widget, pos image.Point, text string, force bool) <s
 }
 
 // ShowNow actually calls MatchFunc to get a list of completions and builds the
-// completion popup menu.
+// completion popup menu.  This is the sync version called from
 func (c *Complete) ShowNow(ctx Widget, pos image.Point, text string, force bool) <span class="cov0" title="0">{
-        if c.MatchFunc == nil </span><span class="cov0" title="0">{
-                return
+        if c.Stage != nil </span><span class="cov0" title="0">{
+                c.Cancel()
         }</span>
-        <span class="cov0" title="0">if c.Stage != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">c.ShowMu.Lock()
+        defer c.ShowMu.Unlock()
+        if c.ShowNowImpl(ctx, pos, text, force) </span><span class="cov0" title="0">{
+                c.Stage.RunPopup()
+        }</span>
+}
+
+// ShowNowAsync actually calls MatchFunc to get a list of completions and builds the
+// completion popup menu.  This is the Async version for delayed AfterFunc call.
+func (c *Complete) ShowNowAsync(ctx Widget, pos image.Point, text string, force bool) <span class="cov0" title="0">{
+        if c.Stage != nil </span><span class="cov0" title="0">{
                 c.CancelAsync()
         }</span>
         <span class="cov0" title="0">c.ShowMu.Lock()
         defer c.ShowMu.Unlock()
+        if c.ShowNowImpl(ctx, pos, text, force) </span><span class="cov0" title="0">{
+                c.Stage.RunPopupAsync()
+        }</span>
+}
 
+// ShowNowImpl is the implementation of ShowNow, presenting completions.
+// Returns false if nothing to show.
+func (c *Complete) ShowNowImpl(ctx Widget, pos image.Point, text string, force bool) bool <span class="cov0" title="0">{
         md := c.MatchFunc(c.Context, text, c.SrcLn, c.SrcCh)
         c.Completions = md.Matches
         c.Seed = md.Seed
         if len(c.Completions) == 0 </span><span class="cov0" title="0">{
-                return
+                return false
         }</span>
         <span class="cov0" title="0">if len(c.Completions) &gt; SystemSettings.CompleteMaxItems </span><span class="cov0" title="0">{
                 c.Completions = c.Completions[0:SystemSettings.CompleteMaxItems]
@@ -18667,7 +18686,7 @@ func (c *Complete) ShowNow(ctx Widget, pos image.Point, text string, force bool)
                         sc.EventMgr.SetStartFocus(mi)
                 }</span>
         }
-        <span class="cov0" title="0">c.Stage.RunPopupAsync()</span>
+        <span class="cov0" title="0">return true</span>
 }
 
 // Cancel cancels any existing *or* pending completion.
@@ -18679,7 +18698,7 @@ func (c *Complete) Cancel() bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">st := c.Stage
         c.Stage = nil
-        st.ClosePopup() // todo async
+        st.ClosePopup()
         return true</span>
 }
 
@@ -32608,7 +32627,7 @@ type DeviceSettingsData struct { //gti:add
         LongHoverStopDistance int `default:"5" min:"0" max:"1000" step:"1"`
 
         // The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)
-        LongPressTime time.Duration `default:"500ms" min:"10ms" max:"10s" step:"10ms"`
+        LongPressTime time.Duration `default:"1s" min:"10ms" max:"10s" step:"10ms"`
 
         // The maximum number of pixels that mouse/finger can move and still register a long press event
         LongPressStopDistance int `default:"50" min:"0" max:"1000" step:"1"`
@@ -37510,6 +37529,12 @@ type TextField struct { //core:embedder
 
         // CursorMu is the mutex for updating the cursor between blinker and field.
         CursorMu sync.Mutex `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+
+        // the undo stack
+        Undos [][]rune
+
+        // position within the undo stack
+        UndoPos int
 }
 
 // TextFieldTypes is an enum containing the
@@ -38391,6 +38416,24 @@ func (tf *TextField) ContextMenu(m *Scene) <span class="cov0" title="0">{
                         pbt.SetState(cb.IsEmpty(), states.Disabled)
                 }</span>
         }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+//    Undo
+
+func (tf *TextField) SaveUndo() <span class="cov0" title="0">{
+        tf.Undos = append(tf.Undos, tf.EditTxt)
+        tf.UndoPos = len(tf.Undos) - 1
+}</span>
+
+func (tf *TextField) Undo() <span class="cov0" title="0">{
+        n := len(tf.Undos)
+        if tf.UndoPos &lt;= 0 || n == 0 </span><span class="cov0" title="0">{
+                MessageSnackbar(tf, "Nothing left to undo")
+        }</span>
+        <span class="cov0" title="0">tf.UndoPos--
+        tf.EditTxt = tf.Undos[tf.UndoPos]
+        tf.SetNeedsRender(true)</span>
 }
 
 ///////////////////////////////////////////////////////////////////////////////
