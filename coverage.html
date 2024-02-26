@@ -247,7 +247,7 @@
 				
 				<option value="file95">cogentcore.org/core/gi/layout.go (25.0%)</option>
 				
-				<option value="file96">cogentcore.org/core/gi/mainstage.go (47.8%)</option>
+				<option value="file96">cogentcore.org/core/gi/mainstage.go (45.3%)</option>
 				
 				<option value="file97">cogentcore.org/core/gi/menu.go (6.2%)</option>
 				
@@ -261,7 +261,7 @@
 				
 				<option value="file102">cogentcore.org/core/gi/renderwin.go (45.4%)</option>
 				
-				<option value="file103">cogentcore.org/core/gi/scene.go (73.7%)</option>
+				<option value="file103">cogentcore.org/core/gi/scene.go (63.9%)</option>
 				
 				<option value="file104">cogentcore.org/core/gi/scroll.go (41.9%)</option>
 				
@@ -28274,6 +28274,7 @@ import (
         "cogentcore.org/core/ki"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/units"
 )
 
 // NewMainStage returns a new MainStage with given type and scene contents.
@@ -28327,11 +28328,11 @@ func (st *Stage) AddDialogDecor() *Stage <span class="cov0" title="0">{
         <span class="cov0" title="0">sc := st.Scene
         parts := sc.NewParts()
         parts.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Grow.Set(1, 0)
+                s.Direction = styles.Column
+                s.Grow.Set(0, 1)
                 s.Gap.Zero()
-                s.Justify.Content = styles.Center
         }</span>)
-        <span class="cov0" title="0">hl := NewHandle(parts).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">hl := NewHandle(parts, "move").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>).StyleFinal(func(s *styles.Style) <span class="cov0" title="0">{
                 s.Cursor = cursors.Move
@@ -28339,25 +28340,34 @@ func (st *Stage) AddDialogDecor() *Stage <span class="cov0" title="0">{
         <span class="cov0" title="0">hl.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 pd := e.PrevDelta()
                 np := sc.SceneGeom.Pos.Add(pd)
-                if np.Y &lt; 0 </span><span class="cov0" title="0">{
-                        np.Y = 0
-                }</span>
-                <span class="cov0" title="0">if np.X &lt; 0 </span><span class="cov0" title="0">{
-                        np.X = 0
-                }</span>
-                <span class="cov0" title="0">rw := sc.RenderWin()
+                np.X = max(np.X, 0)
+                np.Y = max(np.Y, 0)
+                rw := sc.RenderWin()
                 sz := rw.GoosiWin.Size()
                 mx := sz.X - int(sc.SceneGeom.Size.X)
-                if np.X &gt; mx </span><span class="cov0" title="0">{
-                        np.X = mx
-                }</span>
-                <span class="cov0" title="0">my := sz.Y - int(sc.SceneGeom.Size.Y)
-                if np.Y &gt; my </span><span class="cov0" title="0">{
-                        np.Y = my
-                }</span>
-                <span class="cov0" title="0">sc.SceneGeom.Pos = np
-                sc.SetNeedsRender(true)</span>
-        })
+                my := sz.Y - int(sc.SceneGeom.Size.Y)
+                np.X = min(np.X, mx)
+                np.Y = min(np.Y, my)
+                sc.SceneGeom.Pos = np
+                sc.SetNeedsRender(true)
+        }</span>)
+        <span class="cov0" title="0">rsz := NewHandle(parts, "resize").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Direction = styles.Column
+                s.FillMargin = false
+        }</span>).StyleFinal(func(s *styles.Style) <span class="cov0" title="0">{
+                s.Cursor = cursors.ResizeNWSE
+                s.Min.Set(units.Em(1))
+        }</span>)
+        <span class="cov0" title="0">rsz.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                pd := e.PrevDelta()
+                np := sc.SceneGeom.Size.Add(pd)
+                minsz := 100
+                np.X = max(np.X, minsz)
+                np.Y = max(np.Y, minsz)
+                ng := sc.SceneGeom
+                ng.Size = np
+                sc.Resize(ng)
+        }</span>)
         <span class="cov0" title="0">return st</span>
 }
 
@@ -31541,7 +31551,8 @@ func (sc *Scene) Resize(geom mat32.Geom2DInt) <span class="cov8" title="1">{
         // and to get FillInsets to overwrite mysterious black bars that otherwise are rendered on both iOS
         // and Android in different contexts.
         // TODO(kai): is there a more efficient way to do this, and do we need to do this on all platforms?
-        sc.ShowIter = 0</span>
+        sc.ShowIter = 0
+        sc.SetNeedsLayout(true)</span>
 }
 
 func (sc *Scene) ScIsVisible() bool <span class="cov0" title="0">{
@@ -31612,10 +31623,35 @@ func (sc *Scene) ScenePos() <span class="cov8" title="1">{
         if sc.Parts == nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov0" title="0">sc.Parts.Geom.Pos.Total.Y = mat32.Ceil(0.5 * sc.Parts.Geom.Size.Actual.Total.Y)
+
+        <span class="cov0" title="0">mvi := sc.Parts.ChildByName("move", 1)
+        if mvi == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">mv := mvi.(Widget).AsWidget()
+
+        sc.Parts.Geom.Pos.Total.Y = mat32.Ceil(0.5 * mv.Geom.Size.Actual.Total.Y)
+        sc.Parts.Geom.Size.Actual = sc.Geom.Size.Actual
         sc.Parts.SetContentPosFromPos()
         sc.Parts.SetBBoxesFromAllocs()
-        sc.Parts.ScenePosChildren()</span>
+        sc.Parts.ScenePosChildren()
+
+        psz := sc.Parts.Geom.Size.Actual.Content
+
+        mv.Geom.RelPos.X = 0.5*psz.X - 0.5*mv.Geom.Size.Actual.Total.X
+        mv.Geom.RelPos.Y = 0
+        mv.SetPosFromParent()
+        mv.SetBBoxesFromAllocs()
+
+        rszi := sc.Parts.ChildByName("resize", 1)
+        if rszi == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">rsz := rszi.(Widget).AsWidget()
+        rsz.Geom.RelPos.X = psz.X // - 0.5*rsz.Geom.Size.Actual.Total.X
+        rsz.Geom.RelPos.Y = psz.Y // - 0.5*rsz.Geom.Size.Actual.Total.Y
+        rsz.SetPosFromParent()
+        rsz.SetBBoxesFromAllocs()</span>
 }
 
 //////////////////////////////////////////////////////////////////
