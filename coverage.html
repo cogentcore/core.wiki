@@ -221,7 +221,7 @@
 				
 				<option value="file82">cogentcore.org/core/gi/enumgen.go (6.2%)</option>
 				
-				<option value="file83">cogentcore.org/core/gi/eventmgr.go (11.1%)</option>
+				<option value="file83">cogentcore.org/core/gi/eventmgr.go (11.0%)</option>
 				
 				<option value="file84">cogentcore.org/core/gi/events.go (28.5%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -21770,25 +21770,27 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                                 em.CancelLongPress()
                                 em.Slide = em.SlidePress
                                 em.Slide.Send(events.SlideStart, e)
-                        }</span> else<span class="cov0" title="0"> {
-                                // if we already have a long press widget, we update it based on our dragging movement
-                                if em.LongPressWidget != nil </span><span class="cov0" title="0">{
-                                        em.HandleLongPress(e)
-                                }</span>
-                        }
+                        }</span>
                 }
+                // if we already have a long press widget, we update it based on our dragging movement
+                <span class="cov0" title="0">if em.LongPressWidget != nil </span><span class="cov0" title="0">{
+                        em.HandleLongPress(e)
+                }</span>
         case events.MouseUp:<span class="cov0" title="0">
                 em.CancelRepeatClick()
                 if em.Slide != nil </span><span class="cov0" title="0">{
                         em.Slide.Send(events.SlideStop, e)
                         em.Slide = nil
+                        em.Press = nil
                 }</span>
                 <span class="cov0" title="0">if em.Drag != nil </span><span class="cov0" title="0">{
                         em.DragDrop(em.Drag, e)
+                        em.Press = nil
                 }</span>
                 // if we have sent a long press start event, we don't send click
                 // events (non-nil widget plus nil timer means we already sent)
                 <span class="cov0" title="0">if em.Press == up &amp;&amp; up != nil &amp;&amp; !(em.LongPressWidget != nil &amp;&amp; em.LongPressTimer == nil) </span><span class="cov0" title="0">{
+                        em.CancelLongPress()
                         switch e.MouseButton() </span>{
                         case events.Left:<span class="cov0" title="0">
                                 if sc.SelectedWidgetChan != nil </span><span class="cov0" title="0">{
@@ -22426,7 +22428,7 @@ func (em *EventMgr) FocusLast() bool <span class="cov0" title="0">{
 // returns true if a focusable item was found.
 func (em *EventMgr) FocusLastFrom(from Widget) bool <span class="cov0" title="0">{
         last := ki.Last(from.This()).(Widget)
-        fmt.Println("last:", last, "from:", from)
+        // fmt.Println("last:", last, "from:", from)
         return em.FocusOnOrPrev(last)
 }</span>
 
@@ -32627,7 +32629,7 @@ type DeviceSettingsData struct { //gti:add
         LongHoverStopDistance int `default:"5" min:"0" max:"1000" step:"1"`
 
         // The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)
-        LongPressTime time.Duration `default:"1s" min:"10ms" max:"10s" step:"10ms"`
+        LongPressTime time.Duration `default:"500ms" min:"10ms" max:"10s" step:"10ms"`
 
         // The maximum number of pixels that mouse/finger can move and still register a long press event
         LongPressStopDistance int `default:"50" min:"0" max:"1000" step:"1"`
@@ -114988,7 +114990,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
