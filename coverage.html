@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file362">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file363">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -45721,11 +45721,11 @@ func (mv *MapView) ConfigMapGrid() <span class="cov0" title="0">{
                 w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetTextWrap(false)
                 }</span>)
-                <span class="cov0" title="0">w.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
-                        mv.ContextMenu(m, kvb.Value)
-                }</span>)
                 <span class="cov0" title="0">keyw.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetTextWrap(false)
+                }</span>)
+                <span class="cov0" title="0">w.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
+                        mv.ContextMenu(m, kvb.Value)
                 }</span>)
                 <span class="cov0" title="0">keyw.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
                         mv.ContextMenu(m, kvb.Value)
@@ -45887,6 +45887,9 @@ type MapViewInline struct {
 
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
+
+        // size of map when gui configed
+        ConfigSize int
 }
 
 func (mv *MapViewInline) OnInit() <span class="cov0" title="0">{
@@ -45956,18 +45959,20 @@ func (mv *MapViewInline) ConfigWidget() <span class="cov0" title="0">{
 
 // ConfigMap configures children for map view
 func (mv *MapViewInline) ConfigMap() bool <span class="cov0" title="0">{
+        mv.DeleteChildren(ki.DestroyKids)
         if laser.AnyIsNil(mv.Map) </span><span class="cov0" title="0">{
+                mv.ConfigSize = 0
                 return false
         }</span>
         <span class="cov0" title="0">config := ki.Config{}
-        mv.DeleteChildren(ki.DestroyKids)
         mv.Keys = make([]Value, 0)
         mv.Values = make([]Value, 0)
 
         mpv := reflect.ValueOf(mv.Map)
         mpvnp := laser.NonPtrValue(laser.OnePtrUnderlyingValue(mpv))
-
         keys := mpvnp.MapKeys() // this is a slice of reflect.Value
+        mv.ConfigSize = len(keys)
+
         laser.ValueSliceSort(keys, true)
         for i, key := range keys </span><span class="cov0" title="0">{
                 if i &gt;= gi.SystemSettings.MapInlineLength </span><span class="cov0" title="0">{
@@ -46036,7 +46041,14 @@ func (mv *MapViewInline) ConfigMap() bool <span class="cov0" title="0">{
                 <span class="cov0" title="0">if mv.IsReadOnly() </span><span class="cov0" title="0">{
                         wb.SetReadOnly(true)
                         kwb.SetReadOnly(true)
-                }</span>
+                }</span> else<span class="cov0" title="0"> {
+                        wb.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
+                                mv.ContextMenu(m, kvb.Value)
+                        }</span>)
+                        <span class="cov0" title="0">kwb.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
+                                mv.ContextMenu(m, kvb.Value)
+                        }</span>)
+                }
         }
         <span class="cov0" title="0">adack, err := mv.Children().ElemFromEndTry(1)
         if err == nil </span><span class="cov0" title="0">{
@@ -46071,7 +46083,10 @@ func (mv *MapViewInline) MapAdd() <span class="cov0" title="0">{
         if laser.AnyIsNil(mv.Map) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">laser.MapAdd(mv.Map)
+        <span class="cov0" title="0">updt := mv.UpdateStart()
+        defer mv.UpdateEndLayout(updt)
+
+        laser.MapAdd(mv.Map)
 
         if mv.TmpSave != nil </span><span class="cov0" title="0">{
                 mv.TmpSave.SaveTmp()
@@ -46080,10 +46095,57 @@ func (mv *MapViewInline) MapAdd() <span class="cov0" title="0">{
         mv.Update()</span>
 }
 
+// MapDelete deletes a key-value from the map
+func (mv *MapViewInline) MapDelete(key reflect.Value) <span class="cov0" title="0">{
+        if laser.AnyIsNil(mv.Map) </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">updt := mv.UpdateStart()
+        defer mv.UpdateEndLayout(updt)
+
+        // kvi := laser.NonPtrValue(key).Interface()
+        laser.MapDeleteValue(mv.Map, laser.NonPtrValue(key))
+
+        if mv.TmpSave != nil </span><span class="cov0" title="0">{
+                mv.TmpSave.SaveTmp()
+        }</span>
+        <span class="cov0" title="0">mv.SetChanged()
+        mv.Update()</span>
+}
+
+func (mv *MapViewInline) ContextMenu(m *gi.Scene, keyv reflect.Value) <span class="cov0" title="0">{
+        if mv.IsReadOnly() </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">gi.NewButton(m).SetText("Add").SetIcon(icons.Add).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                mv.MapAdd()
+        }</span>)
+        <span class="cov0" title="0">gi.NewButton(m).SetText("Delete").SetIcon(icons.Delete).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                mv.MapDelete(keyv)
+        }</span>)
+}
+
 func (mv *MapViewInline) UpdateValues() <span class="cov0" title="0">{
         // maps have to re-read their values because they can't get pointers!
         mv.Update()
 }</span>
+
+func (mv *MapViewInline) MapSizeChanged() bool <span class="cov0" title="0">{
+        if laser.AnyIsNil(mv.Map) </span><span class="cov0" title="0">{
+                return mv.ConfigSize != 0
+        }</span>
+        <span class="cov0" title="0">mpv := reflect.ValueOf(mv.Map)
+        mpvnp := laser.NonPtrValue(laser.OnePtrUnderlyingValue(mpv))
+        keys := mpvnp.MapKeys()
+        return mv.ConfigSize != len(keys)</span>
+}
+
+func (mv *MapViewInline) SizeUp() <span class="cov0" title="0">{
+        if mv.MapSizeChanged() </span><span class="cov0" title="0">{
+                mv.Update()
+        }</span>
+        <span class="cov0" title="0">mv.Layout.SizeUp()</span>
+}
 </pre>
 		
 		<pre class="file" id="file140" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -48604,6 +48666,9 @@ type SliceViewInline struct {
 
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
+
+        // size of map when gui configed
+        ConfigSize int
 }
 
 func (sv *SliceViewInline) OnInit() <span class="cov0" title="0">{
@@ -48688,7 +48753,9 @@ func (sv *SliceViewInline) ConfigWidget() <span class="cov0" title="0">{
 
 // ConfigSlice configures children for slice view
 func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
+        sv.DeleteChildren(ki.DestroyKids)
         if laser.AnyIsNil(sv.Slice) </span><span class="cov0" title="0">{
+                sv.ConfigSize = 0
                 return false
         }</span>
         <span class="cov0" title="0">config := ki.Config{}
@@ -48696,6 +48763,7 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
         sv.Values = make([]Value, 0)
 
         sl := laser.NonPtrValue(laser.OnePtrUnderlyingValue(reflect.ValueOf(sv.Slice)))
+        sv.ConfigSize = sl.Len()
 
         sz := min(sl.Len(), gi.SystemSettings.SliceInlineLength)
         for i := 0; i &lt; sz; i++ </span><span class="cov0" title="0">{
@@ -48721,6 +48789,7 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
                 updt = sv.UpdateStart()
         }</span>
         <span class="cov0" title="0">for i, vv := range sv.Values </span><span class="cov0" title="0">{
+                i := i
                 vvb := vv.AsValueBase()
                 vvb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ sv.SetChanged() }</span>)
                 <span class="cov0" title="0">w := sv.Child(i).(gi.Widget)
@@ -48728,16 +48797,21 @@ func (sv *SliceViewInline) ConfigSlice() bool <span class="cov0" title="0">{
                         vv.SetTags(sv.SliceValue.AllTags())
                 }</span>
                 <span class="cov0" title="0">vv.ConfigWidget(w)
-                vvb.AsWidgetBase().OnInput(func(e events.Event) </span><span class="cov0" title="0">{
+                wb := w.AsWidget()
+                wb.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
                         if tag, _ := vv.Tag("immediate"); tag == "+" </span><span class="cov0" title="0">{
-                                w.AsWidget().SendChange(e)
+                                wb.SendChange(e)
                                 sv.SendChange(e)
                         }</span>
                         <span class="cov0" title="0">sv.Send(events.Input, e)</span>
                 })
                 <span class="cov0" title="0">if sv.IsReadOnly() </span><span class="cov0" title="0">{
-                        w.AsWidget().SetReadOnly(true)
-                }</span>
+                        wb.SetReadOnly(true)
+                }</span> else<span class="cov0" title="0"> {
+                        wb.AddContextMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
+                                sv.ContextMenu(m, i)
+                        }</span>)
+                }
         }
         <span class="cov0" title="0">if !sv.IsArray &amp;&amp; !sv.IsFixedLen </span><span class="cov0" title="0">{
                 adbti, err := sv.Children().ElemFromEndTry(1)
@@ -48786,12 +48860,56 @@ func (sv *SliceViewInline) SliceNewAt(idx int) <span class="cov0" title="0">{
         sv.Update()</span>
 }
 
+// SliceDeleteAt deletes element at given index from slice
+func (sv *SliceViewInline) SliceDeleteAt(idx int) <span class="cov0" title="0">{
+        if sv.IsArray || sv.IsFixedLen </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">updt := sv.UpdateStart()
+        defer sv.UpdateEndLayout(updt)
+
+        laser.SliceDeleteAt(sv.Slice, idx)
+
+        if sv.TmpSave != nil </span><span class="cov0" title="0">{
+                sv.TmpSave.SaveTmp()
+        }</span>
+        <span class="cov0" title="0">sv.SetChanged()
+        sv.Update()</span>
+}
+
+func (sv *SliceViewInline) ContextMenu(m *gi.Scene, idx int) <span class="cov0" title="0">{
+        if sv.IsReadOnly() || sv.IsArray || sv.IsFixedLen </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">gi.NewButton(m).SetText("Add").SetIcon(icons.Add).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                sv.SliceNewAt(idx)
+        }</span>)
+        <span class="cov0" title="0">gi.NewButton(m).SetText("Delete").SetIcon(icons.Delete).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                sv.SliceDeleteAt(idx)
+        }</span>)
+}
+
 func (sv *SliceViewInline) UpdateValues() <span class="cov0" title="0">{
         updt := sv.UpdateStart()
         for _, vv := range sv.Values </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
         }</span>
         <span class="cov0" title="0">sv.UpdateEndRender(updt)</span>
+}
+
+func (sv *SliceViewInline) SliceSizeChanged() bool <span class="cov0" title="0">{
+        if laser.AnyIsNil(sv.Slice) </span><span class="cov0" title="0">{
+                return sv.ConfigSize != 0
+        }</span>
+        <span class="cov0" title="0">sl := laser.NonPtrValue(laser.OnePtrUnderlyingValue(reflect.ValueOf(sv.Slice)))
+        return sv.ConfigSize != sl.Len()</span>
+}
+
+func (sv *SliceViewInline) SizeUp() <span class="cov0" title="0">{
+        if sv.SliceSizeChanged() </span><span class="cov0" title="0">{
+                sv.Update()
+        }</span>
+        <span class="cov0" title="0">sv.Layout.SizeUp()</span>
 }
 </pre>
 		
@@ -80597,8 +80715,8 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 pfs.Syms[pkg.Name] = pkg // keep around..
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
+                pfs.WaitGp.Add(1)
                 go func() </span><span class="cov8" title="1">{
-                        pfs.WaitGp.Add(1)
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -115023,7 +115141,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
