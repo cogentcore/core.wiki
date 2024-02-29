@@ -77,7 +77,7 @@
 				
 				<option value="file10">cogentcore.org/core/cam/hct/contrast.go (80.6%)</option>
 				
-				<option value="file11">cogentcore.org/core/cam/hct/hct.go (65.6%)</option>
+				<option value="file11">cogentcore.org/core/cam/hct/hct.go (85.7%)</option>
 				
 				<option value="file12">cogentcore.org/core/cam/hct/solver.go (96.3%)</option>
 				
@@ -787,7 +787,7 @@
 				
 				<option value="file365">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file366">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file366">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file367">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -2476,9 +2476,10 @@ func (h *HCT) SetUint32(r, g, b, a uint32) <span class="cov8" title="1">{
 // SetHue sets the hue of this color. Chroma may decrease because chroma has a
 // different maximum for any given hue and tone.
 // 0 &lt;= hue &lt; 360; invalid values are corrected.
-func (h *HCT) SetHue(hue float32) <span class="cov0" title="0">{
+func (h *HCT) SetHue(hue float32) *HCT <span class="cov8" title="1">{
         r, g, b := SolveToRGB(hue, h.Chroma, h.Tone)
         *h = SRGBToHCT(r, g, b)
+        return h
 }</span>
 
 // WithHue is like [SetHue] except it returns a new color
@@ -2491,9 +2492,10 @@ func (h HCT) WithHue(hue float32) HCT <span class="cov0" title="0">{
 // SetChroma sets the chroma of this color (0 to max that depends on other params),
 // while keeping the sRGB representation within its gamut,
 // which may cause the chroma to decrease until it is inside the gamut.
-func (h *HCT) SetChroma(chroma float32) <span class="cov0" title="0">{
+func (h *HCT) SetChroma(chroma float32) *HCT <span class="cov8" title="1">{
         r, g, b := SolveToRGB(h.Hue, chroma, h.Tone)
         *h = SRGBToHCT(r, g, b)
+        return h
 }</span>
 
 // WithChroma is like [SetChroma] except it returns a new color
@@ -2506,9 +2508,10 @@ func (h HCT) WithChroma(chroma float32) HCT <span class="cov0" title="0">{
 // SetTone sets the tone of this color (0 &lt; tone &lt; 100),
 // while keeping the sRGB representation within its gamut,
 // which may cause the chroma to decrease until it is inside the gamut.
-func (h *HCT) SetTone(tone float32) <span class="cov0" title="0">{
+func (h *HCT) SetTone(tone float32) *HCT <span class="cov8" title="1">{
         r, g, b := SolveToRGB(h.Hue, h.Chroma, tone)
         *h = SRGBToHCT(r, g, b)
+        return h
 }</span>
 
 // WithTone is like [SetTone] except it returns a new color
@@ -115396,7 +115399,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
