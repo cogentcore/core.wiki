@@ -67,9 +67,9 @@
 				
 				<option value="file5">cogentcore.org/core/cam/cam16/view.go (100.0%)</option>
 				
-				<option value="file6">cogentcore.org/core/cam/cie/lab.go (96.6%)</option>
+				<option value="file6">cogentcore.org/core/cam/cie/lab.go (100.0%)</option>
 				
-				<option value="file7">cogentcore.org/core/cam/cie/srgb.go (97.7%)</option>
+				<option value="file7">cogentcore.org/core/cam/cie/srgb.go (100.0%)</option>
 				
 				<option value="file8">cogentcore.org/core/cam/cie/xyz.go (100.0%)</option>
 				
@@ -1521,21 +1521,21 @@ import "cogentcore.org/core/mat32"
 // prior to performing the LAB conversion
 func LABCompress(t float32) float32 <span class="cov8" title="1">{
         e := float32(216.0 / 24389.0)
-        kappa := float32(24389.0 / 27.0)
         if t &gt; e </span><span class="cov8" title="1">{
                 return mat32.Pow(t, 1.0/3.0)
         }</span>
-        <span class="cov0" title="0">return (kappa*t + 16) / 116</span>
+        <span class="cov8" title="1">kappa := float32(24389.0 / 27.0)
+        return (kappa*t + 16) / 116</span>
 }
 
 func LABUncompress(ft float32) float32 <span class="cov8" title="1">{
         e := float32(216.0 / 24389.0)
-        kappa := float32(24389.0 / 27.0)
         ft3 := ft * ft * ft
         if ft3 &gt; e </span><span class="cov8" title="1">{
                 return ft3
         }</span>
-        <span class="cov8" title="1">return (116*ft - 16) / kappa</span>
+        <span class="cov8" title="1">kappa := float32(24389.0 / 27.0)
+        return (116*ft - 16) / kappa</span>
 }
 
 // XYZToLAB converts a color from XYZ to L*a*b* coordinates
@@ -1603,7 +1603,7 @@ func SRGBToLinearComp(srgb float32) float32 <span class="cov8" title="1">{
 // Used in converting from XYZ to sRGB.
 func SRGBFromLinearComp(lin float32) float32 <span class="cov8" title="1">{
         var gv float32
-        if lin &lt;= 0.0031308 </span><span class="cov0" title="0">{
+        if lin &lt;= 0.0031308 </span><span class="cov8" title="1">{
                 gv = 12.92 * lin
         }</span> else<span class="cov8" title="1"> {
                 gv = (1.055*mat32.Pow(lin, 1.0/2.4) - 0.055)
