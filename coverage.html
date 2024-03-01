@@ -329,9 +329,9 @@
 				
 				<option value="file136">cogentcore.org/core/giv/fileview.go (0.0%)</option>
 				
-				<option value="file137">cogentcore.org/core/giv/funcbutton.go (0.0%)</option>
+				<option value="file137">cogentcore.org/core/giv/funcbutton.go (34.3%)</option>
 				
-				<option value="file138">cogentcore.org/core/giv/gtigen.go (10.1%)</option>
+				<option value="file138">cogentcore.org/core/giv/gtigen.go (12.1%)</option>
 				
 				<option value="file139">cogentcore.org/core/giv/inspector.go (0.0%)</option>
 				
@@ -789,7 +789,7 @@
 				
 				<option value="file366">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file367">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file367">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file368">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -43867,13 +43867,13 @@ import (
 // popping up a dialog to prompt for any arguments and show the return
 // values of the function. It is a helper function that uses [NewSoloFuncButton]
 // under the hood.
-func CallFunc(ctx gi.Widget, fun any) <span class="cov0" title="0">{
+func CallFunc(ctx gi.Widget, fun any) <span class="cov8" title="1">{
         NewSoloFuncButton(ctx, fun).CallFunc()
 }</span>
 
 // NewSoloFuncButton returns a standalone FuncButton with the given context
 // for popping up any dialog elements.
-func NewSoloFuncButton(ctx gi.Widget, fun any) *FuncButton <span class="cov0" title="0">{
+func NewSoloFuncButton(ctx gi.Widget, fun any) *FuncButton <span class="cov8" title="1">{
         pw := ki.NewRoot[*gi.WidgetBase]("solo-func-button-parent")
         fb := NewFuncButton(pw, fun)
         fb.SetContext(ctx)
@@ -43957,11 +43957,11 @@ type FuncButton struct { //core:no-new
 
 // NewFuncButton adds a new [FuncButton] with the given function
 // to the given parent.
-func NewFuncButton(par ki.Ki, fun any) *FuncButton <span class="cov0" title="0">{
+func NewFuncButton(par ki.Ki, fun any) *FuncButton <span class="cov8" title="1">{
         return par.NewChild(FuncButtonType).(*FuncButton).SetFunc(fun)
 }</span>
 
-func (fb *FuncButton) OnInit() <span class="cov0" title="0">{
+func (fb *FuncButton) OnInit() <span class="cov8" title="1">{
         fb.Button.OnInit()
         fb.WarnUnadded = true
         fb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -43972,21 +43972,21 @@ func (fb *FuncButton) OnInit() <span class="cov0" title="0">{
 }
 
 // SetText sets the [FuncButton.Text] and updates the tooltip to correspond to the new name.
-func (fb *FuncButton) SetText(v string) *FuncButton <span class="cov0" title="0">{
+func (fb *FuncButton) SetText(v string) *FuncButton <span class="cov8" title="1">{
         ptext := fb.Text
         fb.Text = v
         if fb.Func != nil &amp;&amp; fb.Text != ptext &amp;&amp; ptext != "" </span><span class="cov0" title="0">{
                 fb.Func.Doc = gti.FormatDoc(fb.Func.Doc, ptext, fb.Text)
                 fb.SetTooltip(fb.Func.Doc)
         }</span>
-        <span class="cov0" title="0">return fb</span>
+        <span class="cov8" title="1">return fb</span>
 }
 
 // SetFunc sets the function associated with the FuncButton to the
 // given function or method value. For documentation information for
 // the function to be obtained, it must be added to gti. SetFunc is
 // automatically called by [NewFuncButton].
-func (fb *FuncButton) SetFunc(fun any) *FuncButton <span class="cov0" title="0">{
+func (fb *FuncButton) SetFunc(fun any) *FuncButton <span class="cov8" title="1">{
         fnm := gti.FuncName(fun)
         // the "-fm" suffix indicates that it is a method
         if strings.HasSuffix(fnm, "-fm") </span><span class="cov0" title="0">{
@@ -44023,7 +44023,7 @@ func (fb *FuncButton) SetFunc(fun any) *FuncButton <span class="cov0" title="0">
                 <span class="cov0" title="0">return fb.SetMethodImpl(met, reflect.ValueOf(fun))</span>
         }
 
-        <span class="cov0" title="0">if isAnonymousFunction(fnm) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if isAnonymousFunction(fnm) </span><span class="cov8" title="1">{
                 f := &amp;gti.Func{Name: fnm, Doc: "Anonymous function " + fnm}
                 return fb.SetFuncImpl(f, reflect.ValueOf(fun))
         }</span>
@@ -44038,14 +44038,14 @@ func (fb *FuncButton) SetFunc(fun any) *FuncButton <span class="cov0" title="0">
         <span class="cov0" title="0">return fb.SetFuncImpl(f, reflect.ValueOf(fun))</span>
 }
 
-func isAnonymousFunction(fnm string) bool <span class="cov0" title="0">{
+func isAnonymousFunction(fnm string) bool <span class="cov8" title="1">{
         // FuncName.funcN indicates that a function was defined anonymously
         return len(fnm) &gt; 0 &amp;&amp; unicode.IsDigit(rune(fnm[len(fnm)-1])) &amp;&amp; strings.Contains(fnm, ".func")
 }</span>
 
 // SetFuncImpl is the underlying implementation of [FuncButton.SetFunc].
 // It should typically not be used by end-user code.
-func (fb *FuncButton) SetFuncImpl(gfun *gti.Func, rfun reflect.Value) *FuncButton <span class="cov0" title="0">{
+func (fb *FuncButton) SetFuncImpl(gfun *gti.Func, rfun reflect.Value) *FuncButton <span class="cov8" title="1">{
         fb.Func = gfun
         fb.ReflectFunc = rfun
         fb.SetArgs()
@@ -44054,43 +44054,43 @@ func (fb *FuncButton) SetFuncImpl(gfun *gti.Func, rfun reflect.Value) *FuncButto
         // get name without package
         li := strings.LastIndex(snm, ".")
         isAnonymous := isAnonymousFunction(snm)
-        if isAnonymous </span><span class="cov0" title="0">{
-                snm = strings.TrimRightFunc(snm, func(r rune) bool </span><span class="cov0" title="0">{
+        if isAnonymous </span><span class="cov8" title="1">{
+                snm = strings.TrimRightFunc(snm, func(r rune) bool </span><span class="cov8" title="1">{
                         return unicode.IsDigit(r) || r == '.'
                 }</span>)
-                <span class="cov0" title="0">snm = strings.TrimSuffix(snm, ".func")
+                <span class="cov8" title="1">snm = strings.TrimSuffix(snm, ".func")
                 // we cut at the second to last period (we want to keep the
                 // receiver / package for anonymous functions)
                 li = strings.LastIndex(snm[:strings.LastIndex(snm, ".")], ".")</span>
         }
-        <span class="cov0" title="0">if li &gt;= 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if li &gt;= 0 </span><span class="cov8" title="1">{
                 snm = snm[li+1:] // must also get rid of "."
         }</span>
-        <span class="cov0" title="0">snm = strings.Map(func(r rune) rune </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">snm = strings.Map(func(r rune) rune </span><span class="cov8" title="1">{
                 if r == '(' || r == ')' || r == '*' </span><span class="cov0" title="0">{
                         return -1
                 }</span>
-                <span class="cov0" title="0">return r</span>
+                <span class="cov8" title="1">return r</span>
         }, snm)
         // func name is not guaranteed to make it unique so we ensure it is (-1 because [ki.New] adds 1 first)
-        <span class="cov0" title="0">fb.SetName(snm + "-" + strconv.FormatUint(fb.Parent().NumLifetimeChildren()-1, 10))
+        <span class="cov8" title="1">fb.SetName(snm + "-" + strconv.FormatUint(fb.Parent().NumLifetimeChildren()-1, 10))
         txt := strcase.ToSentence(snm)
         fb.SetText(txt)
         // doc formatting interferes with anonymous functions
         if !isAnonymous </span><span class="cov0" title="0">{
                 fb.Func.Doc = gti.FormatDoc(fb.Func.Doc, snm, txt)
         }</span>
-        <span class="cov0" title="0">fb.SetTooltip(fb.Func.Doc)
+        <span class="cov8" title="1">fb.SetTooltip(fb.Func.Doc)
         // we default to the icon with the same name as
         // the function, if it exists
         ic := icons.Icon(strcase.ToSnake(snm))
         if ic.IsValid() </span><span class="cov0" title="0">{
                 fb.SetIcon(ic)
         }</span>
-        <span class="cov0" title="0">return fb</span>
+        <span class="cov8" title="1">return fb</span>
 }
 
-func (fb *FuncButton) GoodContext() gi.Widget <span class="cov0" title="0">{
+func (fb *FuncButton) GoodContext() gi.Widget <span class="cov8" title="1">{
         ctx := fb.Context
         if fb.Context == nil </span><span class="cov0" title="0">{
                 if fb.This() == nil </span><span class="cov0" title="0">{
@@ -44098,14 +44098,14 @@ func (fb *FuncButton) GoodContext() gi.Widget <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">ctx = fb.This().(gi.Widget)</span>
         }
-        <span class="cov0" title="0">return ctx</span>
+        <span class="cov8" title="1">return ctx</span>
 }
 
-func (fb *FuncButton) CallFuncShowReturns() <span class="cov0" title="0">{
+func (fb *FuncButton) CallFuncShowReturns() <span class="cov8" title="1">{
         if fb.AfterFunc != nil </span><span class="cov0" title="0">{
                 defer fb.AfterFunc()
         }</span>
-        <span class="cov0" title="0">if len(fb.Args) == 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if len(fb.Args) == 0 </span><span class="cov8" title="1">{
                 rets := fb.ReflectFunc.Call(nil)
                 fb.ShowReturnsDialog(rets)
                 return
@@ -44133,10 +44133,10 @@ func (fb *FuncButton) ConfirmDialog() <span class="cov0" title="0">{
 
 // CallFunc calls the function or method associated with this button,
 // prompting the user for any arguments.
-func (fb *FuncButton) CallFunc() <span class="cov0" title="0">{
+func (fb *FuncButton) CallFunc() <span class="cov8" title="1">{
         ctx := fb.GoodContext()
-        if len(fb.Args) == 0 </span><span class="cov0" title="0">{
-                if !fb.Confirm </span><span class="cov0" title="0">{
+        if len(fb.Args) == 0 </span><span class="cov8" title="1">{
+                if !fb.Confirm </span><span class="cov8" title="1">{
                         fb.CallFuncShowReturns()
                         return
                 }</span>
@@ -44176,15 +44176,15 @@ func (fb *FuncButton) SetMethodImpl(gmet *gti.Method, rmet reflect.Value) *FuncB
 // ShowReturnsDialog runs a dialog displaying the given function return
 // values for the function associated with the function button. It does
 // nothing if [FuncButton.ShowReturn] is dialog
-func (fb *FuncButton) ShowReturnsDialog(rets []reflect.Value) <span class="cov0" title="0">{
-        if !fb.ShowReturn </span><span class="cov0" title="0">{
+func (fb *FuncButton) ShowReturnsDialog(rets []reflect.Value) <span class="cov8" title="1">{
+        if !fb.ShowReturn </span><span class="cov8" title="1">{
                 for _, ret := range rets </span><span class="cov0" title="0">{
                         if err, ok := ret.Interface().(error); ok &amp;&amp; err != nil </span><span class="cov0" title="0">{
                                 gi.ErrorSnackbar(fb, err, fb.Text+" failed")
                                 return
                         }</span>
                 }
-                <span class="cov0" title="0">return</span>
+                <span class="cov8" title="1">return</span>
         }
         <span class="cov0" title="0">ctx := fb.GoodContext()
         if ctx == nil </span><span class="cov0" title="0">{
@@ -44226,7 +44226,7 @@ func (fb *FuncButton) ShowReturnsDialog(rets []reflect.Value) <span class="cov0"
 // arguments of the function associated with the function button.
 // It is called in [FuncButton.SetFunc] and should typically not
 // be called by end-user code.
-func (fb *FuncButton) SetArgs() <span class="cov0" title="0">{
+func (fb *FuncButton) SetArgs() <span class="cov8" title="1">{
         narg := fb.ReflectFunc.Type().NumIn()
         fb.Args = make([]Value, narg)
         for i := range fb.Args </span><span class="cov0" title="0">{
@@ -44256,7 +44256,7 @@ func (fb *FuncButton) SetArgs() <span class="cov0" title="0">{
 // return values of the function associated with the function
 // button. It is called in [FuncButton.SetFunc] and should
 // typically not be called by end-user code.
-func (fb *FuncButton) SetReturns() <span class="cov0" title="0">{
+func (fb *FuncButton) SetReturns() <span class="cov8" title="1">{
         nret := fb.ReflectFunc.Type().NumOut()
         fb.Returns = make([]Value, nret)
         hasComplex := false
@@ -44287,7 +44287,7 @@ func (fb *FuncButton) SetReturns() <span class="cov0" title="0">{
                 view.SetDoc(doc)
                 fb.Returns[i] = view</span>
         }
-        <span class="cov0" title="0">if nret &gt; 1 || hasComplex </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if nret &gt; 1 || hasComplex </span><span class="cov0" title="0">{
                 fb.ShowReturnAsDialog = true
         }</span>
 }
@@ -44432,10 +44432,10 @@ func (t *FileView) SetStackTop(v int) *FileView <span class="cov0" title="0">{ t
 var FuncButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FuncButton", IDName: "func-button", Doc: "FuncButton is a button that is set up to call a function when it\nis pressed, using a dialog to prompt the user for any arguments.\nAlso, it automatically sets various properties of the button like\nthe name, text, tooltip, and icon based on the properties of the\nfunction, using reflect and gti. The function must be registered\nwith gti to get documentation information, but that is not required;\nadd a `//gti:add` comment directive and run `core generate`\nif you want tooltips. If the function is a method, both the method and\nits receiver type must be added to gti to get documentation.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []gti.Field{{Name: "Button"}}, Fields: []gti.Field{{Name: "Func", Doc: "Func is the [gti.Func] associated with this button.\nThis function can also be a method, but it must be\nconverted to a [gti.Func] first. It should typically\nbe set using [FuncButton.SetFunc]."}, {Name: "ReflectFunc", Doc: "ReflectFunc is the [reflect.Value] of the function or\nmethod associated with this button. It should typically\nbet set using [FuncButton.SetFunc]."}, {Name: "Args", Doc: "Args are the [Value] objects associated with the\narguments of the function. They are automatically set in\n[SetFunc], but they can be customized to configure\ndefault values and other options."}, {Name: "Returns", Doc: "Returns are the [Value] objects associated with the\nreturn values of the function. They are automatically\nset in [SetFunc], but they can be customized to configure\ndefault values and other options. The [reflect.Value]s of\nthe [Value] objects are not set until the function is\ncalled, and are thus not typically applicable to access."}, {Name: "Confirm", Doc: "Confirm is whether to prompt the user for confirmation\nbefore calling the function."}, {Name: "ShowReturn", Doc: "ShowReturn is whether to display the return values of\nthe function (and a success message if there are none).\nThe way that the return values are shown is determined\nby ShowReturnAsDialog. Non-nil error return values will\nalways be shown, even if ShowReturn is set to false."}, {Name: "ShowReturnAsDialog", Doc: "ShowReturnAsDialog, if and only if ShowReturn is true,\nindicates to show the return values of the function in\na dialog, instead of in a snackbar, as they are by default.\nIf there are multiple return values from the function, or if\none of them is a complex type (pointer, struct, slice,\narray, map), then ShowReturnAsDialog will\nautomatically be set to true."}, {Name: "NewWindow", Doc: "NewWindow makes the ReturnDialog a NewWindow dialog\n(if supported by platform)."}, {Name: "WarnUnadded", Doc: "WarnUnadded is whether to log warnings when a function that\nhas not been added to gti is used. It is on by default and\nmust be set before [FuncButton.SetFunc] is called for it to\nhave any effect."}, {Name: "Context", Doc: "Context is used for opening Dialogs if non-nil."}, {Name: "AfterFunc", Doc: "AfterFunc is an optional function called after the funcbutton\nfunction is executed"}}, Instance: &amp;FuncButton{}})
 
 // KiType returns the [*gti.Type] of [FuncButton]
-func (t *FuncButton) KiType() *gti.Type <span class="cov0" title="0">{ return FuncButtonType }</span>
+func (t *FuncButton) KiType() *gti.Type <span class="cov8" title="1">{ return FuncButtonType }</span>
 
 // New returns a new [*FuncButton] value
-func (t *FuncButton) New() ki.Ki <span class="cov0" title="0">{ return &amp;FuncButton{} }</span>
+func (t *FuncButton) New() ki.Ki <span class="cov8" title="1">{ return &amp;FuncButton{} }</span>
 
 // SetConfirm sets the [FuncButton.Confirm]:
 // Confirm is whether to prompt the user for confirmation
@@ -44474,7 +44474,7 @@ func (t *FuncButton) SetWarnUnadded(v bool) *FuncButton <span class="cov0" title
 
 // SetContext sets the [FuncButton.Context]:
 // Context is used for opening Dialogs if non-nil.
-func (t *FuncButton) SetContext(v gi.Widget) *FuncButton <span class="cov0" title="0">{ t.Context = v; return t }</span>
+func (t *FuncButton) SetContext(v gi.Widget) *FuncButton <span class="cov8" title="1">{ t.Context = v; return t }</span>
 
 // SetAfterFunc sets the [FuncButton.AfterFunc]:
 // AfterFunc is an optional function called after the funcbutton
@@ -44482,7 +44482,7 @@ func (t *FuncButton) SetContext(v gi.Widget) *FuncButton <span class="cov0" titl
 func (t *FuncButton) SetAfterFunc(v func()) *FuncButton <span class="cov0" title="0">{ t.AfterFunc = v; return t }</span>
 
 // SetTooltip sets the [FuncButton.Tooltip]
-func (t *FuncButton) SetTooltip(v string) *FuncButton <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
+func (t *FuncButton) SetTooltip(v string) *FuncButton <span class="cov8" title="1">{ t.Tooltip = v; return t }</span>
 
 // SetType sets the [FuncButton.Type]
 func (t *FuncButton) SetType(v gi.ButtonTypes) *FuncButton <span class="cov0" title="0">{ t.Type = v; return t }</span>
@@ -115418,7 +115418,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
