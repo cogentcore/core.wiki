@@ -365,9 +365,9 @@
 				
 				<option value="file154">cogentcore.org/core/giv/treeview.go (22.8%)</option>
 				
-				<option value="file155">cogentcore.org/core/giv/value.go (43.5%)</option>
+				<option value="file155">cogentcore.org/core/giv/value.go (42.6%)</option>
 				
-				<option value="file156">cogentcore.org/core/giv/values.go (18.5%)</option>
+				<option value="file156">cogentcore.org/core/giv/values.go (21.1%)</option>
 				
 				<option value="file157">cogentcore.org/core/glop/datasize/datasize.go (63.0%)</option>
 				
@@ -789,7 +789,7 @@
 				
 				<option value="file366">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file367">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file367">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file368">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -53812,29 +53812,33 @@ import (
 )
 
 // NewValue makes and returns a new [Value] from the given value and creates
-// the widget for it with the given parent and optional name. It is the main
-// way that end-user code should interact with giv. The given value needs to
-// be a pointer for it to be settable.
+// the widget for it with the given parent and optional tags (only the first
+// argument is used). It is the main way that end-user code should interact
+// with giv. The given value needs to be a pointer for it to be settable.
 //
 // NewValue is not appropriate for internal code configuring
 // non-solo values (for example, in StructView), but it should be fine for
 // most end-user code.
-func NewValue(par ki.Ki, val any, name ...string) Value <span class="cov8" title="1">{
-        v := NewSoloValue(val)
+func NewValue(par ki.Ki, val any, tags ...string) Value <span class="cov8" title="1">{
+        v := NewSoloValue(val, tags...)
         w := par.NewChild(v.WidgetType()).(gi.Widget)
         v.ConfigWidget(w)
         return v
 }</span>
 
-// NewSoloValue makes and returns a new [Value] from the given value.
-// It does not configure the widget, so most end-user code should call
-// [NewValue] instead. It is intended for use in internal code that needs
-// standalone solo values (for example, for a custom TmpSave).
-func NewSoloValue(val any) Value <span class="cov8" title="1">{
-        v := ToValue(val, "")
+// NewSoloValue makes and returns a new [Value] from the given value and optional
+// tags (only the first argument is used). It does not configure the widget, so
+// most end-user code should call [NewValue] instead. It is intended for use in
+// internal code that needs standalone solo values (for example, for a custom TmpSave).
+func NewSoloValue(val any, tags ...string) Value <span class="cov8" title="1">{
+        t := ""
+        if len(tags) &gt; 0 </span><span class="cov8" title="1">{
+                t = tags[0]
+        }</span>
+        <span class="cov8" title="1">v := ToValue(val, t)
         v.SetSoloValue(reflect.ValueOf(val))
-        return v
-}</span>
+        return v</span>
+}
 
 // ValueFlags for Value bool state
 type ValueFlags int64 //enums:bitflag -trim-prefix Value
@@ -54471,11 +54475,11 @@ func (vv *ValueBase) CreateTempIfNotPtr() bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return false</span>
 }
 
-func (vv *ValueBase) SetTags(tags map[string]string) <span class="cov8" title="1">{
-        if vv.Tags == nil </span><span class="cov8" title="1">{
+func (vv *ValueBase) SetTags(tags map[string]string) <span class="cov0" title="0">{
+        if vv.Tags == nil </span><span class="cov0" title="0">{
                 vv.Tags = make(map[string]string, len(tags))
         }</span>
-        <span class="cov8" title="1">for tag, val := range tags </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for tag, val := range tags </span><span class="cov0" title="0">{
                 vv.Tags[tag] = val
         }</span>
 }
@@ -54488,7 +54492,7 @@ func (vv *ValueBase) SetTag(tag, value string) <span class="cov0" title="0">{
 }
 
 func (vv *ValueBase) Tag(tag string) (string, bool) <span class="cov8" title="1">{
-        if vv.Tags != nil </span><span class="cov8" title="1">{
+        if vv.Tags != nil </span><span class="cov0" title="0">{
                 if tv, ok := vv.Tags[tag]; ok </span><span class="cov0" title="0">{
                         return tv, ok
                 }</span>
@@ -55006,7 +55010,7 @@ func ToValue(it any, tags string) Value <span class="cov8" title="1">{
         case vk == reflect.Bool:<span class="cov8" title="1">
                 return &amp;BoolValue{}</span>
         case vk &gt;= reflect.Float32 &amp;&amp; vk &lt;= reflect.Float64:<span class="cov8" title="1">
-                if vtag == "slider" </span><span class="cov0" title="0">{
+                if vtag == "slider" </span><span class="cov8" title="1">{
                         return &amp;SliderValue{}
                 }</span>
                 <span class="cov8" title="1">return &amp;FloatValue{}</span> // handles step, min / max etc
@@ -55763,31 +55767,31 @@ type SliderValue struct {
         ValueBase
 }
 
-func (vv *SliderValue) WidgetType() *gti.Type <span class="cov0" title="0">{
+func (vv *SliderValue) WidgetType() *gti.Type <span class="cov8" title="1">{
         vv.WidgetTyp = gi.SliderType
         return vv.WidgetTyp
 }</span>
 
-func (vv *SliderValue) UpdateWidget() <span class="cov0" title="0">{
+func (vv *SliderValue) UpdateWidget() <span class="cov8" title="1">{
         if vv.Widget == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">sl := vv.Widget.(*gi.Slider)
+        <span class="cov8" title="1">sl := vv.Widget.(*gi.Slider)
         npv := laser.NonPtrValue(vv.Value)
         fv, err := laser.ToFloat32(npv.Interface())
-        if err == nil </span><span class="cov0" title="0">{
+        if err == nil </span><span class="cov8" title="1">{
                 sl.SetValue(fv)
         }</span> else<span class="cov0" title="0"> {
                 slog.Error("Float Value set", "error:", err)
         }</span>
 }
 
-func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
-        <span class="cov0" title="0">vv.Widget = w
+        <span class="cov8" title="1">vv.Widget = w
         vv.StdConfigWidget(w)
         sl := vv.Widget.(*gi.Slider)
         sl.Tooltip = vv.Doc()
@@ -55800,7 +55804,7 @@ func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                         slog.Error("Float Min Value:", "error:", err)
                 }</span>
         }
-        <span class="cov0" title="0">if maxtag, ok := vv.Tag("max"); ok </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if maxtag, ok := vv.Tag("max"); ok </span><span class="cov0" title="0">{
                 maxv, err := laser.ToFloat32(maxtag)
                 if err == nil </span><span class="cov0" title="0">{
                         sl.Max = maxv
@@ -55808,7 +55812,7 @@ func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                         slog.Error("Float Max Value:", "error:", err)
                 }</span>
         }
-        <span class="cov0" title="0">if steptag, ok := vv.Tag("step"); ok </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if steptag, ok := vv.Tag("step"); ok </span><span class="cov0" title="0">{
                 step, err := laser.ToFloat32(steptag)
                 if err == nil </span><span class="cov0" title="0">{
                         sl.Step = step
@@ -55816,11 +55820,11 @@ func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                         slog.Error("Float Step Value:", "error:", err)
                 }</span>
         }
-        <span class="cov0" title="0">sl.Config()
+        <span class="cov8" title="1">sl.Config()
         sl.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
                 vv.SetValue(sl.Value)
         }</span>)
-        <span class="cov0" title="0">vv.UpdateWidget()</span>
+        <span class="cov8" title="1">vv.UpdateWidget()</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -115421,7 +115425,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
