@@ -365,9 +365,9 @@
 				
 				<option value="file154">cogentcore.org/core/giv/treeview.go (22.8%)</option>
 				
-				<option value="file155">cogentcore.org/core/giv/value.go (40.2%)</option>
+				<option value="file155">cogentcore.org/core/giv/value.go (43.5%)</option>
 				
-				<option value="file156">cogentcore.org/core/giv/values.go (15.3%)</option>
+				<option value="file156">cogentcore.org/core/giv/values.go (18.5%)</option>
 				
 				<option value="file157">cogentcore.org/core/glop/datasize/datasize.go (63.0%)</option>
 				
@@ -54471,11 +54471,11 @@ func (vv *ValueBase) CreateTempIfNotPtr() bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return false</span>
 }
 
-func (vv *ValueBase) SetTags(tags map[string]string) <span class="cov0" title="0">{
-        if vv.Tags == nil </span><span class="cov0" title="0">{
+func (vv *ValueBase) SetTags(tags map[string]string) <span class="cov8" title="1">{
+        if vv.Tags == nil </span><span class="cov8" title="1">{
                 vv.Tags = make(map[string]string, len(tags))
         }</span>
-        <span class="cov0" title="0">for tag, val := range tags </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for tag, val := range tags </span><span class="cov8" title="1">{
                 vv.Tags[tag] = val
         }</span>
 }
@@ -54488,7 +54488,7 @@ func (vv *ValueBase) SetTag(tag, value string) <span class="cov0" title="0">{
 }
 
 func (vv *ValueBase) Tag(tag string) (string, bool) <span class="cov8" title="1">{
-        if vv.Tags != nil </span><span class="cov0" title="0">{
+        if vv.Tags != nil </span><span class="cov8" title="1">{
                 if tv, ok := vv.Tags[tag]; ok </span><span class="cov0" title="0">{
                         return tv, ok
                 }</span>
@@ -54714,7 +54714,7 @@ func (vv *ValueBase) StdConfigWidget(w gi.Widget) <span class="cov8" title="1">{
 // the given value when clicked and have the appropriate tooltip for that.
 // If allowReadOnly is false, the dialog will not be opened if the value
 // is read only.
-func ConfigDialogWidget(vv Value, w gi.Widget, allowReadOnly bool) <span class="cov0" title="0">{
+func ConfigDialogWidget(vv Value, w gi.Widget, allowReadOnly bool) <span class="cov8" title="1">{
         vb := vv.AsValueBase()
         doc := vv.Doc()
         tip := ""
@@ -54725,7 +54725,7 @@ func ConfigDialogWidget(vv Value, w gi.Widget, allowReadOnly bool) <span class="
                         tip += " "
                 }</span>
         }
-        <span class="cov0" title="0">tip += doc
+        <span class="cov8" title="1">tip += doc
         w.AsWidget().SetTooltip(tip)
         w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 if allowReadOnly || !vv.IsReadOnly() </span><span class="cov0" title="0">{
@@ -55014,8 +55014,8 @@ func ToValue(it any, tags string) Value <span class="cov8" title="1">{
                 // todo: special edit with 2 fields..
                 return &amp;ValueBase{}</span>
         case vk == reflect.Ptr:<span class="cov8" title="1">
-                if ki.IsKi(nptyp) </span><span class="cov0" title="0">{
-                        return &amp;KiPtrValue{}
+                if ki.IsKi(nptyp) </span><span class="cov8" title="1">{
+                        return &amp;KiValue{}
                 }</span>
                 <span class="cov8" title="1">if laser.AnyIsNil(it) </span><span class="cov0" title="0">{
                         return &amp;NilValue{}
@@ -55495,54 +55495,54 @@ func (vv *MapInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0"
 //////////////////////////////////////////////////////////////////////////////
 //  KiPtrValue
 
-// KiPtrValue provides a chooser for pointers to Ki objects
-type KiPtrValue struct {
+// KiValue provides a button for inspecting pointers to Ki objects
+type KiValue struct {
         ValueBase
 }
 
-func (vv *KiPtrValue) WidgetType() *gti.Type <span class="cov0" title="0">{
+func (vv *KiValue) WidgetType() *gti.Type <span class="cov8" title="1">{
         vv.WidgetTyp = gi.ButtonType
         return vv.WidgetTyp
 }</span>
 
 // get the Ki struct itself (or nil)
-func (vv *KiPtrValue) KiStruct() ki.Ki <span class="cov0" title="0">{
+func (vv *KiValue) KiStruct() ki.Ki <span class="cov8" title="1">{
         if !vv.Value.IsValid() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">if vv.Value.IsNil() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if vv.Value.IsNil() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">opv := laser.OnePtrValue(vv.Value)
+        <span class="cov8" title="1">opv := laser.OnePtrValue(vv.Value)
         if opv.IsNil() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">k, ok := opv.Interface().(ki.Ki)
-        if ok &amp;&amp; k != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">k, ok := opv.Interface().(ki.Ki)
+        if ok &amp;&amp; k != nil </span><span class="cov8" title="1">{
                 return k
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
-func (vv *KiPtrValue) UpdateWidget() <span class="cov0" title="0">{
+func (vv *KiValue) UpdateWidget() <span class="cov8" title="1">{
         if vv.Widget == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">bt := vv.Widget.(*gi.Button)
+        <span class="cov8" title="1">bt := vv.Widget.(*gi.Button)
         path := "None"
         k := vv.KiStruct()
-        if k != nil &amp;&amp; k.This() != nil </span><span class="cov0" title="0">{
+        if k != nil &amp;&amp; k.This() != nil </span><span class="cov8" title="1">{
                 path = k.AsKi().String()
         }</span>
-        <span class="cov0" title="0">bt.SetTextUpdate(path)</span>
+        <span class="cov8" title="1">bt.SetTextUpdate(path)</span>
 }
 
-func (vv *KiPtrValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *KiValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
-        <span class="cov0" title="0">vv.Widget = w
+        <span class="cov8" title="1">vv.Widget = w
         vv.StdConfigWidget(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
@@ -55550,10 +55550,10 @@ func (vv *KiPtrValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
         vv.UpdateWidget()</span>
 }
 
-func (vv *KiPtrValue) HasDialog() bool                      <span class="cov0" title="0">{ return true }</span>
-func (vv *KiPtrValue) OpenDialog(ctx gi.Widget, fun func()) <span class="cov0" title="0">{ OpenValueDialog(vv, ctx, fun) }</span>
+func (vv *KiValue) HasDialog() bool                      <span class="cov0" title="0">{ return true }</span>
+func (vv *KiValue) OpenDialog(ctx gi.Widget, fun func()) <span class="cov0" title="0">{ OpenValueDialog(vv, ctx, fun) }</span>
 
-func (vv *KiPtrValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+func (vv *KiValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
         k := vv.KiStruct()
         if k == nil </span><span class="cov0" title="0">{
                 return false, nil
