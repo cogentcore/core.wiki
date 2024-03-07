@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18004,9 +18004,9 @@ var SetStringOrMethodBitFlagTmpl = template.Must(template.New("SetStringOrMethod
 func (i *{{.Name}}) SetStringOr(s string) error {
         flgs := strings.Split(s, "|")
         for _, flg := range flgs {
-                if val, ok := _{{.Name}}NameToValueMap[flg]; ok {
+                if val, ok := _{{.Name}}ValueMap[flg]; ok {
                         i.SetFlag(true, &amp;val)
-                {{if .Config.AcceptLower}} } else if val, ok := _{{.Name}}NameToValueMap[strings.ToLower(flg)]; ok {
+                {{if .Config.AcceptLower}} } else if val, ok := _{{.Name}}ValueMap[strings.ToLower(flg)]; ok {
                         i.SetFlag(true, &amp;val)
                 {{end}} } else if flg == "" {
                         continue
@@ -18607,17 +18607,8 @@ var SetStringMethodTmpl = template.Must(template.New("SetStringMethod").Parse(
         `// SetString sets the {{.Name}} value from its string representation,
 // and returns an error if the string is invalid.
 func (i *{{.Name}}) SetString(s string) error {
-        if val, ok := _{{.Name}}NameToValueMap[s]; ok {
-                *i = val
-                return nil
-        } {{if .Config.AcceptLower}}
-        if val, ok := _{{.Name}}NameToValueMap[strings.ToLower(s)]; ok {
-                *i = val
-                return nil
-        } {{end}} {{if eq .Extends ""}}
-        return errors.New(s+" is not a valid value for type {{.Name}}") {{else}}
-        return (*{{.Extends}})(i).SetString(s) {{end}}
-}
+        {{- if eq .Extends ""}} return enums.SetString{{if .Config.AcceptLower}}Lower{{end}}(i, s, _{{.Name}}ValueMap, "{{.Name}}")
+        {{- else}} return enums.SetString{{if .Config.AcceptLower}}Lower{{end}}Extended(i, (*{{.Extends}})(i), s, _{{.Name}}ValueMap) {{end}} }
 `))
 
 var Int64MethodTmpl = template.Must(template.New("Int64Method").Parse(
@@ -18729,7 +18720,7 @@ func (g *Generator) BuildBasicMethods(values []Value, typ *Type) <span class="co
 
 // PrintValueMap prints the map between name and value
 func (g *Generator) PrintValueMap(values []Value, typ *Type) <span class="cov8" title="1">{
-        g.Printf("\nvar _%sNameToValueMap = map[string]%s{", typ.Name, typ.Name)
+        g.Printf("\nvar _%sValueMap = map[string]%s{", typ.Name, typ.Name)
         for _, value := range values </span><span class="cov8" title="1">{
                 g.Printf("`%s`: %s,", value.Name, &amp;value)
                 if typ.Config.AcceptLower </span><span class="cov8" title="1">{
@@ -19081,8 +19072,8 @@ func BitFlagStringExtended[T, E BitFlagConstraint](i T, values []T, extendedValu
 
 // SetString sets the given enum value from its string representation, the map from
 // enum names to values, and the name of the enum type, which is used for the error message.
-func SetString[T EnumConstraint](i *T, s string, nameToValueMap map[string]T, typeName string) error <span class="cov8" title="1">{
-        if val, ok := nameToValueMap[s]; ok </span><span class="cov8" title="1">{
+func SetString[T EnumConstraint](i *T, s string, valueMap map[string]T, typeName string) error <span class="cov8" title="1">{
+        if val, ok := valueMap[s]; ok </span><span class="cov8" title="1">{
                 *i = val
                 return nil
         }</span>
@@ -19092,12 +19083,12 @@ func SetString[T EnumConstraint](i *T, s string, nameToValueMap map[string]T, ty
 // SetStringLower sets the given enum value from its string representation, the map from
 // enum names to values, and the name of the enum type, which is used for the error message.
 // It also tries the lowercase version of the given string if the original version fails.
-func SetStringLower[T EnumConstraint](i *T, s string, nameToValueMap map[string]T, typeName string) error <span class="cov8" title="1">{
-        if val, ok := nameToValueMap[s]; ok </span><span class="cov8" title="1">{
+func SetStringLower[T EnumConstraint](i *T, s string, valueMap map[string]T, typeName string) error <span class="cov8" title="1">{
+        if val, ok := valueMap[s]; ok </span><span class="cov8" title="1">{
                 *i = val
                 return nil
         }</span>
-        <span class="cov8" title="1">if val, ok := nameToValueMap[strings.ToLower(s)]; ok </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if val, ok := valueMap[strings.ToLower(s)]; ok </span><span class="cov8" title="1">{
                 *i = val
                 return nil
         }</span>
@@ -19107,8 +19098,8 @@ func SetStringLower[T EnumConstraint](i *T, s string, nameToValueMap map[string]
 // SetStringExtended sets the given enum value from its string representation and the map from
 // enum names to values, with the enum type extending the other given enum type. It also takes
 // the enum value in terms of the extended enum type (ie).
-func SetStringExtended[T EnumConstraint, E EnumSetter](i *T, ie E, s string, nameToValueMap map[string]T) error <span class="cov8" title="1">{
-        if val, ok := nameToValueMap[s]; ok </span><span class="cov8" title="1">{
+func SetStringExtended[T EnumConstraint, E EnumSetter](i *T, ie E, s string, valueMap map[string]T) error <span class="cov8" title="1">{
+        if val, ok := valueMap[s]; ok </span><span class="cov8" title="1">{
                 *i = val
                 return nil
         }</span>
@@ -19119,12 +19110,12 @@ func SetStringExtended[T EnumConstraint, E EnumSetter](i *T, ie E, s string, nam
 // enum names to values, with the enum type extending the other given enum type. It also takes
 // the enum value in terms of the extended enum type (ie). It also tries the lowercase version
 // of the given string if the original version fails.
-func SetStringLowerExtended[T EnumConstraint, E EnumSetter](i *T, ie E, s string, nameToValueMap map[string]T) error <span class="cov8" title="1">{
-        if val, ok := nameToValueMap[s]; ok </span><span class="cov8" title="1">{
+func SetStringLowerExtended[T EnumConstraint, E EnumSetter](i *T, ie E, s string, valueMap map[string]T) error <span class="cov8" title="1">{
+        if val, ok := valueMap[s]; ok </span><span class="cov8" title="1">{
                 *i = val
                 return nil
         }</span>
-        <span class="cov8" title="1">if val, ok := nameToValueMap[strings.ToLower(s)]; ok </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if val, ok := valueMap[strings.ToLower(s)]; ok </span><span class="cov8" title="1">{
                 *i = val
                 return nil
         }</span>
@@ -155264,7 +155255,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
