@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (98.1%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -833,7 +833,7 @@
 				
 				<option value="file388">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file389">cogentcore.org/core/pi/filestate.go (12.6%)</option>
+				<option value="file389">cogentcore.org/core/pi/filestate.go (16.8%)</option>
 				
 				<option value="file390">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -861,7 +861,7 @@
 				
 				<option value="file402">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
 				
-				<option value="file403">cogentcore.org/core/pi/langs/golang/parsedir.go (7.4%)</option>
+				<option value="file403">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
 				
 				<option value="file404">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -19292,7 +19292,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19620,13 +19620,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -47665,7 +47665,7 @@ func (wb *WidgetBase) ApplyStyleParts() <span class="cov8" title="1">{
 // ApplyStyleWidget is the primary styling function for all Widgets.
 // Handles inheritance and runs the Styler functions.
 func (wb *WidgetBase) ApplyStyleWidget() <span class="cov8" title="1">{
-        if wb.OverrideStyle </span><span class="cov0" title="0">{
+        if wb.OverrideStyle || wb.This() == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">wb.ResetStyleWidget()
@@ -98167,13 +98167,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov0" title="0">return "", ok</span>
+        <span class="cov8" title="1">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -101430,12 +101430,12 @@ func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opt
         if pd.Dirs == nil </span><span class="cov8" title="1">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov0" title="0">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov8" title="1">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov0" title="0">pd.Mu.Unlock()
+        <span class="cov8" title="1">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -101459,11 +101459,11 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
@@ -101762,7 +101762,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
