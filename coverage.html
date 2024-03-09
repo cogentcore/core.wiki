@@ -267,11 +267,11 @@
 				
 				<option value="file105">cogentcore.org/core/enums/methods.go (98.1%)</option>
 				
-				<option value="file106">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file106">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file107">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file108">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file108">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file109">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -19224,7 +19224,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19552,13 +19552,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -23443,7 +23443,7 @@ func main() <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">sv := xyzv.NewSceneView(b)
-        sv.ConfigWidget()
+        sv.Config()
         sw := sv.SceneWidget()
         sc := sv.SceneXYZ()
         sw.SelMode = xyzv.Manipulable
@@ -23653,7 +23653,7 @@ func main() <span class="cov0" title="0">{
         b := gi.NewBody("XYZ Object Viewer")
 
         sv := xyzv.NewSceneView(b)
-        sv.ConfigWidget()
+        sv.Config()
         sc := sv.SceneXYZ()
 
         // first, add lights, set camera
@@ -29123,7 +29123,7 @@ func (vv *VersCtrlValue) UpdateWidget() <span class="cov0" title="0">{
         <span class="cov0" title="0">bt.SetText(txt).Update()</span>
 }
 
-func (vv *VersCtrlValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *VersCtrlValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -30684,7 +30684,7 @@ func (bt *Button) HandleEvents() <span class="cov8" title="1">{
         }</span>)
 }
 
-func (bt *Button) ConfigWidget() <span class="cov8" title="1">{
+func (bt *Button) Config() <span class="cov8" title="1">{
         config := ki.Config{}
 
         // we check if the icons are unset, not if they are nil, so
@@ -31057,7 +31057,7 @@ func (ch *Chooser) SetStyles() <span class="cov8" title="1">{
         })
 }
 
-func (ch *Chooser) ConfigWidget() <span class="cov8" title="1">{
+func (ch *Chooser) Config() <span class="cov8" title="1">{
         config := ki.Config{}
 
         ici := -1
@@ -31098,14 +31098,14 @@ func (ch *Chooser) ConfigWidget() <span class="cov8" title="1">{
                         tx.SetTrailingIcon(ch.Indicator, func(e events.Event) </span><span class="cov0" title="0">{
                                 ch.OpenMenu(e)
                         }</span>)
-                        <span class="cov8" title="1">tx.ConfigWidget() // this is essential
+                        <span class="cov8" title="1">tx.Config() // this is essential
                         if !ch.DefaultNew </span><span class="cov8" title="1">{
                                 tx.SetCompleter(tx, ch.CompleteMatch, ch.CompleteEdit)
                         }</span>
                 } else<span class="cov0" title="0"> {
                         lbl := ch.Parts.Child(lbi).(*Label)
                         lbl.SetText(ch.CurrentItem.GetLabel())
-                        lbl.ConfigWidget() // this is essential
+                        lbl.Config() // this is essential
 
                         ic := ch.Parts.Child(indi).(*Icon)
                         ic.SetIcon(ch.Indicator)
@@ -31279,7 +31279,7 @@ func (ch *Chooser) ShowCurrentItem() *Chooser <span class="cov0" title="0">{
         } else<span class="cov0" title="0"> {
                 lbl := ch.LabelWidget()
                 if lbl != nil </span><span class="cov0" title="0">{
-                        lbl.SetText(ch.CurrentItem.GetLabel()).ConfigWidget()
+                        lbl.SetText(ch.CurrentItem.GetLabel()).Config()
                 }</span>
         }
         <span class="cov0" title="0">if ch.CurrentItem.Icon.IsSet() </span><span class="cov0" title="0">{
@@ -37274,7 +37274,7 @@ func (ic *Icon) SetIcon(icon icons.Icon) *Icon <span class="cov8" title="1">{
 func (ic *Icon) SetIconTry(icon icons.Icon) (bool, error) <span class="cov8" title="1">{
         if icon.IsNil() </span><span class="cov0" title="0">{
                 ic.SVG.DeleteAll()
-                ic.ConfigWidget()
+                ic.Config()
                 return false, nil
         }</span>
         <span class="cov8" title="1">if ic.SVG.Root.HasChildren() &amp;&amp; ic.Icon == icon </span><span class="cov8" title="1">{
@@ -37285,7 +37285,7 @@ func (ic *Icon) SetIconTry(icon icons.Icon) (bool, error) <span class="cov8" tit
         ic.SVG.Config(2, 2)
         err := ic.SVG.OpenFS(icons.Icons, fnm)
         if err != nil </span><span class="cov0" title="0">{
-                ic.ConfigWidget()
+                ic.Config()
                 return false, err
         }</span>
         <span class="cov8" title="1">ic.Icon = icon
@@ -37986,7 +37986,7 @@ func (lb *Label) Label() string <span class="cov0" title="0">{
 
 // ConfigLabel does the HTML and Layout in TextRender for label text,
 // using actual content size to constrain layout.
-func (lb *Label) ConfigWidget() <span class="cov8" title="1">{
+func (lb *Label) Config() <span class="cov8" title="1">{
         lb.ConfigLabelSize(lb.Geom.Size.Actual.Content)
 }</span>
 
@@ -40086,7 +40086,7 @@ func (ly *Layout) OnInit() <span class="cov8" title="1">{
         ly.HandleEvents()
 }</span>
 
-func (ly *Layout) ConfigWidget() <span class="cov8" title="1">{
+func (ly *Layout) Config() <span class="cov8" title="1">{
         for d := mat32.X; d &lt;= mat32.Y; d++ </span><span class="cov8" title="1">{
                 if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov0" title="0">{
                         ly.Scrolls[d].ApplyStyle()
@@ -41700,10 +41700,10 @@ func (wb *WidgetBase) NeedsRebuild() bool <span class="cov8" title="1">{
 ///////////////////////////////////////////////////////////////
 //         Config
 
-// ConfigWidget is the interface method called by Config that
+// Config is the interface method called by Config that
 // should be defined for each Widget type, which actually does
 // the configuration work.
-func (wb *WidgetBase) ConfigWidget() {<span class="cov8" title="1">
+func (wb *WidgetBase) Config() {<span class="cov8" title="1">
         // this must be defined for each widget type
 }</span>
 
@@ -41731,7 +41731,7 @@ func (wb *WidgetBase) ConfigTree() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">pr := prof.Start(wb.This().KiType().ShortName())
         wb.WidgetWalkPre(func(wi Widget, wb *WidgetBase) bool </span><span class="cov8" title="1">{
-                wi.ConfigWidget()
+                wi.Config()
                 return ki.Continue
         }</span>)
         <span class="cov8" title="1">pr.End()</span>
@@ -41756,7 +41756,7 @@ func (wb *WidgetBase) Update() <span class="cov8" title="1">{
                 fmt.Println("\tDebugSettings.UpdateTrace Update:", wb)
         }</span>
         <span class="cov8" title="1">wb.WidgetWalkPre(func(wi Widget, wb *WidgetBase) bool </span><span class="cov8" title="1">{
-                wi.ConfigWidget()
+                wi.Config()
                 wi.ApplyStyle()
                 return ki.Continue
         }</span>)
@@ -45559,7 +45559,7 @@ func (sr *Slider) HandleKeys() <span class="cov8" title="1">{
 ///////////////////////////////////////////////////////////
 //         Config
 
-func (sr *Slider) ConfigWidget() <span class="cov8" title="1">{
+func (sr *Slider) Config() <span class="cov8" title="1">{
         if sr.Icon.IsNil() </span><span class="cov8" title="1">{
                 if sr.Parts != nil </span><span class="cov0" title="0">{
                         sr.DeleteParts()
@@ -46370,7 +46370,7 @@ func (sl *Splits) SetSplitAction(idx int, nwval float32) <span class="cov0" titl
         sl.NeedsLayout()</span>
 }
 
-func (sl *Splits) ConfigWidget() <span class="cov8" title="1">{
+func (sl *Splits) Config() <span class="cov8" title="1">{
         sl.UpdateSplits()
         sl.ConfigSplitters()
 }</span>
@@ -48250,7 +48250,7 @@ func (sw *Switch) ClearIcons() *Switch <span class="cov0" title="0">{
         return sw
 }</span>
 
-func (sw *Switch) ConfigWidget() <span class="cov0" title="0">{
+func (sw *Switch) Config() <span class="cov0" title="0">{
         config := ki.Config{}
         if sw.IconOn == "" </span><span class="cov0" title="0">{
                 sw.IconOn = icons.ToggleOn.Fill() // fallback
@@ -48579,7 +48579,7 @@ func (sw *Switches) ConfigSwitches() <span class="cov0" title="0">{
         }</span>
 }
 
-func (sw *Switches) ConfigWidget() <span class="cov0" title="0">{
+func (sw *Switches) Config() <span class="cov0" title="0">{
         sw.ConfigSwitches()
 }</span>
 </pre>
@@ -48976,7 +48976,7 @@ func (ts *Tabs) RecycleTabWidget(name string, sel bool, typ *gti.Type) Widget <s
                 return wi
         }</span>
         <span class="cov0" title="0">wi, _ := AsWidget(fr.NewChild(typ, fr.Nm))
-        wi.ConfigWidget()
+        wi.Config()
         return wi</span>
 }
 
@@ -49040,11 +49040,11 @@ func (ts *Tabs) ConfigNewTabButton() bool <span class="cov0" title="0">{
         }
 }
 
-// ConfigWidget configures the tabs widget children if necessary.
+// Config configures the tabs widget children if necessary.
 // Only the 2 primary children (Frames) need to be configured.
 // Re-config is needed when the type of tabs changes, but not
 // when a new tab is added, which only requires a new layout pass.
-func (ts *Tabs) ConfigWidget() <span class="cov8" title="1">{
+func (ts *Tabs) Config() <span class="cov8" title="1">{
         config := ki.Config{}
         // frame only comes before tabs in bottom nav bar
         if ts.Type.Effective(ts) == NavigationBar </span><span class="cov8" title="1">{
@@ -49063,14 +49063,14 @@ func (ts *Tabs) ConfigWidget() <span class="cov8" title="1">{
 // Tabs returns the layout containing the tabs (the first element within us).
 // It configures the Tabs if necessary.
 func (ts *Tabs) Tabs() *Frame <span class="cov8" title="1">{
-        ts.ConfigWidget()
+        ts.Config()
         return ts.ChildByName("tabs", 0).(*Frame)
 }</span>
 
 // Frame returns the stacked frame layout (the second element within us).
 // It configures the Tabs if necessary.
 func (ts *Tabs) Frame() *Frame <span class="cov8" title="1">{
-        ts.ConfigWidget()
+        ts.Config()
         return ts.ChildByName("frame", 1).(*Frame)
 }</span>
 
@@ -49219,7 +49219,7 @@ func (tb *Tab) Tabs() *Tabs <span class="cov0" title="0">{
         <span class="cov0" title="0">return AsTabs(ts)</span>
 }
 
-func (tb *Tab) ConfigWidget() <span class="cov8" title="1">{
+func (tb *Tab) Config() <span class="cov8" title="1">{
         config := ki.Config{}
         if tb.MaxChars &gt; 0 </span><span class="cov8" title="1">{
                 tb.Text = elide.Middle(tb.Text, tb.MaxChars)
@@ -51065,7 +51065,7 @@ func (tf *TextField) HandleKeyEvents() <span class="cov8" title="1">{
         })
 }
 
-func (tf *TextField) ConfigWidget() <span class="cov8" title="1">{
+func (tf *TextField) Config() <span class="cov8" title="1">{
         config := ki.Config{}
 
         tf.EditTxt = []rune(tf.Txt)
@@ -51389,7 +51389,7 @@ func (tb *Toolbar) AppChooser() *Chooser <span class="cov0" title="0">{
         return ch
 }</span>
 
-func (tb *Toolbar) ConfigWidget() <span class="cov8" title="1">{
+func (tb *Toolbar) Config() <span class="cov8" title="1">{
         if len(tb.Kids) == 0 </span><span class="cov0" title="0">{
                 if len(tb.ToolbarFuncs) &gt; 0 </span><span class="cov0" title="0">{
                         for _, f := range tb.ToolbarFuncs </span><span class="cov0" title="0">{
@@ -51397,7 +51397,7 @@ func (tb *Toolbar) ConfigWidget() <span class="cov8" title="1">{
                         }</span>
                 }
         }
-        <span class="cov8" title="1">tb.Frame.ConfigWidget()</span>
+        <span class="cov8" title="1">tb.Frame.Config()</span>
 }
 
 func (tb *Toolbar) SizeUp() <span class="cov8" title="1">{
@@ -51517,7 +51517,7 @@ func (tb *Toolbar) OverflowMenu(m *Scene) <span class="cov8" title="1">{
                         }
                         <span class="cov0" title="0">cl := k.This().Clone()
                         m.AddChild(cl)
-                        cl.This().(Widget).ConfigWidget()</span>
+                        cl.This().(Widget).Config()</span>
                 }
                 <span class="cov0" title="0">if nm &gt; 1 </span><span class="cov0" title="0">{ // default includes sep
                         NewSeparator(m)
@@ -51801,7 +51801,7 @@ type Widget interface {
         // after this, respectively.
         Update()
 
-        // ConfigWidget configures the widget, primarily configuring its Parts.
+        // Config configures the widget, typically primarily configuring its Parts.
         // it does not call Config on its children, just on itself.
         // ApplyStyle must generally be called after Config; it is called
         // automatically when the Scene is first shown, but must be called
@@ -51809,7 +51809,7 @@ type Widget interface {
         // See Update for a convenience function that does both and also
         // triggers a new layout pass. ConfigScene on Scene handles the full
         // tree configuration.
-        ConfigWidget()
+        Config()
 
         // StateIs returns whether the widget has the given [states.States] flag set
         StateIs(flag states.States) bool
@@ -53092,8 +53092,8 @@ func (av *ArgView) SetStyles() <span class="cov0" title="0">{
         })
 }
 
-// ConfigWidget configures the view
-func (av *ArgView) ConfigWidget() <span class="cov0" title="0">{
+// Config configures the view
+func (av *ArgView) Config() <span class="cov0" title="0">{
         config := ki.Config{}
         config.Add(gi.LabelType, "title")
         config.Add(gi.FrameType, "args-grid")
@@ -53152,7 +53152,7 @@ func (av *ArgView) ConfigArgsGrid() <span class="cov0" title="0">{
                 w, wb := gi.AsWidget(sg.Child((idx * 2) + 1))
                 if wb.Prop("configured") == nil </span><span class="cov0" title="0">{
                         wb.SetProp("configured", true)
-                        arg.ConfigWidget(w)
+                        arg.Config(w)
                 }</span> else<span class="cov0" title="0"> {
                         arg.AsValueBase().Widget = w
                         arg.UpdateWidget()
@@ -53210,13 +53210,13 @@ func (vv *ColorMapValue) UpdateWidget() <span class="cov8" title="1">{
         vv.AsWidgetBase().NeedsRender()</span>
 }
 
-func (vv *ColorMapValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *ColorMapValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         fr := vv.Widget.(*gi.Frame)
         fr.HandleClickOnEnterSpace()
         ConfigDialogWidget(vv, fr, false)
@@ -53336,8 +53336,8 @@ func (cv *ColorView) OnInit() <span class="cov0" title="0">{
         cv.Frame.OnInit()
 }</span>
 
-// ConfigWidget configures a standard setup of entire view
-func (cv *ColorView) ConfigWidget() <span class="cov0" title="0">{
+// Config configures a standard setup of entire view
+func (cv *ColorView) Config() <span class="cov0" title="0">{
         if cv.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -53469,7 +53469,7 @@ func (cv *ColorView) SetColor(clr color.Color) *ColorView {
 }
 
 // Config configures a standard setup of entire view
-func (cv *ColorView) ConfigWidget(sc *gi.Scene) {
+func (cv *ColorView) Config(sc *gi.Scene) {
         if cv.HasChildren() {
                 return
         }
@@ -53851,7 +53851,7 @@ func (vv *ColorValue) UpdateWidget() <span class="cov8" title="1">{
         bt.NeedsRender()</span>
 }
 
-func (vv *ColorValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *ColorValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -53861,7 +53861,7 @@ func (vv *ColorValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
                 vv.TmpSave = vv
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         vv.CreateTempIfNotPtr() // we need our value to be a ptr to a struct -- if not make a tmp
@@ -53925,13 +53925,13 @@ func (vv *ColorNameValue) UpdateWidget() <span class="cov0" title="0">{
         <span class="cov0" title="0">bt.SetText(txt)</span>
 }
 
-func (vv *ColorNameValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *ColorNameValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         ConfigDialogWidget(vv, bt, false)
@@ -54663,7 +54663,7 @@ var FileViewKindColorMap = map[string]string{
         "folder": "pref(link)",
 }
 
-func (fv *FileView) ConfigWidget() <span class="cov0" title="0">{
+func (fv *FileView) Config() <span class="cov0" title="0">{
         fv.ConfigFileView()
 }</span>
 
@@ -56768,11 +56768,11 @@ func (is *Inspector) SetRoot(root ki.Ki) <span class="cov0" title="0">{
                 is.KiRoot = root
                 // ge.GetAllUpdates(root)
         }</span>
-        <span class="cov0" title="0">is.ConfigWidget()</span>
+        <span class="cov0" title="0">is.Config()</span>
 }
 
-// ConfigWidget configures the widget
-func (is *Inspector) ConfigWidget() <span class="cov0" title="0">{
+// Config configures the widget
+func (is *Inspector) Config() <span class="cov0" title="0">{
         if is.KiRoot == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -56969,13 +56969,13 @@ func (vv *KeyChordValue) UpdateWidget() <span class="cov0" title="0">{
         kc.SetText(txt)</span>
 }
 
-func (vv *KeyChordValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *KeyChordValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         kc := vv.Widget.(*KeyChordEdit)
         kc.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 if vv.SetValue(key.Chord(kc.Text)) </span><span class="cov0" title="0">{
@@ -57138,13 +57138,13 @@ func (vv *KeyMapValue) UpdateWidget() <span class="cov0" title="0">{
         bt.SetText(txt).Update()</span>
 }
 
-func (vv *KeyMapValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *KeyMapValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         ConfigDialogWidget(vv, bt, false)
@@ -57270,8 +57270,8 @@ func (mv *MapView) UpdateValues() <span class="cov0" title="0">{
         mv.Update()
 }</span>
 
-// ConfigWidget configures the view
-func (mv *MapView) ConfigWidget() <span class="cov8" title="1">{
+// Config configures the view
+func (mv *MapView) Config() <span class="cov8" title="1">{
         if !mv.HasChildren() </span><span class="cov8" title="1">{
                 gi.NewFrame(mv, "map-grid")
         }</span>
@@ -57398,8 +57398,8 @@ func (mv *MapView) ConfigMapGrid() <span class="cov8" title="1">{
                 }</span>)
                 <span class="cov8" title="1">keyw := sg.Child(i * ncol).(gi.Widget)
                 w := sg.Child(i*ncol + 1).(gi.Widget)
-                kv.ConfigWidget(keyw)
-                vv.ConfigWidget(w)
+                kv.Config(keyw)
+                vv.Config(w)
                 vvb.AsWidgetBase().OnInput(mv.HandleEvent)
                 kvb.AsWidgetBase().OnInput(mv.HandleEvent)
                 w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -57631,7 +57631,7 @@ func (mv *MapViewInline) SetMap(mp any) *MapViewInline <span class="cov8" title=
         return mv
 }</span>
 
-func (mv *MapViewInline) ConfigWidget() <span class="cov8" title="1">{
+func (mv *MapViewInline) Config() <span class="cov8" title="1">{
         mv.DeleteChildren()
         if laser.AnyIsNil(mv.Map) </span><span class="cov0" title="0">{
                 mv.ConfigSize = 0
@@ -57690,8 +57690,8 @@ func (mv *MapViewInline) ConfigWidget() <span class="cov8" title="1">{
                 kw, kwb := gi.AsWidget(mv.Child(i * 2))
                 // TODO: is this configured logic right?
                 if wb.Prop("configured") == nil </span><span class="cov8" title="1">{
-                        vv.ConfigWidget(w)
-                        kv.ConfigWidget(kw)
+                        vv.Config(w)
+                        kv.Config(kw)
                         vvb.AsWidgetBase().OnInput(mv.HandleEvent)
                         kvb.AsWidgetBase().OnInput(mv.HandleEvent)
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -58442,8 +58442,8 @@ func (sv *SliceViewBase) BindSelect(val *int) *SliceViewBase <span class="cov0" 
         <span class="cov0" title="0">return sv</span>
 }
 
-// ConfigWidget configures a standard setup of the overall Frame
-func (sv *SliceViewBase) ConfigWidget() <span class="cov8" title="1">{
+// Config configures a standard setup of the overall Frame
+func (sv *SliceViewBase) Config() <span class="cov8" title="1">{
         sv.ConfigSliceView()
 }</span>
 
@@ -58606,7 +58606,7 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov8" title="1">{
 
                 <span class="cov8" title="1">w := ki.NewOfType(vtyp).(gi.Widget)
                 sg.SetChild(w, ridx+idxOff, valnm)
-                vv.ConfigWidget(w)
+                vv.Config(w)
                 w.SetProp(SliceViewRowProp, i)
 
                 if !sv.IsReadOnly() </span><span class="cov8" title="1">{
@@ -58682,7 +58682,7 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov8" title="1">{
                 var idxlab *gi.Label
                 if sv.Is(SliceViewShowIndex) </span><span class="cov0" title="0">{
                         idxlab = sg.Kids[ridx].(*gi.Label)
-                        idxlab.SetText(strconv.Itoa(si)).ConfigWidget()
+                        idxlab.SetText(strconv.Itoa(si)).Config()
                         idxlab.SetState(invis, states.Invisible)
                 }</span>
                 <span class="cov0" title="0">w.SetState(invis, states.Invisible)
@@ -60384,7 +60384,7 @@ func (sv *SliceViewInline) SetSlice(sl any) *SliceViewInline <span class="cov8" 
         <span class="cov8" title="1">return sv</span>
 }
 
-func (sv *SliceViewInline) ConfigWidget() <span class="cov8" title="1">{
+func (sv *SliceViewInline) Config() <span class="cov8" title="1">{
         sv.DeleteChildren()
         if laser.AnyIsNil(sv.Slice) </span><span class="cov0" title="0">{
                 sv.ConfigSize = 0
@@ -60424,7 +60424,7 @@ func (sv *SliceViewInline) ConfigWidget() <span class="cov8" title="1">{
                 if sv.SliceValue != nil </span><span class="cov0" title="0">{
                         vv.SetTags(sv.SliceValue.AllTags())
                 }</span>
-                <span class="cov8" title="1">vv.ConfigWidget(w)
+                <span class="cov8" title="1">vv.Config(w)
                 wb := w.AsWidget()
                 wb.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
                         if tag, _ := vv.Tag("immediate"); tag == "+" </span><span class="cov0" title="0">{
@@ -60673,8 +60673,8 @@ func (sv *StructView) UpdateField(field string) <span class="cov0" title="0">{
         <span class="cov0" title="0">sv.NeedsRender()</span>
 }
 
-// ConfigWidget configures the view
-func (sv *StructView) ConfigWidget() <span class="cov8" title="1">{
+// Config configures the view
+func (sv *StructView) Config() <span class="cov8" title="1">{
         if ks, ok := sv.Struct.(ki.Ki); ok </span><span class="cov0" title="0">{
                 if ks == nil || ks.This() == nil </span><span class="cov0" title="0">{
                         return
@@ -60859,7 +60859,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">if wb.Prop("configured") == nil </span><span class="cov8" title="1">{
                         wb.SetProp("configured", true)
-                        vv.ConfigWidget(w)
+                        vv.Config(w)
                         vvb.AsWidgetBase().OnInput(func(e events.Event) </span><span class="cov0" title="0">{
                                 if tag, _ := vv.Tag("immediate"); tag == "+" </span><span class="cov0" title="0">{
                                         wb.SendChange(e)
@@ -61132,7 +61132,7 @@ func (sv *StructViewInline) SetStruct(st any) *StructViewInline <span class="cov
         <span class="cov8" title="1">return sv</span>
 }
 
-func (sv *StructViewInline) ConfigWidget() <span class="cov8" title="1">{
+func (sv *StructViewInline) Config() <span class="cov8" title="1">{
         if laser.AnyIsNil(sv.Struct) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -61213,7 +61213,7 @@ func (sv *StructViewInline) ConfigWidget() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">if wb.Prop("configured") == nil </span><span class="cov8" title="1">{
                         wb.SetProp("configured", true)
-                        vv.ConfigWidget(w)
+                        vv.Config(w)
                         vvb.AsWidgetBase().OnInput(sv.HandleEvent)
                 }</span> else<span class="cov0" title="0"> {
                         vvb.Widget = w
@@ -61469,8 +61469,8 @@ func (tv *TableView) CacheVisFields() <span class="cov8" title="1">{
         <span class="cov8" title="1">tv.NVisFields = len(tv.VisFields)</span>
 }
 
-// ConfigWidget configures the view
-func (tv *TableView) ConfigWidget() <span class="cov8" title="1">{
+// Config configures the view
+func (tv *TableView) Config() <span class="cov8" title="1">{
         tv.ConfigTableView()
 }</span>
 
@@ -61641,7 +61641,7 @@ func (tv *TableView) ConfigRows() <span class="cov8" title="1">{
                         cidx := ridx + idxOff + fli
                         w := ki.NewOfType(vtyp).(gi.Widget)
                         sg.SetChild(w, cidx, valnm)
-                        vv.ConfigWidget(w)
+                        vv.Config(w)
                         w.SetProp(SliceViewRowProp, i)
                         w.SetProp(SliceViewColProp, fli)
 
@@ -61721,7 +61721,7 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
                                 break</span>
                         }
                         <span class="cov0" title="0">idxlab = sg.Kids[ridx].(*gi.Label)
-                        idxlab.SetText(strconv.Itoa(si)).ConfigWidget()
+                        idxlab.SetText(strconv.Itoa(si)).Config()
                         idxlab.SetState(invis, states.Invisible)</span>
                 }
 
@@ -62126,7 +62126,7 @@ func (tv *TimeView) SetTime(tim time.Time) *TimeView <span class="cov0" title="0
         return tv</span>
 }
 
-func (tv *TimeView) ConfigWidget() <span class="cov0" title="0">{
+func (tv *TimeView) Config() <span class="cov0" title="0">{
         if tv.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -62258,7 +62258,7 @@ func (dv *DateView) SetTime(tim time.Time) *DateView <span class="cov0" title="0
         return dv</span>
 }
 
-func (dv *DateView) ConfigWidget() <span class="cov0" title="0">{
+func (dv *DateView) Config() <span class="cov0" title="0">{
         if dv.HasChildren() </span><span class="cov0" title="0">{
                 dv.DeleteChildren()
         }</span> else<span class="cov0" title="0"> {
@@ -62424,7 +62424,7 @@ func (vv *TimeValue) UpdateWidget() <span class="cov0" title="0">{
         fr.ChildByName("time").(*gi.TextField).SetText(tm.Format(gi.SystemSettings.TimeFormat()))</span>
 }
 
-func (vv *TimeValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *TimeValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -62434,7 +62434,7 @@ func (vv *TimeValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
                 vv.TmpSave = vv
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         ly := vv.Widget.(*gi.Layout)
         if len(ly.Kids) &gt; 0 </span><span class="cov0" title="0">{
                 return
@@ -62573,13 +62573,13 @@ func (vv *DurationValue) UpdateWidget() <span class="cov0" title="0">{
         <span class="cov0" title="0">ly.ChildByName("unit").(*gi.Chooser).SetCurrentValue(un)</span>
 }
 
-func (vv *DurationValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *DurationValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         ly := vv.Widget.(*gi.Layout)
 
         if len(ly.Kids) &gt; 0 </span><span class="cov0" title="0">{
@@ -63208,7 +63208,7 @@ type TreeTableView struct {
         Table *TableView `set:"-"`
 }
 
-func (tt *TreeTableView) ConfigWidget() <span class="cov8" title="1">{
+func (tt *TreeTableView) Config() <span class="cov8" title="1">{
         if tt.HasChildren() </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -63700,7 +63700,7 @@ func (tv *TreeView) LabelPart() (*gi.Label, bool) <span class="cov8" title="1">{
         <span class="cov0" title="0">return nil, false</span>
 }
 
-func (tv *TreeView) ConfigWidget() <span class="cov8" title="1">{
+func (tv *TreeView) Config() <span class="cov8" title="1">{
         parts := tv.NewParts()
         config := ki.Config{}
         config.Add(gi.SwitchType, "branch")
@@ -63712,7 +63712,7 @@ func (tv *TreeView) ConfigWidget() <span class="cov8" title="1">{
         if tv.This().(TreeViewer).CanOpen() </span><span class="cov8" title="1">{
                 if wb, ok := tv.BranchPart(); ok </span><span class="cov8" title="1">{
                         tv.SetBranchState()
-                        wb.ConfigWidget()
+                        wb.Config()
                 }</span>
         }
         <span class="cov8" title="1">if tv.Icon.IsSet() </span><span class="cov0" title="0">{
@@ -65058,7 +65058,7 @@ import (
 func NewValue(par ki.Ki, val any, tags ...string) Value <span class="cov8" title="1">{
         v := NewSoloValue(val, tags...)
         w := par.NewChild(v.WidgetType()).(gi.Widget)
-        v.ConfigWidget(w)
+        v.Config(w)
         return v
 }</span>
 
@@ -65187,12 +65187,12 @@ type Value interface {
         // no-widget context (e.g., for single-argument values with actions).
         UpdateWidget()
 
-        // ConfigWidget configures a widget of WidgetType for representing the
+        // Config configures a widget of WidgetType for representing the
         // value, including setting up the OnChange event listener to set the value
         // when the user edits it (values are always set immediately when the
         // widget is updated).  Note: use OnFinal(events.Change, ...) to ensure that
         // any other change modifiers have had a chance to intervene first.
-        ConfigWidget(w gi.Widget)
+        Config(w gi.Widget)
 
         // HasDialog returns true if this value has an associated Dialog,
         // e.g., for Filename, StructView, SliceView, etc.
@@ -65316,7 +65316,7 @@ type ValueBase struct {
         // type of widget to create -- cached during WidgetType method -- chosen based on the Value type and reflect.Value type -- see Valuer interface
         WidgetTyp *gti.Type `set:"-" edit:"-"`
 
-        // the widget used to display and edit the value in the interface -- this is created for us externally and we cache it during ConfigWidget
+        // the widget used to display and edit the value in the interface -- this is created for us externally and we cache it during Config
         Widget gi.Widget `set:"-" edit:"-"`
 
         // Listeners are event listener functions for processing events on this widget.
@@ -65845,7 +65845,7 @@ func (vv *ValueBase) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *ValueBase) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -65861,7 +65861,7 @@ func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         //         s.Min.X.Ch(16)
         //         s.Min.Y.Em(1.4)
         // })
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         if completetag, ok := vv.Tag("complete"); ok </span><span class="cov0" title="0">{
                 // todo: this does not seem to be up-to-date and should use Completer interface..
                 in := []reflect.Value{reflect.ValueOf(tf)}
@@ -65894,8 +65894,8 @@ func (vv *ValueBase) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
         <span class="cov8" title="1">vv.UpdateWidget()</span>
 }
 
-// StdConfigWidget does all of the standard widget configuration tag options
-func (vv *ValueBase) StdConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+// StdConfig does all of the standard widget configuration tag options
+func (vv *ValueBase) StdConfig(w gi.Widget) <span class="cov8" title="1">{
         w.SetState(vv.IsReadOnly(), states.ReadOnly) // do right away
         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 w.SetState(vv.IsReadOnly(), states.ReadOnly) // and in style
@@ -66409,13 +66409,13 @@ func (vv *StructValue) UpdateWidget() <span class="cov0" title="0">{
         <span class="cov0" title="0">bt.Update()</span>
 }
 
-func (vv *StructValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *StructValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         vv.CreateTempIfNotPtr() // we need our value to be a ptr to a struct -- if not make a tmp
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
@@ -66464,13 +66464,13 @@ func (vv *StructInlineValue) UpdateWidget() <span class="cov8" title="1">{
         sv.SetStruct(cst)</span>
 }
 
-func (vv *StructInlineValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *StructInlineValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         sv := vv.Widget.(*StructViewInline)
         sv.Tooltip = vv.Doc()
         sv.StructValView = vv
@@ -66534,14 +66534,14 @@ func (vv *SliceValue) GetTypeInfo() <span class="cov0" title="0">{
         }</span>
 }
 
-func (vv *SliceValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *SliceValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.GetTypeInfo()
         vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         bt.Icon = icons.Edit
@@ -66606,13 +66606,13 @@ func (vv *SliceInlineValue) UpdateWidget() <span class="cov0" title="0">{
         }</span>
 }
 
-func (vv *SliceInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *SliceInlineValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         sv := vv.Widget.(*SliceViewInline)
         sv.Tooltip = vv.Doc()
         sv.SliceValue = vv
@@ -66659,13 +66659,13 @@ func (vv *MapValue) UpdateWidget() <span class="cov8" title="1">{
         <span class="cov8" title="1">bt.SetText(txt).Update()</span>
 }
 
-func (vv *MapValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *MapValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         bt.Icon = icons.Edit
@@ -66713,13 +66713,13 @@ func (vv *MapInlineValue) UpdateWidget() <span class="cov0" title="0">{
         }</span>
 }
 
-func (vv *MapInlineValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *MapInlineValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         sv := vv.Widget.(*MapViewInline)
         sv.Tooltip = vv.Doc()
         sv.MapValView = vv
@@ -66777,13 +66777,13 @@ func (vv *KiValue) UpdateWidget() <span class="cov8" title="1">{
         <span class="cov8" title="1">bt.SetText(path).Update()</span>
 }
 
-func (vv *KiValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *KiValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         ConfigDialogWidget(vv, bt, true)
@@ -66825,13 +66825,13 @@ func (vv *BoolValue) UpdateWidget() <span class="cov8" title="1">{
         cb.SetState(bv, states.Checked)</span>
 }
 
-func (vv *BoolValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *BoolValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         cb := vv.Widget.(*gi.Switch)
         cb.Tooltip = vv.Doc()
         cb.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
@@ -66867,13 +66867,13 @@ func (vv *IntValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *IntValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *IntValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         sb := vv.Widget.(*gi.Spinner)
         sb.Tooltip = vv.Doc()
         sb.Step = 1.0
@@ -66946,13 +66946,13 @@ func (vv *FloatValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *FloatValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *FloatValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         sb := vv.Widget.(*gi.Spinner)
         sb.Tooltip = vv.Doc()
         sb.PageStep = 10.0
@@ -67019,13 +67019,13 @@ func (vv *SliderValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *SliderValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *SliderValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         sl := vv.Widget.(*gi.Slider)
         sl.Tooltip = vv.Doc()
 
@@ -67103,13 +67103,13 @@ func (vv *EnumValue) UpdateWidget() <span class="cov8" title="1">{
         // }
 }
 
-func (vv *EnumValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *EnumValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         ch := vv.Widget.(*gi.Chooser)
         ch.Tooltip = vv.Doc()
 
@@ -67162,7 +67162,7 @@ func (vv *BitFlagValue) UpdateWidget() <span class="cov8" title="1">{
         sw.UpdateFromBitFlag(ev)</span>
 }
 
-func (vv *BitFlagValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *BitFlagValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -67205,13 +67205,13 @@ func (vv *TypeValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *TypeValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *TypeValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         cb := vv.Widget.(*gi.Chooser)
         cb.Tooltip = vv.Doc()
 
@@ -67258,7 +67258,7 @@ func (vv *ByteSliceValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *ByteSliceValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *ByteSliceValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -67270,7 +67270,7 @@ func (vv *ByteSliceValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1"
         tf.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Min.X.Ch(16)
         }</span>)
-        <span class="cov8" title="1">vv.StdConfigWidget(w)
+        <span class="cov8" title="1">vv.StdConfig(w)
 
         tf.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
                 vv.SetValue(tf.Text())
@@ -67303,7 +67303,7 @@ func (vv *RuneSliceValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *RuneSliceValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *RuneSliceValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
@@ -67314,7 +67314,7 @@ func (vv *RuneSliceValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1"
         tf.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Min.X.Ch(16)
         }</span>)
-        <span class="cov8" title="1">vv.StdConfigWidget(w)
+        <span class="cov8" title="1">vv.StdConfig(w)
 
         tf.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
                 vv.SetValue(tf.Text())
@@ -67343,13 +67343,13 @@ func (vv *NilValue) UpdateWidget() <span class="cov8" title="1">{
         lb.SetText("None")</span>
 }
 
-func (vv *NilValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *NilValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         lb := vv.Widget.(*gi.Label)
         lb.Tooltip = vv.Doc()
         vv.UpdateWidget()</span>
@@ -67391,13 +67391,13 @@ func (vv *IconValue) UpdateWidget() <span class="cov8" title="1">{
         <span class="cov8" title="1">bt.Update()</span>
 }
 
-func (vv *IconValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *IconValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         ConfigDialogWidget(vv, bt, false)
@@ -67448,13 +67448,13 @@ func (vv *FontValue) UpdateWidget() <span class="cov8" title="1">{
         bt.SetText(txt).Update()</span>
 }
 
-func (vv *FontValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *FontValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         bt.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -67530,13 +67530,13 @@ func (vv *FileValue) UpdateWidget() <span class="cov8" title="1">{
         }</span>
 }
 
-func (vv *FileValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *FileValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         ConfigDialogWidget(vv, bt, false)
@@ -67585,13 +67585,13 @@ func (vv *FuncValue) UpdateWidget() <span class="cov8" title="1">{
         fbt.SetFunc(fun)</span>
 }
 
-func (vv *FuncValue) ConfigWidget(w gi.Widget) <span class="cov8" title="1">{
+func (vv *FuncValue) Config(w gi.Widget) <span class="cov8" title="1">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov8" title="1">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
 
         fbt := vv.Widget.(*FuncButton)
         fbt.Type = gi.ButtonTonal
@@ -67618,13 +67618,13 @@ func (vv *OptionValue) UpdateWidget() <span class="cov0" title="0">{
         }</span>
 }
 
-func (vv *OptionValue) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *OptionValue) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
 
         fr := vv.Widget.(*gi.Frame)
 
@@ -134576,7 +134576,7 @@ func (dv *DiffView) UndoDiff(ab int) error <span class="cov0" title="0">{
         <span class="cov0" title="0">return nil</span>
 }
 
-func (dv *DiffView) ConfigWidget() <span class="cov0" title="0">{
+func (dv *DiffView) Config() <span class="cov0" title="0">{
         dv.ConfigDiffView()
 }</span>
 
@@ -135270,7 +135270,7 @@ func (ed *Editor) Redo() <span class="cov0" title="0">{
 ////////////////////////////////////////////////////
 //  Widget Interface
 
-func (ed *Editor) ConfigWidget() <span class="cov0" title="0">{
+func (ed *Editor) Config() <span class="cov0" title="0">{
         ed.NeedsLayout()
 }</span>
 
@@ -138317,13 +138317,13 @@ func (vv *Value) UpdateWidget() <span class="cov0" title="0">{
         bt.SetText(txt)</span>
 }
 
-func (vv *Value) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *Value) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         giv.ConfigDialogWidget(vv, bt, false)
@@ -142730,13 +142730,13 @@ func (vv *Value) UpdateWidget() <span class="cov0" title="0">{
         te.Buf.SetText([]byte(npv.String()))</span>
 }
 
-func (vv *Value) ConfigWidget(w gi.Widget) <span class="cov0" title="0">{
+func (vv *Value) Config(w gi.Widget) <span class="cov0" title="0">{
         if vv.Widget == w </span><span class="cov0" title="0">{
                 vv.UpdateWidget()
                 return
         }</span>
         <span class="cov0" title="0">vv.Widget = w
-        vv.StdConfigWidget(w)
+        vv.StdConfig(w)
 
         tb := NewBuf()
         grr.Log(tb.Stat())
@@ -160950,7 +160950,7 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov0" tit
         <span class="cov0" title="0">fr.Update()</span>
 }
 
-func (pg *Page) ConfigWidget() <span class="cov0" title="0">{
+func (pg *Page) Config() <span class="cov0" title="0">{
         if pg.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -168719,7 +168719,7 @@ func (sw *Scene) HandleEvents() <span class="cov0" title="0">{
         sw.HandleSelectEvents()</span>
 }
 
-func (sw *Scene) ConfigWidget() <span class="cov0" title="0">{
+func (sw *Scene) Config() <span class="cov0" title="0">{
         sw.ConfigFrame()
 }</span>
 
@@ -168846,7 +168846,7 @@ func (sv *SceneView) OnInit() <span class="cov0" title="0">{
         }</span>)
 }
 
-func (sv *SceneView) ConfigWidget() <span class="cov0" title="0">{
+func (sv *SceneView) Config() <span class="cov0" title="0">{
         sv.ConfigSceneView()
 }</span>
 
@@ -169059,9 +169059,9 @@ func (vv *MeshValue) UpdateWidget() <span class="cov0" title="0">{
         bt.Update()</span>
 }
 
-func (vv *MeshValue) ConfigWidget(widg gi.Widget) <span class="cov0" title="0">{
+func (vv *MeshValue) Config(widg gi.Widget) <span class="cov0" title="0">{
         vv.Widget = widg
-        vv.StdConfigWidget(widg)
+        vv.StdConfig(widg)
         bt := vv.Widget.(*gi.Button)
         bt.SetType(gi.ButtonTonal)
         giv.ConfigDialogWidget(vv, bt, false)
@@ -169141,7 +169141,7 @@ func (vv *TexValue) UpdateWidget() {
         ac.SetText(txt)
 }
 
-func (vv *TexValue) ConfigWidget(widg gi.Node2D) {
+func (vv *TexValue) Config(widg gi.Node2D) {
         vv.Widget = widg
         ac := vv.Widget.(*gi.Button)
         ac.SetProp("border-radius", units.NewPx(4))
