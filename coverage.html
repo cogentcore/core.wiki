@@ -627,7 +627,7 @@
 				
 				<option value="file285">cogentcore.org/core/grease/examples/basic/basic.go (0.0%)</option>
 				
-				<option value="file286">cogentcore.org/core/grease/field.go (42.7%)</option>
+				<option value="file286">cogentcore.org/core/grease/field.go (42.9%)</option>
 				
 				<option value="file287">cogentcore.org/core/grease/grease.go (48.6%)</option>
 				
@@ -74624,10 +74624,13 @@ func AddFieldsImpl(obj any, path string, cmdPath string, allFields *Fields, used
                         Name:   name,
                         Names:  names,
                 }
-                for i, name := range names </span><span class="cov8" title="1">{
-                        name := strcase.ToCamel(name)        // everybody is in camel for naming conflict check
+                for i, name := range nf.Names </span><span class="cov8" title="1">{
+                        // duplicate deletion can cause us to get out of range
+                        if i &gt;= len(nf.Names) </span><span class="cov0" title="0">{
+                                return
+                        }</span>
+                        <span class="cov8" title="1">name := strcase.ToCamel(name)        // everybody is in camel for naming conflict check
                         if of, has := usedNames[name]; has </span><span class="cov0" title="0">{ // we have a conflict
-
                                 // if we have a naming conflict between two fields with the same base
                                 // (in the same parent struct), then there is no nesting and they have
                                 // been directly given conflicting names, so there is a simple programmer error
