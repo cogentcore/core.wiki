@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.1%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -7610,14 +7610,14 @@ func Install(c *config.Config) error <span class="cov0" title="0">{ //gti:add
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("install: %w", err)
                 }</span>
-                // if no arch is specified, we can assume it is the current arch,
-                // as the user is running it (it could be a different arch when testing
-                // on an external mobile device, but it is up to the user to specify
-                // that arch in that case)
                 <span class="cov0" title="0">if p.Arch == "*" </span><span class="cov0" title="0">{
-                        p.Arch = runtime.GOARCH
-                        c.Build.Target[i] = p
-                }</span>
+                        if p.OS == "android" || p.OS == "ios" </span><span class="cov0" title="0">{
+                                p.Arch = "arm64"
+                        }</span> else<span class="cov0" title="0"> {
+                                p.Arch = runtime.GOARCH
+                        }</span>
+                        <span class="cov0" title="0">c.Build.Target[i] = p</span>
+                }
 
                 <span class="cov0" title="0">switch p.OS </span>{
                 case "android", "ios":<span class="cov0" title="0">
@@ -8221,14 +8221,14 @@ func Run(c *config.Config) error <span class="cov0" title="0">{ //gti:add
                 return fmt.Errorf("expected 1 target platform, but got %d (%v)", len(c.Build.Target), c.Build.Target)
         }</span>
         <span class="cov0" title="0">t := c.Build.Target[0]
-        // if no arch is specified, we can assume it is the current arch,
-        // as the user is running it (it could be a different arch when testing
-        // on an external mobile device, but it is up to the user to specify
-        // that arch in that case)
         if t.Arch == "*" </span><span class="cov0" title="0">{
-                t.Arch = runtime.GOARCH
-                c.Build.Target[0] = t
-        }</span>
+                if t.OS == "android" || t.OS == "ios" </span><span class="cov0" title="0">{
+                        t.Arch = "arm64"
+                }</span> else<span class="cov0" title="0"> {
+                        t.Arch = runtime.GOARCH
+                }</span>
+                <span class="cov0" title="0">c.Build.Target[0] = t</span>
+        }
 
         <span class="cov0" title="0">if t.OS == "ios" &amp;&amp; !c.Build.Debug </span><span class="cov0" title="0">{
                 // TODO: is there a way to launch without running the debugger?
@@ -19360,7 +19360,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19688,13 +19688,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
