@@ -1229,7 +1229,7 @@
 				
 				<option value="file586">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file587">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file587">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file588">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18057,24 +18057,8 @@ var SetStringOrMethodBitFlagTmpl = template.Must(template.New("SetStringOrMethod
 // while preserving any bit flags already set, and returns an
 // error if the string is invalid.
 func (i *{{.Name}}) SetStringOr(s string) error {
-        flgs := strings.Split(s, "|")
-        for _, flg := range flgs {
-                if val, ok := _{{.Name}}ValueMap[flg]; ok {
-                        i.SetFlag(true, &amp;val)
-                {{if .Config.AcceptLower}} } else if val, ok := _{{.Name}}ValueMap[strings.ToLower(flg)]; ok {
-                        i.SetFlag(true, &amp;val)
-                {{end}} } else if flg == "" {
-                        continue
-                } else { {{if eq .Extends ""}}
-                        return fmt.Errorf("%q is not a valid value for type {{.Name}}", flg){{else}}
-                        err := (*{{.Extends}})(i).SetStringOr(flg)
-                        if err != nil {
-                                return err
-                        }{{end}}
-                }
-        }
-        return nil
-}
+        {{- if eq .Extends ""}} return enums.SetStringOr{{if .Config.AcceptLower}}Lower{{end}}(i, s, _{{.Name}}ValueMap, "{{.Name}}")
+        {{- else}} return enums.SetStringOr{{if .Config.AcceptLower}}Lower{{end}}Extended(i, (*{{.Extends}})(i), s, _{{.Name}}ValueMap) {{end}} }
 `))
 </pre>
 		
@@ -154090,7 +154074,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
