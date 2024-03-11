@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
-				<option value="file184">cogentcore.org/core/gi/render.go (55.7%)</option>
+				<option value="file184">cogentcore.org/core/gi/render.go (55.1%)</option>
 				
 				<option value="file185">cogentcore.org/core/gi/renderwin.go (48.7%)</option>
 				
@@ -41538,7 +41538,11 @@ func (wb *WidgetBase) AsyncLock() <span class="cov0" title="0">{
                 select </span>{}
         }
         <span class="cov0" title="0">rc.Lock()
-        wb.Scene.SetFlag(true, ScUpdating)</span>
+        if wb.This() == nil </span><span class="cov0" title="0">{
+                rc.Unlock()
+                select </span>{}
+        }
+        <span class="cov0" title="0">wb.Scene.SetFlag(true, ScUpdating)</span>
 }
 
 // AsyncUnlock must be called after making any updates in a separate goroutine
