@@ -18486,9 +18486,7 @@ import "text/template"
 
 var GQLMethodsTmpl = template.Must(template.New("GQLMethods").Parse(`
 // MarshalGQL implements the [graphql.Marshaler] interface.
-func (i {{.Name}}) MarshalGQL(w io.Writer) {
-        w.Write([]byte(strconv.Quote(i.String())))
-}
+func (i {{.Name}}) MarshalGQL(w io.Writer) { w.Write([]byte(strconv.Quote(i.String()))) }
 
 // UnmarshalGQL implements the [graphql.Unmarshaler] interface.
 func (i *{{.Name}}) UnmarshalGQL(value any) error {
@@ -18523,9 +18521,7 @@ import "text/template"
 var TextMethodsTmpl = template.Must(template.New("TextMethods").Parse(
         `
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i {{.Name}}) MarshalText() ([]byte, error) {
-        return []byte(i.String()), nil
-}
+func (i {{.Name}}) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *{{.Name}}) UnmarshalText(text []byte) error {
@@ -18543,9 +18539,7 @@ func (g *Generator) BuildTextMethods(runs []Value, typ *Type) <span class="cov8"
 var JSONMethodsTmpl = template.Must(template.New("JSONMethods").Parse(
         `
 // MarshalJSON implements the [json.Marshaler] interface.
-func (i {{.Name}}) MarshalJSON() ([]byte, error) {
-        return json.Marshal(i.String())
-}
+func (i {{.Name}}) MarshalJSON() ([]byte, error) { return json.Marshal(i.String()) }
 
 // UnmarshalJSON implements the [json.Unmarshaler] interface.
 func (i *{{.Name}}) UnmarshalJSON(data []byte) error {
@@ -18567,9 +18561,7 @@ func (g *Generator) BuildJSONMethods(runs []Value, typ *Type) <span class="cov8"
 var YAMLMethodsTmpl = template.Must(template.New("YAMLMethods").Parse(
         `
 // MarshalYAML implements the [yaml.Marshaler] interface.
-func (i {{.Name}}) MarshalYAML() (any, error) {
-        return i.String(), nil
-}
+func (i {{.Name}}) MarshalYAML() (any, error) { return i.String(), nil }
 
 // UnmarshalYAML implements the [yaml.Unmarshaler] interface.
 func (i *{{.Name}}) UnmarshalYAML(value *yaml.Node) error {
