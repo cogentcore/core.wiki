@@ -267,7 +267,7 @@
 				
 				<option value="file105">cogentcore.org/core/enums/enumgen/type.go (59.6%)</option>
 				
-				<option value="file106">cogentcore.org/core/enums/methods.go (96.8%)</option>
+				<option value="file106">cogentcore.org/core/enums/methods.go (96.9%)</option>
 				
 				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
@@ -1229,7 +1229,7 @@
 				
 				<option value="file586">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file587">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file587">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file588">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18524,12 +18524,7 @@ var TextMethodsTmpl = template.Must(template.New("TextMethods").Parse(
 func (i {{.Name}}) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *{{.Name}}) UnmarshalText(text []byte) error {
-        if err := i.SetString(string(text)); err != nil {
-                log.Println("{{.Name}}.UnmarshalText:", err)
-        }
-        return nil
-}
+func (i *{{.Name}}) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "{{.Name}}") }
 `))
 
 func (g *Generator) BuildTextMethods(runs []Value, typ *Type) <span class="cov8" title="1">{
@@ -18979,6 +18974,7 @@ package enums
 import (
         "errors"
         "fmt"
+        "log/slog"
         "strconv"
         "strings"
         "sync/atomic"
@@ -19274,6 +19270,16 @@ func SetFlag(i *int64, on bool, f ...BitFlag) <span class="cov8" title="1">{
                 in &amp;^= mask
                 atomic.StoreInt64(i, in)
         }</span>
+}
+
+// UnmarshalText loads the enum from the given text.
+// It logs any error instead of returning it to prevent
+// one modified enum from tanking a whole object loading operation.
+func UnmarshalText[T EnumSetter](i T, text []byte, typeName string) error <span class="cov8" title="1">{
+        if err := i.SetString(string(text)); err != nil </span><span class="cov8" title="1">{
+                slog.Error(typeName+".UnmarshalText", "err", err)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
 }
 </pre>
 		
@@ -154096,7 +154102,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
