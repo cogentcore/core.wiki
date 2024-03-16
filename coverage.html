@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -54107,11 +54107,11 @@ func (t *SliceView) SetSelVal(v any) *SliceView <span class="cov0" title="0">{ t
 // SetSelectedIndex sets the [SliceView.SelectedIndex]
 func (t *SliceView) SetSelectedIndex(v int) *SliceView <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
 
-// SetInitSelIdx sets the [SliceView.InitSelIdx]
-func (t *SliceView) SetInitSelIdx(v int) *SliceView <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
+// SetInitSelectedIndex sets the [SliceView.InitSelectedIndex]
+func (t *SliceView) SetInitSelectedIndex(v int) *SliceView <span class="cov0" title="0">{ t.InitSelectedIndex = v; return t }</span>
 
 // SliceViewBaseType is the [gti.Type] for [SliceViewBase]
-var SliceViewBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewBase", IDName: "slice-view-base", Doc: "SliceViewBase is the base for SliceView and TableView and any other viewers\nof array-like data.  It automatically computes the number of rows that fit\nwithin its allocated space, and manages the offset view window into the full\nlist of items, and supports row selection, copy / paste, Drag-n-Drop, etc.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Methods: []gti.Method{{Name: "CopyIdxs", Doc: "CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "DeleteIdxs", Doc: "DeleteIdxs deletes all selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CutIdxs", Doc: "CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "PasteIdx", Doc: "PasteIdx pastes clipboard at given idx", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"idx"}}, {Name: "Duplicate", Doc: "Duplicate copies selected items and inserts them after current selection --\nreturn idx of start of duplicates if successful, else -1", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"int"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto -- must be a pointer to that slice"}, {Name: "MinRows", Doc: "MinRows specifies the minimum number of rows to display, to ensure\nat least this amount is displayed."}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ViewMu", Doc: "optional mutex that, if non-nil, will be used around any updates that\nread / modify the underlying Slice data.\nCan be used to protect against random updating if your code has specific\nupdate points that can be likewise protected with this same mutex."}, {Name: "Changed", Doc: "Changed indicates whether the underlying slice\nhas been edited in any way"}, {Name: "SelVal", Doc: "current selection value -- initially select this value if set"}, {Name: "SelectedIndex", Doc: "index of currently selected item"}, {Name: "InitSelIdx", Doc: "index of row to select at start"}, {Name: "SelIdxs", Doc: "list of currently-selected slice indexes"}, {Name: "LastClick", Doc: "LastClick is the last row that has been clicked on.\nThis is used to prevent erroneous double click events\nfrom being sent when the user clicks on multiple different\nrows in quick succession."}, {Name: "NormalCursor", Doc: "NormalCursor is the cached cursor to display when there\nis no row being hovered."}, {Name: "CurrentCursor", Doc: "CurrentCursor is the cached cursor that should currently be\ndisplayed."}, {Name: "SliceNPVal", Doc: "non-ptr reflect.Value of the slice"}, {Name: "SliceValue", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "Values", Doc: "Value representations of the slice values"}, {Name: "HoverRow", Doc: "currently-hovered row"}, {Name: "DraggedIdxs", Doc: "list of currently-dragged indexes"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StartIdx", Doc: "starting slice index of visible rows"}, {Name: "SliceSize", Doc: "size of slice"}, {Name: "ConfigIter", Doc: "iteration through the configuration process, reset when a new slice type is set"}, {Name: "TmpIdx", Doc: "temp idx state for e.g., dnd"}, {Name: "ElVal", Doc: "ElVal is a Value representation of the underlying element type\nwhich is used whenever there are no slice elements available"}, {Name: "MaxWidth", Doc: "maximum width of value column in chars, if string"}}, Instance: &amp;SliceViewBase{}})
+var SliceViewBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewBase", IDName: "slice-view-base", Doc: "SliceViewBase is the base for SliceView and TableView and any other viewers\nof array-like data.  It automatically computes the number of rows that fit\nwithin its allocated space, and manages the offset view window into the full\nlist of items, and supports row selection, copy / paste, Drag-n-Drop, etc.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Methods: []gti.Method{{Name: "CopyIdxs", Doc: "CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "DeleteIdxs", Doc: "DeleteIdxs deletes all selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CutIdxs", Doc: "CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "PasteIdx", Doc: "PasteIdx pastes clipboard at given idx", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"idx"}}, {Name: "Duplicate", Doc: "Duplicate copies selected items and inserts them after current selection --\nreturn idx of start of duplicates if successful, else -1", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"int"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto -- must be a pointer to that slice"}, {Name: "MinRows", Doc: "MinRows specifies the minimum number of rows to display, to ensure\nat least this amount is displayed."}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ViewMu", Doc: "optional mutex that, if non-nil, will be used around any updates that\nread / modify the underlying Slice data.\nCan be used to protect against random updating if your code has specific\nupdate points that can be likewise protected with this same mutex."}, {Name: "Changed", Doc: "Changed indicates whether the underlying slice\nhas been edited in any way"}, {Name: "SelVal", Doc: "current selection value -- initially select this value if set"}, {Name: "SelectedIndex", Doc: "index of currently selected item"}, {Name: "InitSelectedIndex", Doc: "index of row to select at start"}, {Name: "SelectedIndexs", Doc: "list of currently-selected slice indexes"}, {Name: "LastClick", Doc: "LastClick is the last row that has been clicked on.\nThis is used to prevent erroneous double click events\nfrom being sent when the user clicks on multiple different\nrows in quick succession."}, {Name: "NormalCursor", Doc: "NormalCursor is the cached cursor to display when there\nis no row being hovered."}, {Name: "CurrentCursor", Doc: "CurrentCursor is the cached cursor that should currently be\ndisplayed."}, {Name: "SliceNPVal", Doc: "non-ptr reflect.Value of the slice"}, {Name: "SliceValue", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "Values", Doc: "Value representations of the slice values"}, {Name: "HoverRow", Doc: "currently-hovered row"}, {Name: "DraggedIdxs", Doc: "list of currently-dragged indexes"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StartIdx", Doc: "starting slice index of visible rows"}, {Name: "SliceSize", Doc: "size of slice"}, {Name: "ConfigIter", Doc: "iteration through the configuration process, reset when a new slice type is set"}, {Name: "TmpIdx", Doc: "temp idx state for e.g., dnd"}, {Name: "ElVal", Doc: "ElVal is a Value representation of the underlying element type\nwhich is used whenever there are no slice elements available"}, {Name: "MaxWidth", Doc: "maximum width of value column in chars, if string"}}, Instance: &amp;SliceViewBase{}})
 
 // NewSliceViewBase adds a new [SliceViewBase] with the given name to the given parent:
 // SliceViewBase is the base for SliceView and TableView and any other viewers
@@ -54154,9 +54154,9 @@ func (t *SliceViewBase) SetSelVal(v any) *SliceViewBase <span class="cov0" title
 // index of currently selected item
 func (t *SliceViewBase) SetSelectedIndex(v int) *SliceViewBase <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
 
-// SetInitSelIdx sets the [SliceViewBase.InitSelIdx]:
+// SetInitSelectedIndex sets the [SliceViewBase.InitSelectedIndex]:
 // index of row to select at start
-func (t *SliceViewBase) SetInitSelIdx(v int) *SliceViewBase <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
+func (t *SliceViewBase) SetInitSelectedIndex(v int) *SliceViewBase <span class="cov0" title="0">{ t.InitSelectedIndex = v; return t }</span>
 
 // SetTooltip sets the [SliceViewBase.Tooltip]
 func (t *SliceViewBase) SetTooltip(v string) *SliceViewBase <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -54336,8 +54336,8 @@ func (t *TableView) SetSelVal(v any) *TableView <span class="cov0" title="0">{ t
 // SetSelectedIndex sets the [TableView.SelectedIndex]
 func (t *TableView) SetSelectedIndex(v int) *TableView <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
 
-// SetInitSelIdx sets the [TableView.InitSelIdx]
-func (t *TableView) SetInitSelIdx(v int) *TableView <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
+// SetInitSelectedIndex sets the [TableView.InitSelectedIndex]
+func (t *TableView) SetInitSelectedIndex(v int) *TableView <span class="cov0" title="0">{ t.InitSelectedIndex = v; return t }</span>
 
 // TimeViewType is the [gti.Type] for [TimeView]
 var TimeViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TimeView", IDName: "time-view", Doc: "TimeView is a view for selecting a time", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Time", Doc: "the time that we are viewing"}, {Name: "Hour", Doc: "the raw input hour"}, {Name: "PM", Doc: "whether we are in PM mode (so we have to add 12h to everything)"}}, Instance: &amp;TimeView{}})
@@ -55897,10 +55897,10 @@ type SliceViewBase struct {
         SelectedIndex int `copier:"-" json:"-" xml:"-"`
 
         // index of row to select at start
-        InitSelIdx int `copier:"-" json:"-" xml:"-"`
+        InitSelectedIndex int `copier:"-" json:"-" xml:"-"`
 
         // list of currently-selected slice indexes
-        SelIdxs map[int]struct{} `set:"-" copier:"-"`
+        SelectedIndexs map[int]struct{} `set:"-" copier:"-"`
 
         // LastClick is the last row that has been clicked on.
         // This is used to prevent erroneous double click events
@@ -55966,7 +55966,7 @@ func (sv *SliceViewBase) OnInit() <span class="cov8" title="1">{
 }</span>
 
 func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
-        sv.InitSelIdx = -1
+        sv.InitSelectedIndex = -1
         sv.HoverRow = -1
         sv.MinRows = 4
         sv.SetFlag(false, SliceViewSelectMode)
@@ -56431,10 +56431,10 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov8" title="1">{
                         scrollTo = sv.SelectedIndex
                 }</span>
                 <span class="cov0" title="0">sv.SelVal = nil
-                sv.InitSelIdx = -1</span>
-        } else<span class="cov0" title="0"> if sv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                sv.SelectedIndex = sv.InitSelIdx
-                sv.InitSelIdx = -1
+                sv.InitSelectedIndex = -1</span>
+        } else<span class="cov0" title="0"> if sv.InitSelectedIndex &gt;= 0 </span><span class="cov0" title="0">{
+                sv.SelectedIndex = sv.InitSelectedIndex
+                sv.InitSelectedIndex = -1
                 scrollTo = sv.SelectedIndex
         }</span>
         <span class="cov0" title="0">if scrollTo &gt;= 0 </span><span class="cov0" title="0">{
@@ -56579,7 +56579,7 @@ func (sv *SliceViewBase) SliceNewAtSel(idx int) <span class="cov0" title="0">{
                 if ix &gt;= idx </span><span class="cov0" title="0">{
                         ix++
                 }</span>
-                <span class="cov0" title="0">sv.SelIdxs[ix] = struct{}{}</span>
+                <span class="cov0" title="0">sv.SelectedIndexs[ix] = struct{}{}</span>
         }
 }
 
@@ -56596,7 +56596,7 @@ func (sv *SliceViewBase) SliceDeleteAtSel(idx int) <span class="cov0" title="0">
                 case ix &gt; idx:<span class="cov0" title="0">
                         ix--</span>
                 }
-                <span class="cov0" title="0">sv.SelIdxs[ix] = struct{}{}</span>
+                <span class="cov0" title="0">sv.SelectedIndexs[ix] = struct{}{}</span>
         }
 }
 
@@ -57007,22 +57007,22 @@ func (sv *SliceViewBase) IdxIsSelected(idx int) bool <span class="cov8" title="1
         if sv.IsReadOnly() </span><span class="cov0" title="0">{
                 return idx == sv.SelectedIndex
         }</span>
-        <span class="cov8" title="1">_, ok := sv.SelIdxs[idx]
+        <span class="cov8" title="1">_, ok := sv.SelectedIndexs[idx]
         return ok</span>
 }
 
 func (sv *SliceViewBase) ResetSelectedIdxs() <span class="cov8" title="1">{
-        sv.SelIdxs = make(map[int]struct{})
+        sv.SelectedIndexs = make(map[int]struct{})
 }</span>
 
 // SelectedIdxsList returns list of selected indexes,
 // sorted either ascending or descending
 func (sv *SliceViewBase) SelectedIdxsList(descendingSort bool) []int <span class="cov0" title="0">{
-        rws := make([]int, len(sv.SelIdxs))
+        rws := make([]int, len(sv.SelectedIndexs))
         i := 0
-        for r := range sv.SelIdxs </span><span class="cov0" title="0">{
+        for r := range sv.SelectedIndexs </span><span class="cov0" title="0">{
                 if r &gt;= sv.SliceSize </span><span class="cov0" title="0">{ // double safety check at this point
-                        delete(sv.SelIdxs, r)
+                        delete(sv.SelectedIndexs, r)
                         rws = rws[:len(rws)-1]
                         continue</span>
                 }
@@ -57044,21 +57044,21 @@ func (sv *SliceViewBase) SelectedIdxsList(descendingSort bool) []int <span class
 // SelectIdx selects given idx (if not already selected) -- updates select
 // status of index label
 func (sv *SliceViewBase) SelectIdx(idx int) <span class="cov0" title="0">{
-        sv.SelIdxs[idx] = struct{}{}
+        sv.SelectedIndexs[idx] = struct{}{}
         // sv.SelectIdxWidgets(idx, true)
 }</span>
 
 // UnselectIdx unselects given idx (if selected)
 func (sv *SliceViewBase) UnselectIdx(idx int) <span class="cov0" title="0">{
         if sv.IdxIsSelected(idx) </span><span class="cov0" title="0">{
-                delete(sv.SelIdxs, idx)
+                delete(sv.SelectedIndexs, idx)
         }</span>
         // sv.SelectIdxWidgets(idx, false)
 }
 
 // UnselectAllIdxs unselects all selected idxs
 func (sv *SliceViewBase) UnselectAllIdxs() <span class="cov0" title="0">{
-        // for r := range sv.SelIdxs {
+        // for r := range sv.SelectedIndexs {
         //         sv.SelectIdxWidgets(r, false)
         // }
         sv.ResetSelectedIdxs()
@@ -57067,9 +57067,9 @@ func (sv *SliceViewBase) UnselectAllIdxs() <span class="cov0" title="0">{
 // SelectAllIdxs selects all idxs
 func (sv *SliceViewBase) SelectAllIdxs() <span class="cov0" title="0">{
         sv.UnselectAllIdxs()
-        sv.SelIdxs = make(map[int]struct{}, sv.SliceSize)
+        sv.SelectedIndexs = make(map[int]struct{}, sv.SliceSize)
         for idx := 0; idx &lt; sv.SliceSize; idx++ </span><span class="cov0" title="0">{
-                sv.SelIdxs[idx] = struct{}{}
+                sv.SelectedIndexs[idx] = struct{}{}
                 // sv.SelectIdxWidgets(idx, true)
         }</span>
         <span class="cov0" title="0">sv.NeedsRender()</span>
@@ -57092,7 +57092,7 @@ func (sv *SliceViewBase) SelectIdxAction(idx int, mode events.SelectModes) <span
         <span class="cov0" title="0">switch mode </span>{
         case events.SelectOne:<span class="cov0" title="0">
                 if sv.IdxIsSelected(idx) </span><span class="cov0" title="0">{
-                        if len(sv.SelIdxs) &gt; 1 </span><span class="cov0" title="0">{
+                        if len(sv.SelectedIndexs) &gt; 1 </span><span class="cov0" title="0">{
                                 sv.UnselectAllIdxs()
                         }</span>
                         <span class="cov0" title="0">sv.SelectedIndex = idx
@@ -57106,7 +57106,7 @@ func (sv *SliceViewBase) SelectIdxAction(idx int, mode events.SelectModes) <span
                 }</span>
                 <span class="cov0" title="0">sv.Send(events.Select)</span> //  sv.SelectedIdx)
         case events.ExtendContinuous:<span class="cov0" title="0">
-                if len(sv.SelIdxs) == 0 </span><span class="cov0" title="0">{
+                if len(sv.SelectedIndexs) == 0 </span><span class="cov0" title="0">{
                         sv.SelectedIndex = idx
                         sv.SelectIdx(idx)
                         sv.IdxGrabFocus(idx)
@@ -57114,7 +57114,7 @@ func (sv *SliceViewBase) SelectIdxAction(idx int, mode events.SelectModes) <span
                 }</span> else<span class="cov0" title="0"> {
                         minIdx := -1
                         maxIdx := 0
-                        for r := range sv.SelIdxs </span><span class="cov0" title="0">{
+                        for r := range sv.SelectedIndexs </span><span class="cov0" title="0">{
                                 if minIdx &lt; 0 </span><span class="cov0" title="0">{
                                         minIdx = r
                                 }</span> else<span class="cov0" title="0"> {
@@ -57213,7 +57213,7 @@ func (sv *SliceViewBase) MimeDataType() string <span class="cov0" title="0">{
 
 // CopySelToMime copies selected rows to mime data
 func (sv *SliceViewBase) CopySelToMime() mimedata.Mimes <span class="cov0" title="0">{
-        nitms := len(sv.SelIdxs)
+        nitms := len(sv.SelectedIndexs)
         if nitms == 0 </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -57227,7 +57227,7 @@ func (sv *SliceViewBase) CopySelToMime() mimedata.Mimes <span class="cov0" title
 
 // CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection
 func (sv *SliceViewBase) CopyIdxs(reset bool) <span class="cov0" title="0">{ //gti:add
-        nitms := len(sv.SelIdxs)
+        nitms := len(sv.SelectedIndexs)
         if nitms == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -57242,7 +57242,7 @@ func (sv *SliceViewBase) CopyIdxs(reset bool) <span class="cov0" title="0">{ //g
 
 // DeleteIdxs deletes all selected indexes
 func (sv *SliceViewBase) DeleteIdxs() <span class="cov0" title="0">{ //gti:add
-        if len(sv.SelIdxs) == 0 </span><span class="cov0" title="0">{
+        if len(sv.SelectedIndexs) == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -57257,7 +57257,7 @@ func (sv *SliceViewBase) DeleteIdxs() <span class="cov0" title="0">{ //gti:add
 
 // CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes
 func (sv *SliceViewBase) CutIdxs() <span class="cov0" title="0">{ //gti:add
-        if len(sv.SelIdxs) == 0 </span><span class="cov0" title="0">{
+        if len(sv.SelectedIndexs) == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -57365,7 +57365,7 @@ func (sv *SliceViewBase) PasteAtIdx(md mimedata.Mimes, idx int) <span class="cov
 // Duplicate copies selected items and inserts them after current selection --
 // return idx of start of duplicates if successful, else -1
 func (sv *SliceViewBase) Duplicate() int <span class="cov0" title="0">{ //gti:add
-        nitms := len(sv.SelIdxs)
+        nitms := len(sv.SelectedIndexs)
         if nitms == 0 </span><span class="cov0" title="0">{
                 return -1
         }</span>
@@ -57384,7 +57384,7 @@ func (sv *SliceViewBase) Duplicate() int <span class="cov0" title="0">{ //gti:ad
 // SelectRowIfNone selects the row the mouse is on if there
 // are no currently selected items.  Returns false if no valid mouse row.
 func (sv *SliceViewBase) SelectRowIfNone(e events.Event) bool <span class="cov0" title="0">{
-        nitms := len(sv.SelIdxs)
+        nitms := len(sv.SelectedIndexs)
         if nitms &gt; 0 </span><span class="cov0" title="0">{
                 return true
         }</span>
@@ -57465,7 +57465,7 @@ func (sv *SliceViewBase) DropDeleteSource(e events.Event) <span class="cov0" tit
 // SaveDraggedIdxs saves selectedindexes into dragged indexes
 // taking into account insertion at idx
 func (sv *SliceViewBase) SaveDraggedIdxs(idx int) <span class="cov0" title="0">{
-        sz := len(sv.SelIdxs)
+        sz := len(sv.SelectedIndexs)
         if sz == 0 </span><span class="cov0" title="0">{
                 sv.DraggedIdxs = nil
                 return
@@ -59421,11 +59421,11 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
                 tv.SelectedIndex, _ = StructSliceIdxByValue(tv.Slice, tv.SelField, tv.SelVal)
                 tv.SelField = ""
                 tv.SelVal = nil
-                tv.InitSelIdx = -1
+                tv.InitSelectedIndex = -1
                 scrollTo = tv.SelectedIndex
-        }</span> else<span class="cov0" title="0"> if tv.InitSelIdx &gt;= 0 </span><span class="cov0" title="0">{
-                tv.SelectedIndex = tv.InitSelIdx
-                tv.InitSelIdx = -1
+        }</span> else<span class="cov0" title="0"> if tv.InitSelectedIndex &gt;= 0 </span><span class="cov0" title="0">{
+                tv.SelectedIndex = tv.InitSelectedIndex
+                tv.InitSelectedIndex = -1
                 scrollTo = tv.SelectedIndex
         }</span>
         <span class="cov0" title="0">if scrollTo &gt;= 0 </span><span class="cov0" title="0">{
