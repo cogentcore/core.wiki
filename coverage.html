@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -363,7 +363,7 @@
 				
 				<option value="file153">cogentcore.org/core/gi/blinker.go (7.3%)</option>
 				
-				<option value="file154">cogentcore.org/core/gi/body.go (41.7%)</option>
+				<option value="file154">cogentcore.org/core/gi/body.go (39.5%)</option>
 				
 				<option value="file155">cogentcore.org/core/gi/box.go (100.0%)</option>
 				
@@ -471,9 +471,9 @@
 				
 				<option value="file207">cogentcore.org/core/giv/argview.go (0.0%)</option>
 				
-				<option value="file208">cogentcore.org/core/giv/colormap.go (60.6%)</option>
+				<option value="file208">cogentcore.org/core/giv/colormap.go (58.8%)</option>
 				
-				<option value="file209">cogentcore.org/core/giv/colorview.go (13.0%)</option>
+				<option value="file209">cogentcore.org/core/giv/colorview.go (12.9%)</option>
 				
 				<option value="file210">cogentcore.org/core/giv/enumgen.go (11.9%)</option>
 				
@@ -519,7 +519,7 @@
 				
 				<option value="file231">cogentcore.org/core/giv/valuer.go (74.3%)</option>
 				
-				<option value="file232">cogentcore.org/core/giv/values.go (41.7%)</option>
+				<option value="file232">cogentcore.org/core/giv/values.go (41.4%)</option>
 				
 				<option value="file233">cogentcore.org/core/glop/atomctr/atomctr.go (0.0%)</option>
 				
@@ -1101,7 +1101,7 @@
 				
 				<option value="file522">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
-				<option value="file523">cogentcore.org/core/texteditor/histyle/value.go (3.3%)</option>
+				<option value="file523">cogentcore.org/core/texteditor/histyle/value.go (3.2%)</option>
 				
 				<option value="file524">cogentcore.org/core/texteditor/layout.go (0.0%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -29454,7 +29454,7 @@ func (bd *Body) SetStyles() <span class="cov8" title="1">{
         }</span>)
 }
 
-// SetTitle sets the Title in the Body, Scene, and Stage, and RenderWin.
+// SetTitle sets the title in the Body, Scene, and Stage, RenderWin, and title widget.
 // This is the one place to change the title for everything.
 func (bd *Body) SetTitle(title string) *Body <span class="cov0" title="0">{
         bd.Nm = title
@@ -29468,6 +29468,9 @@ func (bd *Body) SetTitle(title string) *Body <span class="cov0" title="0">{
                         win.SetTitle(title)
                 }</span>
         }
+        <span class="cov0" title="0">if lb, ok := bd.ChildByName("title", 0).(*Label); ok </span><span class="cov0" title="0">{
+                lb.SetText(title)
+        }</span>
         <span class="cov0" title="0">return bd</span>
 }
 
@@ -51696,8 +51699,8 @@ func (v *ColorMapValue) Update() <span class="cov8" title="1">{
         v.Widget.NeedsRender()
 }</span>
 
-// TODO(dtl): Select a color map
 func (v *ColorMapValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Select a color map")
         sl := colormap.AvailMapsList()
         cur := laser.ToString(v.Value.Interface())
         si := 0
@@ -52225,8 +52228,8 @@ func (v *ColorValue) Update() <span class="cov8" title="1">{
         v.Widget.Update()
 }</span>
 
-// TODO(dtl): Edit color
 func (v *ColorValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Edit color")
         cv := NewColorView(d).SetColor(v.ColorValue())
         return true, func() </span><span class="cov0" title="0">{
                 if u, ok := laser.OnePtrUnderlyingValue(v.Value).Interface().(*image.Uniform); ok </span><span class="cov0" title="0">{
@@ -55007,8 +55010,8 @@ func (v *KeyMapValue) Update() <span class="cov0" title="0">{
         v.Widget.SetText(txt).Update()
 }</span>
 
-// TODO(dtl): Select a key map
 func (v *KeyMapValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Select a key map")
         si := 0
         cur := laser.ToString(v.Value.Interface())
         _, curRow, _ := keyfun.AvailMaps.MapByName(keyfun.MapName(cur))
@@ -64386,8 +64389,8 @@ func (v *IconValue) Update() <span class="cov8" title="1">{
         <span class="cov8" title="1">v.Widget.Update()</span>
 }
 
-// TODO(dtl): Select an icon
 func (v *IconValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Select an icon")
         si := 0
         ics := icons.All()
         cur := icons.Icon(laser.ToString(v.Value.Interface()))
@@ -64422,8 +64425,8 @@ func (v *FontValue) Update() <span class="cov8" title="1">{
         v.Widget.SetText(txt).Update()
 }</span>
 
-// TODO(dtl): Select a font
 func (v *FontValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Select a font")
         si := 0
         fi := paint.FontLibrary.FontInfo
         cur := gi.FontName(laser.ToString(v.Value.Interface()))
@@ -133292,8 +133295,8 @@ func (v *Value) Update() <span class="cov0" title="0">{
         v.Widget.SetText(txt).Update()
 }</span>
 
-// TODO(dtl): Select a syntax highlighting style
 func (v *Value) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Select a syntax highlighting style")
         si := 0
         cur := laser.ToString(v.Value.Interface())
         giv.NewSliceView(d).SetSlice(&amp;StyleNames).SetSelVal(cur).BindSelect(&amp;si)
@@ -163341,8 +163344,8 @@ func (v *MeshValue) Update() <span class="cov0" title="0">{
         <span class="cov0" title="0">v.Widget.SetText(txt).Update()</span>
 }
 
-// TODO(dtl): Select a mesh
 func (v *MeshValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title="0">{
+        d.SetTitle("Select a mesh")
         if v.OwnKind != reflect.Struct </span><span class="cov0" title="0">{
                 return false, nil
         }</span>
