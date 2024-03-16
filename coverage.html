@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -387,7 +387,7 @@
 				
 				<option value="file165">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file166">cogentcore.org/core/gi/gtigen.go (26.0%)</option>
+				<option value="file166">cogentcore.org/core/gi/gtigen.go (26.1%)</option>
 				
 				<option value="file167">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -479,7 +479,7 @@
 				
 				<option value="file211">cogentcore.org/core/giv/fileview.go (0.0%)</option>
 				
-				<option value="file212">cogentcore.org/core/giv/funcbutton.go (38.0%)</option>
+				<option value="file212">cogentcore.org/core/giv/funcbutton.go (37.4%)</option>
 				
 				<option value="file213">cogentcore.org/core/giv/gtigen.go (16.1%)</option>
 				
@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/giv/treeview.go (23.8%)</option>
 				
-				<option value="file230">cogentcore.org/core/giv/value.go (42.5%)</option>
+				<option value="file230">cogentcore.org/core/giv/value.go (42.0%)</option>
 				
 				<option value="file231">cogentcore.org/core/giv/valuer.go (74.3%)</option>
 				
@@ -827,7 +827,7 @@
 				
 				<option value="file385">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file386">cogentcore.org/core/pi/filestate.go (12.6%)</option>
+				<option value="file386">cogentcore.org/core/pi/filestate.go (16.8%)</option>
 				
 				<option value="file387">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -855,7 +855,7 @@
 				
 				<option value="file399">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
 				
-				<option value="file400">cogentcore.org/core/pi/langs/golang/parsedir.go (11.9%)</option>
+				<option value="file400">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
 				
 				<option value="file401">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -35584,18 +35584,7 @@ func (t *BasicBar) SetTooltip(v string) *BasicBar <span class="cov0" title="0">{
 func (t *BasicBar) SetStackTop(v int) *BasicBar <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // WidgetBaseType is the [gti.Type] for [WidgetBase]
-var WidgetBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.WidgetBase", IDName: "widget-base", Doc: "WidgetBase is the base type for all Widget Widget elements, which are\nmanaged by a containing Layout, and use all 5 rendering passes.  All\nelemental widgets must support the ReadOnly and Selected states in a\nreasonable way (Selected only essential when also ReadOnly), so they can\nfunction appropriately in a chooser (e.g., SliceView or TableView) -- this\nincludes toggling selection on left mouse press.", Methods: []gti.Method{{Name: "Update", Doc: "Update does a general purpose update of the widget and everything\nbelow it by reconfiguring it, applying its styles, and indicating\nthat it needs a new layout pass. It is the main way that end users\nshould update widgets, and it should be called after making any\nchanges to the core properties of a widget (for example, the text\nof a label, the icon of a button, or the slice of a table view).\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that implement discrete parts\nof a widget.  Positions are relative to the parent widget.\nThese are fully managed by the parent widget"}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this Widget"}, {Name: "OverrideStyle", Doc: "If true, Override the computed styles and allow directly editing Style"}, {Name: "Styles", Doc: "Styles are styling settings for this widget.\nThese are set in SetApplyStyle which should be called after any Config\nchange (e.g., as done by the Update method).  See Stylers for functions\nthat set all of the styles, ordered from initial base defaults to later\nadded overrides."}, {Name: "Stylers", Doc: "Stylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using Style function. FirstStylers and\nFinalStylers are called before and after these stylers, respectively."}, {Name: "FirstStylers", Doc: "FirstStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFirst function. These stylers\nare called before Stylers and FinalStylers."}, {Name: "FinalStylers", Doc: "FinalStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFinal function. These stylers\nare called after FirstStylers and Stylers."}, {Name: "Listeners", Doc: "Listeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the On function. FirstListeners\nand FinalListeners are called before and after these listeners, respectively."}, {Name: "FirstListeners", Doc: "FirstListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFirst function. These listeners\nare called before Listeners and FinalListeners."}, {Name: "FinalListeners", Doc: "FinalListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFinal function. These listeners\nare called after FirstListeners and Listeners."}, {Name: "OnWidgetAdders", Doc: "A slice of functions to call on all widgets that are added as children\nto this widget or its children.  These functions are called in sequential\nascending order, so the last added one is called last and thus can\noverride anything set by the other ones. These should be set using\nOnWidgetAdded, which can be called by both end-user and internal code."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [Widget.AddContextMenu].\nSeparators will be added between each context menu function."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}}, Instance: &amp;WidgetBase{}})
-
-// NewWidgetBase adds a new [WidgetBase] with the given name to the given parent:
-// WidgetBase is the base type for all Widget Widget elements, which are
-// managed by a containing Layout, and use all 5 rendering passes.  All
-// elemental widgets must support the ReadOnly and Selected states in a
-// reasonable way (Selected only essential when also ReadOnly), so they can
-// function appropriately in a chooser (e.g., SliceView or TableView) -- this
-// includes toggling selection on left mouse press.
-func NewWidgetBase(par ki.Ki, name ...string) *WidgetBase <span class="cov0" title="0">{
-        return par.NewChild(WidgetBaseType, name...).(*WidgetBase)
-}</span>
+var WidgetBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.WidgetBase", IDName: "widget-base", Doc: "WidgetBase is the base type for all Widget Widget elements, which are\nmanaged by a containing Layout, and use all 5 rendering passes.  All\nelemental widgets must support the ReadOnly and Selected states in a\nreasonable way (Selected only essential when also ReadOnly), so they can\nfunction appropriately in a chooser (e.g., SliceView or TableView) -- this\nincludes toggling selection on left mouse press.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Methods: []gti.Method{{Name: "Update", Doc: "Update does a general purpose update of the widget and everything\nbelow it by reconfiguring it, applying its styles, and indicating\nthat it needs a new layout pass. It is the main way that end users\nshould update widgets, and it should be called after making any\nchanges to the core properties of a widget (for example, the text\nof a label, the icon of a button, or the slice of a table view).\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that implement discrete parts\nof a widget.  Positions are relative to the parent widget.\nThese are fully managed by the parent widget"}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this Widget"}, {Name: "OverrideStyle", Doc: "If true, Override the computed styles and allow directly editing Style"}, {Name: "Styles", Doc: "Styles are styling settings for this widget.\nThese are set in SetApplyStyle which should be called after any Config\nchange (e.g., as done by the Update method).  See Stylers for functions\nthat set all of the styles, ordered from initial base defaults to later\nadded overrides."}, {Name: "Stylers", Doc: "Stylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using Style function. FirstStylers and\nFinalStylers are called before and after these stylers, respectively."}, {Name: "FirstStylers", Doc: "FirstStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFirst function. These stylers\nare called before Stylers and FinalStylers."}, {Name: "FinalStylers", Doc: "FinalStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFinal function. These stylers\nare called after FirstStylers and Stylers."}, {Name: "Listeners", Doc: "Listeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the On function. FirstListeners\nand FinalListeners are called before and after these listeners, respectively."}, {Name: "FirstListeners", Doc: "FirstListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFirst function. These listeners\nare called before Listeners and FinalListeners."}, {Name: "FinalListeners", Doc: "FinalListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFinal function. These listeners\nare called after FirstListeners and Listeners."}, {Name: "OnWidgetAdders", Doc: "A slice of functions to call on all widgets that are added as children\nto this widget or its children.  These functions are called in sequential\nascending order, so the last added one is called last and thus can\noverride anything set by the other ones. These should be set using\nOnWidgetAdded, which can be called by both end-user and internal code."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [Widget.AddContextMenu].\nSeparators will be added between each context menu function."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}}, Instance: &amp;WidgetBase{}})
 
 // KiType returns the [*gti.Type] of [WidgetBase]
 func (t *WidgetBase) KiType() *gti.Type <span class="cov0" title="0">{ return WidgetBaseType }</span>
@@ -50426,7 +50415,7 @@ type Widget interface {
 // reasonable way (Selected only essential when also ReadOnly), so they can
 // function appropriately in a chooser (e.g., SliceView or TableView) -- this
 // includes toggling selection on left mouse press.
-type WidgetBase struct {
+type WidgetBase struct { //core:no-new
         ki.Node
 
         // Tooltip is the text for the tooltip for this widget,
@@ -53632,6 +53621,8 @@ func (fb *FuncButton) CallFunc() <span class="cov8" title="1">{
         // go directly to the dialog if there is one
         <span class="cov0" title="0">if len(fb.Args) == 1 &amp;&amp; OpenDialog(fb.Args[0], ctx, func() </span><span class="cov0" title="0">{
                 fb.CallFuncShowReturns()
+        }</span>, func() <span class="cov0" title="0">{
+                makeTmpWidget(fb.Args[0])
         }</span>) <span class="cov0" title="0">{
                 return
         }</span>
@@ -53696,7 +53687,9 @@ func (fb *FuncButton) ShowReturnsDialog(rets []reflect.Value) <span class="cov8"
                 return</span>
         }
         // go directly to the dialog if there is one
-        <span class="cov0" title="0">if len(fb.Returns) == 1 &amp;&amp; OpenDialog(fb.Returns[0], ctx, nil) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if len(fb.Returns) == 1 &amp;&amp; OpenDialog(fb.Returns[0], ctx, nil, func() </span><span class="cov0" title="0">{
+                makeTmpWidget(fb.Returns[0])
+        }</span>) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := gi.NewBody().AddTitle(main).AddText(fb.Tooltip).AddOkOnly()
@@ -53792,6 +53785,11 @@ func (fb *FuncButton) SetReturnValues(rets []reflect.Value) <span class="cov0" t
 func (fb *FuncButton) SetKey(kf keyfun.Funs) *FuncButton <span class="cov0" title="0">{
         fb.SetShortcut(keyfun.ShortcutFor(kf))
         return fb
+}</span>
+
+// makeTmpWidget makes a temporary widget in a temporary parent for the given value.
+func makeTmpWidget(v Value) <span class="cov0" title="0">{
+        v.SetWidget(ki.NewRoot[*gi.WidgetBase]("value-tmp-parent").NewChild(v.WidgetType(), "value-tmp-widget").(gi.Widget))
 }</span>
 </pre>
 		
@@ -62965,16 +62963,22 @@ func ConfigBase(v Value, w gi.Widget) <span class="cov8" title="1">{
 // OpenDialog opens any applicable dialog for the given value in the
 // context of the given widget. It first tries [OpenDialoger], then
 // [ConfigDialoger] with [OpenDialogBase]. If both of those fail, it
-// returns false.
-func OpenDialog(v Value, ctx gi.Widget, fun func()) bool <span class="cov0" title="0">{
+// returns false. It calls the given beforeFunc before opening any dialog.
+func OpenDialog(v Value, ctx gi.Widget, fun, beforeFunc func()) bool <span class="cov0" title="0">{
         if od, ok := v.(OpenDialoger); ok </span><span class="cov0" title="0">{
-                od.OpenDialog(ctx, fun)
-                return true
-        }</span>
+                if beforeFunc != nil </span><span class="cov0" title="0">{
+                        beforeFunc()
+                }</span>
+                <span class="cov0" title="0">od.OpenDialog(ctx, fun)
+                return true</span>
+        }
         <span class="cov0" title="0">if cd, ok := v.(ConfigDialoger); ok </span><span class="cov0" title="0">{
-                OpenDialogBase(v, cd, ctx, fun)
-                return true
-        }</span>
+                if beforeFunc != nil </span><span class="cov0" title="0">{
+                        beforeFunc()
+                }</span>
+                <span class="cov0" title="0">OpenDialogBase(v, cd, ctx, fun)
+                return true</span>
+        }
         <span class="cov0" title="0">return false</span>
 }
 
@@ -63558,7 +63562,7 @@ func ConfigDialogWidget(v Value, allowReadOnly bool) <span class="cov8" title="1
         v.AsWidget().OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 if allowReadOnly || !v.IsReadOnly() </span><span class="cov0" title="0">{
                         v.SetFlag(e.HasAnyModifier(key.Shift), ValueDialogNewWindow)
-                        OpenDialog(v, v.AsWidget(), nil)
+                        OpenDialog(v, v.AsWidget(), nil, nil)
                 }</span>
         })
 }
@@ -94594,13 +94598,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov0" title="0">return "", ok</span>
+        <span class="cov8" title="1">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -97901,7 +97905,7 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -97919,12 +97923,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov0" title="0"> { // modules mode
+                } else<span class="cov8" title="1"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -148711,7 +148715,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
