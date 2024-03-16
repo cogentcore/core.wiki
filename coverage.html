@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -473,7 +473,7 @@
 				
 				<option value="file208">cogentcore.org/core/giv/colormap.go (60.6%)</option>
 				
-				<option value="file209">cogentcore.org/core/giv/colorview.go (12.7%)</option>
+				<option value="file209">cogentcore.org/core/giv/colorview.go (13.0%)</option>
 				
 				<option value="file210">cogentcore.org/core/giv/enumgen.go (11.9%)</option>
 				
@@ -481,7 +481,7 @@
 				
 				<option value="file212">cogentcore.org/core/giv/funcbutton.go (38.0%)</option>
 				
-				<option value="file213">cogentcore.org/core/giv/gtigen.go (14.3%)</option>
+				<option value="file213">cogentcore.org/core/giv/gtigen.go (15.6%)</option>
 				
 				<option value="file214">cogentcore.org/core/giv/inspector.go (0.0%)</option>
 				
@@ -489,21 +489,21 @@
 				
 				<option value="file216">cogentcore.org/core/giv/keymapsview.go (0.0%)</option>
 				
-				<option value="file217">cogentcore.org/core/giv/mapview.go (48.0%)</option>
+				<option value="file217">cogentcore.org/core/giv/mapview.go (50.0%)</option>
 				
-				<option value="file218">cogentcore.org/core/giv/mapviewinline.go (59.9%)</option>
+				<option value="file218">cogentcore.org/core/giv/mapviewinline.go (61.7%)</option>
 				
 				<option value="file219">cogentcore.org/core/giv/settingsview.go (0.0%)</option>
 				
-				<option value="file220">cogentcore.org/core/giv/sliceview.go (26.2%)</option>
+				<option value="file220">cogentcore.org/core/giv/sliceview.go (26.4%)</option>
 				
-				<option value="file221">cogentcore.org/core/giv/sliceviewinline.go (54.1%)</option>
+				<option value="file221">cogentcore.org/core/giv/sliceviewinline.go (56.2%)</option>
 				
 				<option value="file222">cogentcore.org/core/giv/structview.go (47.0%)</option>
 				
 				<option value="file223">cogentcore.org/core/giv/structviewinline.go (70.9%)</option>
 				
-				<option value="file224">cogentcore.org/core/giv/tableview.go (44.1%)</option>
+				<option value="file224">cogentcore.org/core/giv/tableview.go (44.5%)</option>
 				
 				<option value="file225">cogentcore.org/core/giv/timeview.go (0.0%)</option>
 				
@@ -515,11 +515,11 @@
 				
 				<option value="file229">cogentcore.org/core/giv/treeview.go (23.8%)</option>
 				
-				<option value="file230">cogentcore.org/core/giv/value.go (42.6%)</option>
+				<option value="file230">cogentcore.org/core/giv/value.go (42.5%)</option>
 				
 				<option value="file231">cogentcore.org/core/giv/valuer.go (74.3%)</option>
 				
-				<option value="file232">cogentcore.org/core/giv/values.go (41.6%)</option>
+				<option value="file232">cogentcore.org/core/giv/values.go (41.7%)</option>
 				
 				<option value="file233">cogentcore.org/core/glop/atomctr/atomctr.go (0.0%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -51741,15 +51741,6 @@ type ColorView struct {
         // the color that we view
         Color hct.HCT `set:"-"`
 
-        // // the color that we view
-        // Color color.RGBA `set:"-"`
-
-        // // the color that we view, in HSLA form
-        // ColorHSLA hsl.HSL `edit:"-"`
-
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `json:"-" xml:"-"`
-
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
 }
@@ -51762,13 +51753,10 @@ func (cv *ColorView) SetColor(clr color.Color) *ColorView <span class="cov0" tit
 // SetHCT sets the source color in terms of HCT
 func (cv *ColorView) SetHCT(hct hct.HCT) *ColorView <span class="cov0" title="0">{
         cv.Color = hct
-        if cv.TmpSave != nil </span><span class="cov0" title="0">{
-                cv.TmpSave.SetValue(cv.Color.AsRGBA())
-        }</span>
-        <span class="cov0" title="0">cv.Update()
+        cv.Update()
         cv.SendChange()
-        return cv</span>
-}
+        return cv
+}</span>
 
 func (cv *ColorView) OnInit() <span class="cov0" title="0">{
         cv.Frame.OnInit()
@@ -53870,7 +53858,7 @@ func (t *ArgView) SetTooltip(v string) *ArgView <span class="cov0" title="0">{ t
 func (t *ArgView) SetStackTop(v int) *ArgView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // ColorViewType is the [gti.Type] for [ColorView]
-var ColorViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.ColorView", IDName: "color-view", Doc: "ColorView shows a color, using sliders or numbers to set values.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Color", Doc: "the color that we view"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}}, Instance: &amp;ColorView{}})
+var ColorViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.ColorView", IDName: "color-view", Doc: "ColorView shows a color, using sliders or numbers to set values.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Color", Doc: "the color that we view"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}}, Instance: &amp;ColorView{}})
 
 // NewColorView adds a new [ColorView] with the given name to the given parent:
 // ColorView shows a color, using sliders or numbers to set values.
@@ -53883,10 +53871,6 @@ func (t *ColorView) KiType() *gti.Type <span class="cov0" title="0">{ return Col
 
 // New returns a new [*ColorView] value
 func (t *ColorView) New() ki.Ki <span class="cov0" title="0">{ return &amp;ColorView{} }</span>
-
-// SetTmpSave sets the [ColorView.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *ColorView) SetTmpSave(v Value) *ColorView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
 
 // SetViewPath sets the [ColorView.ViewPath]:
 // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
@@ -54043,7 +54027,7 @@ func (t *Inspector) SetTooltip(v string) *Inspector <span class="cov0" title="0"
 func (t *Inspector) SetStackTop(v int) *Inspector <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // MapViewType is the [gti.Type] for [MapView]
-var MapViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.MapView", IDName: "map-view", Doc: "MapView represents a map, creating a property editor of the values --\nconstructs Children widgets to show the key / value pairs, within an\noverall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Map", Doc: "the map that we are a view onto"}, {Name: "MapValView", Doc: "Value for the map itself, if this was created within value view framework; otherwise nil"}, {Name: "Changed", Doc: "has the map been edited?"}, {Name: "Keys", Doc: "Value representations of the map keys"}, {Name: "Values", Doc: "Value representations of the map values"}, {Name: "SortVals", Doc: "sort by values instead of keys"}, {Name: "NCols", Doc: "the number of columns in the map; do not set externally;\ngenerally only access internally"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change\nis made to one of the underlying values.\nPass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view.\nDisplayed as extra contextual information in view dialog windows."}}, Instance: &amp;MapView{}})
+var MapViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.MapView", IDName: "map-view", Doc: "MapView represents a map, creating a property editor of the values --\nconstructs Children widgets to show the key / value pairs, within an\noverall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Map", Doc: "the map that we are a view onto"}, {Name: "MapValView", Doc: "Value for the map itself, if this was created within value view framework; otherwise nil"}, {Name: "Changed", Doc: "has the map been edited?"}, {Name: "Keys", Doc: "Value representations of the map keys"}, {Name: "Values", Doc: "Value representations of the map values"}, {Name: "SortVals", Doc: "sort by values instead of keys"}, {Name: "NCols", Doc: "the number of columns in the map; do not set externally;\ngenerally only access internally"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view.\nDisplayed as extra contextual information in view dialog windows."}}, Instance: &amp;MapView{}})
 
 // NewMapView adds a new [MapView] with the given name to the given parent:
 // MapView represents a map, creating a property editor of the values --
@@ -54067,12 +54051,6 @@ func (t *MapView) SetMapValView(v Value) *MapView <span class="cov0" title="0">{
 // sort by values instead of keys
 func (t *MapView) SetSortVals(v bool) *MapView <span class="cov0" title="0">{ t.SortVals = v; return t }</span>
 
-// SetTmpSave sets the [MapView.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change
-// is made to one of the underlying values.
-// Pass this down to any sub-views created from a parent
-func (t *MapView) SetTmpSave(v Value) *MapView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // SetViewPath sets the [MapView.ViewPath]:
 // a record of parent View names that have led up to this view.
 // Displayed as extra contextual information in view dialog windows.
@@ -54085,7 +54063,7 @@ func (t *MapView) SetTooltip(v string) *MapView <span class="cov0" title="0">{ t
 func (t *MapView) SetStackTop(v int) *MapView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // MapViewInlineType is the [gti.Type] for [MapViewInline]
-var MapViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.MapViewInline", IDName: "map-view-inline", Doc: "MapViewInline represents a map as a single line widget,\nfor smaller maps and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Map", Doc: "the map that we are a view onto"}, {Name: "MapValue", Doc: "MapValue is the Value for the map itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "Changed", Doc: "has the map been edited?"}, {Name: "Keys", Doc: "Value representations of the map keys"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ConfigSize", Doc: "size of map when gui configed"}}, Instance: &amp;MapViewInline{}})
+var MapViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.MapViewInline", IDName: "map-view-inline", Doc: "MapViewInline represents a map as a single line widget,\nfor smaller maps and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Map", Doc: "the map that we are a view onto"}, {Name: "MapValue", Doc: "MapValue is the Value for the map itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "Changed", Doc: "has the map been edited?"}, {Name: "Keys", Doc: "Value representations of the map keys"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ConfigSize", Doc: "size of map when gui configed"}}, Instance: &amp;MapViewInline{}})
 
 // NewMapViewInline adds a new [MapViewInline] with the given name to the given parent:
 // MapViewInline represents a map as a single line widget,
@@ -54099,10 +54077,6 @@ func (t *MapViewInline) KiType() *gti.Type <span class="cov8" title="1">{ return
 
 // New returns a new [*MapViewInline] value
 func (t *MapViewInline) New() ki.Ki <span class="cov8" title="1">{ return &amp;MapViewInline{} }</span>
-
-// SetTmpSave sets the [MapViewInline.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *MapViewInline) SetTmpSave(v Value) *MapViewInline <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
 
 // SetViewPath sets the [MapViewInline.ViewPath]:
 // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
@@ -54161,11 +54135,8 @@ func (t *SliceView) SetSelectedIndex(v int) *SliceView <span class="cov0" title=
 // SetInitSelIdx sets the [SliceView.InitSelIdx]
 func (t *SliceView) SetInitSelIdx(v int) *SliceView <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
 
-// SetTmpSave sets the [SliceView.TmpSave]
-func (t *SliceView) SetTmpSave(v Value) *SliceView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // SliceViewBaseType is the [gti.Type] for [SliceViewBase]
-var SliceViewBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewBase", IDName: "slice-view-base", Doc: "SliceViewBase is the base for SliceView and TableView and any other viewers\nof array-like data.  It automatically computes the number of rows that fit\nwithin its allocated space, and manages the offset view window into the full\nlist of items, and supports row selection, copy / paste, Drag-n-Drop, etc.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Methods: []gti.Method{{Name: "CopyIdxs", Doc: "CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "DeleteIdxs", Doc: "DeleteIdxs deletes all selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CutIdxs", Doc: "CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "PasteIdx", Doc: "PasteIdx pastes clipboard at given idx", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"idx"}}, {Name: "Duplicate", Doc: "Duplicate copies selected items and inserts them after current selection --\nreturn idx of start of duplicates if successful, else -1", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"int"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto -- must be a pointer to that slice"}, {Name: "MinRows", Doc: "MinRows specifies the minimum number of rows to display, to ensure\nat least this amount is displayed."}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ViewMu", Doc: "optional mutex that, if non-nil, will be used around any updates that\nread / modify the underlying Slice data.\nCan be used to protect against random updating if your code has specific\nupdate points that can be likewise protected with this same mutex."}, {Name: "Changed", Doc: "Changed indicates whether the underlying slice\nhas been edited in any way"}, {Name: "SelVal", Doc: "current selection value -- initially select this value if set"}, {Name: "SelectedIndex", Doc: "index of currently selected item"}, {Name: "InitSelIdx", Doc: "index of row to select at start"}, {Name: "SelIdxs", Doc: "list of currently-selected slice indexes"}, {Name: "LastClick", Doc: "LastClick is the last row that has been clicked on.\nThis is used to prevent erroneous double click events\nfrom being sent when the user clicks on multiple different\nrows in quick succession."}, {Name: "NormalCursor", Doc: "NormalCursor is the cached cursor to display when there\nis no row being hovered."}, {Name: "CurrentCursor", Doc: "CurrentCursor is the cached cursor that should currently be\ndisplayed."}, {Name: "SliceNPVal", Doc: "non-ptr reflect.Value of the slice"}, {Name: "SliceValue", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "Values", Doc: "Value representations of the slice values"}, {Name: "HoverRow", Doc: "currently-hovered row"}, {Name: "DraggedIdxs", Doc: "list of currently-dragged indexes"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StartIdx", Doc: "starting slice index of visible rows"}, {Name: "SliceSize", Doc: "size of slice"}, {Name: "ConfigIter", Doc: "iteration through the configuration process, reset when a new slice type is set"}, {Name: "TmpIdx", Doc: "temp idx state for e.g., dnd"}, {Name: "ElVal", Doc: "ElVal is a Value representation of the underlying element type\nwhich is used whenever there are no slice elements available"}, {Name: "MaxWidth", Doc: "maximum width of value column in chars, if string"}}, Instance: &amp;SliceViewBase{}})
+var SliceViewBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewBase", IDName: "slice-view-base", Doc: "SliceViewBase is the base for SliceView and TableView and any other viewers\nof array-like data.  It automatically computes the number of rows that fit\nwithin its allocated space, and manages the offset view window into the full\nlist of items, and supports row selection, copy / paste, Drag-n-Drop, etc.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Methods: []gti.Method{{Name: "CopyIdxs", Doc: "CopyIdxs copies selected idxs to goosi.Clipboard, optionally resetting the selection", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "DeleteIdxs", Doc: "DeleteIdxs deletes all selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CutIdxs", Doc: "CutIdxs copies selected indexes to goosi.Clipboard and deletes selected indexes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "PasteIdx", Doc: "PasteIdx pastes clipboard at given idx", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"idx"}}, {Name: "Duplicate", Doc: "Duplicate copies selected items and inserts them after current selection --\nreturn idx of start of duplicates if successful, else -1", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Returns: []string{"int"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto -- must be a pointer to that slice"}, {Name: "MinRows", Doc: "MinRows specifies the minimum number of rows to display, to ensure\nat least this amount is displayed."}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ViewMu", Doc: "optional mutex that, if non-nil, will be used around any updates that\nread / modify the underlying Slice data.\nCan be used to protect against random updating if your code has specific\nupdate points that can be likewise protected with this same mutex."}, {Name: "Changed", Doc: "Changed indicates whether the underlying slice\nhas been edited in any way"}, {Name: "SelVal", Doc: "current selection value -- initially select this value if set"}, {Name: "SelectedIndex", Doc: "index of currently selected item"}, {Name: "InitSelIdx", Doc: "index of row to select at start"}, {Name: "SelIdxs", Doc: "list of currently-selected slice indexes"}, {Name: "LastClick", Doc: "LastClick is the last row that has been clicked on.\nThis is used to prevent erroneous double click events\nfrom being sent when the user clicks on multiple different\nrows in quick succession."}, {Name: "NormalCursor", Doc: "NormalCursor is the cached cursor to display when there\nis no row being hovered."}, {Name: "CurrentCursor", Doc: "CurrentCursor is the cached cursor that should currently be\ndisplayed."}, {Name: "SliceNPVal", Doc: "non-ptr reflect.Value of the slice"}, {Name: "SliceValue", Doc: "Value for the slice itself, if this was created within value view framework -- otherwise nil"}, {Name: "Values", Doc: "Value representations of the slice values"}, {Name: "HoverRow", Doc: "currently-hovered row"}, {Name: "DraggedIdxs", Doc: "list of currently-dragged indexes"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "StartIdx", Doc: "starting slice index of visible rows"}, {Name: "SliceSize", Doc: "size of slice"}, {Name: "ConfigIter", Doc: "iteration through the configuration process, reset when a new slice type is set"}, {Name: "TmpIdx", Doc: "temp idx state for e.g., dnd"}, {Name: "ElVal", Doc: "ElVal is a Value representation of the underlying element type\nwhich is used whenever there are no slice elements available"}, {Name: "MaxWidth", Doc: "maximum width of value column in chars, if string"}}, Instance: &amp;SliceViewBase{}})
 
 // NewSliceViewBase adds a new [SliceViewBase] with the given name to the given parent:
 // SliceViewBase is the base for SliceView and TableView and any other viewers
@@ -54212,10 +54183,6 @@ func (t *SliceViewBase) SetSelectedIndex(v int) *SliceViewBase <span class="cov0
 // index of row to select at start
 func (t *SliceViewBase) SetInitSelIdx(v int) *SliceViewBase <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
 
-// SetTmpSave sets the [SliceViewBase.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *SliceViewBase) SetTmpSave(v Value) *SliceViewBase <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // SetTooltip sets the [SliceViewBase.Tooltip]
 func (t *SliceViewBase) SetTooltip(v string) *SliceViewBase <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
@@ -54252,7 +54219,7 @@ func (t *SliceViewGrid) SetTooltip(v string) *SliceViewGrid <span class="cov0" t
 func (t *SliceViewGrid) SetStackTop(v int) *SliceViewGrid <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SliceViewInlineType is the [gti.Type] for [SliceViewInline]
-var SliceViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewInline", IDName: "slice-view-inline", Doc: "SliceViewInline represents a slice as a single line widget,\nfor smaller slices and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto"}, {Name: "SliceValue", Doc: "SliceValue is the Value for the slice itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "IsArray", Doc: "whether the slice is actually an array -- no modifications"}, {Name: "IsFixedLen", Doc: "whether the slice has a fixed-len flag on it"}, {Name: "Changed", Doc: "has the slice been edited?"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ConfigSize", Doc: "size of map when gui was configured"}}, Instance: &amp;SliceViewInline{}})
+var SliceViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewInline", IDName: "slice-view-inline", Doc: "SliceViewInline represents a slice as a single line widget,\nfor smaller slices and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto"}, {Name: "SliceValue", Doc: "SliceValue is the Value for the slice itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "IsArray", Doc: "whether the slice is actually an array -- no modifications"}, {Name: "IsFixedLen", Doc: "whether the slice has a fixed-len flag on it"}, {Name: "Changed", Doc: "has the slice been edited?"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ConfigSize", Doc: "size of map when gui was configured"}}, Instance: &amp;SliceViewInline{}})
 
 // NewSliceViewInline adds a new [SliceViewInline] with the given name to the given parent:
 // SliceViewInline represents a slice as a single line widget,
@@ -54267,10 +54234,6 @@ func (t *SliceViewInline) KiType() *gti.Type <span class="cov8" title="1">{ retu
 // New returns a new [*SliceViewInline] value
 func (t *SliceViewInline) New() ki.Ki <span class="cov8" title="1">{ return &amp;SliceViewInline{} }</span>
 
-// SetTmpSave sets the [SliceViewInline.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *SliceViewInline) SetTmpSave(v Value) *SliceViewInline <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // SetViewPath sets the [SliceViewInline.ViewPath]:
 // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
 func (t *SliceViewInline) SetViewPath(v string) *SliceViewInline <span class="cov0" title="0">{ t.ViewPath = v; return t }</span>
@@ -54282,7 +54245,7 @@ func (t *SliceViewInline) SetTooltip(v string) *SliceViewInline <span class="cov
 func (t *SliceViewInline) SetStackTop(v int) *SliceViewInline <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // StructViewType is the [gti.Type] for [StructView]
-var StructViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructView", IDName: "struct-view", Doc: "StructView represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "StructValue is the Value for the struct itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "Changed", Doc: "has the value of any field changed?  updated by the ViewSig signals from fields"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}, {Name: "TypeFieldTags", Doc: "extra tags by field name -- from type properties"}}, Instance: &amp;StructView{}})
+var StructViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructView", IDName: "struct-view", Doc: "StructView represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "StructValue is the Value for the struct itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "Changed", Doc: "has the value of any field changed?  updated by the ViewSig signals from fields"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}, {Name: "TypeFieldTags", Doc: "extra tags by field name -- from type properties"}}, Instance: &amp;StructView{}})
 
 // NewStructView adds a new [StructView] with the given name to the given parent:
 // StructView represents a struct, creating a property editor of the fields --
@@ -54298,10 +54261,6 @@ func (t *StructView) KiType() *gti.Type <span class="cov8" title="1">{ return St
 // New returns a new [*StructView] value
 func (t *StructView) New() ki.Ki <span class="cov8" title="1">{ return &amp;StructView{} }</span>
 
-// SetTmpSave sets the [StructView.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *StructView) SetTmpSave(v Value) *StructView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // SetViewPath sets the [StructView.ViewPath]:
 // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
 func (t *StructView) SetViewPath(v string) *StructView <span class="cov0" title="0">{ t.ViewPath = v; return t }</span>
@@ -54313,7 +54272,7 @@ func (t *StructView) SetTooltip(v string) *StructView <span class="cov0" title="
 func (t *StructView) SetStackTop(v int) *StructView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // StructViewInlineType is the [gti.Type] for [StructViewInline]
-var StructViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructViewInline", IDName: "struct-view-inline", Doc: "StructViewInline represents a struct as a single line widget,\nfor smaller structs and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "Value for the struct itself, if this was created within value view framework -- otherwise nil"}, {Name: "AddButton", Doc: "if true add an edit action button at the end -- other users of this widget can then configure that -- it is called 'edit-action'"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}}, Instance: &amp;StructViewInline{}})
+var StructViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructViewInline", IDName: "struct-view-inline", Doc: "StructViewInline represents a struct as a single line widget,\nfor smaller structs and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "Value for the struct itself, if this was created within value view framework -- otherwise nil"}, {Name: "AddButton", Doc: "if true, add an edit button at the end"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}}, Instance: &amp;StructViewInline{}})
 
 // NewStructViewInline adds a new [StructViewInline] with the given name to the given parent:
 // StructViewInline represents a struct as a single line widget,
@@ -54329,16 +54288,12 @@ func (t *StructViewInline) KiType() *gti.Type <span class="cov8" title="1">{ ret
 func (t *StructViewInline) New() ki.Ki <span class="cov8" title="1">{ return &amp;StructViewInline{} }</span>
 
 // SetAddButton sets the [StructViewInline.AddButton]:
-// if true add an edit action button at the end -- other users of this widget can then configure that -- it is called 'edit-action'
+// if true, add an edit button at the end
 func (t *StructViewInline) SetAddButton(v bool) *StructViewInline <span class="cov0" title="0">{ t.AddButton = v; return t }</span>
 
 // SetFieldViews sets the [StructViewInline.FieldViews]:
 // Value representations of the fields
 func (t *StructViewInline) SetFieldViews(v ...Value) *StructViewInline <span class="cov0" title="0">{ t.FieldViews = v; return t }</span>
-
-// SetTmpSave sets the [StructViewInline.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *StructViewInline) SetTmpSave(v Value) *StructViewInline <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
 
 // SetViewPath sets the [StructViewInline.ViewPath]:
 // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
@@ -54409,11 +54364,8 @@ func (t *TableView) SetSelectedIndex(v int) *TableView <span class="cov0" title=
 // SetInitSelIdx sets the [TableView.InitSelIdx]
 func (t *TableView) SetInitSelIdx(v int) *TableView <span class="cov0" title="0">{ t.InitSelIdx = v; return t }</span>
 
-// SetTmpSave sets the [TableView.TmpSave]
-func (t *TableView) SetTmpSave(v Value) *TableView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // TimeViewType is the [gti.Type] for [TimeView]
-var TimeViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TimeView", IDName: "time-view", Doc: "TimeView is a view for selecting a time", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Time", Doc: "the time that we are viewing"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "Hour", Doc: "the raw input hour"}, {Name: "PM", Doc: "whether we are in PM mode (so we have to add 12h to everything)"}}, Instance: &amp;TimeView{}})
+var TimeViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TimeView", IDName: "time-view", Doc: "TimeView is a view for selecting a time", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Time", Doc: "the time that we are viewing"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "Hour", Doc: "the raw input hour"}, {Name: "PM", Doc: "whether we are in PM mode (so we have to add 12h to everything)"}}, Instance: &amp;TimeView{}})
 
 // NewTimeView adds a new [TimeView] with the given name to the given parent:
 // TimeView is a view for selecting a time
@@ -54427,10 +54379,6 @@ func (t *TimeView) KiType() *gti.Type <span class="cov0" title="0">{ return Time
 // New returns a new [*TimeView] value
 func (t *TimeView) New() ki.Ki <span class="cov0" title="0">{ return &amp;TimeView{} }</span>
 
-// SetTmpSave sets the [TimeView.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-func (t *TimeView) SetTmpSave(v Value) *TimeView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
-
 // SetViewPath sets the [TimeView.ViewPath]:
 // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
 func (t *TimeView) SetViewPath(v string) *TimeView <span class="cov0" title="0">{ t.ViewPath = v; return t }</span>
@@ -54442,7 +54390,7 @@ func (t *TimeView) SetTooltip(v string) *TimeView <span class="cov0" title="0">{
 func (t *TimeView) SetStackTop(v int) *TimeView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // DateViewType is the [gti.Type] for [DateView]
-var DateViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.DateView", IDName: "date-view", Doc: "DateView is a view for selecting a date", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Time", Doc: "the time that we are viewing"}, {Name: "TmpSave", Doc: "value view that needs to have SaveTmp called on it whenever a change\nis made to one of the underlying values.\npass this down to any sub-views created from a parent"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view\ndisplayed as extra contextual information in view dialog windows"}, {Name: "ConfigTime", Doc: "ConfigTime is the time that was configured"}}, Instance: &amp;DateView{}})
+var DateViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.DateView", IDName: "date-view", Doc: "DateView is a view for selecting a date", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Time", Doc: "the time that we are viewing"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view\ndisplayed as extra contextual information in view dialog windows"}, {Name: "ConfigTime", Doc: "ConfigTime is the time that was configured"}}, Instance: &amp;DateView{}})
 
 // NewDateView adds a new [DateView] with the given name to the given parent:
 // DateView is a view for selecting a date
@@ -54455,12 +54403,6 @@ func (t *DateView) KiType() *gti.Type <span class="cov0" title="0">{ return Date
 
 // New returns a new [*DateView] value
 func (t *DateView) New() ki.Ki <span class="cov0" title="0">{ return &amp;DateView{} }</span>
-
-// SetTmpSave sets the [DateView.TmpSave]:
-// value view that needs to have SaveTmp called on it whenever a change
-// is made to one of the underlying values.
-// pass this down to any sub-views created from a parent
-func (t *DateView) SetTmpSave(v Value) *DateView <span class="cov0" title="0">{ t.TmpSave = v; return t }</span>
 
 // SetViewPath sets the [DateView.ViewPath]:
 // a record of parent View names that have led up to this view
@@ -54495,11 +54437,14 @@ func (t *TreeTableView) SetTooltip(v string) *TreeTableView <span class="cov0" t
 func (t *TreeTableView) SetStackTop(v int) *TreeTableView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // TreeViewType is the [gti.Type] for [TreeView]
-var TreeViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TreeView", IDName: "tree-view", Doc: "TreeView provides a graphical representation of a tree tructure\nproviding full navigation and manipulation abilities.\n\nIf the SyncNode field is non-nil, typically via\nSyncRootNode method, then the TreeView mirrors another\nKi tree structure, and tree editing functions apply to\nthe source tree first, and then to the TreeView by sync.\n\nOtherwise, data can be directly encoded in a TreeView\nderived type, to represent any kind of tree structure\nand associated data.\n\nStandard events.Event are sent to any listeners, including\nSelect, Change, and DoubleClick.  The selected nodes\nare in the root SelectedNodes list.", Methods: []gti.Method{{Name: "InsertAfter", Doc: "InsertAfter inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InsertBefore", Doc: "InsertBefore inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "AddChildNode", Doc: "AddChildNode adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DeleteNode", Doc: "DeleteNode deletes the tree node or sync node corresponding\nto this view node in the sync tree.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Duplicate", Doc: "Duplicate duplicates the sync node corresponding to this view node in\nthe tree, and inserts the duplicate after this node (as a new sibling).\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "EditNode", Doc: "EditNode pulls up a StructViewDialog window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectNode", Doc: "InspectNode pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "OpenAll", Doc: "OpenAll opens the given node and all of its sub-nodes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes the given node and all of its sub-nodes.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Copy", Doc: "Copy copies to goosi.Clipboard, optionally resetting the selection.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "Cut", Doc: "Cut copies to goosi.Clipboard and deletes selected items.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Paste", Doc: "Paste pastes clipboard at given node.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "SyncNode", Doc: "If non-nil, the Ki Node that this widget is viewing in the tree (the source)"}, {Name: "Text", Doc: "The text to display for the tree view item label, which automatically\ndefaults to the [ki.Node.Name] of the tree view node. It has no effect\nif [TreeView.SyncNode] is non-nil."}, {Name: "Icon", Doc: "optional icon, displayed to the the left of the text label"}, {Name: "IconOpen", Doc: "icon to use for an open (expanded) branch; defaults to [icons.KeyboardArrowDown]"}, {Name: "IconClosed", Doc: "icon to use for a closed (collapsed) branch; defaults to [icons.KeyboardArrowRight]"}, {Name: "IconLeaf", Doc: "icon to use for a terminal node branch that has no children; defaults to [icons.Blank]"}, {Name: "Indent", Doc: "amount to indent children relative to this node"}, {Name: "OpenDepth", Doc: "depth for nodes be initialized as open (default 4).\nNodes beyond this depth will be initialized as closed."}, {Name: "ViewIdx", Doc: "linear index of this node within the entire tree.\nupdated on full rebuilds and may sometimes be off,\nbut close enough for expected uses"}, {Name: "WidgetSize", Doc: "size of just this node widget.\nour alloc includes all of our children, but we only draw us."}, {Name: "RootView", Doc: "The cached root of the view. It is automatically set and does not need to be\nset by the end user."}, {Name: "SelectedNodes", Doc: "SelectedNodes holds the currently-selected nodes, on the\nRootView node only."}, {Name: "actStateLayer", Doc: "actStateLayer is the actual state layer of the tree view, which\nshould be used when rendering it and its parts (but not its children).\nthe reason that it exists is so that the children of the tree view\n(other tree views) do not inherit its stateful background color, as\nthat does not look good."}}, Instance: &amp;TreeView{}})
+var TreeViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TreeView", IDName: "tree-view", Doc: "TreeView provides a graphical representation of a tree structure,\nproviding full navigation and manipulation abilities.\n\nIt does not handle layout by itself, so if you want it to scroll\nseparately from the rest of the surrounding context, use [NewTreeViewFrame].\n\nIf the SyncNode field is non-nil, typically via\nSyncRootNode method, then the TreeView mirrors another\nKi tree structure, and tree editing functions apply to\nthe source tree first, and then to the TreeView by sync.\n\nOtherwise, data can be directly encoded in a TreeView\nderived type, to represent any kind of tree structure\nand associated data.\n\nStandard events.Event are sent to any listeners, including\nSelect, Change, and DoubleClick.  The selected nodes\nare in the root SelectedNodes list.", Methods: []gti.Method{{Name: "InsertAfter", Doc: "InsertAfter inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InsertBefore", Doc: "InsertBefore inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "AddChildNode", Doc: "AddChildNode adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DeleteNode", Doc: "DeleteNode deletes the tree node or sync node corresponding\nto this view node in the sync tree.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Duplicate", Doc: "Duplicate duplicates the sync node corresponding to this view node in\nthe tree, and inserts the duplicate after this node (as a new sibling).\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "EditNode", Doc: "EditNode pulls up a StructViewDialog window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectNode", Doc: "InspectNode pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "OpenAll", Doc: "OpenAll opens the given node and all of its sub-nodes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes the given node and all of its sub-nodes.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Copy", Doc: "Copy copies to goosi.Clipboard, optionally resetting the selection.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "Cut", Doc: "Cut copies to goosi.Clipboard and deletes selected items.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Paste", Doc: "Paste pastes clipboard at given node.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "SyncNode", Doc: "If non-nil, the Ki Node that this widget is viewing in the tree (the source)"}, {Name: "Text", Doc: "The text to display for the tree view item label, which automatically\ndefaults to the [ki.Node.Name] of the tree view node. It has no effect\nif [TreeView.SyncNode] is non-nil."}, {Name: "Icon", Doc: "optional icon, displayed to the the left of the text label"}, {Name: "IconOpen", Doc: "icon to use for an open (expanded) branch; defaults to [icons.KeyboardArrowDown]"}, {Name: "IconClosed", Doc: "icon to use for a closed (collapsed) branch; defaults to [icons.KeyboardArrowRight]"}, {Name: "IconLeaf", Doc: "icon to use for a terminal node branch that has no children; defaults to [icons.Blank]"}, {Name: "Indent", Doc: "amount to indent children relative to this node"}, {Name: "OpenDepth", Doc: "depth for nodes be initialized as open (default 4).\nNodes beyond this depth will be initialized as closed."}, {Name: "ViewIdx", Doc: "linear index of this node within the entire tree.\nupdated on full rebuilds and may sometimes be off,\nbut close enough for expected uses"}, {Name: "WidgetSize", Doc: "size of just this node widget.\nour alloc includes all of our children, but we only draw us."}, {Name: "RootView", Doc: "The cached root of the view. It is automatically set and does not need to be\nset by the end user."}, {Name: "SelectedNodes", Doc: "SelectedNodes holds the currently-selected nodes, on the\nRootView node only."}, {Name: "actStateLayer", Doc: "actStateLayer is the actual state layer of the tree view, which\nshould be used when rendering it and its parts (but not its children).\nthe reason that it exists is so that the children of the tree view\n(other tree views) do not inherit its stateful background color, as\nthat does not look good."}}, Instance: &amp;TreeView{}})
 
 // NewTreeView adds a new [TreeView] with the given name to the given parent:
-// TreeView provides a graphical representation of a tree tructure
+// TreeView provides a graphical representation of a tree structure,
 // providing full navigation and manipulation abilities.
+//
+// It does not handle layout by itself, so if you want it to scroll
+// separately from the rest of the surrounding context, use [NewTreeViewFrame].
 //
 // If the SyncNode field is non-nil, typically via
 // SyncRootNode method, then the TreeView mirrors another
@@ -55124,11 +55069,6 @@ type MapView struct {
         // generally only access internally
         NCols int `set:"-"`
 
-        // value view that needs to have SaveTmp called on it whenever a change
-        // is made to one of the underlying values.
-        // Pass this down to any sub-views created from a parent
-        TmpSave Value `json:"-" xml:"-"`
-
         // a record of parent View names that have led up to this view.
         // Displayed as extra contextual information in view dialog windows.
         ViewPath string
@@ -55268,14 +55208,14 @@ func (mv *MapView) ConfigMapGrid() <span class="cov8" title="1">{
                 if kv == nil </span><span class="cov0" title="0">{ // shouldn't happen
                         continue</span>
                 }
-                <span class="cov8" title="1">kv.SetMapKey(key, mv.Map, mv.TmpSave)
+                <span class="cov8" title="1">kv.SetMapKey(key, mv.Map)
 
                 val := laser.OnePtrUnderlyingValue(mpvnp.MapIndex(key))
                 vv := ToValue(val.Interface(), "")
                 if vv == nil </span><span class="cov0" title="0">{ // shouldn't happen
                         continue</span>
                 }
-                <span class="cov8" title="1">vv.SetMapValue(val, mv.Map, key.Interface(), kv, mv.TmpSave, mv.ViewPath) // needs key value view to track updates
+                <span class="cov8" title="1">vv.SetMapValue(val, mv.Map, key.Interface(), kv, mv.ViewPath) // needs key value value to track updates
 
                 keytxt := laser.ToString(key.Interface())
                 keynm := "key-" + keytxt
@@ -55360,10 +55300,7 @@ func (mv *MapView) MapChangeValueType(idx int, typ reflect.Type) <span class="co
         <span class="cov0" title="0">ov := laser.NonPtrValue(reflect.ValueOf(mv.Map))
         valv.AsValueData().Value = evn.Elem()
         ov.SetMapIndex(ck, evn.Elem())
-        if mv.TmpSave != nil </span><span class="cov0" title="0">{
-                mv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">mv.ConfigMapGrid()
+        mv.ConfigMapGrid()
         mv.SetChanged()
         mv.NeedsRender()</span>
 }
@@ -55381,10 +55318,7 @@ func (mv *MapView) MapAdd() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">laser.MapAdd(mv.Map)
 
-        if mv.TmpSave != nil </span><span class="cov0" title="0">{
-                mv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">mv.SetChanged()
+        mv.SetChanged()
         mv.Update()</span>
 }
 
@@ -55393,13 +55327,9 @@ func (mv *MapView) MapDelete(key reflect.Value) <span class="cov0" title="0">{
         if laser.AnyIsNil(mv.Map) </span><span class="cov0" title="0">{
                 return
         }</span>
-        // kvi := laser.NonPtrValue(key).Interface()
         <span class="cov0" title="0">laser.MapDeleteValue(mv.Map, laser.NonPtrValue(key))
 
-        if mv.TmpSave != nil </span><span class="cov0" title="0">{
-                mv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">mv.SetChanged()
+        mv.SetChanged()
         mv.Update()</span>
 }
 
@@ -55460,9 +55390,6 @@ type MapViewInline struct {
         // Value representations of the fields
         Values []Value `json:"-" xml:"-" set:"-"`
 
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `view:"-" json:"-" xml:"-"`
-
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
 
@@ -55481,7 +55408,7 @@ func (mv *MapViewInline) SetStyles() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">mv.OnWidgetAdded(func(w gi.Widget) </span><span class="cov8" title="1">{
                 switch w.PathFrom(mv) </span>{
-                case "add-action":<span class="cov8" title="1">
+                case "add-button":<span class="cov8" title="1">
                         ab := w.(*gi.Button)
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 ab.SetType(gi.ButtonTonal)
@@ -55489,7 +55416,7 @@ func (mv *MapViewInline) SetStyles() <span class="cov8" title="1">{
                         <span class="cov8" title="1">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 mv.MapAdd()
                         }</span>)
-                case "edit-action":<span class="cov8" title="1">
+                case "edit-button":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 w.(*gi.Button).SetType(gi.ButtonTonal)
                         }</span>)
@@ -55509,7 +55436,7 @@ func (mv *MapViewInline) SetStyles() <span class="cov8" title="1">{
                                         title = "Map of " + tmptyp.String()
                                 }</span>
                                 <span class="cov0" title="0">d := gi.NewBody().AddTitle(title).AddText(mv.Tooltip)
-                                NewMapView(d).SetViewPath(vpath).SetMap(mv.Map).SetTmpSave(mv.TmpSave)
+                                NewMapView(d).SetViewPath(vpath).SetMap(mv.Map)
                                 d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                                         d.AddCancel(pw)
                                         d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -55555,14 +55482,14 @@ func (mv *MapViewInline) Config() <span class="cov8" title="1">{
                 if kv == nil </span><span class="cov0" title="0">{ // shouldn't happen
                         continue</span>
                 }
-                <span class="cov8" title="1">kv.SetMapKey(key, mv.Map, mv.TmpSave)
+                <span class="cov8" title="1">kv.SetMapKey(key, mv.Map)
 
                 val := laser.OnePtrUnderlyingValue(mpvnp.MapIndex(key))
                 vv := ToValue(val.Interface(), "")
                 if vv == nil </span><span class="cov0" title="0">{ // shouldn't happen
                         continue</span>
                 }
-                <span class="cov8" title="1">vv.SetMapValue(val, mv.Map, key.Interface(), kv, mv.TmpSave, mv.ViewPath) // needs key value view to track updates
+                <span class="cov8" title="1">vv.SetMapValue(val, mv.Map, key.Interface(), kv, mv.ViewPath) // needs key value to track updates
 
                 keytxt := laser.ToString(key.Interface())
                 keynm := "key-" + keytxt
@@ -55573,8 +55500,8 @@ func (mv *MapViewInline) Config() <span class="cov8" title="1">{
                 mv.Keys = append(mv.Keys, kv)
                 mv.Values = append(mv.Values, vv)</span>
         }
-        <span class="cov8" title="1">config.Add(gi.ButtonType, "add-action")
-        config.Add(gi.ButtonType, "edit-action")
+        <span class="cov8" title="1">config.Add(gi.ButtonType, "add-button")
+        config.Add(gi.ButtonType, "edit-button")
         mv.ConfigChildren(config)
         for i, vv := range mv.Values </span><span class="cov8" title="1">{
                 kv := mv.Keys[i]
@@ -55640,10 +55567,7 @@ func (mv *MapViewInline) MapAdd() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">laser.MapAdd(mv.Map)
 
-        if mv.TmpSave != nil </span><span class="cov0" title="0">{
-                mv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">mv.SetChanged()
+        mv.SetChanged()
         mv.Update()</span>
 }
 
@@ -55654,10 +55578,7 @@ func (mv *MapViewInline) MapDelete(key reflect.Value) <span class="cov0" title="
         }</span>
         <span class="cov0" title="0">laser.MapDeleteValue(mv.Map, laser.NonPtrValue(key))
 
-        if mv.TmpSave != nil </span><span class="cov0" title="0">{
-                mv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">mv.SetChanged()
+        mv.SetChanged()
         mv.Update()</span>
 }
 
@@ -56043,9 +55964,6 @@ type SliceViewBase struct {
 
         // list of currently-dragged indexes
         DraggedIdxs []int `set:"-" view:"-" copier:"-" json:"-" xml:"-"`
-
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `view:"-" copier:"-" json:"-" xml:"-"`
 
         // total number of rows visible in allocated display size
         VisRows int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
@@ -56470,7 +56388,7 @@ func (sv *SliceViewBase) ConfigRows() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">vv := ToValue(val.Interface(), "")
                 sv.Values[i] = vv
-                vv.SetSliceValue(val, sv.Slice, si, sv.TmpSave, sv.ViewPath)
+                vv.SetSliceValue(val, sv.Slice, si, sv.ViewPath)
                 vv.SetReadOnly(sv.IsReadOnly())
 
                 vtyp := vv.WidgetType()
@@ -56574,7 +56492,7 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov8" title="1">{
                 <span class="cov0" title="0">w.SetState(invis, states.Invisible)
                 if si &lt; sv.SliceSize </span><span class="cov0" title="0">{
                         val := laser.OnePtrUnderlyingValue(sv.SliceNPVal.Index(si)) // deal with pointer lists
-                        vv.SetSliceValue(val, sv.Slice, si, sv.TmpSave, sv.ViewPath)
+                        vv.SetSliceValue(val, sv.Slice, si, sv.ViewPath)
                         vv.SetReadOnly(sv.IsReadOnly())
                         vv.Update()
 
@@ -56582,7 +56500,7 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov8" title="1">{
                                 w.AsWidget().SetReadOnly(true)
                         }</span>
                 } else<span class="cov0" title="0"> {
-                        vv.SetSliceValue(sv.ElVal, sv.Slice, 0, sv.TmpSave, sv.ViewPath)
+                        vv.SetSliceValue(sv.ElVal, sv.Slice, 0, sv.ViewPath)
                         vv.Update()
                         w.AsWidget().SetSelected(false)
                         if sv.Is(SliceViewShowIndex) </span><span class="cov0" title="0">{
@@ -56671,10 +56589,7 @@ func (sv *SliceViewBase) SliceNewAt(idx int) <span class="cov0" title="0">{
 
         sv.This().(SliceViewer).UpdtSliceSize()
 
-        if sv.TmpSave != nil </span><span class="cov0" title="0">{
-                sv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">sv.SelectIdxAction(idx, events.SelectOne)
+        sv.SelectIdxAction(idx, events.SelectOne)
         sv.ViewMuUnlock()
         sv.SetChanged()
         sv.This().(SliceViewer).UpdateWidgets()
@@ -56735,11 +56650,7 @@ func (sv *SliceViewBase) SliceDeleteAt(idx int) <span class="cov0" title="0">{
 
         sv.This().(SliceViewer).UpdtSliceSize()
 
-        if sv.TmpSave != nil </span><span class="cov0" title="0">{
-                sv.TmpSave.SaveTmp()
-        }</span>
-
-        <span class="cov0" title="0">sv.ViewMuUnlock()
+        sv.ViewMuUnlock()
         sv.SetChanged()
         sv.This().(SliceViewer).UpdateWidgets()
         sv.NeedsRender()</span>
@@ -57452,10 +57363,7 @@ func (sv *SliceViewBase) PasteAssign(md mimedata.Mimes, idx int) <span class="co
         }</span>
         <span class="cov0" title="0">ns := sl[0]
         sv.SliceNPVal.Index(idx).Set(reflect.ValueOf(ns).Elem())
-        if sv.TmpSave != nil </span><span class="cov0" title="0">{
-                sv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">sv.SetChanged()
+        sv.SetChanged()
         sv.NeedsRender()</span>
 }
 
@@ -57482,10 +57390,7 @@ func (sv *SliceViewBase) PasteAtIdx(md mimedata.Mimes, idx int) <span class="cov
 
         <span class="cov0" title="0">sv.SliceNPVal = laser.NonPtrValue(reflect.ValueOf(sv.Slice)) // need to update after changes
 
-        if sv.TmpSave != nil </span><span class="cov0" title="0">{
-                sv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">sv.SetChanged()
+        sv.SetChanged()
         sv.SelectIdxAction(idx, events.SelectOne)
         sv.This().(SliceViewer).UpdateWidgets()
         sv.NeedsRender()</span>
@@ -58147,7 +58052,6 @@ func (sg *SliceViewGrid) Render() <span class="cov8" title="1">{
 package giv
 
 import (
-        "fmt"
         "reflect"
         "strconv"
 
@@ -58184,9 +58088,6 @@ type SliceViewInline struct {
         // Value representations of the fields
         Values []Value `json:"-" xml:"-" set:"-"`
 
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `view:"-" json:"-" xml:"-"`
-
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
 
@@ -58205,7 +58106,7 @@ func (sv *SliceViewInline) SetStyles() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">sv.OnWidgetAdded(func(w gi.Widget) </span><span class="cov8" title="1">{
                 switch w.PathFrom(sv) </span>{
-                case "add-action":<span class="cov8" title="1">
+                case "add-button":<span class="cov8" title="1">
                         ab := w.(*gi.Button)
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 ab.SetType(gi.ButtonTonal)
@@ -58213,7 +58114,7 @@ func (sv *SliceViewInline) SetStyles() <span class="cov8" title="1">{
                         <span class="cov8" title="1">ab.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.SliceNewAt(-1)
                         }</span>)
-                case "edit-action":<span class="cov8" title="1">
+                case "edit-button":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 w.(*gi.Button).SetType(gi.ButtonTonal)
                         }</span>)
@@ -58233,7 +58134,7 @@ func (sv *SliceViewInline) SetStyles() <span class="cov8" title="1">{
                                         title = "Slice of " + laser.NonPtrType(elType).Name()
                                 }</span>
                                 <span class="cov0" title="0">d := gi.NewBody().AddTitle(title)
-                                NewSliceView(d).SetViewPath(vpath).SetSlice(sv.Slice).SetTmpSave(sv.TmpSave)
+                                NewSliceView(d).SetViewPath(vpath).SetSlice(sv.Slice)
                                 d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                                         d.AddCancel(pw)
                                         d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -58287,21 +58188,17 @@ func (sv *SliceViewInline) Config() <span class="cov8" title="1">{
         for i := 0; i &lt; sz; i++ </span><span class="cov8" title="1">{
                 val := laser.OnePtrUnderlyingValue(sl.Index(i)) // deal with pointer lists
                 vv := ToValue(val.Interface(), "")
-                if vv == nil </span><span class="cov0" title="0">{ // shouldn't happen
-                        fmt.Printf("nil value view!\n")
-                        continue</span>
-                }
-                <span class="cov8" title="1">vv.SetSliceValue(val, sv.Slice, i, sv.TmpSave, sv.ViewPath)
+                vv.SetSliceValue(val, sv.Slice, i, sv.ViewPath)
                 vtyp := vv.WidgetType()
                 idxtxt := strconv.Itoa(i)
                 valnm := "value-" + idxtxt
                 config.Add(vtyp, valnm)
-                sv.Values = append(sv.Values, vv)</span>
-        }
-        <span class="cov8" title="1">if !sv.IsArray &amp;&amp; !sv.IsFixedLen </span><span class="cov8" title="1">{
-                config.Add(gi.ButtonType, "add-action")
+                sv.Values = append(sv.Values, vv)
         }</span>
-        <span class="cov8" title="1">config.Add(gi.ButtonType, "edit-action")
+        <span class="cov8" title="1">if !sv.IsArray &amp;&amp; !sv.IsFixedLen </span><span class="cov8" title="1">{
+                config.Add(gi.ButtonType, "add-button")
+        }</span>
+        <span class="cov8" title="1">config.Add(gi.ButtonType, "edit-button")
         sv.ConfigChildren(config)
         for i, vv := range sv.Values </span><span class="cov8" title="1">{
                 vv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{ sv.SetChanged() }</span>)
@@ -58362,10 +58259,7 @@ func (sv *SliceViewInline) SliceNewAt(idx int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">laser.SliceNewAt(sv.Slice, idx)
 
-        if sv.TmpSave != nil </span><span class="cov0" title="0">{
-                sv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">sv.SetChanged()
+        sv.SetChanged()
         sv.Update()</span>
 }
 
@@ -58376,10 +58270,7 @@ func (sv *SliceViewInline) SliceDeleteAt(idx int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">laser.SliceDeleteAt(sv.Slice, idx)
 
-        if sv.TmpSave != nil </span><span class="cov0" title="0">{
-                sv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">sv.SetChanged()
+        sv.SetChanged()
         sv.Update()</span>
 }
 
@@ -58481,9 +58372,6 @@ type StructView struct {
 
         // Value representations of the fields
         FieldViews []Value `set:"-" json:"-" xml:"-"`
-
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `json:"-" xml:"-"`
 
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
@@ -58656,7 +58544,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                                         return true
                                                 }</span>
                                                 <span class="cov0" title="0">svvp := sfieldVal.Addr()
-                                                svv.SetStructValue(svvp, fvalp, &amp;sfield, sv.TmpSave, sv.ViewPath)
+                                                svv.SetStructValue(svvp, fvalp, &amp;sfield, sv.ViewPath)
 
                                                 svtyp := svv.WidgetType()
                                                 // todo: other things with view tag..
@@ -58690,7 +58578,7 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                 dupeFields[field.Name] = true
                         }</span>
                         <span class="cov8" title="1">vvp := fieldVal.Addr()
-                        vv.SetStructValue(vvp, sv.Struct, &amp;field, sv.TmpSave, sv.ViewPath)
+                        vv.SetStructValue(vvp, sv.Struct, &amp;field, sv.ViewPath)
                         vtyp := vv.WidgetType()
                         // todo: other things with view tag..
                         labnm := fmt.Sprintf("label-%v", field.Name)
@@ -58974,14 +58862,11 @@ type StructViewInline struct {
         // Value for the struct itself, if this was created within value view framework -- otherwise nil
         StructValue Value `set:"-"`
 
-        // if true add an edit action button at the end -- other users of this widget can then configure that -- it is called 'edit-action'
+        // if true, add an edit button at the end
         AddButton bool
 
         // Value representations of the fields
         FieldViews []Value `json:"-" xml:"-"`
-
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `json:"-" xml:"-" view:"-"`
 
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
@@ -59037,7 +58922,7 @@ func (sv *StructViewInline) Config() <span class="cov8" title="1">{
                         return true
                 }</span>
                 <span class="cov8" title="1">vvp := fieldVal.Addr()
-                vv.SetStructValue(vvp, sv.Struct, &amp;field, sv.TmpSave, sv.ViewPath)
+                vv.SetStructValue(vvp, sv.Struct, &amp;field, sv.ViewPath)
                 vtyp := vv.WidgetType()
                 // todo: other things with view tag..
                 labnm := "label-" + field.Name
@@ -59048,7 +58933,7 @@ func (sv *StructViewInline) Config() <span class="cov8" title="1">{
                 return true</span>
         })
         <span class="cov8" title="1">if sv.AddButton </span><span class="cov0" title="0">{
-                config.Add(gi.ButtonType, "edit-action")
+                config.Add(gi.ButtonType, "edit-button")
         }</span>
         <span class="cov8" title="1">sv.ConfigChildren(config)
         for i, vv := range sv.FieldViews </span><span class="cov8" title="1">{
@@ -59506,7 +59391,7 @@ func (tv *TableView) ConfigRows() <span class="cov8" title="1">{
                         }</span>
                         <span class="cov8" title="1">vv := ToValue(fval.Interface(), tags)
                         tv.Values[vvi] = vv
-                        vv.SetStructValue(fval.Addr(), stru, &amp;field, tv.TmpSave, vpath)
+                        vv.SetStructValue(fval.Addr(), stru, &amp;field, vpath)
                         vv.SetReadOnly(tv.IsReadOnly())
 
                         vtyp := vv.WidgetType()
@@ -59632,7 +59517,7 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
                         fval := val.Elem().FieldByIndex(field.Index)
                         vvi := i*tv.NVisFields + fli
                         vv := tv.Values[vvi]
-                        vv.SetStructValue(fval.Addr(), stru, &amp;field, tv.TmpSave, vpath)
+                        vv.SetStructValue(fval.Addr(), stru, &amp;field, vpath)
                         vv.SetReadOnly(tv.IsReadOnly())
                         vv.Update()
                         w.SetState(invis, states.Invisible)
@@ -59676,10 +59561,7 @@ func (tv *TableView) SliceNewAt(idx int) <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">tv.This().(SliceViewer).UpdtSliceSize()
-        if tv.TmpSave != nil </span><span class="cov0" title="0">{
-                tv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">tv.SelectIdxAction(idx, events.SelectOne)
+        tv.SelectIdxAction(idx, events.SelectOne)
         tv.ViewMuUnlock()
         tv.SetChanged()
         tv.This().(SliceViewer).UpdateWidgets()
@@ -59700,10 +59582,7 @@ func (tv *TableView) SliceDeleteAt(idx int) <span class="cov0" title="0">{
 
         tv.This().(SliceViewer).UpdtSliceSize()
 
-        if tv.TmpSave != nil </span><span class="cov0" title="0">{
-                tv.TmpSave.SaveTmp()
-        }</span>
-        <span class="cov0" title="0">tv.ViewMuUnlock()
+        tv.ViewMuUnlock()
         tv.SetChanged()
         tv.This().(SliceViewer).UpdateWidgets()
         tv.NeedsLayout()</span>
@@ -59973,9 +59852,6 @@ type TimeView struct {
         // the time that we are viewing
         Time time.Time `set:"-"`
 
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `json:"-" xml:"-"`
-
         // a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows
         ViewPath string
 
@@ -59989,13 +59865,10 @@ type TimeView struct {
 // SetTime sets the source time and updates the view
 func (tv *TimeView) SetTime(tim time.Time) *TimeView <span class="cov0" title="0">{
         tv.Time = tim
-        if tv.TmpSave != nil </span><span class="cov0" title="0">{
-                tv.TmpSave.SetValue(tv.Time)
-        }</span>
-        <span class="cov0" title="0">tv.SendChange()
+        tv.SendChange()
         tv.NeedsLayout()
-        return tv</span>
-}
+        return tv
+}</span>
 
 func (tv *TimeView) Config() <span class="cov0" title="0">{
         if tv.HasChildren() </span><span class="cov0" title="0">{
@@ -60028,10 +59901,7 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                 // we set our hour and keep everything else
                 <span class="cov0" title="0">tt := tv.Time
                 tv.Time = time.Date(tt.Year(), tt.Month(), tt.Day(), hr, tt.Minute(), tt.Second(), tt.Nanosecond(), tt.Location())
-                if tv.TmpSave != nil </span><span class="cov0" title="0">{
-                        tv.TmpSave.SetValue(tv.Time)
-                }</span>
-                <span class="cov0" title="0">tv.SendChange()</span>
+                tv.SendChange()</span>
         })
 
         <span class="cov0" title="0">gi.NewLabel(tv, "colon").SetType(gi.LabelDisplayLarge).SetText(":").
@@ -60055,10 +59925,7 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                 // we set our minute and keep everything else
                 <span class="cov0" title="0">tt := tv.Time
                 tv.Time = time.Date(tt.Year(), tt.Month(), tt.Day(), tt.Hour(), minute, tt.Second(), tt.Nanosecond(), tt.Location())
-                if tv.TmpSave != nil </span><span class="cov0" title="0">{
-                        tv.TmpSave.SetValue(tv.Time)
-                }</span>
-                <span class="cov0" title="0">tv.SendChange()</span>
+                tv.SendChange()</span>
         })
 
         <span class="cov0" title="0">if !gi.SystemSettings.Clock24 </span><span class="cov0" title="0">{
@@ -60089,9 +59956,6 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                                 sw.SelectItem(0)
                                 tv.Time = time.Date(tt.Year(), tt.Month(), tt.Day(), tv.Hour, tt.Minute(), tt.Second(), tt.Nanosecond(), tt.Location())</span>
                         }
-                        <span class="cov0" title="0">if tv.TmpSave != nil </span><span class="cov0" title="0">{
-                                tv.TmpSave.SetValue(tv.Time)
-                        }</span>
                 })
         }
 }
@@ -60105,11 +59969,6 @@ type DateView struct {
         // the time that we are viewing
         Time time.Time `set:"-"`
 
-        // value view that needs to have SaveTmp called on it whenever a change
-        // is made to one of the underlying values.
-        // pass this down to any sub-views created from a parent
-        TmpSave Value `json:"-" xml:"-"`
-
         // a record of parent View names that have led up to this view
         // displayed as extra contextual information in view dialog windows
         ViewPath string
@@ -60121,13 +59980,10 @@ type DateView struct {
 // SetTime sets the source time and updates the view
 func (dv *DateView) SetTime(tim time.Time) *DateView <span class="cov0" title="0">{
         dv.Time = tim
-        if dv.TmpSave != nil </span><span class="cov0" title="0">{
-                dv.TmpSave.SetValue(dv.Time)
-        }</span>
-        <span class="cov0" title="0">dv.SendChange()
+        dv.SendChange()
         dv.Update()
-        return dv</span>
-}
+        return dv
+}</span>
 
 func (dv *DateView) Config() <span class="cov0" title="0">{
         if dv.HasChildren() </span><span class="cov0" title="0">{
@@ -62955,18 +62811,18 @@ type Value interface {
         SetFlag(on bool, f ...enums.BitFlag)
 
         // SetStructValue sets the value, owner and field information for a struct field.
-        SetStructValue(val reflect.Value, owner any, field *reflect.StructField, tmpSave Value, viewPath string)
+        SetStructValue(val reflect.Value, owner any, field *reflect.StructField, viewPath string)
 
         // SetMapKey sets the key value and owner for a map key.
-        SetMapKey(val reflect.Value, owner any, tmpSave Value)
+        SetMapKey(val reflect.Value, owner any)
 
         // SetMapValue sets the value, owner and map key information for a map
         // element -- needs pointer to Value representation of key to track
         // current key value.
-        SetMapValue(val reflect.Value, owner any, key any, keyView Value, tmpSave Value, viewPath string)
+        SetMapValue(val reflect.Value, owner any, key any, keyView Value, viewPath string)
 
         // SetSliceValue sets the value, owner and index information for a slice element.
-        SetSliceValue(val reflect.Value, owner any, idx int, tmpSave Value, viewPath string)
+        SetSliceValue(val reflect.Value, owner any, idx int, viewPath string)
 
         // SetSoloValue sets the value for a singleton standalone value
         // (e.g., for arg values).
@@ -63021,14 +62877,6 @@ type Value interface {
         // AllTags returns all the tags for this value view, from structfield or set
         // specifically using SetTag* methods
         AllTags() map[string]string
-
-        // SaveTmp saves a temporary copy of a struct to a map -- map values must
-        // be explicitly re-saved and cannot be directly written to by the value
-        // elements -- each Value has a pointer to any parent Value that
-        // might need to be saved after SetValue -- SaveTmp called automatically
-        // in SetValue but other cases that use something different need to call
-        // it explicitly.
-        SaveTmp()
 }
 
 // ConfigDialoger is an optional interface that [Value]s may implement to
@@ -63243,9 +63091,6 @@ func (v *ValueBase[W]) SetValue(val any) bool <span class="cov8" title="1">{
                 err = laser.SetRobust(laser.PtrValue(v.Value).Interface(), val)
                 wasSet = true
         }</span>
-        <span class="cov8" title="1">if wasSet </span><span class="cov8" title="1">{
-                v.SaveTmp()
-        }</span>
         // fmt.Printf("value view: %T sending for setting val %v\n", v.This(), val)
         <span class="cov8" title="1">v.SendChange()
         if err != nil </span><span class="cov0" title="0">{
@@ -63275,7 +63120,6 @@ func (v *ValueBase[W]) SetValueMap(val any) (bool, error) <span class="cov0" tit
                                         ov.SetMapIndex(kv, reflect.Value{}) // delete old key
                                         ov.SetMapIndex(nv, cv)              // set new key to current value
                                         v.Value = nv                        // update value to new key
-                                        v.SaveTmp()
                                         v.SendChange()
                                 }</span>)
                         })
@@ -63354,9 +63198,6 @@ type ValueData struct {
         // Listeners are event listener functions for processing events on this widget.
         // type specific Listeners are added in OnInit when the widget is initialized.
         Listeners events.Listeners `set:"-" view:"-"`
-
-        // value view that needs to have SaveTmp called on it whenever a change is made to one of the underlying values -- pass this down to any sub-views created from a parent
-        TmpSave Value `set:"-" view:"-"`
 }
 
 // ValueFlags for Value bool state
@@ -63487,43 +63328,39 @@ func JoinViewPath(a, b string) string <span class="cov8" title="1">{
         }
 }
 
-func (v *ValueData) SetStructValue(val reflect.Value, owner any, field *reflect.StructField, tmpSave Value, viewPath string) <span class="cov8" title="1">{
+func (v *ValueData) SetStructValue(val reflect.Value, owner any, field *reflect.StructField, viewPath string) <span class="cov8" title="1">{
         v.OwnKind = reflect.Struct
         v.Value = val
         v.Owner = owner
         v.Field = field
-        v.TmpSave = tmpSave
         v.ViewPath = viewPath
         v.SetName(field.Name)
 }</span>
 
-func (v *ValueData) SetMapKey(key reflect.Value, owner any, tmpSave Value) <span class="cov8" title="1">{
+func (v *ValueData) SetMapKey(key reflect.Value, owner any) <span class="cov8" title="1">{
         v.OwnKind = reflect.Map
         v.SetFlag(true, ValueMapKey)
         v.Value = key
         v.Owner = owner
-        v.TmpSave = tmpSave
         v.SetName(laser.ToString(key.Interface()))
 }</span>
 
-func (v *ValueData) SetMapValue(val reflect.Value, owner any, key any, keyView Value, tmpSave Value, viewPath string) <span class="cov8" title="1">{
+func (v *ValueData) SetMapValue(val reflect.Value, owner any, key any, keyView Value, viewPath string) <span class="cov8" title="1">{
         v.OwnKind = reflect.Map
         v.Value = val
         v.Owner = owner
         v.Key = key
         v.KeyView = keyView
-        v.TmpSave = tmpSave
         keystr := laser.ToString(key)
         v.ViewPath = JoinViewPath(viewPath, keystr)
         v.SetName(keystr)
 }</span>
 
-func (v *ValueData) SetSliceValue(val reflect.Value, owner any, idx int, tmpSave Value, viewPath string) <span class="cov8" title="1">{
+func (v *ValueData) SetSliceValue(val reflect.Value, owner any, idx int, viewPath string) <span class="cov8" title="1">{
         v.OwnKind = reflect.Slice
         v.Value = val
         v.Owner = owner
         v.Idx = idx
-        v.TmpSave = tmpSave
         idxstr := fmt.Sprintf("%v", idx)
         vpath := viewPath + "[" + idxstr + "]"
         if v.Owner != nil </span><span class="cov8" title="1">{
@@ -63628,29 +63465,6 @@ func (v *ValueData) HandleEvent(ev events.Event) <span class="cov8" title="1">{
                 fmt.Println("Event to Value:", v.String(), ev.String())
         }</span>
         <span class="cov8" title="1">v.Listeners.Call(ev)</span>
-}
-
-func (v *ValueData) SaveTmp() <span class="cov8" title="1">{
-        if v.TmpSave == nil </span><span class="cov8" title="1">{
-                return
-        }</span>
-        <span class="cov0" title="0">if v.TmpSave.AsValueData() == v </span><span class="cov0" title="0">{
-                // if we are a map value, of a struct value, we save our value
-                if v.Owner != nil &amp;&amp; v.OwnKind == reflect.Map &amp;&amp; !v.Is(ValueMapKey) </span><span class="cov0" title="0">{
-                        if laser.NonPtrValue(v.Value).Kind() == reflect.Struct </span><span class="cov0" title="0">{
-                                ov := laser.NonPtrValue(reflect.ValueOf(v.Owner))
-                                if v.KeyView != nil </span><span class="cov0" title="0">{
-                                        ck := laser.NonPtrValue(v.KeyView.Val())
-                                        laser.SetMapRobust(ov, ck, laser.NonPtrValue(v.Value))
-                                }</span> else<span class="cov0" title="0"> {
-                                        laser.SetMapRobust(ov, laser.NonPtrValue(reflect.ValueOf(v.Key)), laser.NonPtrValue(v.Value))
-                                        // fmt.Printf("save tmp of struct value in key: %v\n", v.Key)
-                                }</span>
-                        }
-                }
-        } else<span class="cov0" title="0"> {
-                v.TmpSave.SaveTmp()
-        }</span>
 }
 
 func (v *ValueData) SetTags(tags map[string]string) <span class="cov0" title="0">{
@@ -64215,7 +64029,7 @@ func (v *StructValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0"
         }</span>
         <span class="cov0" title="0">opv := laser.OnePtrUnderlyingValue(v.Value)
         str := opv.Interface()
-        NewStructView(d).SetStruct(str).SetViewPath(v.ViewPath).SetTmpSave(v.TmpSave).
+        NewStructView(d).SetStruct(str).SetViewPath(v.ViewPath).
                 SetReadOnly(v.IsReadOnly())
         if tb, ok := str.(gi.Toolbarer); ok </span><span class="cov0" title="0">{
                 d.AddAppBar(tb.ConfigToolbar)
@@ -64231,7 +64045,6 @@ type StructInlineValue struct {
 func (v *StructInlineValue) Config() <span class="cov8" title="1">{
         v.Widget.StructValue = v
         v.Widget.ViewPath = v.ViewPath
-        v.Widget.TmpSave = v.TmpSave
         v.Widget.SetStruct(v.Value.Interface())
         v.Widget.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 v.SendChange(e)
@@ -64284,11 +64097,11 @@ func (v *SliceValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" 
         }</span>
         <span class="cov0" title="0">slci := vvp.Interface()
         if npv.Kind() != reflect.Array &amp;&amp; laser.NonPtrType(laser.SliceElType(v.Value.Interface())).Kind() == reflect.Struct </span><span class="cov0" title="0">{
-                tv := NewTableView(d).SetSlice(slci).SetTmpSave(v.TmpSave).SetViewPath(v.ViewPath)
+                tv := NewTableView(d).SetSlice(slci).SetViewPath(v.ViewPath)
                 tv.SetReadOnly(v.IsReadOnly())
                 d.AddAppBar(tv.ConfigToolbar)
         }</span> else<span class="cov0" title="0"> {
-                sv := NewSliceView(d).SetSlice(slci).SetTmpSave(v.TmpSave).SetViewPath(v.ViewPath)
+                sv := NewSliceView(d).SetSlice(slci).SetViewPath(v.ViewPath)
                 sv.SetReadOnly(v.IsReadOnly())
                 d.AddAppBar(sv.ConfigToolbar)
         }</span>
@@ -64303,7 +64116,6 @@ type SliceInlineValue struct {
 func (v *SliceInlineValue) Config() <span class="cov0" title="0">{
         v.Widget.SliceValue = v
         v.Widget.ViewPath = v.ViewPath
-        v.Widget.TmpSave = v.TmpSave
         v.Widget.SetSlice(v.Value.Interface())
         v.Widget.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 v.SendChange(e)
@@ -64358,7 +64170,7 @@ func (v *MapValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" ti
         }</span>
         <span class="cov0" title="0">mpi := v.Value.Interface()
         mv := NewMapView(d).SetMap(mpi)
-        mv.SetViewPath(v.ViewPath).SetTmpSave(v.TmpSave).SetReadOnly(v.IsReadOnly())
+        mv.SetViewPath(v.ViewPath).SetReadOnly(v.IsReadOnly())
         d.AddAppBar(mv.ConfigToolbar)
         return true, nil</span>
 }
@@ -64371,7 +64183,6 @@ type MapInlineValue struct {
 func (v *MapInlineValue) Config() <span class="cov0" title="0">{
         v.Widget.MapValue = v
         v.Widget.ViewPath = v.ViewPath
-        v.Widget.TmpSave = v.TmpSave
         v.Widget.SetMap(v.Value.Interface())
         v.Widget.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 v.SendChange(e)
