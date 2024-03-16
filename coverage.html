@@ -387,7 +387,7 @@
 				
 				<option value="file165">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file166">cogentcore.org/core/gi/gtigen.go (25.9%)</option>
+				<option value="file166">cogentcore.org/core/gi/gtigen.go (26.0%)</option>
 				
 				<option value="file167">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -21492,36 +21492,50 @@ func inputs(ts *gi.Tabs) <span class="cov0" title="0">{
 
         gi.NewSwitch(tab).SetText("Toggle")
 
-        gi.NewSwitches(tab).SetItems("Switch 1", "Switch 2", "Switch 3").
-                SetTooltips("A description for Switch 1", "A description for Switch 2", "A description for Switch 3")
+        gi.NewSwitches(tab).SetItems(
+                gi.SwitchesItem{"Switch 1", "A description for Switch 1"},
+                gi.SwitchesItem{"Switch 2", "A description for Switch 2"},
+                gi.SwitchesItem{"Switch 3", "A description for Switch 3"})
 
-        gi.NewSwitches(tab).SetType(gi.SwitchChip).SetItems("Chip 1", "Chip 2", "Chip 3").
-                SetTooltips("A description for Chip 1", "A description for Chip 2", "A description for Chip 3")
+        gi.NewSwitches(tab).SetType(gi.SwitchChip).SetItems(
+                gi.SwitchesItem{"Chip 1", "A description for Chip 1"},
+                gi.SwitchesItem{"Chip 2", "A description for Chip 2"},
+                gi.SwitchesItem{"Chip 3", "A description for Chip 3"})
 
-        gi.NewSwitches(tab).SetType(gi.SwitchCheckbox).SetItems("Checkbox 1", "Checkbox 2", "Checkbox 3").
-                SetTooltips("A description for Checkbox 1", "A description for Checkbox 2", "A description for Checkbox 3")
+        gi.NewSwitches(tab).SetType(gi.SwitchCheckbox).SetItems(
+                gi.SwitchesItem{"Checkbox 1", "A description for Checkbox 1"},
+                gi.SwitchesItem{"Checkbox 2", "A description for Checkbox 2"},
+                gi.SwitchesItem{"Checkbox 3", "A description for Checkbox 3"})
 
-        gi.NewSwitches(tab).SetType(gi.SwitchCheckbox).SetItems("Indeterminate 1", "Indeterminate 2", "Indeterminate 3").
-                SetTooltips("A description for Checkbox 1", "A description for Checkbox 2", "A description for Checkbox 3").
+        gi.NewSwitches(tab).SetType(gi.SwitchCheckbox).SetItems(
+                gi.SwitchesItem{"Indeterminate 1", "A description for Indeterminate Checkbox 1"},
+                gi.SwitchesItem{"Indeterminate 2", "A description for Indeterminate Checkbox 2"},
+                gi.SwitchesItem{"Indeterminate 3", "A description for Indeterminate Checkbox 3"}).
                 OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
                         if sw, ok := w.(*gi.Switch); ok </span><span class="cov0" title="0">{
                                 sw.SetState(true, states.Indeterminate)
                         }</span>
                 })
 
-        <span class="cov0" title="0">gi.NewSwitches(tab).SetType(gi.SwitchRadioButton).SetMutex(true).SetItems("Radio Button 1", "Radio Button 2", "Radio Button 3").
-                SetTooltips("A description for Radio Button 1", "A description for Radio Button 2", "A description for Radio Button 3")
+        <span class="cov0" title="0">gi.NewSwitches(tab).SetType(gi.SwitchRadioButton).SetMutex(true).SetItems(
+                gi.SwitchesItem{"Radio Button 1", "A description for Radio Button 1"},
+                gi.SwitchesItem{"Radio Button 2", "A description for Radio Button 2"},
+                gi.SwitchesItem{"Radio Button 3", "A description for Radio Button 3"})
 
-        gi.NewSwitches(tab).SetType(gi.SwitchRadioButton).SetMutex(true).SetItems("Indeterminate 1", "Indeterminate 2", "Indeterminate 3").
-                SetTooltips("A description for Radio Button 1", "A description for Radio Button 2", "A description for Radio Button 3").
+        gi.NewSwitches(tab).SetType(gi.SwitchRadioButton).SetMutex(true).SetItems(
+                gi.SwitchesItem{"Indeterminate 1", "A description for Indeterminate Radio Button 1"},
+                gi.SwitchesItem{"Indeterminate 2", "A description for Indeterminate Radio Button 2"},
+                gi.SwitchesItem{"Indeterminate 3", "A description for Indeterminate Radio Button 3"}).
                 OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
                         if sw, ok := w.(*gi.Switch); ok </span><span class="cov0" title="0">{
                                 sw.SetState(true, states.Indeterminate)
                         }</span>
                 })
 
-        <span class="cov0" title="0">gi.NewSwitches(tab).SetType(gi.SwitchSegmentedButton).SetMutex(true).SetItems("Segmented Button 1", "Segmented Button 2", "Segmented Button 3").
-                SetTooltips("A description for Segmented Button 1", "A description for Segmented Button 2", "A description for Segmented Button 3")</span>
+        <span class="cov0" title="0">gi.NewSwitches(tab).SetType(gi.SwitchSegmentedButton).SetMutex(true).SetItems(
+                gi.SwitchesItem{"Segmented Button 1", "A description for Segmented Button 1"},
+                gi.SwitchesItem{"Segmented Button 2", "A description for Segmented Button 2"},
+                gi.SwitchesItem{"Segmented Button 3", "A description for Segmented Button 3"})</span>
 }
 
 func sliders(ts *gi.Tabs) <span class="cov0" title="0">{
@@ -30378,7 +30392,7 @@ func (ch *Chooser) SetEnums(es []enums.Enum) *Chooser <span class="cov0" title="
         <span class="cov0" title="0">return ch</span>
 }
 
-// SetEnum sets the [Chooser.Items] from [enums.Enum.Values] of the given enum.
+// SetEnum sets the [Chooser.Items] from the [enums.Enum.Values] of the given enum.
 func (ch *Chooser) SetEnum(enum enums.Enum) *Chooser <span class="cov0" title="0">{
         return ch.SetEnums(enum.Values())
 }</span>
@@ -35200,7 +35214,7 @@ func (t *Switch) SetIconIndeterminate(v icons.Icon) *Switch <span class="cov0" t
 func (t *Switch) SetTooltip(v string) *Switch <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SwitchesType is the [gti.Type] for [Switches]
-var SwitchesType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Switches", IDName: "switches", Doc: "Switches is a widget for containing a set of switches.\nIt can optionally enforce mutual exclusivity (i.e., Radio Buttons).\nThe buttons are all in the Parts of the widget and the Parts layout\ndetermines how they are displayed.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Type", Doc: "the type of switches that will be made"}, {Name: "Items", Doc: "the list of items (switch labels)"}, {Name: "Tooltips", Doc: "an optional list of tooltips displayed on hover for checkbox items; the indices for tooltips correspond to those for items"}, {Name: "Mutex", Doc: "whether to make the items mutually exclusive (checking one turns off all the others)"}}, Instance: &amp;Switches{}})
+var SwitchesType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Switches", IDName: "switches", Doc: "Switches is a widget for containing a set of switches.\nIt can optionally enforce mutual exclusivity (i.e., Radio Buttons).\nThe buttons are all in the Parts of the widget and the Parts layout\ndetermines how they are displayed.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Type", Doc: "the type of switches that will be made"}, {Name: "Items", Doc: "Items are the items displayed to the user."}, {Name: "Mutex", Doc: "whether to make the items mutually exclusive (checking one turns off all the others)"}}, Instance: &amp;Switches{}})
 
 // NewSwitches adds a new [Switches] with the given name to the given parent:
 // Switches is a widget for containing a set of switches.
@@ -35242,12 +35256,8 @@ func (t *Switches) AsSwitches() *Switches <span class="cov0" title="0">{ return 
 func (t *Switches) SetType(v SwitchTypes) *Switches <span class="cov0" title="0">{ t.Type = v; return t }</span>
 
 // SetItems sets the [Switches.Items]:
-// the list of items (switch labels)
-func (t *Switches) SetItems(v ...string) *Switches <span class="cov0" title="0">{ t.Items = v; return t }</span>
-
-// SetTooltips sets the [Switches.Tooltips]:
-// an optional list of tooltips displayed on hover for checkbox items; the indices for tooltips correspond to those for items
-func (t *Switches) SetTooltips(v ...string) *Switches <span class="cov0" title="0">{ t.Tooltips = v; return t }</span>
+// Items are the items displayed to the user.
+func (t *Switches) SetItems(v ...SwitchesItem) *Switches <span class="cov0" title="0">{ t.Items = v; return t }</span>
 
 // SetMutex sets the [Switches.Mutex]:
 // whether to make the items mutually exclusive (checking one turns off all the others)
@@ -46805,14 +46815,21 @@ type Switches struct { //core:embedder
         // the type of switches that will be made
         Type SwitchTypes
 
-        // the list of items (switch labels)
-        Items []string
-
-        // an optional list of tooltips displayed on hover for checkbox items; the indices for tooltips correspond to those for items
-        Tooltips []string
+        // Items are the items displayed to the user.
+        Items []SwitchesItem
 
         // whether to make the items mutually exclusive (checking one turns off all the others)
         Mutex bool
+}
+
+// SwitchesItem contains the properties of one item in a [Switches].
+type SwitchesItem struct {
+
+        // Label is the label displayed to the user for this item.
+        Label string
+
+        // Tooltip is the tooltip displayed to the user for this item.
+        Tooltip string
 }
 
 func (sw *Switches) OnInit() <span class="cov0" title="0">{
@@ -46941,29 +46958,19 @@ func (sw *Switches) UnCheckAllBut(idx int) <span class="cov0" title="0">{
         <span class="cov0" title="0">sw.NeedsRender()</span>
 }
 
-// SetStrings sets the Items list from a list of string values -- if
-// setFirst then set current item to the first item in the list, and maxLen if
-// &gt; 0 auto-sets the width of the button to the contents, with the given upper
-// limit
-func (sw *Switches) SetStrings(el []string) *Switches <span class="cov0" title="0">{
-        sz := len(el)
-        if sz == 0 </span><span class="cov0" title="0">{
-                return sw
+// SetStrings sets the [Switches.Items] from the given strings.
+func (sw *Switches) SetStrings(ss []string) *Switches <span class="cov0" title="0">{
+        sw.Items = make([]SwitchesItem, len(ss))
+        for i, s := range ss </span><span class="cov0" title="0">{
+                sw.Items[i] = SwitchesItem{Label: s}
         }</span>
-        <span class="cov0" title="0">sw.Items = make([]string, sz)
-        copy(sw.Items, el)
-        return sw</span>
+        <span class="cov0" title="0">return sw</span>
 }
 
-// SetEnums sets the Items list from a list of enum values
-func (sw *Switches) SetEnums(el []enums.Enum) *Switches <span class="cov0" title="0">{
-        sz := len(el)
-        if sz == 0 </span><span class="cov0" title="0">{
-                return sw
-        }</span>
-        <span class="cov0" title="0">sw.Items = make([]string, sz)
-        sw.Tooltips = make([]string, sz)
-        for i, enum := range el </span><span class="cov0" title="0">{
+// SetEnums sets the [Switches.Items] from the given enums.
+func (sw *Switches) SetEnums(es []enums.Enum) *Switches <span class="cov0" title="0">{
+        sw.Items = make([]SwitchesItem, len(es))
+        for i, enum := range es </span><span class="cov0" title="0">{
                 str := ""
                 if bf, ok := enum.(enums.BitFlag); ok </span><span class="cov0" title="0">{
                         str = bf.BitIndexString()
@@ -46971,7 +46978,6 @@ func (sw *Switches) SetEnums(el []enums.Enum) *Switches <span class="cov0" title
                         str = enum.String()
                 }</span>
                 <span class="cov0" title="0">lbl := strcase.ToSentence(str)
-                sw.Items[i] = lbl
                 desc := enum.Desc()
                 // If the documentation does not start with the transformed name, but it does
                 // start with an uppercase letter, then we assume that the first word of the
@@ -46980,13 +46986,13 @@ func (sw *Switches) SetEnums(el []enums.Enum) *Switches <span class="cov0" title
                 if !strings.HasPrefix(desc, str) &amp;&amp; len(desc) &gt; 0 &amp;&amp; unicode.IsUpper(rune(desc[0])) </span><span class="cov0" title="0">{
                         str, _, _ = strings.Cut(desc, " ")
                 }</span>
-                <span class="cov0" title="0">sw.Tooltips[i] = gti.FormatDoc(desc, str, lbl)</span>
+                <span class="cov0" title="0">tip := gti.FormatDoc(desc, str, lbl)
+                sw.Items[i] = SwitchesItem{Label: lbl, Tooltip: tip}</span>
         }
         <span class="cov0" title="0">return sw</span>
 }
 
-// SetEnum sets the Items list from an enum value by calling [Switches.SetEnums]
-// using the result of [enums.Enum.Values] on the given value
+// SetEnum sets the [Switches.Items] from the [enums.Enum.Values] of the given enum.
 func (sw *Switches) SetEnum(enum enums.Enum) *Switches <span class="cov0" title="0">{
         return sw.SetEnums(enum.Values())
 }</span>
@@ -47006,9 +47012,9 @@ func (sw *Switches) UpdateFromBitFlag(bitflag enums.BitFlag) <span class="cov0" 
         <span class="cov0" title="0">sw.NeedsRender()</span>
 }
 
-// BitFlagsValue sets the given bitflag value to the value specified
-// by the switches.
-func (sw *Switches) BitFlagValue(bitflag enums.BitFlagSetter) <span class="cov0" title="0">{
+// UpdateBitFlag sets the given bitflag value to the value specified
+// by the checked state of the switches.
+func (sw *Switches) UpdateBitFlag(bitflag enums.BitFlagSetter) <span class="cov0" title="0">{
         bitflag.SetInt64(0)
 
         els := bitflag.Values()
@@ -47033,32 +47039,20 @@ func (sw *Switches) HandleSwitchEvents(swi *Switch) <span class="cov0" title="0"
         })
 }
 
-func (sw *Switches) ConfigItems() <span class="cov0" title="0">{
-        for i, swi := range sw.Kids </span><span class="cov0" title="0">{
-                s := swi.(*Switch)
-                s.SetType(sw.Type)
-                lbl := sw.Items[i]
-                s.SetText(lbl)
-                if len(sw.Tooltips) &gt; i </span><span class="cov0" title="0">{
-                        s.Tooltip = sw.Tooltips[i]
-                }</span>
-        }
-}
-
-func (sw *Switches) ConfigSwitches() <span class="cov0" title="0">{
+func (sw *Switches) Config() <span class="cov0" title="0">{
         config := ki.Config{}
-        for _, lb := range sw.Items </span><span class="cov0" title="0">{
-                config.Add(SwitchType, lb)
+        for _, item := range sw.Items </span><span class="cov0" title="0">{
+                config.Add(SwitchType, item.Label)
         }</span>
         <span class="cov0" title="0">if sw.ConfigChildren(config) || sw.NeedsRebuild() </span><span class="cov0" title="0">{
-                sw.ConfigItems()
-                sw.NeedsLayout()
-        }</span>
+                for i, swi := range sw.Kids </span><span class="cov0" title="0">{
+                        s := swi.(*Switch)
+                        item := sw.Items[i]
+                        s.SetType(sw.Type).SetText(item.Label).SetTooltip(item.Tooltip)
+                }</span>
+                <span class="cov0" title="0">sw.NeedsLayout()</span>
+        }
 }
-
-func (sw *Switches) Config() <span class="cov0" title="0">{
-        sw.ConfigSwitches()
-}</span>
 </pre>
 		
 		<pre class="file" id="file199" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -59898,7 +59892,7 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">if !gi.SystemSettings.Clock24 </span><span class="cov0" title="0">{
-                sw := gi.NewSwitches(tv, "am-pm").SetMutex(true).SetType(gi.SwitchSegmentedButton).SetItems("AM", "PM")
+                sw := gi.NewSwitches(tv, "am-pm").SetMutex(true).SetType(gi.SwitchSegmentedButton).SetItems(gi.SwitchesItem{Label: "AM"}, gi.SwitchesItem{Label: "PM"})
                 if tv.Time.Hour() &lt; 12 </span><span class="cov0" title="0">{
                         tv.PM = false
                         sw.SelectItemAction(0)
@@ -64230,7 +64224,7 @@ type BitFlagValue struct {
 func (v *BitFlagValue) Config() <span class="cov8" title="1">{
         v.Widget.SetType(gi.SwitchChip).SetEnum(v.EnumValue())
         v.Widget.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                v.Widget.BitFlagValue(v.EnumValue())
+                v.Widget.UpdateBitFlag(v.EnumValue())
         }</span>)
 }
 
