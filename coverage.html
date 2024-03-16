@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -561,7 +561,7 @@
 				
 				<option value="file252">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file253">cogentcore.org/core/goosi/drawer.go (68.8%)</option>
+				<option value="file253">cogentcore.org/core/goosi/drawer.go (75.0%)</option>
 				
 				<option value="file254">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -573,7 +573,7 @@
 				
 				<option value="file258">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file259">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
+				<option value="file259">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
 				
 				<option value="file260">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -66199,7 +66199,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
         return dw.MaxTxts
 }</span>
 
@@ -67221,7 +67221,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -67233,7 +67233,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
@@ -126102,6 +126102,7 @@ func (sp *Spell) ShowNow(word string, ctx gi.Widget, pos image.Point) <span clas
         if sp.IsLastLearned(word) </span><span class="cov0" title="0">{
                 gi.NewButton(sc).SetText("unlearn").SetTooltip("unlearn the last learned word").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                sp.Cancel()
                                 sp.UnLearnLast()
                         }</span>)
         } else<span class="cov0" title="0"> {
@@ -126115,15 +126116,18 @@ func (sp *Spell) ShowNow(word string, ctx gi.Widget, pos image.Point) <span clas
                         for i := 0; i &lt; count; i++ </span><span class="cov0" title="0">{
                                 text := sp.Suggest[i]
                                 gi.NewButton(sc).SetText(text).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        sp.Cancel()
                                         sp.Spell(text)
                                 }</span>)
                         }
                 }
                 <span class="cov0" title="0">gi.NewSeparator(sc)
                 gi.NewButton(sc).SetText("learn").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        sp.Cancel()
                         sp.LearnWord()
                 }</span>)
                 <span class="cov0" title="0">gi.NewButton(sc).SetText("ignore").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        sp.Cancel()
                         sp.IgnoreWord()
                 }</span>)
         }
@@ -148715,7 +148719,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
