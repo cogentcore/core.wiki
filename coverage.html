@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -281,7 +281,7 @@
 				
 				<option value="file112">cogentcore.org/core/events/key.go (0.0%)</option>
 				
-				<option value="file113">cogentcore.org/core/events/key/chord.go (56.1%)</option>
+				<option value="file113">cogentcore.org/core/events/key/chord.go (58.5%)</option>
 				
 				<option value="file114">cogentcore.org/core/events/key/enumgen.go (26.1%)</option>
 				
@@ -379,7 +379,7 @@
 				
 				<option value="file161">cogentcore.org/core/gi/enumgen.go (11.2%)</option>
 				
-				<option value="file162">cogentcore.org/core/gi/eventmgr.go (13.9%)</option>
+				<option value="file162">cogentcore.org/core/gi/eventmgr.go (14.2%)</option>
 				
 				<option value="file163">cogentcore.org/core/gi/events.go (29.8%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -19951,10 +19951,6 @@ import (
 // type keys to set key chords.
 type Chord string
 
-func (ch Chord) String() string <span class="cov0" title="0">{
-        return string(ch)
-}</span>
-
 // NewChord returns a string representation of the keyboard event suitable for
 // keyboard function maps, etc. Printable runes are sent directly, and
 // non-printable ones are converted to their corresponding code names without
@@ -19972,7 +19968,7 @@ func NewChord(rn rune, code Codes, mods Modifiers) Chord <span class="cov8" titl
                 }</span>
         }
         // now convert code
-        <span class="cov8" title="1">codestr := strings.TrimPrefix(any(code).(fmt.Stringer).String(), "Code")
+        <span class="cov8" title="1">codestr := strings.TrimPrefix(code.String(), "Code")
         return Chord(modstr + codestr)</span>
 }
 
@@ -19995,6 +19991,7 @@ func CodeIsModifier(c Codes) bool <span class="cov0" title="0">{
 // Decode decodes a chord string into rune and modifiers (set as bit flags)
 func (ch Chord) Decode() (r rune, code Codes, mods Modifiers, err error) <span class="cov8" title="1">{
         cs := string(ch.PlatformChord())
+        cs, _, _ = strings.Cut(cs, "\n") // we only care about the first chord
         mods, cs = ModsFromString(cs)
         rs := ([]rune)(cs)
         if len(rs) == 1 </span><span class="cov8" title="1">{
@@ -32092,7 +32089,9 @@ import (
         "fmt"
         "image"
         "log"
+        "log/slog"
         "path/filepath"
+        "strings"
         "sync"
         "time"
 
@@ -33291,15 +33290,19 @@ func (em *EventMgr) AddShortcut(chord key.Chord, bt *Button) <span class="cov8" 
                 return
         }</span>
         <span class="cov8" title="1">if em.Shortcuts == nil </span><span class="cov8" title="1">{
-                em.Shortcuts = make(Shortcuts, 100)
+                em.Shortcuts = Shortcuts{}
         }</span>
-        <span class="cov8" title="1">sa, exists := em.Shortcuts[chord]
-        if exists &amp;&amp; sa != bt &amp;&amp; sa.Text != bt.Text </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">chords := strings.Split(string(chord), "\n")
+        for _, c := range chords </span><span class="cov8" title="1">{
+                cc := key.Chord(c)
                 if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
-                        log.Printf("gi.RenderWin shortcut: %v already exists on button: %v -- will be overwritten with button: %v\n", chord, sa.Text, bt.Text)
-                }</span>
+                        old, exists := em.Shortcuts[cc]
+                        if exists &amp;&amp; old != bt </span><span class="cov0" title="0">{
+                                slog.Error("gi.EventMgr.AddShortcut: overwriting duplicate shortcut", "shortcut", cc, "originalButton", old, "newButton", bt)
+                        }</span>
+                }
+                <span class="cov8" title="1">em.Shortcuts[cc] = bt</span>
         }
-        <span class="cov8" title="1">em.Shortcuts[chord] = bt</span>
 }
 
 // DeleteShortcut deletes given shortcut
