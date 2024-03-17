@@ -417,7 +417,7 @@
 				
 				<option value="file180">cogentcore.org/core/gi/render.go (55.1%)</option>
 				
-				<option value="file181">cogentcore.org/core/gi/renderwin.go (46.0%)</option>
+				<option value="file181">cogentcore.org/core/gi/renderwin.go (46.2%)</option>
 				
 				<option value="file182">cogentcore.org/core/gi/scene.go (62.0%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -41588,9 +41588,11 @@ func (rs *RenderScenes) SetImages(drw goosi.Drawer) <span class="cov8" title="1"
                         fmt.Println("RenderScene.SetImages: no scenes")
                 }</span>
         }
-        <span class="cov8" title="1">for i, w := range rs.Scenes </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">var skipScene *Scene
+        for i, w := range rs.Scenes </span><span class="cov8" title="1">{
                 sc := w.AsWidget().Scene
-                if sc.Is(ScUpdating) || !sc.Is(ScImageUpdated) </span><span class="cov8" title="1">{
+                _, isSc := w.(*Scene)
+                if isSc &amp;&amp; (sc.Is(ScUpdating) || !sc.Is(ScImageUpdated)) </span><span class="cov8" title="1">{
                         if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                                 if sc.Is(ScUpdating) </span><span class="cov0" title="0">{
                                         fmt.Println("RenderScenes.SetImages: sc IsUpdating", sc.Name())
@@ -41599,20 +41601,20 @@ func (rs *RenderScenes) SetImages(drw goosi.Drawer) <span class="cov8" title="1"
                                         fmt.Println("RenderScenes.SetImages: sc Image NotUpdated", sc.Name())
                                 }</span>
                         }
-                        <span class="cov8" title="1">continue</span>
+                        <span class="cov8" title="1">skipScene = sc
+                        continue</span>
                 }
                 <span class="cov8" title="1">if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                         fmt.Println("RenderScenes.SetImages:", sc.Name())
                 }</span>
-                <span class="cov8" title="1">if _, isSc := w.(*Scene); isSc </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if isSc </span><span class="cov8" title="1">{
                         drw.SetGoImage(i, 0, sc.Pixels, goosi.NoFlipY)
-                        if len(sc.DirectRenders) == 0 </span><span class="cov8" title="1">{
-                                sc.SetFlag(false, ScImageUpdated)
-                        }</span>
-                } else<span class="cov0" title="0"> {
-                        w.DirectRender(drw, i)
                         sc.SetFlag(false, ScImageUpdated)
-                }</span>
+                }</span> else<span class="cov0" title="0"> {
+                        if sc != skipScene </span><span class="cov0" title="0">{
+                                w.DirectRender(drw, i)
+                        }</span>
+                }
         }
 }
 
@@ -148801,7 +148803,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
