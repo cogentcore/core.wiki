@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -281,9 +281,9 @@
 				
 				<option value="file112">cogentcore.org/core/events/key.go (0.0%)</option>
 				
-				<option value="file113">cogentcore.org/core/events/key/chord.go (58.5%)</option>
+				<option value="file113">cogentcore.org/core/events/key/chord.go (56.1%)</option>
 				
-				<option value="file114">cogentcore.org/core/events/key/enumgen.go (30.4%)</option>
+				<option value="file114">cogentcore.org/core/events/key/enumgen.go (26.1%)</option>
 				
 				<option value="file115">cogentcore.org/core/events/key/modifiers.go (60.0%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -19951,7 +19951,7 @@ import (
 // type keys to set key chords.
 type Chord string
 
-func (ch Chord) String() string <span class="cov8" title="1">{
+func (ch Chord) String() string <span class="cov0" title="0">{
         return string(ch)
 }</span>
 
@@ -19976,8 +19976,8 @@ func NewChord(rn rune, code Codes, mods Modifiers) Chord <span class="cov8" titl
         return Chord(modstr + codestr)</span>
 }
 
-// OSShortcut translates Command into either Control or Meta depending on platform
-func (ch Chord) OSShortcut() Chord <span class="cov8" title="1">{
+// PlatformChord translates Command into either Control or Meta depending on the platform
+func (ch Chord) PlatformChord() Chord <span class="cov8" title="1">{
         sc := string(ch)
         if runtime.GOOS == "darwin" </span><span class="cov0" title="0">{
                 sc = strings.Replace(sc, "Command+", "Meta+", -1)
@@ -19994,7 +19994,7 @@ func CodeIsModifier(c Codes) bool <span class="cov0" title="0">{
 
 // Decode decodes a chord string into rune and modifiers (set as bit flags)
 func (ch Chord) Decode() (r rune, code Codes, mods Modifiers, err error) <span class="cov8" title="1">{
-        cs := string(ch.OSShortcut())
+        cs := string(ch.PlatformChord())
         mods, cs = ModsFromString(cs)
         rs := ([]rune)(cs)
         if len(rs) == 1 </span><span class="cov8" title="1">{
@@ -20013,7 +20013,7 @@ func (ch Chord) Decode() (r rune, code Codes, mods Modifiers, err error) <span c
 
 // Label transforms the chord string into a short form suitable for display to users.
 func (ch Chord) Label() string <span class="cov0" title="0">{
-        cs := string(ch.OSShortcut())
+        cs := string(ch.PlatformChord())
         cs = strings.ReplaceAll(cs, "Control", "Ctrl")
         switch runtime.GOOS </span>{
         case "darwin":<span class="cov0" title="0">
@@ -20090,7 +20090,7 @@ var _ModifiersDescMap = map[Modifiers]string{0: ``, 1: ``, 2: ``, 3: `called &am
 var _ModifiersMap = map[Modifiers]string{0: `Shift`, 1: `Control`, 2: `Alt`, 3: `Meta`}
 
 // String returns the string representation of this Modifiers value.
-func (i Modifiers) String() string <span class="cov8" title="1">{ return enums.BitFlagString(i, _ModifiersValues) }</span>
+func (i Modifiers) String() string <span class="cov0" title="0">{ return enums.BitFlagString(i, _ModifiersValues) }</span>
 
 // BitIndexString returns the string representation of this Modifiers value
 // if it is a bit index value (typically an enum constant), and
@@ -148801,7 +148801,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
