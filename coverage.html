@@ -457,7 +457,7 @@
 				
 				<option value="file200">cogentcore.org/core/gi/testing.go (100.0%)</option>
 				
-				<option value="file201">cogentcore.org/core/gi/textfield.go (30.7%)</option>
+				<option value="file201">cogentcore.org/core/gi/textfield.go (30.0%)</option>
 				
 				<option value="file202">cogentcore.org/core/gi/toolbar.go (66.2%)</option>
 				
@@ -561,7 +561,7 @@
 				
 				<option value="file252">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file253">cogentcore.org/core/goosi/drawer.go (75.0%)</option>
+				<option value="file253">cogentcore.org/core/goosi/drawer.go (68.8%)</option>
 				
 				<option value="file254">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -573,7 +573,7 @@
 				
 				<option value="file258">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file259">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
+				<option value="file259">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
 				
 				<option value="file260">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -48837,15 +48837,31 @@ func (tf *TextField) ContextMenu(m *Scene) <span class="cov0" title="0">{
 
 func (tf *TextField) SaveUndo() <span class="cov0" title="0">{
         tf.Undos = append(tf.Undos, tf.EditTxt)
-        tf.UndoPos = len(tf.Undos) - 1
+        tf.UndoPos = len(tf.Undos)
 }</span>
 
 func (tf *TextField) Undo() <span class="cov0" title="0">{
         n := len(tf.Undos)
         if tf.UndoPos &lt;= 0 || n == 0 </span><span class="cov0" title="0">{
                 MessageSnackbar(tf, "Nothing left to undo")
+                return
+        }</span>
+        <span class="cov0" title="0">if tf.UndoPos == n </span><span class="cov0" title="0">{
+                tf.SaveUndo()
+                tf.UndoPos--
         }</span>
         <span class="cov0" title="0">tf.UndoPos--
+        tf.EditTxt = tf.Undos[tf.UndoPos]
+        tf.NeedsRender()</span>
+}
+
+func (tf *TextField) Redo() <span class="cov0" title="0">{
+        n := len(tf.Undos)
+        if tf.UndoPos &gt;= n-1 </span><span class="cov0" title="0">{
+                MessageSnackbar(tf, "Nothing left to redo")
+                return
+        }</span>
+        <span class="cov0" title="0">tf.UndoPos++
         tf.EditTxt = tf.Undos[tf.UndoPos]
         tf.NeedsRender()</span>
 }
@@ -49458,6 +49474,7 @@ func (tf *TextField) HandleKeyEvents() <span class="cov8" title="1">{
                         // tf.FocusChanged(FocusInactive)
                 case keyfun.Backspace:<span class="cov0" title="0">
                         e.SetHandled()
+                        tf.SaveUndo()
                         tf.CursorBackspace(1)
                         tf.OfferComplete()
                         tf.Send(events.Input, e)</span>
@@ -49468,29 +49485,40 @@ func (tf *TextField) HandleKeyEvents() <span class="cov8" title="1">{
                         tf.Send(events.Input, e)</span>
                 case keyfun.Delete:<span class="cov0" title="0">
                         e.SetHandled()
+                        tf.SaveUndo()
                         tf.CursorDelete(1)
                         tf.OfferComplete()
                         tf.Send(events.Input, e)</span>
                 case keyfun.BackspaceWord:<span class="cov0" title="0">
                         e.SetHandled()
+                        tf.SaveUndo()
                         tf.CursorBackspaceWord(1)
                         tf.OfferComplete()
                         tf.Send(events.Input, e)</span>
                 case keyfun.DeleteWord:<span class="cov0" title="0">
                         e.SetHandled()
+                        tf.SaveUndo()
                         tf.CursorDeleteWord(1)
                         tf.OfferComplete()
                         tf.Send(events.Input, e)</span>
                 case keyfun.Cut:<span class="cov0" title="0">
                         e.SetHandled()
+                        tf.SaveUndo()
                         tf.CancelComplete()
                         tf.Cut()
                         tf.Send(events.Input, e)</span>
                 case keyfun.Paste:<span class="cov0" title="0">
                         e.SetHandled()
+                        tf.SaveUndo()
                         tf.CancelComplete()
                         tf.Paste()
                         tf.Send(events.Input, e)</span>
+                case keyfun.Undo:<span class="cov0" title="0">
+                        e.SetHandled()
+                        tf.Undo()</span>
+                case keyfun.Redo:<span class="cov0" title="0">
+                        e.SetHandled()
+                        tf.Redo()</span>
                 case keyfun.Complete:<span class="cov0" title="0">
                         e.SetHandled()
                         tf.OfferComplete()</span>
@@ -49498,6 +49526,7 @@ func (tf *TextField) HandleKeyEvents() <span class="cov8" title="1">{
                         if unicode.IsPrint(e.KeyRune()) </span><span class="cov0" title="0">{
                                 if !e.HasAnyModifier(key.Control, key.Meta) </span><span class="cov0" title="0">{
                                         e.SetHandled()
+                                        tf.SaveUndo()
                                         tf.InsertAtCursor(string(e.KeyRune()))
                                         if e.KeyRune() == ' ' </span><span class="cov0" title="0">{
                                                 tf.CancelComplete()
@@ -66199,7 +66228,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
         return dw.MaxTxts
 }</span>
 
@@ -67221,7 +67250,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -67233,7 +67262,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
