@@ -223,7 +223,7 @@
 				
 				<option value="file83">cogentcore.org/core/coredom/examples/md/md.go (0.0%)</option>
 				
-				<option value="file84">cogentcore.org/core/coredom/handler.go (27.2%)</option>
+				<option value="file84">cogentcore.org/core/coredom/handler.go (26.3%)</option>
 				
 				<option value="file85">cogentcore.org/core/coredom/html.go (80.8%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -14818,7 +14818,15 @@ func HandleElement(ctx *Context) <span class="cov8" title="1">{
                 if pw, ok := label.Parent().(gi.Widget); ok </span><span class="cov0" title="0">{
                         switch pw.Prop("tag") </span>{
                         case "ol":<span class="cov0" title="0">
-                                start = strconv.Itoa(label.IndexInParent()+1) + ". "</span> // start at 1
+                                number := 0
+                                for _, k := range *pw.Children() </span><span class="cov0" title="0">{
+                                        // we only consider labels for the number (frames may be
+                                        // added for nested lists, interfering with the number)
+                                        if _, ok := k.(*gi.Label); ok </span><span class="cov0" title="0">{
+                                                number++
+                                        }</span>
+                                }
+                                <span class="cov0" title="0">start = strconv.Itoa(number) + ". "</span>
                         case "ul":<span class="cov0" title="0">
                                 // TODO(kai/coredom): have different bullets for different depths
                                 start = "• "</span>
@@ -148748,7 +148756,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
