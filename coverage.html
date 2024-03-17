@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -401,7 +401,7 @@
 				
 				<option value="file172">cogentcore.org/core/gi/label.go (73.5%)</option>
 				
-				<option value="file173">cogentcore.org/core/gi/layimpl.go (79.2%)</option>
+				<option value="file173">cogentcore.org/core/gi/layimpl.go (79.7%)</option>
 				
 				<option value="file174">cogentcore.org/core/gi/layout.go (25.0%)</option>
 				
@@ -445,7 +445,7 @@
 				
 				<option value="file194">cogentcore.org/core/gi/strings.go (0.0%)</option>
 				
-				<option value="file195">cogentcore.org/core/gi/style.go (83.5%)</option>
+				<option value="file195">cogentcore.org/core/gi/style.go (85.1%)</option>
 				
 				<option value="file196">cogentcore.org/core/gi/svg.go (48.3%)</option>
 				
@@ -19148,7 +19148,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19476,13 +19476,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -37793,11 +37793,11 @@ func (ly *Layout) ManageOverflow(iter int, updtSize bool) bool <span class="cov8
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt;= 1 </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] </span><span class="cov0" title="0">{
+                                if ly.HasScroll[d] </span><span class="cov8" title="1">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(ly, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov0" title="0">change = true
+                                        <span class="cov8" title="1">change = true
                                         ly.HasScroll[d] = false
                                         ly.LayImpl.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -46231,10 +46231,31 @@ func (wb *WidgetBase) ApplyStyleSettings() <span class="cov8" title="1">{
         s.Gap.X.Val *= spc
         s.Gap.Y.Val *= spc
 
+        wb.PaddingForBorderRadius()
+
         fsz := AppearanceSettings.FontSize / 100
         s.Font.Size.Val *= fsz
         s.Text.LineHeight.Val *= fsz
 }</span>
+
+// PaddingforBorderRadius ensures that left / right padding is sufficient for
+// the curvature of the BorderRadius.
+// We have to use an approximate max value for Full radius.
+func (wb *WidgetBase) PaddingForBorderRadius() <span class="cov8" title="1">{
+        if !wb.HasChildren() &amp;&amp; wb.Parts == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">maxrad := float32(9 * (AppearanceSettings.FontSize / 100)) // approx 1/2 font size
+        s := &amp;wb.Styles
+        bv := mat32.Ceil(min(s.Border.Radius.Left.Val, maxrad))
+        if bv &gt; s.Padding.Left.Val </span><span class="cov8" title="1">{
+                s.Padding.Left.Val = bv
+        }</span>
+        <span class="cov8" title="1">bv = mat32.Ceil(min(s.Border.Radius.Right.Val, maxrad))
+        if bv &gt; s.Padding.Right.Val </span><span class="cov8" title="1">{
+                s.Padding.Right.Val = bv
+        }</span>
+}
 
 // ApplyStyleUpdate calls ApplyStyleTree and NeedsRender.
 // This is the main call needed to ensure that state-sensitive styling
