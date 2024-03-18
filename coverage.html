@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -19126,7 +19126,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19454,13 +19454,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -73540,6 +73540,7 @@ package grr
 import (
         "log/slog"
         "runtime"
+        "strconv"
 )
 
 // Log takes the given error and logs it if it is non-nil.
@@ -73550,7 +73551,7 @@ import (
 //        return grr.Log(MyFunc(v))
 func Log(err error) error <span class="cov8" title="1">{
         if err != nil </span><span class="cov0" title="0">{
-                slog.Error(CallerName() + ": " + err.Error())
+                slog.Error(err.Error() + " (" + CallerInfo() + ")")
         }</span>
         <span class="cov8" title="1">return err</span>
 }
@@ -73562,7 +73563,7 @@ func Log(err error) error <span class="cov8" title="1">{
 //        a := grr.Log1(MyFunc(v))
 func Log1[T any](v T, err error) T <span class="cov8" title="1">{
         if err != nil </span><span class="cov0" title="0">{
-                slog.Error(CallerName() + ": " + err.Error())
+                slog.Error(err.Error() + " (" + CallerInfo() + ")")
         }</span>
         <span class="cov8" title="1">return v</span>
 }
@@ -73574,7 +73575,7 @@ func Log1[T any](v T, err error) T <span class="cov8" title="1">{
 //        a, b := grr.Log2(MyFunc(v))
 func Log2[T1, T2 any](v1 T1, v2 T2, err error) (T1, T2) <span class="cov0" title="0">{
         if err != nil </span><span class="cov0" title="0">{
-                slog.Error(CallerName() + ": " + err.Error())
+                slog.Error(err.Error() + " (" + CallerInfo() + ")")
         }</span>
         <span class="cov0" title="0">return v1, v2</span>
 }
@@ -73586,7 +73587,7 @@ func Log2[T1, T2 any](v1 T1, v2 T2, err error) (T1, T2) <span class="cov0" title
 //        a, b, c := grr.Log3(MyFunc(v))
 func Log3[T1, T2, T3 any](v1 T1, v2 T2, v3 T3, err error) (T1, T2, T3) <span class="cov0" title="0">{
         if err != nil </span><span class="cov0" title="0">{
-                slog.Error(CallerName() + ": " + err.Error())
+                slog.Error(err.Error() + " (" + CallerInfo() + ")")
         }</span>
         <span class="cov0" title="0">return v1, v2, v3</span>
 }
@@ -73661,11 +73662,10 @@ func Ignore3[T1, T2, T3 any](v1 T1, v2 T2, v3 T3, err error) (T1, T2, T3) <span 
         return v1, v2, v3
 }</span>
 
-// CallerName returns the name of the caller of the function that called
-// CallerName.
-func CallerName() string <span class="cov0" title="0">{
-        pc, _, _, _ := runtime.Caller(2)
-        return runtime.FuncForPC(pc).Name()
+// CallerInfo returns string information about the caller of the function that called CallerInfo.
+func CallerInfo() string <span class="cov0" title="0">{
+        pc, file, line, _ := runtime.Caller(2)
+        return runtime.FuncForPC(pc).Name() + " " + file + ":" + strconv.Itoa(line)
 }</span>
 
 // Note: errors.Join is the std way to do AllErrors
