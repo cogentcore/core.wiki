@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -387,7 +387,7 @@
 				
 				<option value="file165">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file166">cogentcore.org/core/gi/gtigen.go (25.7%)</option>
+				<option value="file166">cogentcore.org/core/gi/gtigen.go (25.8%)</option>
 				
 				<option value="file167">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -405,7 +405,7 @@
 				
 				<option value="file174">cogentcore.org/core/gi/layout.go (25.0%)</option>
 				
-				<option value="file175">cogentcore.org/core/gi/mainstage.go (45.3%)</option>
+				<option value="file175">cogentcore.org/core/gi/mainstage.go (44.8%)</option>
 				
 				<option value="file176">cogentcore.org/core/gi/menu.go (6.3%)</option>
 				
@@ -439,7 +439,7 @@
 				
 				<option value="file191">cogentcore.org/core/gi/sprite.go (20.9%)</option>
 				
-				<option value="file192">cogentcore.org/core/gi/stage.go (62.5%)</option>
+				<option value="file192">cogentcore.org/core/gi/stage.go (59.8%)</option>
 				
 				<option value="file193">cogentcore.org/core/gi/stagemgr.go (52.9%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -19135,7 +19135,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19463,13 +19463,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -34661,10 +34661,11 @@ func (t *Meter) SetWidth(v units.Value) *Meter <span class="cov0" title="0">{ t.
 func (t *Meter) SetTooltip(v string) *Meter <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // ScrimType is the [gti.Type] for [Scrim]
-var ScrimType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scrim", IDName: "scrim", Doc: "A Scrim is just a dummy Widget used for rendering a Scrim", Embeds: []gti.Field{{Name: "WidgetBase"}}, Instance: &amp;Scrim{}})
+var ScrimType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scrim", IDName: "scrim", Doc: "A Scrim is just a dummy Widget used for rendering a Scrim.\nOnly used for its type. Everything else managed by RenderWin.", Embeds: []gti.Field{{Name: "WidgetBase"}}, Instance: &amp;Scrim{}})
 
 // NewScrim adds a new [Scrim] with the given name to the given parent:
-// A Scrim is just a dummy Widget used for rendering a Scrim
+// A Scrim is just a dummy Widget used for rendering a Scrim.
+// Only used for its type. Everything else managed by RenderWin.
 func NewScrim(par ki.Ki, name ...string) *Scrim <span class="cov0" title="0">{
         return par.NewChild(ScrimType, name...).(*Scrim)
 }</span>
@@ -35090,10 +35091,6 @@ func (t *Stage) SetName(v string) *Stage <span class="cov0" title="0">{ t.Name =
 // based on the Scene Title. Used for title of WindowStage and
 // DialogStage types.
 func (t *Stage) SetTitle(v string) *Stage <span class="cov0" title="0">{ t.Title = v; return t }</span>
-
-// SetModal sets the [Stage.Modal]:
-// Modal, if true, blocks input to all other stages.
-func (t *Stage) SetModal(v bool) *Stage <span class="cov0" title="0">{ t.Modal = v; return t }</span>
 
 // SetScrim sets the [Stage.Scrim]:
 // Scrim, if true, places a darkening scrim over other stages,
@@ -39031,12 +39028,13 @@ func (st *Stage) AddDialogDecor() *Stage <span class="cov0" title="0">{
                 s.Grow.Set(0, 1)
                 s.Gap.Zero()
         }</span>)
-        <span class="cov0" title="0">hl := NewHandle(parts, "move").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">mv := NewHandle(parts, "move").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>).StyleFinal(func(s *styles.Style) <span class="cov0" title="0">{
                 s.Cursor = cursors.Move
         }</span>)
-        <span class="cov0" title="0">hl.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">mv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
                 pd := e.PrevDelta()
                 np := sc.SceneGeom.Pos.Add(pd)
                 np.X = max(np.X, 0)
@@ -39058,6 +39056,7 @@ func (st *Stage) AddDialogDecor() *Stage <span class="cov0" title="0">{
                 s.Min.Set(units.Em(1))
         }</span>)
         <span class="cov0" title="0">rsz.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
                 pd := e.PrevDelta()
                 np := sc.SceneGeom.Size.Add(pd)
                 minsz := 100
@@ -45446,7 +45445,7 @@ type Stage struct { //gti:add -setters
         Title string
 
         // Modal, if true, blocks input to all other stages.
-        Modal bool
+        Modal bool `set:"-"`
 
         // Scrim, if true, places a darkening scrim over other stages,
         // if not a full window.
@@ -45609,6 +45608,16 @@ func (st *Stage) SetType(typ StageTypes) *Stage <span class="cov8" title="1">{
                 st.ClickOff = true</span>
         }
         <span class="cov8" title="1">return st</span>
+}
+
+// SetModal sets modal flag for blocking other input (for dialogs).
+// Also updates Scrim accordingly if not modal.
+func (st *Stage) SetModal(modal bool) *Stage <span class="cov0" title="0">{
+        st.Modal = modal
+        if !st.Modal </span><span class="cov0" title="0">{
+                st.Scrim = false
+        }</span>
+        <span class="cov0" title="0">return st</span>
 }
 
 // Run runs the stage using the default run behavior based on the type of stage.
@@ -148792,7 +148801,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
