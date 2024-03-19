@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -405,7 +405,7 @@
 				
 				<option value="file174">cogentcore.org/core/gi/layout.go (25.0%)</option>
 				
-				<option value="file175">cogentcore.org/core/gi/mainstage.go (44.8%)</option>
+				<option value="file175">cogentcore.org/core/gi/mainstage.go (45.4%)</option>
 				
 				<option value="file176">cogentcore.org/core/gi/menu.go (6.3%)</option>
 				
@@ -19135,7 +19135,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19463,13 +19463,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -39083,6 +39083,9 @@ func (st *Stage) ConfigMainStage() <span class="cov8" title="1">{
         // if we are on mobile, we can never have new windows
         <span class="cov8" title="1">if TheApp.Platform().IsMobile() </span><span class="cov8" title="1">{
                 st.NewWindow = false
+        }</span>
+        <span class="cov8" title="1">if st.FullWindow || st.NewWindow </span><span class="cov8" title="1">{
+                st.Scrim = false
         }</span>
         <span class="cov8" title="1">sc := st.Scene
         st.AddWindowDecor() // sensitive to cases
@@ -63113,12 +63116,12 @@ func OpenDialog(v Value, ctx gi.Widget, fun, beforeFunc func()) bool <span class
 // to configure the dialog contents.
 func OpenDialogBase(v Value, cd ConfigDialoger, ctx gi.Widget, fun func()) <span class="cov0" title="0">{
         vd := v.AsValueData()
-        title, _, _ := vd.GetTitle()
         opv := laser.OnePtrUnderlyingValue(vd.Value)
         if !opv.IsValid() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">obj := opv.Interface()
+        <span class="cov0" title="0">title, _, _ := vd.GetTitle()
+        obj := opv.Interface()
         if gi.RecycleDialog(obj) </span><span class="cov0" title="0">{
                 return
         }</span>
