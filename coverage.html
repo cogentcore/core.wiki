@@ -155333,7 +155333,6 @@ package webcore
 import (
         "log/slog"
         "strconv"
-        "strings"
 
         "cogentcore.org/core/colors"
         "cogentcore.org/core/coredom"
@@ -155349,25 +155348,19 @@ import (
 var Examples = map[string]func(parent gi.Widget){}
 
 func init() <span class="cov0" title="0">{
-        coredom.ElementHandlers["pre"] = ExamplePreHandler
+        coredom.ElementHandlers["webcore-example"] = ExampleHandler
 }</span>
 
 // NumExamples has the number of examples per page URL.
 var NumExamples = map[string]int{}
 
-// ExamplePreHandler is the coredom handler for &lt;pre&gt; HTML elements
-// that handles examples. It falls back on [coredom.HandleElement]
-// for &lt;pre&gt; elements that do not have a &lt;code&gt; with class="language-Go"
-// (must be uppercase, as that indicates that is an "exported" example).
-func ExamplePreHandler(ctx *coredom.Context) bool <span class="cov0" title="0">{
-        if ctx.Node.FirstChild == nil || ctx.Node.FirstChild.Data != "code" </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">class := coredom.GetAttr(ctx.Node.FirstChild, "class")
-        if !strings.Contains(class, "language-Go") </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">fr := coredom.New[*gi.Frame](ctx)
+// ExampleHandler is the coredom handler for &lt;webcore-example&gt; HTML elements
+// that handles examples.
+func ExampleHandler(ctx *coredom.Context) bool <span class="cov0" title="0">{
+        // the node we actually care about is our first child, the &lt;pre&gt; element
+        ctx.Node = ctx.Node.FirstChild
+
+        fr := coredom.New[*gi.Frame](ctx)
         fr.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
                 s.Grow.Set(1, 0)
@@ -155383,7 +155376,7 @@ func ExamplePreHandler(ctx *coredom.Context) bool <span class="cov0" title="0">{
         NumExamples[ctx.PageURL]++
         fn := Examples[id]
         if fn == nil </span><span class="cov0" title="0">{
-                slog.Error("programmer error: core example not found in webcore.Examples (you probably need to run go generate again)", "id", id)
+                slog.Error("programmer error: webcore example not found in webcore.Examples (you probably need to run go generate again)", "id", id)
         }</span> else<span class="cov0" title="0"> {
                 fn(fr)
         }</span>
