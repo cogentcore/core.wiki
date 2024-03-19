@@ -479,7 +479,7 @@
 				
 				<option value="file211">cogentcore.org/core/giv/fileview.go (0.0%)</option>
 				
-				<option value="file212">cogentcore.org/core/giv/funcbutton.go (37.4%)</option>
+				<option value="file212">cogentcore.org/core/giv/funcbutton.go (38.0%)</option>
 				
 				<option value="file213">cogentcore.org/core/giv/gtigen.go (16.1%)</option>
 				
@@ -53744,7 +53744,12 @@ func (fb *FuncButton) SetFuncImpl(gfun *gti.Func, rfun reflect.Value) *FuncButto
         }
         <span class="cov8" title="1">if li &gt;= 0 </span><span class="cov8" title="1">{
                 snm = snm[li+1:] // must also get rid of "."
-        }</span>
+                // if we are a global function, we may have gone too far with the second to last period,
+                // so we go after the last slash if there still is one
+                if strings.Contains(snm, "/") </span><span class="cov8" title="1">{
+                        snm = snm[strings.LastIndex(snm, "/")+1:]
+                }</span>
+        }
         <span class="cov8" title="1">snm = strings.Map(func(r rune) rune </span><span class="cov8" title="1">{
                 if r == '(' || r == ')' || r == '*' </span><span class="cov0" title="0">{
                         return -1
