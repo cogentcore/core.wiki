@@ -15060,6 +15060,7 @@ import (
         highlighting "github.com/yuin/goldmark-highlighting/v2"
         "github.com/yuin/goldmark/extension"
         "github.com/yuin/goldmark/renderer/html"
+        "github.com/yuin/goldmark/util"
         "go.abhg.dev/goldmark/wikilink"
 )
 
@@ -15072,6 +15073,7 @@ func ReadMD(ctx *Context, par gi.Widget, b []byte) error <span class="cov0" titl
                         &amp;wikilink.Extender{ctx},
                         highlighting.NewHighlighting(
                                 highlighting.WithStyle(string(gi.AppearanceSettings.HiStyle)),
+                                highlighting.WithWrapperRenderer(HighlightingWrapperRenderer),
                         ),
                 ),
                 goldmark.WithRendererOptions(
@@ -15091,6 +15093,20 @@ func ReadMD(ctx *Context, par gi.Widget, b []byte) error <span class="cov0" titl
 func ReadMDString(ctx *Context, par gi.Widget, s string) error <span class="cov0" title="0">{
         return ReadMD(ctx, par, []byte(s))
 }</span>
+
+// HighlightingWrapperRenderer is the [highlighting.WrapperRenderer] for markdown rendering
+// that enables webcore runnable Go code examples to work correctly.
+func HighlightingWrapperRenderer(w util.BufWriter, context highlighting.CodeBlockContext, entering bool) <span class="cov0" title="0">{
+        lang, ok := context.Language()
+        if !ok || string(lang) != "Go" </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">if entering </span><span class="cov0" title="0">{
+                w.WriteString("&lt;webcore-example&gt;")
+        }</span> else<span class="cov0" title="0"> {
+                w.WriteString("&lt;/webcore-example&gt;")
+        }</span>
+}
 </pre>
 		
 		<pre class="file" id="file87" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
