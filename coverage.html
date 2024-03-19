@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -17691,8 +17691,10 @@ func main() <span class="cov0" title="0">{
 package main
 
 import (
+        "errors"
         "fmt"
         "maps"
+        "strings"
 
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
@@ -17766,6 +17768,42 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         "widgets/buttons-8": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewButton(parent).SetType(gi.ButtonAction).SetText("Action")
         }</span>,
+        "widgets/text-fields-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent)
+        }</span>,
+        "widgets/text-fields-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewLabel(parent).SetText("Name:")
+                gi.NewTextField(parent).SetPlaceholder("Jane Doe")
+        }</span>,
+        "widgets/text-fields-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent).SetText("Hello, world!")
+        }</span>,
+        "widgets/text-fields-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent).SetText("This is a really long sentence that demonstrates how text field content can overflow onto multiple lines")
+        }</span>,
+        "widgets/text-fields-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent).SetType(gi.TextFieldOutlined)
+        }</span>,
+        "widgets/text-fields-5": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent).SetTypePassword()
+        }</span>,
+        "widgets/text-fields-6": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent).AddClearButton()
+        }</span>,
+        "widgets/text-fields-7": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewTextField(parent).SetLeadingIcon(icons.Euro).SetTrailingIcon(icons.OpenInNew, func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.MessageSnackbar(parent, "Opening shopping cart")
+                }</span>)
+        },
+        "widgets/text-fields-8": func(parent gi.Widget) <span class="cov0" title="0">{
+                tf := gi.NewTextField(parent)
+                tf.SetValidator(func() error </span><span class="cov0" title="0">{
+                        if !strings.Contains(tf.Text(), "Go") </span><span class="cov0" title="0">{
+                                return errors.New("Must contain Go")
+                        }</span>
+                        <span class="cov0" title="0">return nil</span>
+                })
+        },
 }
 </pre>
 		
@@ -19178,7 +19216,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19506,13 +19544,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
