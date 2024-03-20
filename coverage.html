@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
-				<option value="file187">cogentcore.org/core/gi/slider.go (41.5%)</option>
+				<option value="file187">cogentcore.org/core/gi/slider.go (41.6%)</option>
 				
 				<option value="file188">cogentcore.org/core/gi/snackbar.go (86.5%)</option>
 				
@@ -17698,6 +17698,7 @@ import (
         "maps"
         "strings"
 
+        "cogentcore.org/core/colors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
         "cogentcore.org/core/icons"
@@ -17818,6 +17819,36 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         }</span>,
         "widgets/labels-1": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewLabel(parent).SetText("This is a very long sentence that demonstrates how label content will overflow onto multiple lines when the size of the label text exceeds the size of its surrounding container; labels are a customizable widget that Cogent Core provides, allowing you to display many kinds of text")
+        }</span>,
+        "widgets/labels-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewLabel(parent).SetText(`&lt;b&gt;You&lt;/b&gt; can use &lt;i&gt;HTML&lt;/i&gt; &lt;u&gt;formatting&lt;/u&gt; inside of &lt;b&gt;&lt;i&gt;&lt;u&gt;Cogent Core&lt;/u&gt;&lt;/i&gt;&lt;/b&gt; labels, including &lt;span style="color:red;background-color:yellow"&gt;custom styling&lt;/span&gt; and &lt;a href="https://example.com"&gt;links&lt;/a&gt;`)
+        }</span>,
+        "widgets/labels-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewLabel(parent).SetType(gi.LabelHeadlineMedium).SetText("Hello, world!")
+        }</span>,
+        "widgets/labels-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewLabel(parent).SetText("Hello,\n\tworld!").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Font.Size.Dp(21)
+                        s.Font.Style = styles.Italic
+                        s.Text.WhiteSpace = styles.WhiteSpacePre
+                        s.Color = colors.C(colors.Scheme.Success.Base)
+                        s.Font.Family = string(gi.AppearanceSettings.MonoFont)
+                }</span>)
+        },
+        "widgets/sliders-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewSlider(parent)
+        }</span>,
+        "widgets/sliders-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewSlider(parent).SetValue(0.7)
+        }</span>,
+        "widgets/sliders-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewSlider(parent).SetMin(5.7).SetMax(18).SetValue(10.2)
+        }</span>,
+        "widgets/sliders-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewSlider(parent).SetStep(0.2)
+        }</span>,
+        "widgets/sliders-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewSlider(parent).SetStep(0.2).SetEnforceStep(true)
         }</span>,
         "widgets/spinners-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewSpinner(parent)
@@ -32136,7 +32167,7 @@ const SwitchTypesN SwitchTypes = 5
 
 var _SwitchTypesValueMap = map[string]SwitchTypes{`Switch`: 0, `Chip`: 1, `Checkbox`: 2, `RadioButton`: 3, `SegmentedButton`: 4}
 
-var _SwitchTypesDescMap = map[SwitchTypes]string{0: `SwitchSwitch indicates to display a switch as a switch (toggle slider)`, 1: `SwitchChip indicates to display a switch as chip (like Material Design&amp;#39;s filter chip), which is typically only used in the context of [Switches].`, 2: `SwitchCheckbox indicates to display a switch as a checkbox`, 3: `SwitchRadioButton indicates to display a switch as a radio button`, 4: `SwitchSegmentedButton indicates to display a segmented button, which is typically only used in the context of [Switches].`}
+var _SwitchTypesDescMap = map[SwitchTypes]string{0: `SwitchSwitch indicates to display a switch as a switch (toggle slider).`, 1: `SwitchChip indicates to display a switch as chip (like Material Design&amp;#39;s filter chip), which is typically only used in the context of [Switches].`, 2: `SwitchCheckbox indicates to display a switch as a checkbox.`, 3: `SwitchRadioButton indicates to display a switch as a radio button.`, 4: `SwitchSegmentedButton indicates to display a segmented button, which is typically only used in the context of [Switches].`}
 
 var _SwitchTypesMap = map[SwitchTypes]string{0: `Switch`, 1: `Chip`, 2: `Checkbox`, 3: `RadioButton`, 4: `SegmentedButton`}
 
@@ -34711,14 +34742,12 @@ func (t *Image) New() ki.Ki <span class="cov8" title="1">{ return &amp;Image{} }
 func (t *Image) SetTooltip(v string) *Image <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // LabelType is the [gti.Type] for [Label]
-var LabelType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Label", IDName: "label", Doc: "Label is a widget for rendering text labels -- supports full widget model\nincluding box rendering, and full HTML styling, including links -- LinkSig\nemits link with data of URL -- opens default browser if nobody receiving\nsignal.  The default white-space option is 'pre' -- set to 'normal' or\nother options to get word-wrapping etc.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Text", Doc: "label to display"}, {Name: "Type", Doc: "the type of label"}, {Name: "TextRender", Doc: "render data for text label"}, {Name: "NormalCursor", Doc: "NormalCursor is the cached cursor to display when there\nis no link being hovered."}}, Instance: &amp;Label{}})
+var LabelType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Label", IDName: "label", Doc: "Label is a widget for rendering text labels. It supports full HTML styling,\nincluding links. By default, labels wrap and collapse whitespace, although\nyou can change this by changing [styles.Text.WhiteSpace].", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Text", Doc: "label to display"}, {Name: "Type", Doc: "the type of label"}, {Name: "TextRender", Doc: "render data for text label"}, {Name: "NormalCursor", Doc: "NormalCursor is the cached cursor to display when there\nis no link being hovered."}}, Instance: &amp;Label{}})
 
 // NewLabel adds a new [Label] with the given name to the given parent:
-// Label is a widget for rendering text labels -- supports full widget model
-// including box rendering, and full HTML styling, including links -- LinkSig
-// emits link with data of URL -- opens default browser if nobody receiving
-// signal.  The default white-space option is 'pre' -- set to 'normal' or
-// other options to get word-wrapping etc.
+// Label is a widget for rendering text labels. It supports full HTML styling,
+// including links. By default, labels wrap and collapse whitespace, although
+// you can change this by changing [styles.Text.WhiteSpace].
 func NewLabel(par ki.Ki, name ...string) *Label <span class="cov8" title="1">{
         return par.NewChild(LabelType, name...).(*Label)
 }</span>
@@ -35031,7 +35060,7 @@ var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.FavPathItem", ID
 var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.DebugSettingsData", IDName: "debug-settings-data", Doc: "DebugSettingsData is the data type for debugging settings.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Embeds: []gti.Field{{Name: "SettingsBase"}}, Fields: []gti.Field{{Name: "UpdateTrace", Doc: "Print a trace of updates that trigger re-rendering"}, {Name: "RenderTrace", Doc: "Print a trace of the nodes rendering"}, {Name: "LayoutTrace", Doc: "Print a trace of all layouts"}, {Name: "LayoutTraceDetail", Doc: "Print more detailed info about the underlying layout computations"}, {Name: "WinEventTrace", Doc: "Print a trace of window events"}, {Name: "WinRenderTrace", Doc: "Print the stack trace leading up to win publish events\nwhich are expensive"}, {Name: "WinGeomTrace", Doc: "Print a trace of window geometry saving / loading functions"}, {Name: "KeyEventTrace", Doc: "Print a trace of keyboard events"}, {Name: "EventTrace", Doc: "Print a trace of event handling"}, {Name: "FocusTrace", Doc: "Print a trace of focus changes"}, {Name: "DNDTrace", Doc: "Print a trace of DND event handling"}, {Name: "GoCompleteTrace", Doc: "Print a trace of Go language completion and lookup process"}, {Name: "GoTypeTrace", Doc: "Print a trace of Go language type parsing and inference process"}}})
 
 // SliderType is the [gti.Type] for [Slider]
-var SliderType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Slider", IDName: "slider", Doc: "Slider is a slideable widget that provides slider functionality for two Types:\nSlider type provides a movable thumb that represents Value as the center of thumb\nPos position, with room reserved at ends for 1/2 of the thumb size.\nScrollbar has a VisiblePct factor that specifies the percent of the content\ncurrently visible, which determines the size of the thumb, and thus the range of motion\nremaining for the thumb Value (VisiblePct = 1 means thumb is full size, and no remaining\nrange of motion).\nThe Content size (inside the margin and padding) determines the outer bounds of\nthe rendered area.\nThe [styles.Style.Direction] determines the direction in which the slider slides.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Type", Doc: "the type of the slider, which determines the visual and functional properties"}, {Name: "Value", Doc: "Current value, represented by the position of the thumb."}, {Name: "Min", Doc: "minimum value in range"}, {Name: "Max", Doc: "maximum value in range"}, {Name: "Step", Doc: "smallest step size to increment"}, {Name: "PageStep", Doc: "larger PageUp / Dn step size"}, {Name: "VisiblePct", Doc: "For Scrollbar type only: proportion (1 max) of the full range of scrolled data\nthat is currently visible.  This determines the thumb size and range of motion:\nif 1, full slider is the thumb and no motion is possible."}, {Name: "ThumbSize", Doc: "Size of the thumb as a proportion of the slider thickness, which is\nContent size (inside the padding).  This is for actual X,Y dimensions,\nso must be sensitive to Dim dimension alignment."}, {Name: "TrackSize", Doc: "TrackSize is the proportion of slider thickness for the visible track\nfor the Slider type.  It is often thinner than the thumb, achieved by\nvalues &lt; 1 (.5 default)"}, {Name: "Icon", Doc: "optional icon for the dragging knob"}, {Name: "InputThreshold", Doc: "threshold for amount of change in scroll value before emitting an input event"}, {Name: "Snap", Doc: "whether to snap the values to Step size increments"}, {Name: "Prec", Doc: "specifies the precision of decimal places (total, not after the decimal point)\nto use in representing the number. This helps to truncate small weird floating\npoint values in the nether regions."}, {Name: "ValueColor", Doc: "The background color that is used for styling the selected value section of the slider.\nIt should be set in the StyleFuncs, just like the main style object is.\nIf it is set to transparent, no value is rendered, so the value section of the slider\njust looks like the rest of the slider."}, {Name: "ThumbColor", Doc: "The background color that is used for styling the thumb (handle) of the slider.\nIt should be set in the StyleFuncs, just like the main style object is.\nIf it is set to transparent, no thumb is rendered, so the thumb section of the slider\njust looks like the rest of the slider."}, {Name: "StayInView", Doc: "If true, keep the slider (typically a Scrollbar) within the parent Scene\nbounding box, if the parent is in view.  This is the default behavior\nfor Layout scrollbars, and setting this flag replicates that behavior\nin other scrollbars."}, {Name: "Pos", Doc: "logical position of the slider relative to Size"}, {Name: "LastValue", Doc: "previous Change event emitted value - don't re-emit Change if it is the same"}, {Name: "PrevSlide", Doc: "previous sliding value - for computing the Input change"}, {Name: "Size", Doc: "Computed size of the slide box in the relevant dimension\nrange of motion, exclusive of spacing, based on layout allocation."}, {Name: "SlideStartPos", Doc: "underlying drag position of slider -- not subject to snapping"}}, Instance: &amp;Slider{}})
+var SliderType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Slider", IDName: "slider", Doc: "Slider is a slideable widget that provides slider functionality for two Types:\nSlider type provides a movable thumb that represents Value as the center of thumb\nPos position, with room reserved at ends for 1/2 of the thumb size.\nScrollbar has a VisiblePct factor that specifies the percent of the content\ncurrently visible, which determines the size of the thumb, and thus the range of motion\nremaining for the thumb Value (VisiblePct = 1 means thumb is full size, and no remaining\nrange of motion).\nThe Content size (inside the margin and padding) determines the outer bounds of\nthe rendered area.\nThe [styles.Style.Direction] determines the direction in which the slider slides.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "Type", Doc: "Type is the type of the slider, which determines its visual\nand functional properties. The default type, [SliderSlider],\nshould work for most end-user use cases."}, {Name: "Value", Doc: "Value is the current value, represented by the position of the thumb."}, {Name: "Min", Doc: "Min is the minimum value supported."}, {Name: "Max", Doc: "Max is the maximum value supported."}, {Name: "Step", Doc: "Step is the amount that the arrow keys increment/decrement the value by."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value is always\na multiple of [Slider.Step]."}, {Name: "PageStep", Doc: "PageStep is the amount that the PageUp and PageDown keys\nincrement/decrement the value by."}, {Name: "Icon", Doc: "Icon is an optional icon to use for the dragging knob."}, {Name: "VisiblePct", Doc: "For Scrollbar type only: proportion (1 max) of the full range of scrolled data\nthat is currently visible.  This determines the thumb size and range of motion:\nif 1, full slider is the thumb and no motion is possible."}, {Name: "ThumbSize", Doc: "Size of the thumb as a proportion of the slider thickness, which is\nContent size (inside the padding).  This is for actual X,Y dimensions,\nso must be sensitive to Dim dimension alignment."}, {Name: "TrackSize", Doc: "TrackSize is the proportion of slider thickness for the visible track\nfor the Slider type.  It is often thinner than the thumb, achieved by\nvalues &lt; 1 (.5 default)"}, {Name: "InputThreshold", Doc: "threshold for amount of change in scroll value before emitting an input event"}, {Name: "Prec", Doc: "specifies the precision of decimal places (total, not after the decimal point)\nto use in representing the number. This helps to truncate small weird floating\npoint values in the nether regions."}, {Name: "ValueColor", Doc: "The background color that is used for styling the selected value section of the slider.\nIt should be set in the StyleFuncs, just like the main style object is.\nIf it is set to transparent, no value is rendered, so the value section of the slider\njust looks like the rest of the slider."}, {Name: "ThumbColor", Doc: "The background color that is used for styling the thumb (handle) of the slider.\nIt should be set in the StyleFuncs, just like the main style object is.\nIf it is set to transparent, no thumb is rendered, so the thumb section of the slider\njust looks like the rest of the slider."}, {Name: "StayInView", Doc: "If true, keep the slider (typically a Scrollbar) within the parent Scene\nbounding box, if the parent is in view.  This is the default behavior\nfor Layout scrollbars, and setting this flag replicates that behavior\nin other scrollbars."}, {Name: "Pos", Doc: "logical position of the slider relative to Size"}, {Name: "LastValue", Doc: "previous Change event emitted value - don't re-emit Change if it is the same"}, {Name: "PrevSlide", Doc: "previous sliding value - for computing the Input change"}, {Name: "Size", Doc: "Computed size of the slide box in the relevant dimension\nrange of motion, exclusive of spacing, based on layout allocation."}, {Name: "SlideStartPos", Doc: "underlying drag position of slider -- not subject to snapping"}}, Instance: &amp;Slider{}})
 
 // NewSlider adds a new [Slider] with the given name to the given parent:
 // Slider is a slideable widget that provides slider functionality for two Types:
@@ -35075,24 +35104,36 @@ func AsSlider(k ki.Ki) *Slider <span class="cov0" title="0">{
 func (t *Slider) AsSlider() *Slider <span class="cov0" title="0">{ return t }</span>
 
 // SetType sets the [Slider.Type]:
-// the type of the slider, which determines the visual and functional properties
+// Type is the type of the slider, which determines its visual
+// and functional properties. The default type, [SliderSlider],
+// should work for most end-user use cases.
 func (t *Slider) SetType(v SliderTypes) *Slider <span class="cov8" title="1">{ t.Type = v; return t }</span>
 
 // SetMin sets the [Slider.Min]:
-// minimum value in range
+// Min is the minimum value supported.
 func (t *Slider) SetMin(v float32) *Slider <span class="cov0" title="0">{ t.Min = v; return t }</span>
 
 // SetMax sets the [Slider.Max]:
-// maximum value in range
+// Max is the maximum value supported.
 func (t *Slider) SetMax(v float32) *Slider <span class="cov0" title="0">{ t.Max = v; return t }</span>
 
 // SetStep sets the [Slider.Step]:
-// smallest step size to increment
+// Step is the amount that the arrow keys increment/decrement the value by.
 func (t *Slider) SetStep(v float32) *Slider <span class="cov0" title="0">{ t.Step = v; return t }</span>
 
+// SetEnforceStep sets the [Slider.EnforceStep]:
+// EnforceStep is whether to ensure that the value is always
+// a multiple of [Slider.Step].
+func (t *Slider) SetEnforceStep(v bool) *Slider <span class="cov0" title="0">{ t.EnforceStep = v; return t }</span>
+
 // SetPageStep sets the [Slider.PageStep]:
-// larger PageUp / Dn step size
+// PageStep is the amount that the PageUp and PageDown keys
+// increment/decrement the value by.
 func (t *Slider) SetPageStep(v float32) *Slider <span class="cov0" title="0">{ t.PageStep = v; return t }</span>
+
+// SetIcon sets the [Slider.Icon]:
+// Icon is an optional icon to use for the dragging knob.
+func (t *Slider) SetIcon(v icons.Icon) *Slider <span class="cov0" title="0">{ t.Icon = v; return t }</span>
 
 // SetThumbSize sets the [Slider.ThumbSize]:
 // Size of the thumb as a proportion of the slider thickness, which is
@@ -35106,17 +35147,9 @@ func (t *Slider) SetThumbSize(v mat32.Vec2) *Slider <span class="cov0" title="0"
 // values &lt; 1 (.5 default)
 func (t *Slider) SetTrackSize(v float32) *Slider <span class="cov0" title="0">{ t.TrackSize = v; return t }</span>
 
-// SetIcon sets the [Slider.Icon]:
-// optional icon for the dragging knob
-func (t *Slider) SetIcon(v icons.Icon) *Slider <span class="cov0" title="0">{ t.Icon = v; return t }</span>
-
 // SetInputThreshold sets the [Slider.InputThreshold]:
 // threshold for amount of change in scroll value before emitting an input event
 func (t *Slider) SetInputThreshold(v float32) *Slider <span class="cov0" title="0">{ t.InputThreshold = v; return t }</span>
-
-// SetSnap sets the [Slider.Snap]:
-// whether to snap the values to Step size increments
-func (t *Slider) SetSnap(v bool) *Slider <span class="cov0" title="0">{ t.Snap = v; return t }</span>
 
 // SetPrec sets the [Slider.Prec]:
 // specifies the precision of decimal places (total, not after the decimal point)
@@ -35149,7 +35182,7 @@ func (t *Slider) SetStayInView(v bool) *Slider <span class="cov0" title="0">{ t.
 func (t *Slider) SetTooltip(v string) *Slider <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SpinnerType is the [gti.Type] for [Spinner]
-var SpinnerType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Spinner", IDName: "spinner", Doc: "Spinner combines a TextField with up / down buttons for incrementing /\ndecrementing values -- all configured within the Parts of the widget", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "TextField"}}, Fields: []gti.Field{{Name: "Value", Doc: "Value is the current value."}, {Name: "HasMin", Doc: "HasMin is whether there is a minimum value to enforce."}, {Name: "Min", Doc: "Min, if HasMin is true, is the the minimum value in range."}, {Name: "HasMax", Doc: "HaxMax is whether there is a maximum value to enforce."}, {Name: "Max", Doc: "Max, if HasMax is true, is the maximum value in range."}, {Name: "Step", Doc: "Step is the smallest step size to increment when using the\nup and down buttons and arrow keys."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value of the spinner\nis always a multiple of [Spinner.Step]."}, {Name: "PageStep", Doc: "PageStep is a larger step size used for PageUp and PageDown events."}, {Name: "Prec", Doc: "Prec specifies the precision of decimal places\n(total, not after the decimal point) to use in\nrepresenting the number. This helps to truncate\nsmall weird floating point values."}, {Name: "Format", Doc: "Format is the format string to use for printing the value.\nIf it unset, %g is used. If it is decimal based\n(ends in d, b, c, o, O, q, x, X, or U) then the value is\nconverted to decimal prior to printing."}}, Instance: &amp;Spinner{}})
+var SpinnerType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Spinner", IDName: "spinner", Doc: "Spinner combines a TextField with up / down buttons for incrementing /\ndecrementing values -- all configured within the Parts of the widget", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "TextField"}}, Fields: []gti.Field{{Name: "Value", Doc: "Value is the current value."}, {Name: "HasMin", Doc: "HasMin is whether there is a minimum value to enforce."}, {Name: "Min", Doc: "Min, if HasMin is true, is the the minimum value in range."}, {Name: "HasMax", Doc: "HaxMax is whether there is a maximum value to enforce."}, {Name: "Max", Doc: "Max, if HasMax is true, is the maximum value in range."}, {Name: "Step", Doc: "Step is the amount that the up and down buttons and arrow keys\nincrement/decrement the value by."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value of the spinner\nis always a multiple of [Spinner.Step]."}, {Name: "PageStep", Doc: "PageStep is the amount that the PageUp and PageDown keys\nincrement/decrement the value by."}, {Name: "Prec", Doc: "Prec specifies the precision of decimal places\n(total, not after the decimal point) to use in\nrepresenting the number. This helps to truncate\nsmall weird floating point values."}, {Name: "Format", Doc: "Format is the format string to use for printing the value.\nIf it unset, %g is used. If it is decimal based\n(ends in d, b, c, o, O, q, x, X, or U) then the value is\nconverted to decimal prior to printing."}}, Instance: &amp;Spinner{}})
 
 // NewSpinner adds a new [Spinner] with the given name to the given parent:
 // Spinner combines a TextField with up / down buttons for incrementing /
@@ -35185,8 +35218,8 @@ func AsSpinner(k ki.Ki) *Spinner <span class="cov0" title="0">{
 func (t *Spinner) AsSpinner() *Spinner <span class="cov0" title="0">{ return t }</span>
 
 // SetStep sets the [Spinner.Step]:
-// Step is the smallest step size to increment when using the
-// up and down buttons and arrow keys.
+// Step is the amount that the up and down buttons and arrow keys
+// increment/decrement the value by.
 func (t *Spinner) SetStep(v float32) *Spinner <span class="cov8" title="1">{ t.Step = v; return t }</span>
 
 // SetEnforceStep sets the [Spinner.EnforceStep]:
@@ -35195,7 +35228,8 @@ func (t *Spinner) SetStep(v float32) *Spinner <span class="cov8" title="1">{ t.S
 func (t *Spinner) SetEnforceStep(v bool) *Spinner <span class="cov8" title="1">{ t.EnforceStep = v; return t }</span>
 
 // SetPageStep sets the [Spinner.PageStep]:
-// PageStep is a larger step size used for PageUp and PageDown events.
+// PageStep is the amount that the PageUp and PageDown keys
+// increment/decrement the value by.
 func (t *Spinner) SetPageStep(v float32) *Spinner <span class="cov0" title="0">{ t.PageStep = v; return t }</span>
 
 // SetPrec sets the [Spinner.Prec]:
@@ -43907,23 +43941,33 @@ import (
 type Slider struct { //core:embedder
         WidgetBase
 
-        // the type of the slider, which determines the visual and functional properties
+        // Type is the type of the slider, which determines its visual
+        // and functional properties. The default type, [SliderSlider],
+        // should work for most end-user use cases.
         Type SliderTypes
 
-        // Current value, represented by the position of the thumb.
+        // Value is the current value, represented by the position of the thumb.
         Value float32 `set:"-"`
 
-        // minimum value in range
+        // Min is the minimum value supported.
         Min float32
 
-        // maximum value in range
+        // Max is the maximum value supported.
         Max float32
 
-        // smallest step size to increment
+        // Step is the amount that the arrow keys increment/decrement the value by.
         Step float32
 
-        // larger PageUp / Dn step size
+        // EnforceStep is whether to ensure that the value is always
+        // a multiple of [Slider.Step].
+        EnforceStep bool
+
+        // PageStep is the amount that the PageUp and PageDown keys
+        // increment/decrement the value by.
         PageStep float32
+
+        // Icon is an optional icon to use for the dragging knob.
+        Icon icons.Icon `view:"show-name"`
 
         // For Scrollbar type only: proportion (1 max) of the full range of scrolled data
         // that is currently visible.  This determines the thumb size and range of motion:
@@ -43940,14 +43984,8 @@ type Slider struct { //core:embedder
         // values &lt; 1 (.5 default)
         TrackSize float32
 
-        // optional icon for the dragging knob
-        Icon icons.Icon `view:"show-name"`
-
         // threshold for amount of change in scroll value before emitting an input event
         InputThreshold float32
-
-        // whether to snap the values to Step size increments
-        Snap bool
 
         // specifies the precision of decimal places (total, not after the decimal point)
         // to use in representing the number. This helps to truncate small weird floating
@@ -44081,13 +44119,13 @@ func (sr *Slider) SetStyles() <span class="cov8" title="1">{
         })
 }
 
-// SnapValue snaps the value to step sizes if snap option is set
+// SnapValue snaps the value to step sizes if [Slider.EnforceStep] is on
 func (sr *Slider) SnapValue() <span class="cov0" title="0">{
-        if !sr.Snap </span><span class="cov0" title="0">{
+        if !sr.EnforceStep </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">sr.Value = mat32.IntMultiple(sr.Value, sr.Step)
-        sr.Value = mat32.Truncate(sr.Value, sr.Prec)</span>
+        // round to the nearest step
+        <span class="cov0" title="0">sr.Value = sr.Step * mat32.Round(sr.Value/sr.Step)</span>
 }
 
 // SendChanged sends a Changed message if given new value is
@@ -44165,7 +44203,7 @@ func (sr *Slider) SetSliderPos(pos float32) <span class="cov0" title="0">{
         val = mat32.Clamp(val, sr.Min, effmax)
         // fmt.Println(pos, thsz, prel, val)
         sr.Value = val
-        if sr.Snap </span><span class="cov0" title="0">{
+        if sr.EnforceStep </span><span class="cov0" title="0">{
                 sr.SnapValue()
         }</span>
         <span class="cov0" title="0">sr.SetPosFromValue(sr.Value) // go back the other way to be fully consistent
@@ -44636,15 +44674,16 @@ type Spinner struct { //core:embedder
         // Max, if HasMax is true, is the maximum value in range.
         Max float32 `set:"-"`
 
-        // Step is the smallest step size to increment when using the
-        // up and down buttons and arrow keys.
+        // Step is the amount that the up and down buttons and arrow keys
+        // increment/decrement the value by.
         Step float32
 
         // EnforceStep is whether to ensure that the value of the spinner
         // is always a multiple of [Spinner.Step].
         EnforceStep bool
 
-        // PageStep is a larger step size used for PageUp and PageDown events.
+        // PageStep is the amount that the PageUp and PageDown keys
+        // increment/decrement the value by.
         PageStep float32
 
         // Prec specifies the precision of decimal places
