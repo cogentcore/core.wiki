@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -437,7 +437,7 @@
 				
 				<option value="file190">cogentcore.org/core/gi/spinner.go (29.8%)</option>
 				
-				<option value="file191">cogentcore.org/core/gi/splits.go (53.4%)</option>
+				<option value="file191">cogentcore.org/core/gi/splits.go (53.6%)</option>
 				
 				<option value="file192">cogentcore.org/core/gi/sprite.go (20.9%)</option>
 				
@@ -17951,7 +17951,14 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         "widgets/splits-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 sp := gi.NewSplits(parent)
                 gi.NewLabel(sp).SetText("First")
-                gi.NewLabel(sp).SetText("Last")
+                gi.NewLabel(sp).SetText("Second")
+        }</span>,
+        "widgets/splits-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                sp := gi.NewSplits(parent)
+                gi.NewLabel(sp).SetText("First")
+                gi.NewLabel(sp).SetText("Second")
+                gi.NewLabel(sp).SetText("Third")
+                gi.NewLabel(sp).SetText("Fourth")
         }</span>,
         "widgets/switches-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewSwitch(parent)
@@ -19467,7 +19474,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19795,13 +19802,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -45209,15 +45216,6 @@ func (sl *Splits) SetSplits(splits ...float32) *Splits <span class="cov0" title=
         <span class="cov0" title="0">sl.UpdateSplits()
         return sl</span>
 }
-
-// SetSplitsList sets the split proportions using a list (slice) argument,
-// instead of variable args -- e.g., for Python or other external users.
-// can use 0 to hide / collapse a child entirely -- just does the basic local
-// update start / end -- use SetSplitsAction to trigger full rebuild
-// which is typically required
-func (sl *Splits) SetSplitsList(splits []float32) *Splits <span class="cov0" title="0">{
-        return sl.SetSplits(splits...)
-}</span>
 
 // SetSplitsAction sets the split proportions -- can use 0 to hide / collapse a
 // child entirely -- does full rebuild at level of scene
