@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/pi/filestate.go (16.8%)</option>
+				<option value="file387">cogentcore.org/core/pi/filestate.go (12.6%)</option>
 				
 				<option value="file388">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -855,9 +855,9 @@
 				
 				<option value="file399">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file400">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
+				<option value="file400">cogentcore.org/core/pi/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file401">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file401">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file402">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -19474,7 +19474,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19802,13 +19802,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -23078,8 +23078,8 @@ func main() <span class="cov0" title="0">{
         }</span>)
         <span class="cov0" title="0">gi.NewLabel(b).SetText("footer:")
         // grr.Log(v.Open("deer.mp4"))
-        grr.Log(v.Open("countdown.mp4"))
-        // grr.Log(v.Open(randy_first_360.mov")) // note: not uploaded -- good test case tho
+        // grr.Log(v.Open("countdown.mp4"))
+        grr.Log(v.Open("randy_first_360.mov")) // note: not uploaded -- good test case tho
         v.Rotation = -90
         w := b.NewWindow().Run()
         v.Play(0, 0)
@@ -95282,13 +95282,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -98344,7 +98344,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -98536,21 +98536,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -98574,22 +98574,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -98607,12 +98607,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -98877,7 +98877,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -152447,6 +152447,64 @@ func (dw *Drawer) Copy(idx, layer int, dp image.Point, sr image.Rectangle, op dr
         return dw.Draw(idx, layer, mat, sr, op, flipY)
 }</span>
 
+// TransformMatrix returns a transformation matrix for the generic Draw function
+// that scales, translates, and rotates the source image by the given degrees.
+// to make it fit within the destination rectangle dr, given its original size sr (unrotated).
+// To avoid scaling, ensure that the dr and sr are the same dimensions (post rotation).
+// rotDeg = rotation degrees to apply in the mapping: 90 = left, -90 = right, 180 = invert
+func TransformMatrix(dr image.Rectangle, sr image.Rectangle, rotDeg float32) mat32.Mat3 <span class="cov0" title="0">{
+        sx := float32(dr.Dx()) / float32(sr.Dx())
+        sy := float32(dr.Dy()) / float32(sr.Dy())
+        tx := float32(dr.Min.X) - sx*float32(sr.Min.X)
+        ty := float32(dr.Min.Y) - sy*float32(sr.Min.Y)
+
+        if rotDeg == 0 </span><span class="cov0" title="0">{
+                return mat32.Mat3{
+                        sx, 0, 0,
+                        0, sy, 0,
+                        tx, ty, 1,
+                }
+        }</span>
+        <span class="cov0" title="0">rad := mat32.DegToRad(rotDeg)
+        dsz := mat32.V2FromPoint(dr.Size())
+        rmat := mat32.Rotate2D(rad)
+
+        dmnr := rmat.MulVec2AsPt(mat32.V2FromPoint(dr.Min))
+        dmxr := rmat.MulVec2AsPt(mat32.V2FromPoint(dr.Max))
+        sx = mat32.Abs(dmxr.X-dmnr.X) / float32(sr.Dx())
+        sy = mat32.Abs(dmxr.Y-dmnr.Y) / float32(sr.Dy())
+        tx = dmnr.X - sx*float32(sr.Min.X)
+        ty = dmnr.Y - sy*float32(sr.Min.Y)
+
+        if rotDeg &lt; -45 &amp;&amp; rotDeg &gt; -135 </span><span class="cov0" title="0">{
+                ty -= dsz.X
+        }</span> else<span class="cov0" title="0"> if rotDeg &gt; 45 &amp;&amp; rotDeg &lt; 135 </span><span class="cov0" title="0">{
+                tx -= dsz.Y
+        }</span> else<span class="cov0" title="0"> if rotDeg &gt; 135 || rotDeg &lt; -135 </span><span class="cov0" title="0">{
+                ty -= dsz.Y
+                tx -= dsz.X
+        }</span>
+
+        <span class="cov0" title="0">mat := mat32.Mat3{
+                sx, 0, 0,
+                0, sy, 0,
+                tx, ty, 1,
+        }
+
+        return mat.Mul(mat32.Mat3FromMat2(rmat))</span>
+
+        /*  stuff that didn't work, but theoretically should?
+        rad := mat32.DegToRad(rotDeg)
+        dsz := mat32.V2FromPoint(dr.Size())
+        dctr := dsz.MulScalar(0.5)
+        _ = dctr
+        // mat2 := mat32.Translate2D(dctr.X, 0).Mul(mat32.Rotate2D(rad)).Mul(mat32.Translate2D(tx, ty)).Mul(mat32.Scale2D(sx, sy))
+        mat2 := mat32.Translate2D(tx, ty).Mul(mat32.Scale2D(sx, sy)).Mul(mat32.Translate2D(dctr.X, 0)).Mul(mat32.Rotate2D(rad))
+        // mat2 := mat32.Rotate2D(rad).MulCtr(mat32.Translate2D(tx, ty).Mul(mat32.Scale2D(sx, sy)), dctr)
+        mat := mat32.Mat3FromMat2(mat2)
+        */
+}
+
 // Scale copies texture at given index and layer to render target,
 // scaling the region defined by src and sr to the destination
 // such that sr in src-space is mapped to dr in dst-space.
@@ -152455,57 +152513,14 @@ func (dw *Drawer) Copy(idx, layer int, dp image.Point, sr image.Rectangle, op dr
 // op is the drawing operation: Src = copy source directly (blit),
 // Over = alpha blend with existing
 // flipY = flipY axis when drawing this image
-// rotDeg = rotation degrees to apply in the mapping, e.g., 90
-// rotates 90 degrees to the left, -90 = right.
+// rotDeg = rotation degrees to apply in the mapping: 90 = left, -90 = right, 180 = invert
 func (dw *Drawer) Scale(idx, layer int, dr image.Rectangle, sr image.Rectangle, op draw.Op, flipY bool, rotDeg float32) error <span class="cov0" title="0">{
         zr := image.Rectangle{}
         if sr == zr </span><span class="cov0" title="0">{
                 _, tx, _ := dw.Sys.Vars().ValByIdxTry(0, "Tex", idx)
                 sr = tx.Texture.Format.Bounds()
         }</span>
-        <span class="cov0" title="0">sx := float32(dr.Dx()) / float32(sr.Dx())
-        sy := float32(dr.Dy()) / float32(sr.Dy())
-        tx := float32(dr.Min.X) - sx*float32(sr.Min.X)
-        ty := float32(dr.Min.Y) - sy*float32(sr.Min.Y)
-
-        /*
-                rad := mat32.DegToRad(rotDeg)
-                dsz := mat32.V2FromPoint(dr.Size())
-                dctr := dsz.MulScalar(0.5)
-                _ = dctr
-                // mat2 := mat32.Translate2D(dctr.X, 0).Mul(mat32.Rotate2D(rad)).Mul(mat32.Translate2D(tx, ty)).Mul(mat32.Scale2D(sx, sy))
-                mat2 := mat32.Translate2D(tx, ty).Mul(mat32.Scale2D(sx, sy)).Mul(mat32.Translate2D(dctr.X, 0)).Mul(mat32.Rotate2D(rad))
-                // mat2 := mat32.Rotate2D(rad).MulCtr(mat32.Translate2D(tx, ty).Mul(mat32.Scale2D(sx, sy)), dctr)
-                mat := mat32.Mat3FromMat2(mat2)
-        */
-
-        rmat := mat32.Identity2()
-        if rotDeg != 0 </span><span class="cov0" title="0">{
-                rad := mat32.DegToRad(rotDeg)
-                dsz := mat32.V2FromPoint(dr.Size())
-                rmat = mat32.Rotate2D(rad)
-
-                dmnr := rmat.MulVec2AsPt(mat32.V2FromPoint(dr.Min))
-                dmxr := rmat.MulVec2AsPt(mat32.V2FromPoint(dr.Max))
-                sx = mat32.Abs(dmxr.X-dmnr.X) / float32(sr.Dx())
-                sy = mat32.Abs(dmxr.Y-dmnr.Y) / float32(sr.Dy())
-                tx = dmnr.X - sx*float32(sr.Min.X)
-                ty = dmnr.Y - sy*float32(sr.Min.Y)
-
-                if rotDeg &lt; -45 &amp;&amp; rotDeg &gt; -135 </span><span class="cov0" title="0">{
-                        ty += -dsz.X
-                }</span> else<span class="cov0" title="0"> if rotDeg &gt; 45 &amp;&amp; rotDeg &lt; 135 </span><span class="cov0" title="0">{
-                        tx -= dsz.Y
-                }</span>
-        }
-        <span class="cov0" title="0">stmat := mat32.Mat3{
-                sx, 0, 0,
-                0, sy, 0,
-                tx, ty, 1,
-        }
-        mat := stmat.Mul(mat32.Mat3FromMat2(rmat))
-
-        return dw.Draw(idx, layer, mat, sr, op, flipY)</span>
+        <span class="cov0" title="0">return dw.Draw(idx, layer, TransformMatrix(dr, sr, rotDeg), sr, op, flipY)</span>
 }
 
 // Draw draws texture at index and layer to render target.
