@@ -395,7 +395,7 @@
 				
 				<option value="file169">cogentcore.org/core/gi/icon.go (84.9%)</option>
 				
-				<option value="file170">cogentcore.org/core/gi/image.go (37.3%)</option>
+				<option value="file170">cogentcore.org/core/gi/image.go (38.1%)</option>
 				
 				<option value="file171">cogentcore.org/core/gi/init.go (100.0%)</option>
 				
@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/pi/filestate.go (12.6%)</option>
+				<option value="file387">cogentcore.org/core/pi/filestate.go (16.8%)</option>
 				
 				<option value="file388">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -855,9 +855,9 @@
 				
 				<option value="file399">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file400">cogentcore.org/core/pi/langs/golang/golang.go (24.0%)</option>
+				<option value="file400">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
 				
-				<option value="file401">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
+				<option value="file401">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
 				
 				<option value="file402">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -36305,6 +36305,7 @@ func (im *Image) OpenImageFS(fsys fs.FS, filename Filename) error <span class="c
 func (im *Image) SetImage(img image.Image) *Image <span class="cov8" title="1">{
         im.Pixels = clone.AsRGBA(img)
         im.PrevPixels = nil
+        im.NeedsRender()
         return im
 }</span>
 
@@ -95282,13 +95283,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov0" title="0">return "", ok</span>
+        <span class="cov8" title="1">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -98344,7 +98345,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov0" title="0">{
+                go func() </span><span class="cov8" title="1">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -98536,21 +98537,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov0" title="0">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov8" title="1">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov0" title="0">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov8" title="1">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov0" title="0">pd.Mu.Unlock()
+        <span class="cov8" title="1">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -98574,22 +98575,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -98607,12 +98608,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov0" title="0"> { // modules mode
+                } else<span class="cov8" title="1"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -98877,7 +98878,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
