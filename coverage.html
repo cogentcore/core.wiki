@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
-				<option value="file187">cogentcore.org/core/gi/slider.go (41.0%)</option>
+				<option value="file187">cogentcore.org/core/gi/slider.go (41.2%)</option>
 				
 				<option value="file188">cogentcore.org/core/gi/snackbar.go (86.5%)</option>
 				
@@ -561,7 +561,7 @@
 				
 				<option value="file252">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file253">cogentcore.org/core/goosi/drawer.go (63.2%)</option>
+				<option value="file253">cogentcore.org/core/goosi/drawer.go (57.9%)</option>
 				
 				<option value="file254">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -573,7 +573,7 @@
 				
 				<option value="file258">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file259">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
+				<option value="file259">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
 				
 				<option value="file260">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -1223,7 +1223,7 @@
 				
 				<option value="file583">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file584">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -19406,7 +19406,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19734,13 +19734,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -21801,7 +21801,7 @@ func sliders(ts *gi.Tabs) <span class="cov0" title="0">{
         gi.NewLabel(tab).SetType(gi.LabelHeadlineLarge).SetText("Sliders and meters")
         gi.NewLabel(tab).SetText("Cogent Core provides interactive sliders and customizable meters, allowing you to edit and display bounded numbers.")
 
-        gi.NewSlider(tab).SetValue(0.5)
+        gi.NewSlider(tab)
         gi.NewSlider(tab).SetValue(0.7).SetState(true, states.Disabled)
 
         csliders := gi.NewLayout(tab)
@@ -39811,16 +39811,19 @@ import (
 type Meter struct {
         WidgetBase
 
-        // Type is the styling type of the meter
+        // Type is the styling type of the meter.
         Type MeterTypes
 
-        // Value is the current value of the meter
+        // Value is the current value of the meter.
+        // It defaults to 0.5.
         Value float32
 
-        // Min is the minimum possible value of the meter
+        // Min is the minimum possible value of the meter.
+        // It defaults to 0.
         Min float32
 
-        // Max is the maximum possible value of the meter
+        // Max is the maximum possible value of the meter.
+        // It defaults to 1.
         Max float32
 
         // Text, for [MeterCircle] and [MeterSemicircle], is the
@@ -39858,6 +39861,7 @@ func (m *Meter) OnInit() <span class="cov8" title="1">{
 }</span>
 
 func (m *Meter) SetStyles() <span class="cov8" title="1">{
+        m.Value = 0.5
         m.Max = 1
         m.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 m.ValueColor = colors.C(colors.Scheme.Primary.Base)
@@ -43962,15 +43966,19 @@ type Slider struct { //core:embedder
         Type SliderTypes
 
         // Value is the current value, represented by the position of the thumb.
+        // It defaults to 0.5.
         Value float32 `set:"-"`
 
-        // Min is the minimum value supported.
+        // Min is the minimum possible value.
+        // It defaults to 0.
         Min float32
 
         // Max is the maximum value supported.
+        // It defaults to 1.
         Max float32
 
         // Step is the amount that the arrow keys increment/decrement the value by.
+        // It defaults to 0.1.
         Step float32
 
         // EnforceStep is whether to ensure that the value is always
@@ -43979,6 +43987,7 @@ type Slider struct { //core:embedder
 
         // PageStep is the amount that the PageUp and PageDown keys
         // increment/decrement the value by.
+        // It defaults to 0.2, and will be at least as big as [Slider.Step].
         PageStep float32
 
         // Icon is an optional icon to use for the dragging knob.
@@ -44065,6 +44074,7 @@ func (sr *Slider) OnInit() <span class="cov8" title="1">{
 }</span>
 
 func (sr *Slider) SetStyles() <span class="cov8" title="1">{
+        sr.Value = 0.5
         sr.Max = 1
         sr.VisiblePct = 1
         sr.Step = 0.1
@@ -44690,7 +44700,7 @@ type Spinner struct { //core:embedder
         Max float32 `set:"-"`
 
         // Step is the amount that the up and down buttons and arrow keys
-        // increment/decrement the value by.
+        // increment/decrement the value by. It defaults to 0.1.
         Step float32
 
         // EnforceStep is whether to ensure that the value of the spinner
@@ -44699,6 +44709,7 @@ type Spinner struct { //core:embedder
 
         // PageStep is the amount that the PageUp and PageDown keys
         // increment/decrement the value by.
+        // It defaults to 0.2, and will be at least as big as [Spinner.Step].
         PageStep float32
 
         // Prec specifies the precision of decimal places
@@ -66689,7 +66700,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
         return dw.MaxTxts
 }</span>
 
@@ -67734,7 +67745,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -67746,7 +67757,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
@@ -149296,7 +149307,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
