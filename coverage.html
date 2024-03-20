@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -8743,6 +8743,7 @@ func GetWebcoreExamples(c *config.Config) (ordmap.Map[string, []byte], error) <s
                 var curExample [][]byte
                 inExample := false
                 gotNewBody := false
+                gotMain := false
                 numExamples := 0
                 for sc.Scan() </span><span class="cov0" title="0">{
                         b := sc.Bytes()
@@ -8754,8 +8755,12 @@ func GetWebcoreExamples(c *config.Config) (ordmap.Map[string, []byte], error) <s
                                 <span class="cov0" title="0">continue</span>
                         }
 
-                        // gi.NewBody counts as a new start so that full examples work
-                        <span class="cov0" title="0">if !gotNewBody &amp;&amp; bytes.Contains(b, []byte("gi.NewBody(")) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">if bytes.HasPrefix(b, []byte("func main() {")) </span><span class="cov0" title="0">{
+                                gotMain = true
+                        }</span>
+
+                        // gi.NewBody in a main function counts as a new start so that full examples work
+                        <span class="cov0" title="0">if gotMain &amp;&amp; !gotNewBody &amp;&amp; bytes.Contains(b, []byte("gi.NewBody(")) </span><span class="cov0" title="0">{
                                 gotNewBody = true
                                 curExample = nil
                                 curExample = append(curExample, []byte("b := parent"))
@@ -17814,6 +17819,33 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         gi.MessageSnackbar(parent, fmt.Sprintf("Sorting by %v", ch.CurrentItem.Value))
                 }</span>)
         },
+        "widgets/dialogs-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("Message")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.MessageDialog(bt, "Something happened", "Message")
+                }</span>)
+        },
+        "widgets/dialogs-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("Error")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.ErrorDialog(bt, errors.New("invalid encoding format"), "Error loading file")
+                }</span>)
+        },
+        "widgets/dialogs-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("Confirm")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := gi.NewBody().AddTitle("Confirm").AddText("Send message?")
+                        d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
+                                d.AddCancel(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        gi.MessageSnackbar(bt, "Dialog canceled")
+                                }</span>)
+                                <span class="cov0" title="0">d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        gi.MessageSnackbar(bt, "Dialog accepted")
+                                }</span>)
+                        })
+                        <span class="cov0" title="0">d.NewDialog(bt).Run()</span>
+                })
+        },
         "widgets/labels-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewLabel(parent).SetText("Hello, world!")
         }</span>,
@@ -17835,6 +17867,32 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         s.Font.Family = string(gi.AppearanceSettings.MonoFont)
                 }</span>)
         },
+        "widgets/meters-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent)
+        }</span>,
+        "widgets/meters-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).SetValue(0.7)
+        }</span>,
+        "widgets/meters-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).SetMin(5.7).SetMax(18).SetValue(10.2)
+        }</span>,
+        "widgets/meters-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Direction = styles.Column
+                }</span>)
+        },
+        "widgets/meters-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).SetType(gi.MeterCircle)
+        }</span>,
+        "widgets/meters-5": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).SetType(gi.MeterSemicircle)
+        }</span>,
+        "widgets/meters-6": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).SetType(gi.MeterCircle).SetText("50%")
+        }</span>,
+        "widgets/meters-7": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewMeter(parent).SetType(gi.MeterSemicircle).SetText("50%")
+        }</span>,
         "widgets/sliders-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewSlider(parent)
         }</span>,
@@ -19406,7 +19464,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19734,13 +19792,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -31276,6 +31334,8 @@ import (
 
 // todo: need a mechanism for nil Context to attach later
 
+// NonNilContext returns a non-nil context widget, falling back on the top
+// scene of the current window.
 func NonNilContext(ctx Widget) Widget <span class="cov8" title="1">{
         if !laser.AnyIsNil(ctx) </span><span class="cov8" title="1">{
                 return ctx
@@ -31323,9 +31383,9 @@ func RecycleDialog(data any) bool <span class="cov0" title="0">{
 }
 
 // MessageDialog opens a new Dialog displaying the given message
-// in the context of the given widget.  Optional title can be provided.
+// in the context of the given widget. An optional title can be provided.
 func MessageDialog(ctx Widget, msg string, title ...string) <span class="cov0" title="0">{
-        b := NewBody(ctx.Name() + "-msg-dialog")
+        b := NewBody(ctx.Name() + "-message-dialog")
         if len(title) &gt; 0 </span><span class="cov0" title="0">{
                 b.AddTitle(title[0])
         }</span>
