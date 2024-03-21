@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -17702,11 +17702,13 @@ import (
         "fmt"
         "maps"
         "strings"
+        "time"
 
         "cogentcore.org/core/colors"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
+        "cogentcore.org/core/giv"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
@@ -18220,6 +18222,15 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 tf := gi.NewTextField(parent)
                 tf.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
                         gi.MessageSnackbar(parent, "OnInput: "+tf.Text())
+                }</span>)
+        },
+        "views/values-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                giv.NewValue(parent, colors.Orange)
+        }</span>,
+        "views/values-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                t := time.Now()
+                giv.NewValue(parent, &amp;t).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.MessageSnackbar(parent, "The time is "+t.Format(time.DateTime))
                 }</span>)
         },
         "architecture/styling-0": func(parent gi.Widget) <span class="cov0" title="0">{
@@ -19657,7 +19668,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19985,13 +19996,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -22112,7 +22123,7 @@ func values(ts *gi.Tabs) <span class="cov0" title="0">{
         tab := ts.NewTab("Values")
 
         gi.NewLabel(tab).SetType(gi.LabelHeadlineLarge).SetText("Values")
-        gi.NewLabel(tab).SetText("Cogent Core provides the giv value system, which allows you to instantly turn Go values and functions into type-specific widgets bound to the original values. This powerful system means that you can automatically turn backend data structures into GUI apps with just a single simple line of code. For example, you can dynamically edit this very GUI right now by clicking the first button below.")
+        gi.NewLabel(tab).SetText("Cogent Core provides the giv value system, which allows you to instantly turn Go values into interactive widgets bound to the original values with just a single simple line of code. For example, you can dynamically edit this very GUI right now by clicking the first button below.")
 
         gi.NewButton(tab).SetText("Inspector").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 giv.InspectorWindow(ts.Scene)
@@ -22121,7 +22132,7 @@ func values(ts *gi.Tabs) <span class="cov0" title="0">{
         <span class="cov0" title="0">giv.NewValue(tab, colors.Orange)
         giv.NewValue(tab, time.Now())
         giv.NewValue(tab, 5*time.Minute)
-        giv.NewValue(tab, 500*time.Millisecond).SetTags(map[string]string{"min": "10ms", "max": "10s", "step": "10ms"})
+        giv.NewValue(tab, 500*time.Millisecond)
         giv.NewValue(tab, gi.Filename("demo.go"))
         giv.NewValue(tab, gi.AppearanceSettings.FontFamily)
         giv.NewValue(tab, giv.ColorMapName("ColdHot"))
