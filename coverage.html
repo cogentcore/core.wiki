@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/giv/treetableview.go (100.0%)</option>
 				
-				<option value="file230">cogentcore.org/core/giv/treeview.go (23.8%)</option>
+				<option value="file230">cogentcore.org/core/giv/treeview.go (24.0%)</option>
 				
 				<option value="file231">cogentcore.org/core/giv/value.go (42.0%)</option>
 				
@@ -61829,8 +61829,6 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
                 s.Text.Align = styles.Start
 
                 // need to copy over to actual and then clear styles one
-                tv.actStateLayer = s.StateLayer
-                s.StateLayer = 0
                 if s.Is(states.Selected) </span><span class="cov0" title="0">{
                         // render handles manually, similar to with actStateLayer
                         s.Background = nil
@@ -61838,6 +61836,11 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
                         s.Color = colors.C(colors.Scheme.OnSurface)
                 }</span>
         })
+        <span class="cov8" title="1">tv.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
+                tv.actStateLayer = s.StateLayer
+                s.StateLayer = 0
+        }</span>)
+
         <span class="cov8" title="1">tv.OnWidgetAdded(func(w gi.Widget) </span><span class="cov8" title="1">{
                 switch w.PathFrom(tv) </span>{
                 case "parts":<span class="cov8" title="1">
@@ -62143,10 +62146,15 @@ func (tv *TreeView) SizeUp() <span class="cov8" title="1">{
                 tv.WidgetKidsIter(func(i int, kwi gi.Widget, kwb *gi.WidgetBase) bool </span><span class="cov8" title="1">{
                         kwi.SizeUp()
                         h += kwb.Geom.Size.Actual.Total.Y
-                        w = max(w, tv.Indent.Dots+kwb.Geom.Size.Actual.Total.X)
+                        kw := kwb.Geom.Size.Actual.Total.X
+                        if mat32.IsNaN(kw) </span><span class="cov0" title="0">{ // somehow getting a nan
+                                slog.Error("TreeView, node width is NaN", "node:", kwb)
+                        }</span> else<span class="cov8" title="1"> {
+                                w = max(w, tv.Indent.Dots+kw)
+                        }</span>
                         // fmt.Println(kwb, w, h)
-                        return ki.Continue
-                }</span>)
+                        <span class="cov8" title="1">return ki.Continue</span>
+                })
         }
         <span class="cov8" title="1">sz := &amp;tv.Geom.Size
         sz.Actual.Content = mat32.V2(w, h)
@@ -63201,7 +63209,7 @@ func (tv *TreeView) DragDrop(e events.Event) <span class="cov0" title="0">{
         tvi := tv.This().(TreeViewer)
         tv.UnselectAll()
         de := e.(*events.DragDrop)
-        stv := AsTreeView(de.Source.(gi.Widget).Parent()) // note: source is actually .parts!
+        stv := AsTreeView(de.Source.(gi.Widget))
         if stv != nil </span><span class="cov0" title="0">{
                 stv.DragClearStates()
         }</span>
