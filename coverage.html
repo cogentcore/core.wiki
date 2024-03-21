@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -831,7 +831,7 @@
 				
 				<option value="file387">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file388">cogentcore.org/core/pi/filestate.go (16.8%)</option>
+				<option value="file388">cogentcore.org/core/pi/filestate.go (12.6%)</option>
 				
 				<option value="file389">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -859,7 +859,7 @@
 				
 				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
 				
-				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (3.0%)</option>
 				
 				<option value="file403">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17748,8 +17748,9 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 }</span>)
         },
         "basics/styling-2": func(parent gi.Widget) <span class="cov0" title="0">{
-                gi.NewLabel(parent).SetText("Big text").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Font.Size.Dp(21)
+                gi.NewFrame(parent).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Min.Set(units.Dp(50))
+                        s.Background = colors.C(colors.Scheme.Primary.Base)
                 }</span>)
         },
         "widgets/buttons-0": func(parent gi.Widget) <span class="cov0" title="0">{
@@ -19652,7 +19653,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19980,13 +19981,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -95502,13 +95503,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -98761,16 +98762,16 @@ func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opt
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -98803,13 +98804,13 @@ func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -98827,12 +98828,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -149625,7 +149626,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
