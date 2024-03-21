@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -17930,10 +17930,19 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 }</span>)
         },
         "widgets/snackbars-1": func(parent gi.Widget) <span class="cov0" title="0">{
-                bt := gi.NewButton(parent).SetText("Message")
+                bt := gi.NewButton(parent).SetText("Error")
                 bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gi.ErrorSnackbar(bt, errors.New("file not found"), "Error loading page")
                 }</span>)
+        },
+        "widgets/snackbars-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("Custom")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.NewBody().AddSnackbarText("Files updated").
+                                AddSnackbarButton("Refresh", func(e events.Event) </span><span class="cov0" title="0">{
+                                        gi.MessageSnackbar(bt, "Refreshed files")
+                                }</span>).AddSnackbarIcon(icons.Close).NewSnackbar(bt).Run()
+                })
         },
         "widgets/spinners-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewSpinner(parent)
@@ -22196,10 +22205,10 @@ func dialogs(ts *gi.Tabs) <span class="cov0" title="0">{
                 d := gi.NewBody().AddTitle("Confirm").AddText("Send message?")
                 d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                         d.AddCancel(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                fmt.Println("Dialog canceled")
+                                gi.MessageSnackbar(cd, "Dialog canceled")
                         }</span>)
                         <span class="cov0" title="0">d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                fmt.Println("Dialog accepted")
+                                gi.MessageSnackbar(cd, "Dialog accepted")
                         }</span>)
                 })
                 <span class="cov0" title="0">d.NewDialog(cd).Run()</span>
@@ -22212,7 +22221,7 @@ func dialogs(ts *gi.Tabs) <span class="cov0" title="0">{
                 d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                         d.AddCancel(pw)
                         d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                fmt.Println("Your name is", tf.Text())
+                                gi.MessageSnackbar(td, "Your name is "+tf.Text())
                         }</span>)
                 })
                 <span class="cov0" title="0">d.NewDialog(td).Run()</span>
@@ -22253,7 +22262,7 @@ func dialogs(ts *gi.Tabs) <span class="cov0" title="0">{
         cs.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 gi.NewBody().AddSnackbarText("Files updated").
                         AddSnackbarButton("Refresh", func(e events.Event) </span><span class="cov0" title="0">{
-                                fmt.Println("Refreshed files")
+                                gi.MessageSnackbar(cs, "Refreshed files")
                         }</span>).AddSnackbarIcon(icons.Close).NewSnackbar(cs).Run()
         })
 
@@ -149453,7 +149462,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
