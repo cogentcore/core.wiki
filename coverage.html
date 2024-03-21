@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -17736,6 +17736,45 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         gi.MessageSnackbar(parent, fmt.Sprint("Button clicked at ", e.Pos()))
                 }</span>)
         },
+        "basics/styling-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewLabel(parent).SetText("Bold text").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Font.Weight = styles.WeightBold
+                }</span>)
+        },
+        "basics/styling-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewButton(parent).SetText("Success button").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Background = colors.C(colors.Scheme.Success.Base)
+                        s.Color = colors.C(colors.Scheme.Success.On)
+                }</span>)
+        },
+        "basics/styling-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewLabel(parent).SetText("Big text").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Font.Size.Dp(21)
+                }</span>)
+        },
+        "basics/styling-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                parent.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
+                        w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Color = colors.C(colors.Scheme.Error.Base)
+                        }</span>)
+                })
+                <span class="cov0" title="0">gi.NewLabel(parent).SetText("Label")
+                gi.NewSwitch(parent).SetText("Switch")
+                gi.NewTextField(parent).SetText("Text field")</span>
+        },
+        "basics/styling-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                parent.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
+                        switch w := w.(type) </span>{
+                        case *gi.Button:<span class="cov0" title="0">
+                                w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                        s.Border.Radius = styles.BorderRadiusSmall
+                                }</span>)
+                        }
+                })
+                <span class="cov0" title="0">gi.NewButton(parent).SetText("First")
+                gi.NewButton(parent).SetText("Second")
+                gi.NewButton(parent).SetText("Third")</span>
+        },
         "basics/icons-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewButton(parent).SetText("Send").SetIcon(icons.Send).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gi.MessageSnackbar(parent, "Message sent")
@@ -19613,7 +19652,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19941,13 +19980,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -117059,10 +117098,10 @@ const (
 // hasn't!
 var FontWeightNames = []string{"Normal", "Thin", "ExtraLight", "Light", "Medium", "SemiBold", "ExtraBold", "Bold", "Black"}
 
-// FontWeightNameVals is 1-to-1 index map from FontWeightNames to
+// FontWeightNameValues is 1-to-1 index map from FontWeightNames to
 // corresponding weight value (using more semantic term instead of numerical
 // one)
-var FontWeightNameVals = []FontWeights{WeightNormal, WeightThin, WeightExtraLight, WeightLight, WeightMedium, WeightSemiBold, WeightExtraBold, WeightBold, WeightBlack}
+var FontWeightNameValues = []FontWeights{WeightNormal, WeightThin, WeightExtraLight, WeightLight, WeightMedium, WeightSemiBold, WeightExtraBold, WeightBold, WeightBlack}
 
 // FontWeightToNameMap maps all the style enums to canonical regularized font names
 var FontWeightToNameMap = map[FontWeights]string{
@@ -117183,7 +117222,7 @@ func FontNameToMods(fn string) (basenm string, str FontStretch, wt FontWeights, 
         <span class="cov8" title="1">for mi, mod := range FontWeightNames </span><span class="cov8" title="1">{
                 spmod := " " + mod
                 if strings.Contains(fn, spmod) </span><span class="cov8" title="1">{
-                        wt = FontWeightNameVals[mi]
+                        wt = FontWeightNameValues[mi]
                         basenm = strings.Replace(basenm, spmod, "", 1)
                         break</span>
                 }
