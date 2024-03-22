@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18285,6 +18285,28 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 giv.NewStructView(parent).SetStruct(&amp;person{Name: "Go", Age: 35}).SetReadOnly(true)
         }</span>,
         "views/struct-views-6": func(parent gi.Widget) <span class="cov0" title="0">{
+                type Person struct {
+                        Name string
+                        Age  int
+                }
+                type employee struct {
+                        Person
+                        Role string
+                }
+                giv.NewStructView(parent).SetStruct(&amp;employee{Person{Name: "Go", Age: 35}, "Programmer"})
+        }</span>,
+        "views/struct-views-7": func(parent gi.Widget) <span class="cov0" title="0">{
+                type person struct {
+                        Name string
+                        Age  int
+                }
+                type employee struct {
+                        Role    string
+                        Manager person `view:"add-fields"`
+                }
+                giv.NewStructView(parent).SetStruct(&amp;employee{"Programmer", person{Name: "Go", Age: 35}})
+        }</span>,
+        "views/struct-views-8": func(parent gi.Widget) <span class="cov0" title="0">{
                 type person struct {
                         Name      string `default:"Gopher"`
                         Age       int    `default:"20:30"`
@@ -18292,21 +18314,21 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 }
                 giv.NewStructView(parent).SetStruct(&amp;person{Name: "Go", Age: 35, Precision: 50})
         }</span>,
-        "views/struct-views-7": func(parent gi.Widget) <span class="cov0" title="0">{
+        "views/struct-views-9": func(parent gi.Widget) <span class="cov0" title="0">{
                 type person struct {
                         Name string
                         Age  int
                 }
                 giv.NewStructViewInline(parent).SetStruct(&amp;person{Name: "Go", Age: 35})
         }</span>,
-        "views/struct-views-8": func(parent gi.Widget) <span class="cov0" title="0">{
+        "views/struct-views-10": func(parent gi.Widget) <span class="cov0" title="0">{
                 type person struct {
                         Name string
                         Age  int
                 }
                 giv.NewValue(parent, &amp;person{Name: "Go", Age: 35})
         }</span>,
-        "views/struct-views-9": func(parent gi.Widget) <span class="cov0" title="0">{
+        "views/struct-views-11": func(parent gi.Widget) <span class="cov0" title="0">{
                 type person struct {
                         Name        string
                         Age         int
@@ -19751,7 +19773,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20079,13 +20101,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -149731,7 +149753,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
