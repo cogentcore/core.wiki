@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -737,7 +737,7 @@
 				
 				<option value="file340">cogentcore.org/core/laser/slices.go (13.7%)</option>
 				
-				<option value="file341">cogentcore.org/core/laser/structs.go (56.6%)</option>
+				<option value="file341">cogentcore.org/core/laser/structs.go (56.8%)</option>
 				
 				<option value="file342">cogentcore.org/core/laser/types.go (8.0%)</option>
 				
@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -19726,7 +19726,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20054,13 +20054,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -59511,7 +59511,7 @@ func StructFieldIsDef(defs string, valPtr any, kind reflect.Kind) (bool, string)
         }
         <span class="cov8" title="1">v := laser.NonPtrValue(reflect.ValueOf(valPtr))
         dtags := strings.Split(defs, ",")
-        if strings.ContainsAny(defs, "{[") </span><span class="cov0" title="0">{ // complex type, no split on commas
+        if strings.ContainsAny(defs, "{[") </span><span class="cov0" title="0">{ // complex type, so don't split on commas
                 dtags = []string{defs}
         }</span>
         <span class="cov8" title="1">for _, def := range dtags </span><span class="cov8" title="1">{
@@ -82288,14 +82288,13 @@ func FormatDefault(def string) string <span class="cov8" title="1">{
         if def == "" </span><span class="cov8" title="1">{
                 return ""
         }</span>
-        <span class="cov8" title="1">if def[0] == '{' || def[0] == '[' </span><span class="cov0" title="0">{ // complex type
+        <span class="cov8" title="1">if strings.ContainsAny(def, "{[") </span><span class="cov0" title="0">{ // complex type, so don't split on commas and colons
                 return strings.ReplaceAll(def, `'`, `"`) // allow single quote to work as double quote for JSON format
         }</span>
+        // we split on commas and colons so we get the first item of lists and ranges
         <span class="cov8" title="1">def = strings.Split(def, ",")[0]
-        if strings.Contains(def, ":") </span><span class="cov0" title="0">{ // don't do ranges
-                return ""
-        }</span>
-        <span class="cov8" title="1">return def</span>
+        def = strings.Split(def, ":")[0]
+        return def</span>
 }
 
 // StructTags returns a map[string]string of the tag string from a reflect.StructTag value
@@ -149710,7 +149709,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
