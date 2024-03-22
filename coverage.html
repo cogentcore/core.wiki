@@ -67243,8 +67243,6 @@ func (dw *DrawerBase) SetFrameImage(idx int, fb any) {<span class="cov0" title="
 // to implement interfaces defined in package goosi.
 package base
 
-//go:generate core generate
-
 import (
         "os"
         "path/filepath"
@@ -67255,7 +67253,7 @@ import (
 )
 
 // App contains the data and logic common to all implementations of [goosi.App].
-type App struct { //gti:add
+type App struct {
         // This is the App as a [goosi.App] interface, which preserves the actual identity
         // of the app when calling interface methods in the base App.
         This goosi.App `view:"-"`
@@ -67457,7 +67455,7 @@ import (
 // platforms (mobile, web, and offscreen), for which you should use [AppSingle]. An AppMulti is associated
 // with a corresponding type of [goosi.Window]. The [goosi.Window]
 // type should embed [WindowMulti].
-type AppMulti[W goosi.Window] struct { //gti:add
+type AppMulti[W goosi.Window] struct {
         App
 
         // Windows are the windows associated with the app
@@ -67588,7 +67586,7 @@ import (
 // platforms (desktop), for which you should use [AppMulti]. An AppSingle is associated
 // with a corresponding type of [goosi.Drawer] and [goosi.Window]. The [goosi.Window]
 // type should embed [WindowSingle].
-type AppSingle[D goosi.Drawer, W goosi.Window] struct { //gti:add
+type AppSingle[D goosi.Drawer, W goosi.Window] struct {
         App
 
         // EvMgr is the event manager for the app
@@ -67750,7 +67748,7 @@ import (
 
 // Window contains the data and logic common to all implementations of [goosi.Window].
 // A Window is associated with a corresponding [goosi.App] type.
-type Window[A goosi.App] struct { //gti:add
+type Window[A goosi.App] struct {
 
         // This is the Window as a [goosi.Window] interface, which preserves the actual identity
         // of the window when calling interface methods in the base Window.
@@ -67976,7 +67974,7 @@ import (
 // platforms (mobile, web, and offscreen), for which you should use [WindowSingle].
 // A WindowMulti is associated with a corresponding [goosi.App] type.
 // The [goosi.App] type should embed [AppMulti].
-type WindowMulti[A goosi.App, D goosi.Drawer] struct { //gti:add
+type WindowMulti[A goosi.App, D goosi.Drawer] struct {
         Window[A]
 
         // EvMgr is the event manager for the window
@@ -68123,7 +68121,7 @@ import (
 // on single-window platforms (mobile, web, and offscreen), as opposed to multi-window
 // platforms (desktop), for which you should use [WindowSingle].
 // A WindowSingle is associated with a corresponding [AppSingler] type.
-type WindowSingle[A AppSingler] struct { //gti:add
+type WindowSingle[A AppSingler] struct {
         Window[A]
 }
 
@@ -68231,8 +68229,6 @@ func (w *WindowSingle[A]) RenderGeom() mat32.Geom2DInt <span class="cov8" title=
 
 package desktop
 
-//go:generate core generate
-
 import (
         "log"
         "runtime"
@@ -68259,7 +68255,7 @@ func Init() <span class="cov0" title="0">{
 var TheApp = &amp;App{AppMulti: base.NewAppMulti[*Window]()}
 
 // App is the [goosi.App] implementation for the desktop platform
-type App struct { //gti:add
+type App struct {
         base.AppMulti[*Window]
 
         // GPU is the system GPU used for the app
@@ -69225,7 +69221,7 @@ import (
 )
 
 // Window is the implementation of [goosi.Window] for the desktop platform.
-type Window struct { //gti:add
+type Window struct {
         base.WindowMulti[*App, *vdraw.Drawer]
 
         // Glw is the glfw window associated with this window
@@ -69663,8 +69659,6 @@ func init() <span class="cov8" title="1">{
 // to allow for offscreen testing and capturing of apps.
 package offscreen
 
-//go:generate core generate
-
 import (
         "image"
         "os"
@@ -69688,7 +69682,7 @@ func Init() <span class="cov8" title="1">{
 var TheApp = &amp;App{AppSingle: base.NewAppSingle[*Drawer, *Window]()}
 
 // App is the [goosi.App] implementation for the offscreen platform
-type App struct { //gti:add
+type App struct {
         base.AppSingle[*Drawer, *Window]
 
         // TempDataDir is the path of the app data directory, used as the
@@ -69805,7 +69799,7 @@ import (
 )
 
 // Window is the implementation of [goosi.Window] for the offscreen platform.
-type Window struct { //gti:add
+type Window struct {
         base.WindowSingle[*App]
 }
 
