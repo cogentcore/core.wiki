@@ -501,9 +501,9 @@
 				
 				<option value="file222">cogentcore.org/core/giv/sliceviewinline.go (56.2%)</option>
 				
-				<option value="file223">cogentcore.org/core/giv/structview.go (47.0%)</option>
+				<option value="file223">cogentcore.org/core/giv/structview.go (46.4%)</option>
 				
-				<option value="file224">cogentcore.org/core/giv/structviewinline.go (70.9%)</option>
+				<option value="file224">cogentcore.org/core/giv/structviewinline.go (68.3%)</option>
 				
 				<option value="file225">cogentcore.org/core/giv/tableview.go (44.5%)</option>
 				
@@ -18283,6 +18283,13 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         Age  int
                 }
                 giv.NewStructView(parent).SetStruct(&amp;person{Name: "Go", Age: 35}).SetReadOnly(true)
+        }</span>,
+        "views/struct-views-6": func(parent gi.Widget) <span class="cov0" title="0">{
+                type person struct {
+                        Name string `default:"Gopher"`
+                        Age  int    `default:"20:30"`
+                }
+                giv.NewStructView(parent).SetStruct(&amp;person{Name: "Go", Age: 35})
         }</span>,
         "architecture/styling-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 parent.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
@@ -59407,10 +59414,13 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                                 if isDef </span><span class="cov0" title="0">{
                                         return
                                 }</span>
-                                <span class="cov0" title="0">err := laser.SetFromDefaultTag(vv.Val(), dtag)
+                                <span class="cov0" title="0">e.SetHandled()
+                                err := laser.SetFromDefaultTag(vv.Val(), dtag)
                                 if err != nil </span><span class="cov0" title="0">{
                                         gi.ErrorSnackbar(lbl, err, "Error setting default value")
                                 }</span> else<span class="cov0" title="0"> {
+                                        lbl.Update()
+                                        vv.Update()
                                         vv.SendChange(e)
                                 }</span>
                         })
@@ -59755,10 +59765,13 @@ func (sv *StructViewInline) Config() <span class="cov8" title="1">{
                                 if isDef </span><span class="cov0" title="0">{
                                         return
                                 }</span>
-                                <span class="cov0" title="0">err := laser.SetFromDefaultTag(vv.Val(), dtag)
+                                <span class="cov0" title="0">e.SetHandled()
+                                err := laser.SetFromDefaultTag(vv.Val(), dtag)
                                 if err != nil </span><span class="cov0" title="0">{
                                         gi.ErrorSnackbar(lbl, err, "Error setting default value")
                                 }</span> else<span class="cov0" title="0"> {
+                                        lbl.Update()
+                                        vv.Update()
                                         vv.SendChange(e)
                                 }</span>
                         })
