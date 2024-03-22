@@ -501,7 +501,7 @@
 				
 				<option value="file222">cogentcore.org/core/giv/sliceviewinline.go (56.2%)</option>
 				
-				<option value="file223">cogentcore.org/core/giv/structview.go (46.6%)</option>
+				<option value="file223">cogentcore.org/core/giv/structview.go (46.0%)</option>
 				
 				<option value="file224">cogentcore.org/core/giv/structviewinline.go (67.5%)</option>
 				
@@ -59163,9 +59163,6 @@ type StructView struct {
         // Otherwise, it is nil.
         StructValue Value `set:"-"`
 
-        // has the value of any field changed?  updated by the ViewSig signals from fields
-        Changed bool `set:"-"`
-
         // Value representations of the fields
         FieldViews []Value `set:"-" json:"-" xml:"-"`
 
@@ -59210,13 +59207,10 @@ func (sv *StructView) SetStyles() <span class="cov8" title="1">{
 // SetStruct sets the source struct that we are viewing -- rebuilds the
 // children to represent this struct
 func (sv *StructView) SetStruct(st any) *StructView <span class="cov8" title="1">{
-        if sv.Struct != st </span><span class="cov8" title="1">{
-                sv.Changed = false
-        }</span>
-        <span class="cov8" title="1">sv.Struct = st
+        sv.Struct = st
         sv.Update()
-        return sv</span>
-}
+        return sv
+}</span>
 
 // UpdateFields updates each of the value-view widgets for the fields --
 // called by the ViewSig update
@@ -59441,7 +59435,6 @@ func (sv *StructView) ConfigStructGrid() bool <span class="cov8" title="1">{
                         vv.OnChange(func(e events.Event) </span><span class="cov8" title="1">{
                                 sv.UpdateFieldAction()
                                 // note: updating vv here is redundant -- relevant field will have already updated
-                                sv.Changed = true
                                 if !laser.KindIsBasic(laser.NonPtrValue(vv.Val()).Kind()) </span><span class="cov8" title="1">{
                                         if updtr, ok := sv.Struct.(gi.Updater); ok </span><span class="cov0" title="0">{
                                                 updtr.Update()
