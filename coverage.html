@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -521,7 +521,7 @@
 				
 				<option value="file232">cogentcore.org/core/giv/valuer.go (74.3%)</option>
 				
-				<option value="file233">cogentcore.org/core/giv/values.go (41.5%)</option>
+				<option value="file233">cogentcore.org/core/giv/values.go (41.8%)</option>
 				
 				<option value="file234">cogentcore.org/core/glop/atomctr/atomctr.go (0.0%)</option>
 				
@@ -18233,6 +18233,9 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         gi.MessageSnackbar(parent, "The time is "+t.Format(time.DateTime))
                 }</span>)
         },
+        "views/values-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                giv.NewValue(parent, 70, `view:"slider"`)
+        }</span>,
         "architecture/styling-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 parent.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -19668,7 +19671,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -19996,13 +19999,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -64672,7 +64675,7 @@ type NumberValue struct {
 func (v *NumberValue) Config() <span class="cov8" title="1">{
         vk := laser.NonPtrType(v.Value.Type()).Kind()
         if vk &gt;= reflect.Int &amp;&amp; vk &lt;= reflect.Uintptr </span><span class="cov8" title="1">{
-                v.Widget.SetStep(1).SetPageStep(10)
+                v.Widget.SetStep(1).SetEnforceStep(true)
         }</span>
         <span class="cov8" title="1">if vk &gt;= reflect.Uint &amp;&amp; vk &lt;= reflect.Uintptr </span><span class="cov8" title="1">{
                 v.Widget.SetMin(0)
@@ -64717,7 +64720,11 @@ type SliderValue struct {
 }
 
 func (v *SliderValue) Config() <span class="cov8" title="1">{
-        if min, ok := v.Tag("min"); ok </span><span class="cov0" title="0">{
+        vk := laser.NonPtrType(v.Value.Type()).Kind()
+        if vk &gt;= reflect.Int &amp;&amp; vk &lt;= reflect.Uintptr </span><span class="cov0" title="0">{
+                v.Widget.SetStep(1).SetEnforceStep(true).SetMax(100)
+        }</span>
+        <span class="cov8" title="1">if min, ok := v.Tag("min"); ok </span><span class="cov0" title="0">{
                 minv, err := laser.ToFloat32(min)
                 if grr.Log(err) == nil </span><span class="cov0" title="0">{
                         v.Widget.SetMin(minv)
