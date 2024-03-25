@@ -55670,11 +55670,7 @@ func (is *Inspector) Open(filename gi.Filename) error <span class="cov0" title="
 // and clicking on a Widget pulls it up in the inspector.
 func (is *Inspector) ToggleSelectionMode() <span class="cov0" title="0">{ //gti:add
         sc := gi.AsScene(is.KiRoot)
-        if sc == nil </span><span class="cov0" title="0">{
-                gi.NewBody().AddSnackbarText("SelectionMode is only available on Scene objects").NewSnackbar(is).Run()
-                return
-        }</span>
-        <span class="cov0" title="0">sc.SetFlag(!sc.Is(gi.ScRenderBBoxes), gi.ScRenderBBoxes)
+        sc.SetFlag(!sc.Is(gi.ScRenderBBoxes), gi.ScRenderBBoxes)
         if sc.Is(gi.ScRenderBBoxes) </span><span class="cov0" title="0">{
                 sc.SelectedWidgetChan = make(chan gi.Widget)
                 go is.SelectionMonitor()
@@ -55845,6 +55841,9 @@ func (is *Inspector) ConfigSplits() <span class="cov0" title="0">{
                         sc := gi.AsScene(is.KiRoot)
                         if sc == nil </span><span class="cov0" title="0">{
                                 return
+                        }</span>
+                        <span class="cov0" title="0">if sc.Is(gi.ScRenderBBoxes) </span><span class="cov0" title="0">{
+                                is.ToggleSelectionMode()
                         }</span>
                         <span class="cov0" title="0">pselw := sc.SelectedWidget
                         sc.SelectedWidget = nil
