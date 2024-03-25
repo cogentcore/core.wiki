@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/giv/treetableview.go (100.0%)</option>
 				
-				<option value="file230">cogentcore.org/core/giv/treeview.go (24.0%)</option>
+				<option value="file230">cogentcore.org/core/giv/treeview.go (24.3%)</option>
 				
 				<option value="file231">cogentcore.org/core/giv/value.go (41.9%)</option>
 				
@@ -563,7 +563,7 @@
 				
 				<option value="file253">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file254">cogentcore.org/core/goosi/drawer.go (57.9%)</option>
+				<option value="file254">cogentcore.org/core/goosi/drawer.go (63.2%)</option>
 				
 				<option value="file255">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -575,7 +575,7 @@
 				
 				<option value="file259">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
+				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
 				
 				<option value="file261">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -17711,6 +17711,7 @@ import (
         "cogentcore.org/core/giv"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keyfun"
+        "cogentcore.org/core/ki"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/units"
         "cogentcore.org/core/webcore"
@@ -18444,6 +18445,87 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         Rating int
                 }
                 giv.NewTableView(parent).SetSlice(&amp;[]language{{"Go", 10}, {"Python", 5}})
+        }</span>,
+        "views/table-views-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                type language struct {
+                        Name   string
+                        Rating int
+                }
+                sl := []language{{"Go", 10}, {"Python", 5}}
+                giv.NewTableView(parent).SetSlice(&amp;sl).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.MessageSnackbar(parent, fmt.Sprintf("Languages: %v", sl))
+                }</span>)
+        },
+        "views/table-views-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                type language struct {
+                        Name   string
+                        Rating int `view:"-"`
+                }
+                giv.NewTableView(parent).SetSlice(&amp;[]language{{"Go", 10}, {"Python", 5}})
+        }</span>,
+        "views/table-views-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                type language struct {
+                        Name   string
+                        Rating int `view:"-" tableview:"+"`
+                }
+                giv.NewTableView(parent).SetSlice(&amp;[]language{{"Go", 10}, {"Python", 5}})
+        }</span>,
+        "views/table-views-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                type language struct {
+                        Name   string `edit:"-"`
+                        Rating int
+                }
+                giv.NewTableView(parent).SetSlice(&amp;[]language{{"Go", 10}, {"Python", 5}})
+        }</span>,
+        "views/table-views-5": func(parent gi.Widget) <span class="cov0" title="0">{
+                type language struct {
+                        Name   string
+                        Rating int
+                }
+                giv.NewTableView(parent).SetSlice(&amp;[]language{{"Go", 10}, {"Python", 5}}).SetReadOnly(true)
+        }</span>,
+        "views/table-views-6": func(parent gi.Widget) <span class="cov0" title="0">{
+                type language struct {
+                        Name   string
+                        Rating int
+                }
+                giv.NewValue(parent, &amp;[]language{{"Go", 10}, {"Python", 5}})
+        }</span>,
+        "views/tree-views-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                tv := giv.NewTreeView(parent).SetText("Root")
+                giv.NewTreeView(tv, "Child 1")
+                c2 := giv.NewTreeView(tv, "Child 2")
+                giv.NewTreeView(c2, "Nested child")
+        }</span>,
+        "views/tree-views-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                tree := ki.NewRoot[*ki.Node]("Root")
+                ki.New[*ki.Node](tree, "Child 1")
+                c2 := ki.New[*ki.Node](tree, "Child 2")
+                ki.New[*ki.Node](c2, "Nested child")
+                giv.NewTreeView(parent).SyncTree(tree)
+        }</span>,
+        "views/tree-views-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                tree := ki.NewRoot[*ki.Node]("Root")
+                ki.New[*ki.Node](tree, "Child 1")
+                c2 := ki.New[*ki.Node](tree, "Child 2")
+                ki.New[*ki.Node](c2, "Nested child")
+                giv.NewTreeView(parent).SyncTree(tree).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        gi.MessageSnackbar(parent, "Tree view changed")
+                }</span>)
+        },
+        "views/tree-views-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                tree := ki.NewRoot[*ki.Node]("Root")
+                ki.New[*ki.Node](tree, "Child 1")
+                c2 := ki.New[*ki.Node](tree, "Child 2")
+                ki.New[*ki.Node](c2, "Nested child")
+                giv.NewTreeView(parent).SyncTree(tree).SetReadOnly(true)
+        }</span>,
+        "views/tree-views-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                tree := ki.NewRoot[*ki.Node]("Root")
+                ki.New[*ki.Node](tree, "Child 1")
+                c2 := ki.New[*ki.Node](tree, "Child 2")
+                ki.New[*ki.Node](c2, "Nested child")
+                giv.NewValue(parent, tree)
         }</span>,
         "advanced/styling-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 parent.OnWidgetAdded(func(w gi.Widget) </span><span class="cov0" title="0">{
@@ -55784,7 +55866,7 @@ func (is *Inspector) ConfigSplits() <span class="cov0" title="0">{
                 <span class="cov0" title="0">split.SetSplits(.3, .7)</span>
         }
         <span class="cov0" title="0">tv := is.TreeView()
-        tv.SyncRootNode(is.KiRoot)
+        tv.SyncTree(is.KiRoot)
         sv := is.StructView()
         sv.SetStruct(is.KiRoot)</span>
 }
@@ -60731,7 +60813,7 @@ func (tv *TableView) EditIdx(idx int) <span class="cov0" title="0">{
                 tynm += ": " + lbl
         }</span>
         <span class="cov0" title="0">d := gi.NewBody().AddTitle(tynm)
-        NewStructView(d).SetStruct(stru)
+        NewStructView(d).SetStruct(stru).SetReadOnly(tv.IsReadOnly())
         d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(pw)
                 d.AddOk(pw)
@@ -61292,16 +61374,14 @@ import (
 // note: see this file has all the SyncNode specific
 // functions for TreeView.
 
-// SyncRootNode sets the root view to the root
-// of the sync source node for this TreeView,
-// and syncs the rest of the tree to match.
-// Calls ki.UniquifyNamesAll on source tree to
-// ensure that node names are unique
-// which is essential for proper viewing!
-func (tv *TreeView) SyncRootNode(sk ki.Ki) *TreeView <span class="cov8" title="1">{
-        ki.UniquifyNamesAll(sk)
-        if tv.SyncNode != sk </span><span class="cov8" title="1">{
-                tv.SyncNode = sk
+// SyncTree sets the root view to the root of the sync source tree node
+// for this TreeView, and syncs the rest of the tree to match.
+// It calls [ki.UniquifyNamesAll] on the source tree to ensure
+// that node names are unique, which is essential for proper viewing.
+func (tv *TreeView) SyncTree(tree ki.Ki) *TreeView <span class="cov8" title="1">{
+        ki.UniquifyNamesAll(tree)
+        if tv.SyncNode != tree </span><span class="cov8" title="1">{
+                tv.SyncNode = tree
         }</span>
         <span class="cov8" title="1">tvIdx := 0
         tv.SyncToSrc(&amp;tvIdx, true, 0)
@@ -61642,12 +61722,12 @@ func (tv *TreeView) EditNode() <span class="cov0" title="0">{ //gti:add
         if tv.SyncNode != nil </span><span class="cov0" title="0">{
                 tynm := tv.SyncNode.KiType().Name
                 d := gi.NewBody().AddTitle(tynm)
-                NewStructView(d).SetStruct(tv.SyncNode)
+                NewStructView(d).SetStruct(tv.SyncNode).SetReadOnly(tv.IsReadOnly())
                 d.NewFullDialog(tv).Run()
         }</span> else<span class="cov0" title="0"> {
                 tynm := tv.KiType().Name
                 d := gi.NewBody().AddTitle(tynm)
-                NewStructView(d).SetStruct(tv.This())
+                NewStructView(d).SetStruct(tv.This()).SetReadOnly(tv.IsReadOnly())
                 d.NewFullDialog(tv).Run()
         }</span>
 }
@@ -62108,7 +62188,8 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
                 case "parts":<span class="cov8" title="1">
                         w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.Cursor = cursors.Pointer
-                                s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Selectable, abilities.Hoverable, abilities.DoubleClickable, abilities.Draggable, abilities.Droppable)
+                                s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Selectable, abilities.Hoverable, abilities.DoubleClickable)
+                                s.SetAbilities(!tv.IsReadOnly() &amp;&amp; !tv.RootIsReadOnly(), abilities.Draggable, abilities.Droppable)
                                 s.Gap.X.Ch(0.1)
                                 s.Padding.Zero()
 
@@ -62290,11 +62371,11 @@ func (tv *TreeView) SetClosed(closed bool) <span class="cov8" title="1">{
 // RootIsReadOnly returns the ReadOnly status of the root node,
 // which is what controls the functional inactivity of the tree
 // if individual nodes are ReadOnly that only affects display typically.
-func (tv *TreeView) RootIsReadOnly() bool <span class="cov0" title="0">{
+func (tv *TreeView) RootIsReadOnly() bool <span class="cov8" title="1">{
         if tv.RootView == nil </span><span class="cov0" title="0">{
                 return true
         }</span>
-        <span class="cov0" title="0">return tv.RootView.IsDisabled()</span>
+        <span class="cov8" title="1">return tv.RootView.IsReadOnly()</span>
 }
 
 ////////////////////////////////////////////////////
@@ -63098,61 +63179,62 @@ func (tv *TreeView) ContextMenuPos(e events.Event) (pos image.Point) <span class
 
 func (tv *TreeView) ContextMenuReadOnly(m *gi.Scene) <span class="cov0" title="0">{
         gi.NewButton(m).SetText("Copy").SetIcon(icons.ContentCopy).SetKey(keyfun.Copy).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tv.Copy(true)
                 }</span>)
-        <span class="cov0" title="0">gi.NewButton(m).SetText("Edit").SetIcon(icons.Edit).
-                SetState(!tv.HasSelection(), states.Disabled).
+        <span class="cov0" title="0">gi.NewButton(m).SetText("View").SetIcon(icons.Visibility).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tv.EditNode()
                 }</span>)
-        <span class="cov0" title="0">gi.NewButton(m).SetText("Inspector").SetIcon(icons.EditDocument).
-                SetState(!tv.HasSelection(), states.Disabled).
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        tv.InspectNode()
-                }</span>)
+        <span class="cov0" title="0">gi.NewSeparator(m)
+
+        NewFuncButton(m, tv.OpenAll).SetIcon(icons.KeyboardArrowDown).
+                SetEnabled(tv.HasSelection())
+        NewFuncButton(m, tv.CloseAll).SetIcon(icons.KeyboardArrowRight).
+                SetEnabled(tv.HasSelection())</span>
 }
 
 func (tv *TreeView) ContextMenu(m *gi.Scene) <span class="cov0" title="0">{
-        if tv.IsReadOnly() </span><span class="cov0" title="0">{
+        if tv.IsReadOnly() || tv.RootIsReadOnly() </span><span class="cov0" title="0">{
                 tv.ContextMenuReadOnly(m)
                 return
         }</span>
         <span class="cov0" title="0">tvi := tv.This().(TreeViewer)
         gi.NewButton(m).SetText("Add child").SetIcon(icons.Add).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.AddChildNode()
                 }</span>)
         <span class="cov0" title="0">gi.NewButton(m).SetText("Insert before").SetIcon(icons.Add).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.InsertBefore()
                 }</span>)
         <span class="cov0" title="0">gi.NewButton(m).SetText("Insert after").SetIcon(icons.Add).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.InsertAfter()
                 }</span>)
         <span class="cov0" title="0">gi.NewButton(m).SetText("Duplicate").SetIcon(icons.ContentCopy).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.Duplicate()
                 }</span>)
         <span class="cov0" title="0">gi.NewButton(m).SetText("Delete").SetIcon(icons.Delete).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.DeleteNode()
                 }</span>)
         <span class="cov0" title="0">gi.NewSeparator(m)
         gi.NewButton(m).SetText("Copy").SetIcon(icons.ContentCopy).SetKey(keyfun.Copy).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.Copy(true)
                 }</span>)
         <span class="cov0" title="0">gi.NewButton(m).SetText("Cut").SetIcon(icons.ContentCut).SetKey(keyfun.Cut).
-                SetState(!tv.HasSelection(), states.Disabled).
+                SetEnabled(tv.HasSelection()).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.Cut()
                 }</span>)
@@ -63166,16 +63248,15 @@ func (tv *TreeView) ContextMenu(m *gi.Scene) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">gi.NewSeparator(m)
         NewFuncButton(m, tv.EditNode).SetText("Edit").SetIcon(icons.Edit).
-                SetState(!tv.HasSelection(), states.Disabled)
-        NewFuncButton(m, tv.InspectNode).SetText("Inspector").SetIcon(icons.EditDocument).
-                SetState(!tv.HasSelection(), states.Disabled)
+                SetEnabled(tv.HasSelection())
+        NewFuncButton(m, tv.InspectNode).SetText("Inspect").SetIcon(icons.EditDocument).
+                SetEnabled(tv.HasSelection())
         gi.NewSeparator(m)
 
-        // icons.Open, Close
         NewFuncButton(m, tv.OpenAll).SetIcon(icons.KeyboardArrowDown).
-                SetState(!tv.HasSelection(), states.Disabled)
+                SetEnabled(tv.HasSelection())
         NewFuncButton(m, tv.CloseAll).SetIcon(icons.KeyboardArrowRight).
-                SetState(!tv.HasSelection(), states.Disabled)</span>
+                SetEnabled(tv.HasSelection())</span>
 }
 
 // IsRoot returns true if given node is the root of the tree.
@@ -67218,7 +67299,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
         return dw.MaxTxts
 }</span>
 
@@ -68261,7 +68342,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -68273,7 +68354,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
