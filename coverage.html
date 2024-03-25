@@ -389,7 +389,7 @@
 				
 				<option value="file166">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file167">cogentcore.org/core/gi/gtigen.go (26.0%)</option>
+				<option value="file167">cogentcore.org/core/gi/gtigen.go (25.9%)</option>
 				
 				<option value="file168">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -437,7 +437,7 @@
 				
 				<option value="file190">cogentcore.org/core/gi/spinner.go (29.8%)</option>
 				
-				<option value="file191">cogentcore.org/core/gi/splits.go (53.6%)</option>
+				<option value="file191">cogentcore.org/core/gi/splits.go (56.8%)</option>
 				
 				<option value="file192">cogentcore.org/core/gi/sprite.go (20.9%)</option>
 				
@@ -22499,7 +22499,7 @@ func views(ts *gi.Tabs) <span class="cov0" title="0">{
 
         giv.NewTableView(vts.NewTab("Table view")).SetSlice(&amp;tbl)
 
-        sp := gi.NewSplits(vts.NewTab("Tree view"))
+        sp := gi.NewSplits(vts.NewTab("Tree view")).SetSplits(0.3, 0.7)
 
         tv := giv.NewTreeViewFrame(sp).SetText("Root")
         makeTree(tv, 0, 3, 5)
@@ -22515,8 +22515,6 @@ func views(ts *gi.Tabs) <span class="cov0" title="0">{
                         sv.SetStruct(tv.SelectedNodes[0])
                 }</span>
         })
-
-        <span class="cov0" title="0">sp.SetSplits(0.3, 0.7)</span>
 }
 
 func makeTree(tv *giv.TreeView, iter, maxIter, maxKids int) <span class="cov0" title="0">{
@@ -23132,8 +23130,9 @@ func (fb *FileBrowse) ConfigSplits() <span class="cov0" title="0">{
         if split == nil </span><span class="cov0" title="0">{
                 return
         }</span>
+        <span class="cov0" title="0">split.SetSplits(.2, .4, .4)
 
-        <span class="cov0" title="0">config := fb.SplitsConfig()
+        config := fb.SplitsConfig()
         if split.ConfigChildren(config) </span><span class="cov0" title="0">{
                 ftfr := split.Child(0).(*gi.Frame)
                 fb.Files = filetree.NewTree(ftfr, "filetree")
@@ -23155,7 +23154,6 @@ func (fb *FileBrowse) ConfigSplits() <span class="cov0" title="0">{
                                 }</span>
                         }
                 }
-                <span class="cov0" title="0">split.SetSplits(.2, .4, .4)</span>
         }
 }
 
@@ -23507,8 +23505,7 @@ var samplefile embed.FS
 func main() <span class="cov0" title="0">{
         b := gi.NewBody("Cogent Core Text Editor Demo")
 
-        sp := gi.NewSplits(b)
-        sp.SetSplits(.5, .5)
+        sp := gi.NewSplits(b).SetSplits(.5, .5)
         // these are all inherited so we can put them at the top "editor panel" level
         sp.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Text.WhiteSpace = styles.WhiteSpacePreWrap
@@ -29040,6 +29037,7 @@ func BlameDialog(ctx gi.Widget, fname string, blame, fbytes []byte) *texteditor.
 
         d := gi.NewBody().AddTitle(title)
         tv := texteditor.NewTwinEditors(d, "twin-view")
+        tv.SetSplits(.3, .7)
         tv.SetFiles(fname, fname, true)
         flns := bytes.Split(fbytes, []byte("\n"))
         lns := bytes.Split(blame, []byte("\n"))
@@ -29062,7 +29060,6 @@ func BlameDialog(ctx gi.Widget, fname string, blame, fbytes []byte) *texteditor.
         tv.BufA.SetText(btxt)
         tv.BufB.SetText(fbytes)
         tv.ConfigTexts()
-        tv.SetSplits(.3, .7)
 
         tva, tvb := tv.Editors()
         tva.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -35910,7 +35907,7 @@ func (t *Spinner) SetSelectMode(v bool) *Spinner <span class="cov0" title="0">{ 
 func (t *Spinner) SetUndoMgr(v TextFieldUndoMgr) *Spinner <span class="cov0" title="0">{ t.UndoMgr = v; return t }</span>
 
 // SplitsType is the [gti.Type] for [Splits]
-var SplitsType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Splits", IDName: "splits", Doc: "Splits allocates a certain proportion of its space to each of its children\nalong [styles.Style.Direction]. It adds [Handle] widgets to its parts that\nallow the user to customize the amount of space allocated to each child.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Splits", Doc: "Splits is the proportion (0-1 normalized, enforced) of space\nallocated to each element. 0 indicates that an element should\nbe completely collapsed."}, {Name: "SavedSplits", Doc: "SavedSplits is a saved version of the splits that can be restored\nfor dynamic collapse/expand operations."}}, Instance: &amp;Splits{}})
+var SplitsType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Splits", IDName: "splits", Doc: "Splits allocates a certain proportion of its space to each of its children\nalong [styles.Style.Direction]. It adds [Handle] widgets to its parts that\nallow the user to customize the amount of space allocated to each child.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Splits", Doc: "Splits is the proportion (0-1 normalized, enforced) of space\nallocated to each element. 0 indicates that an element should\nbe completely collapsed. By default, each element gets the\nsame amount of space."}, {Name: "SavedSplits", Doc: "SavedSplits is a saved version of the splits that can be restored\nfor dynamic collapse/expand operations."}}, Instance: &amp;Splits{}})
 
 // NewSplits adds a new [Splits] with the given name to the given parent:
 // Splits allocates a certain proportion of its space to each of its children
@@ -35945,6 +35942,13 @@ func AsSplits(k ki.Ki) *Splits <span class="cov0" title="0">{
 
 // AsSplits satisfies the [SplitsEmbedder] interface
 func (t *Splits) AsSplits() *Splits <span class="cov0" title="0">{ return t }</span>
+
+// SetSplits sets the [Splits.Splits]:
+// Splits is the proportion (0-1 normalized, enforced) of space
+// allocated to each element. 0 indicates that an element should
+// be completely collapsed. By default, each element gets the
+// same amount of space.
+func (t *Splits) SetSplits(v ...float32) *Splits <span class="cov0" title="0">{ t.Splits = v; return t }</span>
 
 // SetTooltip sets the [Splits.Tooltip]
 func (t *Splits) SetTooltip(v string) *Splits <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -45618,8 +45622,9 @@ type Splits struct { //core:embedder
 
         // Splits is the proportion (0-1 normalized, enforced) of space
         // allocated to each element. 0 indicates that an element should
-        // be completely collapsed.
-        Splits []float32 `set:"-"`
+        // be completely collapsed. By default, each element gets the
+        // same amount of space.
+        Splits []float32
 
         // SavedSplits is a saved version of the splits that can be restored
         // for dynamic collapse/expand operations.
@@ -45663,29 +45668,30 @@ func (sl *Splits) SetStyles() <span class="cov8" title="1">{
         })
 }
 
-// UpdateSplits updates the splits to be same length as number of children,
-// and normalized
-func (sl *Splits) UpdateSplits() <span class="cov8" title="1">{
+// UpdateSplits normalizes the splits and ensures that there are as
+// many split proportions as children.
+func (sl *Splits) UpdateSplits() *Splits <span class="cov8" title="1">{
         sz := len(sl.Kids)
         if sz == 0 </span><span class="cov0" title="0">{
-                return
+                return sl
         }</span>
         <span class="cov8" title="1">if sl.Splits == nil || len(sl.Splits) != sz </span><span class="cov8" title="1">{
                 sl.Splits = make([]float32, sz)
         }</span>
-        <span class="cov8" title="1">sum := float32(0.0)
+        <span class="cov8" title="1">sum := float32(0)
         for _, sp := range sl.Splits </span><span class="cov8" title="1">{
                 sum += sp
         }</span>
         <span class="cov8" title="1">if sum == 0 </span><span class="cov8" title="1">{ // set default even splits
                 sl.EvenSplits()
-                sum = 1.0
+                sum = 1
         }</span> else<span class="cov8" title="1"> {
-                norm := 1.0 / sum
+                norm := 1 / sum
                 for i := range sl.Splits </span><span class="cov8" title="1">{
                         sl.Splits[i] *= norm
                 }</span>
         }
+        <span class="cov8" title="1">return sl</span>
 }
 
 // EvenSplits splits space evenly across all panels
@@ -45700,27 +45706,6 @@ func (sl *Splits) EvenSplits() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">sl.NeedsLayout()</span>
 }
-
-// SetSplits sets the split proportions -- can use 0 to hide / collapse a
-// child entirely.
-func (sl *Splits) SetSplits(splits ...float32) *Splits <span class="cov0" title="0">{
-        sl.UpdateSplits()
-        sz := len(sl.Kids)
-        mx := min(sz, len(splits))
-        for i := 0; i &lt; mx; i++ </span><span class="cov0" title="0">{
-                sl.Splits[i] = splits[i]
-        }</span>
-        <span class="cov0" title="0">sl.UpdateSplits()
-        return sl</span>
-}
-
-// SetSplitsAction sets the split proportions -- can use 0 to hide / collapse a
-// child entirely -- does full rebuild at level of scene
-func (sl *Splits) SetSplitsAction(splits ...float32) *Splits <span class="cov0" title="0">{
-        sl.SetSplits(splits...)
-        sl.NeedsLayout()
-        return sl
-}</span>
 
 // SaveSplits saves the current set of splits in SavedSplits, for a later RestoreSplits
 func (sl *Splits) SaveSplits() <span class="cov0" title="0">{
@@ -45739,7 +45724,7 @@ func (sl *Splits) RestoreSplits() <span class="cov0" title="0">{
         if sl.SavedSplits == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">sl.SetSplitsAction(sl.SavedSplits...)</span>
+        <span class="cov0" title="0">sl.SetSplits(sl.SavedSplits...).NeedsLayout()</span>
 }
 
 // CollapseChild collapses given child(ren) (sets split proportion to 0),
@@ -55807,7 +55792,7 @@ func (is *Inspector) ConfigSplits() <span class="cov0" title="0">{
         if is.KiRoot == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">split := is.Splits()
+        <span class="cov0" title="0">split := is.Splits().SetSplits(.3, .7)
 
         if len(split.Kids) == 0 </span><span class="cov0" title="0">{
                 tvfr := gi.NewFrame(split, "tvfr")
@@ -55864,7 +55849,6 @@ func (is *Inspector) ConfigSplits() <span class="cov0" title="0">{
                                 pselw.AsWidget().NeedsRender()
                         }</span>
                 })
-                <span class="cov0" title="0">split.SetSplits(.3, .7)</span>
         }
         <span class="cov0" title="0">tv := is.TreeView()
         tv.SyncTree(is.KiRoot)
@@ -156724,7 +156708,7 @@ func (pg *Page) Config() <span class="cov0" title="0">{
         if pg.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">sp := gi.NewSplits(pg, "splits")
+        <span class="cov0" title="0">sp := gi.NewSplits(pg, "splits").SetSplits(0.2, 0.8)
 
         nav := giv.NewTreeViewFrame(sp, "nav").SetText(gi.TheApp.Name())
         nav.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
@@ -156784,9 +156768,7 @@ func (pg *Page) Config() <span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
 
-        <span class="cov0" title="0">sp.SetSplits(0.2, 0.8)
-
-        if pg.PagePath == "" </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if pg.PagePath == "" </span><span class="cov0" title="0">{
                 pg.OpenURL("/", true)
         }</span>
 }
