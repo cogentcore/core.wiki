@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -437,7 +437,7 @@
 				
 				<option value="file190">cogentcore.org/core/gi/spinner.go (29.8%)</option>
 				
-				<option value="file191">cogentcore.org/core/gi/splits.go (56.8%)</option>
+				<option value="file191">cogentcore.org/core/gi/splits.go (56.4%)</option>
 				
 				<option value="file192">cogentcore.org/core/gi/sprite.go (20.9%)</option>
 				
@@ -18134,6 +18134,11 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 gi.NewLabel(sp).SetText("Third")
                 gi.NewLabel(sp).SetText("Fourth")
         }</span>,
+        "widgets/splits-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                sp := gi.NewSplits(parent).SetSplits(0.2, 0.8)
+                gi.NewLabel(sp).SetText("First")
+                gi.NewLabel(sp).SetText("Second")
+        }</span>,
         "widgets/switches-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewSwitch(parent)
         }</span>,
@@ -19962,7 +19967,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20290,13 +20295,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -45898,12 +45903,10 @@ func (sl *Splits) PositionSplits() <span class="cov8" title="1">{
         cszd := csz.Dim(dim)
         pos := float32(0)
 
-        mid := .5 * csz.Dim(od)
         hand := sl.Parts.Child(0).(*Handle)
         hwd := hand.Geom.Size.Actual.Total.Dim(dim)
         hht := hand.Geom.Size.Actual.Total.Dim(od)
-        nhand := float32(len(*sl.Parts.Children()))
-        sod := mid - .5*nhand*hht
+        mid := (csz.Dim(od) - hht) / 2
 
         sl.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwb.Geom.RelPos.SetZero()
@@ -45915,7 +45918,7 @@ func (sl *Splits) PositionSplits() <span class="cov8" title="1">{
                 kwb.Geom.RelPos.SetDim(dim, pos)
                 hl := sl.Parts.Child(i - 1).(*Handle)
                 hl.Geom.RelPos.SetDim(dim, pos-hwd)
-                hl.Geom.RelPos.SetDim(od, sod)
+                hl.Geom.RelPos.SetDim(od, mid)
                 hl.Min = 0
                 hl.Max = cszd
                 hl.Pos = pos
