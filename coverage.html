@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -563,7 +563,7 @@
 				
 				<option value="file253">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file254">cogentcore.org/core/goosi/drawer.go (63.2%)</option>
+				<option value="file254">cogentcore.org/core/goosi/drawer.go (57.9%)</option>
 				
 				<option value="file255">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -575,7 +575,7 @@
 				
 				<option value="file259">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
+				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
 				
 				<option value="file261">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -19962,7 +19962,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20290,13 +20290,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -45809,9 +45809,7 @@ func (sl *Splits) SetSplitAction(idx int, nwval float32) <span class="cov0" titl
                 }
         }
         <span class="cov0" title="0">sl.Splits[idx] = uval
-        // fmt.Printf("splits: %v value: %v  splts: %v\n", idx, nwval, sl.Splits)
         sl.UpdateSplits()
-        // fmt.Printf("splits: %v\n", sl.Splits)
         sl.NeedsLayout()</span>
 }
 
@@ -45845,7 +45843,6 @@ func (sl *Splits) HandleEvents() <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov0" title="0">kn := int(knc)
-                // fmt.Printf("kc: %v kns: %v kn: %v\n", kc, kns, kn)
                 if kn == 0 </span><span class="cov0" title="0">{
                         e.SetHandled()
                         sl.EvenSplits()
@@ -45925,7 +45922,7 @@ func (sl *Splits) PositionSplits() <span class="cov8" title="1">{
                 kwb.Geom.RelPos.SetDim(dim, pos)
                 hl := sl.Parts.Child(i - 1).(*Handle)
                 hl.Geom.RelPos.SetDim(dim, pos-hwd)
-                hl.Geom.RelPos.SetDim(od, sod+float32(i-1)*hht)
+                hl.Geom.RelPos.SetDim(od, sod)
                 hl.Min = 0
                 hl.Max = cszd
                 hl.Pos = pos
@@ -45949,10 +45946,6 @@ func (sl *Splits) Render() <span class="cov8" title="1">{
                 sl.PopBounds()</span>
         }
 }
-
-// func (sl *Splits) StateIs(states.Focused) bool {
-//         return sl.ContainsFocus() // anyone within us gives us focus..
-// }
 </pre>
 		
 		<pre class="file" id="file192" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -67299,7 +67292,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
         return dw.MaxTxts
 }</span>
 
@@ -68342,7 +68335,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -68354,7 +68347,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
