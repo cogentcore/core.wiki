@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/paint/span.go (39.2%)</option>
 				
-				<option value="file382">cogentcore.org/core/paint/state.go (40.7%)</option>
+				<option value="file382">cogentcore.org/core/paint/state.go (40.0%)</option>
 				
 				<option value="file383">cogentcore.org/core/paint/text.go (36.4%)</option>
 				
@@ -17809,7 +17809,7 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         }</span>,
         "widgets/canvases-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
-                        pc.FillBoxColor(mat32.V2(0, 0), mat32.V2FromPoint(pc.Image.Rect.Max), colors.Scheme.Primary.Base)
+                        pc.FillBoxColor(mat32.Vec2{}, pc.Size(), colors.Scheme.Primary.Base)
                 }</span>)
         },
         "widgets/choosers-0": func(parent gi.Widget) <span class="cov0" title="0">{
@@ -30853,7 +30853,7 @@ type Canvas struct {
         // canvas every time that it is rendered. It renders directly
         // to an image the size of the widget in real pixels (dots).
         // The image is 256dp by 256dp by default. You can access the
-        // size of it in pixels by reading the bounds of pc.Image.
+        // size of it in pixels by calling pc.Size().
         Draw func(pc *paint.Context)
 
         // Context is the paint context that we use for drawing.
@@ -93976,6 +93976,11 @@ func (rs *State) PopClip() <span class="cov0" title="0">{
         rs.ClipStack[sz-1] = nil
         rs.ClipStack = rs.ClipStack[:sz-1]</span>
 }
+
+// Size returns the size of the underlying image as a [mat32.Vec2].
+func (rs *State) Size() mat32.Vec2 <span class="cov0" title="0">{
+        return mat32.V2FromPoint(rs.Image.Rect.Size())
+}</span>
 </pre>
 		
 		<pre class="file" id="file383" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
