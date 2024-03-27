@@ -563,7 +563,7 @@
 				
 				<option value="file253">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file254">cogentcore.org/core/goosi/drawer.go (63.2%)</option>
+				<option value="file254">cogentcore.org/core/goosi/drawer.go (57.9%)</option>
 				
 				<option value="file255">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -575,7 +575,7 @@
 				
 				<option value="file259">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
+				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
 				
 				<option value="file261">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -17814,17 +17814,37 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         },
         "widgets/canvases-1": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
+                        sz := pc.Size()
                         pc.MoveTo(0, 0)
-                        pc.LineTo(pc.Size().X, pc.Size().Y)
+                        pc.LineTo(sz.X, sz.Y)
                         pc.StrokeStyle.Color = colors.C(colors.Scheme.Error.Base)
                         pc.Stroke()
                 }</span>)
         },
         "widgets/canvases-2": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
-                        pc.DrawCircle(pc.Size().X/2, pc.Size().Y/2, pc.Size().X/2)
+                        sz := pc.Size()
+                        pc.DrawCircle(sz.X/2, sz.Y/2, sz.X/2)
                         pc.FillStyle.Color = colors.C(colors.Scheme.Success.Base)
                         pc.Fill()
+                }</span>)
+        },
+        "widgets/canvases-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
+                        sz := pc.Size()
+                        pc.MoveTo(0, 0)
+                        pc.QuadraticTo(sz.X/2, sz.Y/4, sz.X, sz.Y)
+                        pc.StrokeStyle.Color = colors.C(colors.Scheme.Error.Base)
+                        pc.Stroke()
+                }</span>)
+        },
+        "widgets/canvases-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
+                        sz := pc.Size()
+                        pc.MoveTo(0, 0)
+                        pc.CubicTo(sz.X/2, sz.Y/4, sz.X/4, sz.Y/2, sz.X, sz.Y)
+                        pc.StrokeStyle.Color = colors.C(colors.Scheme.Error.Base)
+                        pc.Stroke()
                 }</span>)
         },
         "widgets/choosers-0": func(parent gi.Widget) <span class="cov0" title="0">{
@@ -67324,7 +67344,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
         return dw.MaxTxts
 }</span>
 
@@ -68367,7 +68387,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -68379,7 +68399,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
