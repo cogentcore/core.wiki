@@ -395,7 +395,7 @@
 				
 				<option value="file169">cogentcore.org/core/gi/icon.go (84.9%)</option>
 				
-				<option value="file170">cogentcore.org/core/gi/image.go (37.8%)</option>
+				<option value="file170">cogentcore.org/core/gi/image.go (53.4%)</option>
 				
 				<option value="file171">cogentcore.org/core/gi/init.go (100.0%)</option>
 				
@@ -421,7 +421,7 @@
 				
 				<option value="file182">cogentcore.org/core/gi/renderwin.go (48.9%)</option>
 				
-				<option value="file183">cogentcore.org/core/gi/scene.go (62.0%)</option>
+				<option value="file183">cogentcore.org/core/gi/scene.go (63.0%)</option>
 				
 				<option value="file184">cogentcore.org/core/gi/scroll.go (41.3%)</option>
 				
@@ -36820,11 +36820,9 @@ package gi
 
 import (
         "image"
-        "image/png"
         "io/fs"
         "log"
         "log/slog"
-        "os"
 
         "cogentcore.org/core/colors"
         "cogentcore.org/core/grows/images"
@@ -36874,7 +36872,6 @@ func (im *Image) SetStyles() <span class="cov8" title="1">{
 func (im *Image) OpenImage(filename Filename) error <span class="cov8" title="1">{ //gti:add
         img, _, err := images.Open(string(filename))
         if err != nil </span><span class="cov0" title="0">{
-                slog.Error("gi.Image.OpenImage: could not open", "file", filename, "err", err)
                 return err
         }</span>
         <span class="cov8" title="1">im.SetImage(img)
@@ -36900,29 +36897,6 @@ func (im *Image) SetImage(img image.Image) *Image <span class="cov8" title="1">{
         im.NeedsRender()
         return im
 }</span>
-
-// SetSize is a convenience method to ensure that the image
-// is given size. A new image will be created of the given size
-// if the current one is not of the specified size.
-func (im *Image) SetSize(sz image.Point) *Image <span class="cov0" title="0">{
-        if im.Pixels != nil </span><span class="cov0" title="0">{
-                csz := im.Pixels.Bounds().Size()
-                if sz == csz </span><span class="cov0" title="0">{
-                        return im
-                }</span>
-        }
-        <span class="cov0" title="0">im.Pixels = image.NewRGBA(image.Rectangle{Max: sz})
-        im.PrevPixels = nil
-        return im</span>
-}
-
-// GrabRenderFrom grabs the rendered image from given node
-func (im *Image) GrabRenderFrom(wi Widget) <span class="cov0" title="0">{
-        img := GrabRenderFrom(wi)
-        if img != nil </span><span class="cov0" title="0">{
-                im.Pixels = img
-        }</span>
-}
 
 func (im *Image) DrawIntoScene() <span class="cov8" title="1">{
         if im.Pixels == nil </span><span class="cov0" title="0">{
@@ -36971,34 +36945,6 @@ func GrabRenderFrom(wi Widget) *image.RGBA <span class="cov0" title="0">{
         img := image.NewRGBA(image.Rectangle{Max: sz})
         draw.Draw(img, img.Bounds(), sc.Pixels, wb.Geom.TotalBBox.Min, draw.Src)
         return img</span>
-}
-
-// ImageToRGBA returns given image as an image.RGBA (no conversion if it is already)
-func ImageToRGBA(img image.Image) *image.RGBA <span class="cov0" title="0">{
-        if rg, ok := img.(*image.RGBA); ok </span><span class="cov0" title="0">{
-                return rg
-        }</span>
-        <span class="cov0" title="0">return images.CloneAsRGBA(img)</span>
-}
-
-// OpenPNG opens an image encoded in the PNG format
-func OpenPNG(path string) (image.Image, error) <span class="cov0" title="0">{
-        file, err := os.Open(path)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov0" title="0">defer file.Close()
-        return png.Decode(file)</span>
-}
-
-// SavePNG saves an image encoded in the PNG format
-func SavePNG(path string, im image.Image) error <span class="cov0" title="0">{
-        file, err := os.Create(path)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">defer file.Close()
-        return png.Encode(file, im)</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////////
@@ -42860,8 +42806,6 @@ package gi
 
 import (
         "image"
-        "image/png"
-        "io"
         "slices"
         "sync"
 
@@ -43247,19 +43191,6 @@ func (sc *Scene) DeleteDirectRender(w Widget) <span class="cov0" title="0">{
                 sc.DirectRenders = slices.Delete(sc.DirectRenders, idx, idx+1)
         }</span>
 }
-
-//////////////////////////////////////////////////////////////////
-//  Image utilities
-
-// SavePNG encodes the image as a PNG and writes it to disk.
-func (sc *Scene) SavePNG(path string) error <span class="cov0" title="0">{
-        return SavePNG(path, sc.Pixels)
-}</span>
-
-// EncodePNG encodes the image as a PNG and writes it to the provided io.Writer.
-func (sc *Scene) EncodePNG(w io.Writer) error <span class="cov0" title="0">{
-        return png.Encode(w, sc.Pixels)
-}</span>
 
 // ScFlags has critical state information signaling when rendering,
 // styling etc need to be done
