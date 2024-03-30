@@ -35425,12 +35425,12 @@ func (t *Icon) New() ki.Ki <span class="cov8" title="1">{ return &amp;Icon{} }</
 func (t *Icon) SetTooltip(v string) *Icon <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // ImageType is the [gti.Type] for [Image]
-var ImageType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Image", IDName: "image", Doc: "Image is a Widget that renders a static bitmap image.\nSee [Styles.ObjectFits] for how to control the image rendering within\nthe allocated size.  The default minimum requested size is the pixel\nsize in [units.Dp] units (1/160th of an inch). See [giv.ConfigImageToolbar]\nfor a toolbar with I/O buttons.", Methods: []gti.Method{{Name: "OpenImage", Doc: "OpenImage sets the image to the image located at the given filename.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Pixels", Doc: "the bitmap image"}, {Name: "PrevPixels", Doc: "cached last rendered image"}, {Name: "PrevObjectFit", Doc: "cached [styles.Style.ObjectFit] of the last rendered image"}, {Name: "PrevSize", Doc: "cached allocated size for the last rendered image"}}, Instance: &amp;Image{}})
+var ImageType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Image", IDName: "image", Doc: "Image is a widget that renders a static bitmap image.\nSee [styles.ObjectFits] for how to control the image rendering within\nthe allocated size. The default minimum requested size is the pixel\nsize in [units.Dp] units (1/160th of an inch). See [giv.ConfigImageToolbar]\nfor a toolbar with I/O buttons.", Methods: []gti.Method{{Name: "Open", Doc: "Open sets the image to the image located at the given filename.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Image", Doc: "Image is the bitmap image."}, {Name: "prevPixels", Doc: "prevPixels is the cached last rendered image."}, {Name: "prevObjectFit", Doc: "prevObjectFit is the cached [styles.Style.ObjectFit] of the last rendered image."}, {Name: "prevSize", Doc: "prevSize is the cached allocated size for the last rendered image."}}, Instance: &amp;Image{}})
 
 // NewImage adds a new [Image] with the given name to the given parent:
-// Image is a Widget that renders a static bitmap image.
-// See [Styles.ObjectFits] for how to control the image rendering within
-// the allocated size.  The default minimum requested size is the pixel
+// Image is a widget that renders a static bitmap image.
+// See [styles.ObjectFits] for how to control the image rendering within
+// the allocated size. The default minimum requested size is the pixel
 // size in [units.Dp] units (1/160th of an inch). See [giv.ConfigImageToolbar]
 // for a toolbar with I/O buttons.
 func NewImage(par ki.Ki, name ...string) *Image <span class="cov8" title="1">{
@@ -36832,25 +36832,25 @@ import (
         "golang.org/x/image/draw"
 )
 
-// Image is a Widget that renders a static bitmap image.
-// See [Styles.ObjectFits] for how to control the image rendering within
-// the allocated size.  The default minimum requested size is the pixel
+// Image is a widget that renders a static bitmap image.
+// See [styles.ObjectFits] for how to control the image rendering within
+// the allocated size. The default minimum requested size is the pixel
 // size in [units.Dp] units (1/160th of an inch). See [giv.ConfigImageToolbar]
 // for a toolbar with I/O buttons.
 type Image struct {
         Box
 
-        // the bitmap image
-        Pixels *image.RGBA `view:"-" xml:"-" json:"-" set:"-"`
+        // Image is the bitmap image.
+        Image *image.RGBA `xml:"-" json:"-" set:"-"`
 
-        // cached last rendered image
-        PrevPixels image.Image `copier:"-" xml:"-" json:"-" set:"-"`
+        // prevPixels is the cached last rendered image.
+        prevPixels image.Image `xml:"-" json:"-" set:"-"`
 
-        // cached [styles.Style.ObjectFit] of the last rendered image
-        PrevObjectFit styles.ObjectFits `copier:"-" xml:"-" json:"-" set:"-"`
+        // prevObjectFit is the cached [styles.Style.ObjectFit] of the last rendered image.
+        prevObjectFit styles.ObjectFits `xml:"-" json:"-" set:"-"`
 
-        // cached allocated size for the last rendered image
-        PrevSize mat32.Vec2 `copier:"-" xml:"-" json:"-" set:"-"`
+        // prevSize is the cached allocated size for the last rendered image.
+        prevSize mat32.Vec2 `xml:"-" json:"-" set:"-"`
 }
 
 func (im *Image) OnInit() <span class="cov8" title="1">{
@@ -36860,8 +36860,8 @@ func (im *Image) OnInit() <span class="cov8" title="1">{
 
 func (im *Image) SetStyles() <span class="cov8" title="1">{
         im.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                if im.Pixels != nil </span><span class="cov8" title="1">{
-                        sz := im.Pixels.Bounds().Size()
+                if im.Image != nil </span><span class="cov8" title="1">{
+                        sz := im.Image.Bounds().Size()
                         s.Min.X.Dp(float32(sz.X))
                         s.Min.Y.Dp(float32(sz.Y))
                 }</span>
@@ -36892,27 +36892,27 @@ func (im *Image) OpenFS(fsys fs.FS, filename string) error <span class="cov0" ti
 // SetImage sets the image to the given image.
 // It copies from the given image into an internal image.
 func (im *Image) SetImage(img image.Image) *Image <span class="cov8" title="1">{
-        im.Pixels = clone.AsRGBA(img)
-        im.PrevPixels = nil
+        im.Image = clone.AsRGBA(img)
+        im.prevPixels = nil
         im.NeedsRender()
         return im
 }</span>
 
 func (im *Image) DrawIntoScene() <span class="cov8" title="1">{
-        if im.Pixels == nil </span><span class="cov0" title="0">{
+        if im.Image == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">r := im.Geom.ContentBBox
         sp := im.Geom.ScrollOffset()
 
         var rimg image.Image
-        if im.PrevPixels != nil &amp;&amp; im.Styles.ObjectFit == im.PrevObjectFit &amp;&amp; im.Geom.Size.Actual.Content == im.PrevSize </span><span class="cov8" title="1">{
-                rimg = im.PrevPixels
+        if im.prevPixels != nil &amp;&amp; im.Styles.ObjectFit == im.prevObjectFit &amp;&amp; im.Geom.Size.Actual.Content == im.prevSize </span><span class="cov8" title="1">{
+                rimg = im.prevPixels
         }</span> else<span class="cov8" title="1"> {
-                rimg = im.Styles.ResizeImage(im.Pixels, im.Geom.Size.Actual.Content)
-                im.PrevPixels = rimg
-                im.PrevObjectFit = im.Styles.ObjectFit
-                im.PrevSize = im.Geom.Size.Actual.Content
+                rimg = im.Styles.ResizeImage(im.Image, im.Geom.Size.Actual.Content)
+                im.prevPixels = rimg
+                im.prevObjectFit = im.Styles.ObjectFit
+                im.prevSize = im.Geom.Size.Actual.Content
         }</span>
         <span class="cov8" title="1">draw.Draw(im.Scene.Pixels, r, rimg, sp, draw.Over)</span>
 }
@@ -118014,7 +118014,7 @@ func (s *Style) ResizeImage(img image.Image, box mat32.Vec2) image.Image <span c
         if s.ObjectFit != FitCover </span><span class="cov0" title="0">{
                 return rimg
         }</span>
-        // but we cap the destination size to the size of the containg object
+        // but we cap the destination size to the size of the containing object
         <span class="cov0" title="0">drect := image.Rect(0, 0, int(min(sz.X, box.X)), int(min(sz.Y, box.Y)))
         dst := image.NewRGBA(drect)
         draw.Draw(dst, drect, rimg, image.Point{}, draw.Src)
