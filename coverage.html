@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -5673,10 +5673,10 @@ func (l *Linear) Update(opacity float32, box mat32.Box2, objTransform mat32.Mat2
                 l.rStart = l.Box.Min.Add(sz.Mul(l.Start))
                 l.rEnd = l.Box.Min.Add(sz.Mul(l.End))
         }</span> else<span class="cov8" title="1"> {
-                l.rStart = l.Transform.MulVec2AsPt(l.Start)
-                l.rEnd = l.Transform.MulVec2AsPt(l.End)
-                l.rStart = objTransform.MulVec2AsPt(l.rStart)
-                l.rEnd = objTransform.MulVec2AsPt(l.rEnd)
+                l.rStart = l.Transform.MulVec2AsPoint(l.Start)
+                l.rEnd = l.Transform.MulVec2AsPoint(l.End)
+                l.rStart = objTransform.MulVec2AsPoint(l.rStart)
+                l.rEnd = objTransform.MulVec2AsPoint(l.rEnd)
         }</span>
 }
 
@@ -5694,7 +5694,7 @@ func (l *Linear) At(x, y int) color.Color <span class="cov8" title="1">{
 
         pt := mat32.V2(float32(x)+0.5, float32(y)+0.5)
         if l.Units == ObjectBoundingBox </span><span class="cov8" title="1">{
-                pt = l.boxTransform.MulVec2AsPt(pt)
+                pt = l.boxTransform.MulVec2AsPoint(pt)
         }</span>
         <span class="cov8" title="1">df := pt.Sub(l.rStart)
         pos := (d.X*df.X + d.Y*df.Y) / dd
@@ -6338,11 +6338,11 @@ func (r *Radial) Update(opacity float32, box mat32.Box2, objTransform mat32.Mat2
                 f = r.Box.Min.Add(sz.Mul(f))
                 rs.SetMul(sz)
         }</span> else<span class="cov8" title="1"> {
-                c = r.Transform.MulVec2AsPt(c)
-                f = r.Transform.MulVec2AsPt(f)
+                c = r.Transform.MulVec2AsPoint(c)
+                f = r.Transform.MulVec2AsPoint(f)
                 rs = r.Transform.MulVec2AsVec(rs)
-                c = objTransform.MulVec2AsPt(c)
-                f = objTransform.MulVec2AsPt(f)
+                c = objTransform.MulVec2AsPoint(c)
+                f = objTransform.MulVec2AsPoint(f)
                 rs = objTransform.MulVec2AsVec(rs)
         }</span>
         <span class="cov8" title="1">if c != f </span><span class="cov0" title="0">{
@@ -6377,7 +6377,7 @@ func (r *Radial) At(x, y int) color.Color <span class="cov8" title="1">{
                 // pos is just distance from center scaled by radius
                 pt := mat32.V2(float32(x)+0.5, float32(y)+0.5)
                 if r.Units == ObjectBoundingBox </span><span class="cov8" title="1">{
-                        pt = r.boxTransform.MulVec2AsPt(pt)
+                        pt = r.boxTransform.MulVec2AsPoint(pt)
                 }</span>
                 <span class="cov8" title="1">d := pt.Sub(r.rCenter)
                 pos := mat32.Sqrt(d.X*d.X/(r.rRadius.X*r.rRadius.X) + (d.Y*d.Y)/(r.rRadius.Y*r.rRadius.Y))
@@ -6389,7 +6389,7 @@ func (r *Radial) At(x, y int) color.Color <span class="cov8" title="1">{
 
         <span class="cov0" title="0">pt := mat32.V2(float32(x)+0.5, float32(y)+0.5)
         if r.Units == ObjectBoundingBox </span><span class="cov0" title="0">{
-                pt = r.boxTransform.MulVec2AsPt(pt)
+                pt = r.boxTransform.MulVec2AsPoint(pt)
         }</span>
         <span class="cov0" title="0">e := pt.Div(r.rRadius)
 
@@ -20051,7 +20051,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20379,13 +20379,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -30912,13 +30912,12 @@ type Canvas struct {
         Box
 
         // Draw is the function used to draw the content of the
-        // canvas every time that it is rendered. It renders directly
-        // to an image the size of the widget in real pixels (dots).
-        // The image is 256dp by 256dp by default. You can access the
-        // size of it in pixels by calling pc.Size().
+        // canvas every time that it is rendered. The paint context
+        // is automatically normalized to the size of the canvas,
+        // so you should specify points on a 0-1 scaled.
         Draw func(pc *paint.Context)
 
-        // Context is the paint context that we use for drawing.
+        // Context is the paint context used for drawing.
         Context *paint.Context `set:"-"`
 }
 
@@ -35215,7 +35214,7 @@ func (t *Button) SetMenu(v func(m *Scene)) *Button <span class="cov8" title="1">
 func (t *Button) SetTooltip(v string) *Button <span class="cov8" title="1">{ t.Tooltip = v; return t }</span>
 
 // CanvasType is the [gti.Type] for [Canvas]
-var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. It renders directly\nto an image the size of the widget in real pixels (dots).\nThe image is 256dp by 256dp by default. You can access the\nsize of it in pixels by calling pc.Size()."}, {Name: "Context", Doc: "Context is the paint context that we use for drawing."}}, Instance: &amp;Canvas{}})
+var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. The paint context\nis automatically normalized to the size of the canvas,\nso you should specify points on a 0-1 scaled."}, {Name: "Context", Doc: "Context is the paint context used for drawing."}}, Instance: &amp;Canvas{}})
 
 // NewCanvas adds a new [Canvas] with the given name to the given parent:
 // Canvas is a widget that can be arbitrarily drawn to by setting
@@ -35232,10 +35231,9 @@ func (t *Canvas) New() ki.Ki <span class="cov8" title="1">{ return &amp;Canvas{}
 
 // SetDraw sets the [Canvas.Draw]:
 // Draw is the function used to draw the content of the
-// canvas every time that it is rendered. It renders directly
-// to an image the size of the widget in real pixels (dots).
-// The image is 256dp by 256dp by default. You can access the
-// size of it in pixels by calling pc.Size().
+// canvas every time that it is rendered. The paint context
+// is automatically normalized to the size of the canvas,
+// so you should specify points on a 0-1 scaled.
 func (t *Canvas) SetDraw(v func(pc *paint.Context)) *Canvas <span class="cov8" title="1">{ t.Draw = v; return t }</span>
 
 // SetTooltip sets the [Canvas.Tooltip]
@@ -83004,10 +83002,10 @@ func (b *Box2) ExpandByBox(box Box2) <span class="cov0" title="0">{
 // and computes the resulting spanning Box2 of the transformed points
 func (b Box2) MulMat2(m Mat2) Box2 <span class="cov0" title="0">{
         var cs [4]Vec2
-        cs[0] = m.MulVec2AsPt(V2(b.Min.X, b.Min.Y))
-        cs[1] = m.MulVec2AsPt(V2(b.Min.X, b.Max.Y))
-        cs[2] = m.MulVec2AsPt(V2(b.Max.X, b.Min.Y))
-        cs[3] = m.MulVec2AsPt(V2(b.Max.X, b.Max.Y))
+        cs[0] = m.MulVec2AsPoint(V2(b.Min.X, b.Min.Y))
+        cs[1] = m.MulVec2AsPoint(V2(b.Min.X, b.Max.Y))
+        cs[2] = m.MulVec2AsPoint(V2(b.Max.X, b.Min.Y))
+        cs[3] = m.MulVec2AsPoint(V2(b.Max.X, b.Max.Y))
 
         nb := B2Empty()
         for i := 0; i &lt; 4; i++ </span><span class="cov0" title="0">{
@@ -84964,25 +84962,25 @@ func (a Mat2) MulVec2AsVec(v Vec2) Vec2 <span class="cov0" title="0">{
         return V2(tx, ty)
 }</span>
 
-// MulVec2AsPt multiplies the Vec2 as a point, including adding translations.
-func (a Mat2) MulVec2AsPt(v Vec2) Vec2 <span class="cov8" title="1">{
+// MulVec2AsPoint multiplies the Vec2 as a point, including adding translations.
+func (a Mat2) MulVec2AsPoint(v Vec2) Vec2 <span class="cov8" title="1">{
         tx := a.XX*v.X + a.XY*v.Y + a.X0
         ty := a.YX*v.X + a.YY*v.Y + a.Y0
         return V2(tx, ty)
 }</span>
 
-// MulVec2AsPtCtr multiplies the Vec2 as a point relative to given center-point
+// MulVec2AsPointCenter multiplies the Vec2 as a point relative to given center-point
 // including adding translations.
-func (a Mat2) MulVec2AsPtCtr(v, ctr Vec2) Vec2 <span class="cov0" title="0">{
+func (a Mat2) MulVec2AsPointCenter(v, ctr Vec2) Vec2 <span class="cov0" title="0">{
         rel := v.Sub(ctr)
         tx := ctr.X + a.XX*rel.X + a.XY*rel.Y + a.X0
         ty := ctr.Y + a.YX*rel.X + a.YY*rel.Y + a.Y0
         return V2(tx, ty)
 }</span>
 
-// MulCtr multiplies the Mat2, first subtracting given translation center point
+// MulCenter multiplies the Mat2, first subtracting given translation center point
 // from the translation components, and then adding it back in.
-func (a Mat2) MulCtr(b Mat2, ctr Vec2) Mat2 <span class="cov0" title="0">{
+func (a Mat2) MulCenter(b Mat2, ctr Vec2) Mat2 <span class="cov0" title="0">{
         a.X0 -= ctr.X
         a.Y0 -= ctr.Y
         rv := a.Mul(b)
@@ -84991,13 +84989,13 @@ func (a Mat2) MulCtr(b Mat2, ctr Vec2) Mat2 <span class="cov0" title="0">{
         return rv
 }</span>
 
-// SetMulCtr sets the matrix to the result of [Mat2.MulCtr].
-func (a *Mat2) SetMulCtr(b Mat2, ctr Vec2) <span class="cov0" title="0">{
-        *a = a.MulCtr(b, ctr)
+// SetMulCenter sets the matrix to the result of [Mat2.MulCenter].
+func (a *Mat2) SetMulCenter(b Mat2, ctr Vec2) <span class="cov0" title="0">{
+        *a = a.MulCenter(b, ctr)
 }</span>
 
-// MulFixedAsPt multiplies the fixed point as a point, including adding translations.
-func (a Mat2) MulFixedAsPt(fp fixed.Point26_6) fixed.Point26_6 <span class="cov0" title="0">{
+// MulFixedAsPoint multiplies the fixed point as a point, including adding translations.
+func (a Mat2) MulFixedAsPoint(fp fixed.Point26_6) fixed.Point26_6 <span class="cov0" title="0">{
         x := fixed.Int26_6((float32(fp.X)*a.XX + float32(fp.Y)*a.XY) + a.X0*32)
         y := fixed.Int26_6((float32(fp.X)*a.YX + float32(fp.Y)*a.YY) + a.Y0*32)
         return fixed.Point26_6{x, y}
@@ -91759,7 +91757,7 @@ func (pc *Context) FillStrokeClear() <span class="cov8" title="1">{
 // TransformPoint multiplies the specified point by the current transform matrix,
 // returning a transformed position.
 func (pc *Context) TransformPoint(x, y float32) mat32.Vec2 <span class="cov8" title="1">{
-        return pc.CurrentTransform.MulVec2AsPt(mat32.V2(x, y))
+        return pc.CurrentTransform.MulVec2AsPoint(mat32.V2(x, y))
 }</span>
 
 // BoundingBox computes the bounding box for an element in pixel int
@@ -91769,8 +91767,8 @@ func (pc *Context) BoundingBox(minX, minY, maxX, maxY float32) image.Rectangle <
         if pc.StrokeStyle.Color != nil </span><span class="cov0" title="0">{
                 sw = 0.5 * pc.StrokeWidth()
         }</span>
-        <span class="cov0" title="0">tmin := pc.CurrentTransform.MulVec2AsPt(mat32.V2(minX, minY))
-        tmax := pc.CurrentTransform.MulVec2AsPt(mat32.V2(maxX, maxY))
+        <span class="cov0" title="0">tmin := pc.CurrentTransform.MulVec2AsPoint(mat32.V2(minX, minY))
+        tmax := pc.CurrentTransform.MulVec2AsPoint(mat32.V2(maxX, maxY))
         tp1 := mat32.V2(tmin.X-sw, tmin.Y-sw).ToPointFloor()
         tp2 := mat32.V2(tmax.X+sw, tmax.Y+sw).ToPointCeil()
         return image.Rect(tp1.X, tp1.Y, tp2.X, tp2.Y)</span>
@@ -111845,22 +111843,22 @@ func (t *MatrixAdder) Reset() <span class="cov8" title="1">{
 
 // Start starts a new path
 func (t *MatrixAdder) Start(a fixed.Point26_6) <span class="cov8" title="1">{
-        t.Adder.Start(t.M.MulFixedAsPt(a))
+        t.Adder.Start(t.M.MulFixedAsPoint(a))
 }</span>
 
 // Line adds a linear segment to the current curve.
 func (t *MatrixAdder) Line(b fixed.Point26_6) <span class="cov8" title="1">{
-        t.Adder.Line(t.M.MulFixedAsPt(b))
+        t.Adder.Line(t.M.MulFixedAsPoint(b))
 }</span>
 
 // QuadBezier adds a quadratic segment to the current curve.
 func (t *MatrixAdder) QuadBezier(b, c fixed.Point26_6) <span class="cov8" title="1">{
-        t.Adder.QuadBezier(t.M.MulFixedAsPt(b), t.M.MulFixedAsPt(c))
+        t.Adder.QuadBezier(t.M.MulFixedAsPoint(b), t.M.MulFixedAsPoint(c))
 }</span>
 
 // CubeBezier adds a cubic segment to the current curve.
 func (t *MatrixAdder) CubeBezier(b, c, d fixed.Point26_6) <span class="cov8" title="1">{
-        t.Adder.CubeBezier(t.M.MulFixedAsPt(b), t.M.MulFixedAsPt(c), t.M.MulFixedAsPt(d))
+        t.Adder.CubeBezier(t.M.MulFixedAsPoint(b), t.M.MulFixedAsPoint(c), t.M.MulFixedAsPoint(d))
 }</span>
 </pre>
 		
@@ -111899,7 +111897,7 @@ func AddCircle(cx, cy, r float32, p Adder) <span class="cov8" title="1">{
 // x and y radius, (rx, ry), rotated around the center by rot degrees.
 func AddEllipse(cx, cy, rx, ry, rot float32, p Adder) <span class="cov8" title="1">{
         rotRads := rot * mat32.Pi / 180
-        pt := mat32.Identity2().Translate(cx, cy).Rotate(rotRads).Translate(-cx, -cy).MulVec2AsPt(mat32.V2(cx+rx, cy))
+        pt := mat32.Identity2().Translate(cx, cy).Rotate(rotRads).Translate(-cx, -cy).MulVec2AsPoint(mat32.V2(cx+rx, cy))
         points := []float32{rx, ry, rot, 1.0, 0.0, pt.X, pt.Y}
         p.Start(pt.Fixed())
         AddArc(points, cx, cy, pt.X, pt.Y, p)
@@ -120408,7 +120406,7 @@ func (g *Circle) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title
                 g.Paint.Transform.SetMul(xf) // todo: could be backward
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
-                g.Pos = xf.MulVec2AsPt(g.Pos)
+                g.Pos = xf.MulVec2AsPoint(g.Pos)
                 scx, scy := xf.ExtractScale()
                 g.Radius *= 0.5 * (scx + scy)
                 g.GradientApplyTransform(sv, xf)
@@ -120424,11 +120422,11 @@ func (g *Circle) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
-                g.Pos = xf.MulVec2AsPtCtr(g.Pos, lpt)
+                g.Pos = xf.MulVec2AsPointCenter(g.Pos, lpt)
                 scx, scy := xf.ExtractScale()
                 g.Radius *= 0.5 * (scx + scy)
                 g.GradientApplyTransformPt(sv, xf, lpt)
@@ -120725,7 +120723,7 @@ func (g *Ellipse) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" titl
                 g.Paint.Transform.SetMul(xf)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
-                g.Pos = xf.MulVec2AsPt(g.Pos)
+                g.Pos = xf.MulVec2AsPoint(g.Pos)
                 g.Radii = xf.MulVec2AsVec(g.Radii)
                 g.GradientApplyTransform(sv, xf)
         }</span>
@@ -120740,11 +120738,11 @@ func (g *Ellipse) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
-                g.Pos = xf.MulVec2AsPtCtr(g.Pos, lpt)
+                g.Pos = xf.MulVec2AsPointCenter(g.Pos, lpt)
                 g.Radii = xf.MulVec2AsVec(g.Radii)
                 g.GradientApplyTransformPt(sv, xf, lpt)
         }</span>
@@ -121053,14 +121051,14 @@ func (g *NodeBase) GradientApplyTransformPt(sv *SVG, xf mat32.Mat2, pt mat32.Vec
         if gnm != "" </span><span class="cov0" title="0">{
                 gr := sv.GradientByName(gi, gnm)
                 if gr != nil </span><span class="cov0" title="0">{
-                        gr.Grad.AsBase().Transform.SetMulCtr(xf, pt) // todo: ctr off?
+                        gr.Grad.AsBase().Transform.SetMulCenter(xf, pt) // todo: ctr off?
                 }</span>
         }
         <span class="cov0" title="0">gnm = NodePropURL(gi, "stroke")
         if gnm != "" </span><span class="cov0" title="0">{
                 gr := sv.GradientByName(gi, gnm)
                 if gr != nil </span><span class="cov0" title="0">{
-                        gr.Grad.AsBase().Transform.SetMulCtr(xf, pt)
+                        gr.Grad.AsBase().Transform.SetMulCenter(xf, pt)
                 }</span>
         }
 }
@@ -121381,7 +121379,7 @@ func (g *Group) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title=
 // and for rotation it is the center point around which to rotate
 func (g *Group) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2, rot float32, pt mat32.Vec2) <span class="cov0" title="0">{
         xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // group does NOT include self
-        g.Paint.Transform.SetMulCtr(xf, lpt)
+        g.Paint.Transform.SetMulCenter(xf, lpt)
         g.SetProp("transform", g.Paint.Transform.String())
 }</span>
 
@@ -122059,8 +122057,8 @@ func (g *Image) DrawImage(sv *SVG) <span class="cov0" title="0">{
 
 func (g *Image) NodeBBox(sv *SVG) image.Rectangle <span class="cov0" title="0">{
         rs := &amp;sv.RenderState
-        pos := rs.CurrentTransform.MulVec2AsPt(g.Pos)
-        max := rs.CurrentTransform.MulVec2AsPt(g.Pos.Add(g.Size))
+        pos := rs.CurrentTransform.MulVec2AsPoint(g.Pos)
+        max := rs.CurrentTransform.MulVec2AsPoint(g.Pos.Add(g.Size))
         posi := pos.ToPointCeil()
         maxi := max.ToPointCeil()
         return image.Rectangle{posi, maxi}.Canon()
@@ -122094,7 +122092,7 @@ func (g *Image) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title=
                 g.Paint.Transform.SetMul(xf)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
-                g.Pos = xf.MulVec2AsPt(g.Pos)
+                g.Pos = xf.MulVec2AsPoint(g.Pos)
                 g.Size = xf.MulVec2AsVec(g.Size)
         }</span>
 }
@@ -122108,11 +122106,11 @@ func (g *Image) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2,
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
-                g.Pos = xf.MulVec2AsPtCtr(g.Pos, lpt)
+                g.Pos = xf.MulVec2AsPointCenter(g.Pos, lpt)
                 g.Size = xf.MulVec2AsVec(g.Size)
         }</span>
 }
@@ -123378,8 +123376,8 @@ func (g *Line) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title="
                 g.Paint.Transform.SetMul(xf)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
-                g.Start = xf.MulVec2AsPt(g.Start)
-                g.End = xf.MulVec2AsPt(g.End)
+                g.Start = xf.MulVec2AsPoint(g.Start)
+                g.End = xf.MulVec2AsPoint(g.End)
                 g.GradientApplyTransform(sv, xf)
         }</span>
 }
@@ -123393,12 +123391,12 @@ func (g *Line) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2, 
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
-                g.Start = xf.MulVec2AsPtCtr(g.Start, lpt)
-                g.End = xf.MulVec2AsPtCtr(g.End, lpt)
+                g.Start = xf.MulVec2AsPointCenter(g.Start, lpt)
+                g.End = xf.MulVec2AsPointCenter(g.End, lpt)
                 g.GradientApplyTransformPt(sv, xf, lpt)
         }</span>
 }
@@ -123758,7 +123756,7 @@ func (g *NodeBase) ApplyTransform(sv *SVG, xf mat32.Mat2) {<span class="cov0" ti
 func (g *NodeBase) DeltaTransform(trans mat32.Vec2, scale mat32.Vec2, rot float32, pt mat32.Vec2, self bool) (mat32.Mat2, mat32.Vec2) <span class="cov0" title="0">{
         mxi := g.ParTransform(self)
         mxi = mxi.Inverse()
-        lpt := mxi.MulVec2AsPt(pt)
+        lpt := mxi.MulVec2AsPoint(pt)
         ldel := mxi.MulVec2AsVec(trans)
         xf := mat32.Scale2D(scale.X, scale.Y).Rotate(rot)
         xf.X0 = ldel.X
@@ -124965,7 +124963,7 @@ func (g *Path) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title="
 // PathDataTransformAbs does the transform of next two data points as absolute coords
 func PathDataTransformAbs(data []PathData, i *int, xf mat32.Mat2, lpt mat32.Vec2) mat32.Vec2 <span class="cov0" title="0">{
         cp := PathDataNextVec(data, i)
-        tc := xf.MulVec2AsPtCtr(cp, lpt)
+        tc := xf.MulVec2AsPointCenter(cp, lpt)
         data[*i-2] = PathData(tc.X)
         data[*i-1] = PathData(tc.Y)
         return tc
@@ -124990,7 +124988,7 @@ func (g *Path) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2, 
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
@@ -125037,7 +125035,7 @@ func (g *Path) ApplyTransformImpl(xf mat32.Mat2, lpt mat32.Vec2) <span class="co
                 case PcH:<span class="cov0" title="0">
                         for np := 0; np &lt; n; np++ </span><span class="cov0" title="0">{
                                 cp.X = PathDataNext(data, &amp;i)
-                                tc := xf.MulVec2AsPtCtr(cp, lpt)
+                                tc := xf.MulVec2AsPointCenter(cp, lpt)
                                 data[i-1] = PathData(tc.X)
                         }</span>
                 case Pch:<span class="cov0" title="0">
@@ -125051,7 +125049,7 @@ func (g *Path) ApplyTransformImpl(xf mat32.Mat2, lpt mat32.Vec2) <span class="co
                 case PcV:<span class="cov0" title="0">
                         for np := 0; np &lt; n; np++ </span><span class="cov0" title="0">{
                                 cp.Y = PathDataNext(data, &amp;i)
-                                tc := xf.MulVec2AsPtCtr(cp, lpt)
+                                tc := xf.MulVec2AsPointCenter(cp, lpt)
                                 data[i-1] = PathData(tc.Y)
                         }</span>
                 case Pcv:<span class="cov0" title="0">
@@ -125325,7 +125323,7 @@ func (g *Polyline) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" tit
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 for i, p := range g.Points </span><span class="cov0" title="0">{
-                        p = xf.MulVec2AsPt(p)
+                        p = xf.MulVec2AsPoint(p)
                         g.Points[i] = p
                 }</span>
                 <span class="cov0" title="0">g.GradientApplyTransform(sv, xf)</span>
@@ -125341,12 +125339,12 @@ func (g *Polyline) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Ve
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
                 for i, p := range g.Points </span><span class="cov0" title="0">{
-                        p = xf.MulVec2AsPtCtr(p, lpt)
+                        p = xf.MulVec2AsPointCenter(p, lpt)
                         g.Points[i] = p
                 }</span>
                 <span class="cov0" title="0">g.GradientApplyTransformPt(sv, xf, lpt)</span>
@@ -125463,7 +125461,7 @@ func (g *Rect) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title="
                 g.Paint.Transform.SetMul(xf)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
-                g.Pos = xf.MulVec2AsPt(g.Pos)
+                g.Pos = xf.MulVec2AsPoint(g.Pos)
                 g.Size = xf.MulVec2AsVec(g.Size)
                 g.GradientApplyTransform(sv, xf)
         }</span>
@@ -125478,11 +125476,11 @@ func (g *Rect) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2, 
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)                      // todo: this might be backwards for everything
+                g.Paint.Transform.SetMulCenter(xf, lpt)                   // todo: this might be backwards for everything
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self
-                g.Pos = xf.MulVec2AsPtCtr(g.Pos, lpt)
+                g.Pos = xf.MulVec2AsPointCenter(g.Pos, lpt)
                 g.Size = xf.MulVec2AsVec(g.Size)
                 g.GradientApplyTransformPt(sv, xf, lpt)
         }</span>
@@ -125902,7 +125900,7 @@ func (g *Text) SetNodePos(pos mat32.Vec2) <span class="cov0" title="0">{
         g.Pos = pos
         for _, kii := range g.Kids </span><span class="cov0" title="0">{
                 kt := kii.(*Text)
-                kt.Pos = g.Paint.Transform.MulVec2AsPt(pos)
+                kt.Pos = g.Paint.Transform.MulVec2AsPoint(pos)
         }</span>
 }
 
@@ -125994,7 +125992,7 @@ func (g *Text) TextBBox() mat32.Box2 <span class="cov8" title="1">{
 func (g *Text) RenderText(sv *SVG) <span class="cov8" title="1">{
         pc := &amp;paint.Context{&amp;sv.RenderState, &amp;g.Paint}
         orgsz := pc.FontStyle.Size
-        pos := pc.CurrentTransform.MulVec2AsPt(mat32.V2(g.Pos.X, g.Pos.Y))
+        pos := pc.CurrentTransform.MulVec2AsPoint(mat32.V2(g.Pos.X, g.Pos.Y))
         rot := pc.CurrentTransform.ExtractRot()
         scx, scy := pc.CurrentTransform.ExtractScale()
         scalex := scx / scy
@@ -126037,7 +126035,7 @@ func (g *Text) RenderText(sv *SVG) <span class="cov8" title="1">{
         <span class="cov8" title="1">if len(g.CharPosY) &gt; 0 </span><span class="cov0" title="0">{
                 mx := min(len(g.CharPosY), len(sr.Render))
                 for i := 0; i &lt; mx; i++ </span><span class="cov0" title="0">{
-                        cpy := pc.CurrentTransform.MulVec2AsPt(mat32.V2(g.CharPosY[i], 0))
+                        cpy := pc.CurrentTransform.MulVec2AsPoint(mat32.V2(g.CharPosY[i], 0))
                         sr.Render[i].RelPos.Y = cpy.Y
                 }</span>
         }
@@ -126128,7 +126126,7 @@ func (g *Text) ApplyTransform(sv *SVG, xf mat32.Mat2) <span class="cov0" title="
                                 kt.ApplyTransform(sv, xf)
                         }</span>
                 } else<span class="cov0" title="0"> {
-                        g.Pos = xf.MulVec2AsPt(g.Pos)
+                        g.Pos = xf.MulVec2AsPoint(g.Pos)
                         scx, _ := xf.ExtractScale()
                         g.Width *= scx
                         g.GradientApplyTransform(sv, xf)
@@ -126145,7 +126143,7 @@ func (g *Text) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2, 
         crot := g.Paint.Transform.ExtractRot()
         if rot != 0 || crot != 0 </span><span class="cov0" title="0">{
                 xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false) // exclude self
-                g.Paint.Transform.SetMulCtr(xf, lpt)
+                g.Paint.Transform.SetMulCenter(xf, lpt)
                 g.SetProp("transform", g.Paint.Transform.String())
         }</span> else<span class="cov0" title="0"> {
                 if g.IsParText() </span><span class="cov0" title="0">{
@@ -126155,20 +126153,20 @@ func (g *Text) ApplyDeltaTransform(sv *SVG, trans mat32.Vec2, scale mat32.Vec2, 
                         xf, lpt := g.DeltaTransform(trans, scale, rot, pt, false)
                         xf.X0 = 0 // negate translation effects
                         xf.Y0 = 0
-                        g.Paint.Transform.SetMulCtr(xf, lpt)
+                        g.Paint.Transform.SetMulCenter(xf, lpt)
                         g.SetProp("transform", g.Paint.Transform.String())
 
-                        g.Pos = xft.MulVec2AsPtCtr(g.Pos, lptt)
+                        g.Pos = xft.MulVec2AsPointCenter(g.Pos, lptt)
                         scx, _ := xft.ExtractScale()
                         g.Width *= scx
                         for _, kii := range g.Kids </span><span class="cov0" title="0">{
                                 kt := kii.(*Text)
-                                kt.Pos = xft.MulVec2AsPtCtr(kt.Pos, lptt)
+                                kt.Pos = xft.MulVec2AsPointCenter(kt.Pos, lptt)
                                 kt.Width *= scx
                         }</span>
                 } else<span class="cov0" title="0"> {
                         xf, lpt := g.DeltaTransform(trans, scale, rot, pt, true) // include self when not a parent
-                        g.Pos = xf.MulVec2AsPtCtr(g.Pos, lpt)
+                        g.Pos = xf.MulVec2AsPointCenter(g.Pos, lpt)
                         scx, _ := xf.ExtractScale()
                         g.Width *= scx
                 }</span>
@@ -152872,8 +152870,8 @@ func TransformMatrix(dr image.Rectangle, sr image.Rectangle, rotDeg float32) mat
         dsz := mat32.V2FromPoint(dr.Size())
         rmat := mat32.Rotate2D(rad)
 
-        dmnr := rmat.MulVec2AsPt(mat32.V2FromPoint(dr.Min))
-        dmxr := rmat.MulVec2AsPt(mat32.V2FromPoint(dr.Max))
+        dmnr := rmat.MulVec2AsPoint(mat32.V2FromPoint(dr.Min))
+        dmxr := rmat.MulVec2AsPoint(mat32.V2FromPoint(dr.Max))
         sx = mat32.Abs(dmxr.X-dmnr.X) / float32(sr.Dx())
         sy = mat32.Abs(dmxr.Y-dmnr.Y) / float32(sr.Dy())
         tx = dmnr.X - sx*float32(sr.Min.X)
