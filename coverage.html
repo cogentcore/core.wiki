@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -17808,7 +17808,7 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         }</span>,
         "widgets/canvases-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
-                        pc.FillBoxColor(mat32.Vec2{}, mat32.V2(1, 1), colors.Scheme.Primary.Base)
+                        pc.FillBox(mat32.Vec2{}, mat32.V2(1, 1), colors.C(colors.Scheme.Primary.Base))
                 }</span>)
         },
         "widgets/canvases-1": func(parent gi.Widget) <span class="cov0" title="0">{
@@ -20051,7 +20051,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20379,13 +20379,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -30938,7 +30938,9 @@ func (c *Canvas) DrawIntoScene() <span class="cov8" title="1">{
         c.Context = paint.NewContext(szp.X, szp.Y)
         c.Context.Lock()
         c.Context.UnitContext = c.Styles.UnitContext
-        c.Context.CurrentTransform = mat32.Scale2D(sz.X, sz.Y)
+        c.Context.ToDots()
+        c.Context.PushTransform(mat32.Scale2D(sz.X, sz.Y))
+        c.Context.VectorEffect = styles.VectorEffectNonScalingStroke
         c.Draw(c.Context)
         c.Context.Unlock()
 
@@ -91650,11 +91652,9 @@ package paint
 import (
         "errors"
         "image"
-        "image/color"
         "math"
         "slices"
 
-        "cogentcore.org/core/colors"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/raster"
@@ -91911,7 +91911,7 @@ func (pc *Context) StrokeWidth() float32 <span class="cov8" title="1">{
         if dw == 0 </span><span class="cov8" title="1">{
                 return dw
         }</span>
-        <span class="cov8" title="1">if pc.VecEff == styles.VecEffNonScalingStroke </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if pc.VectorEffect == styles.VectorEffectNonScalingStroke </span><span class="cov0" title="0">{
                 return dw
         }</span>
         <span class="cov8" title="1">scx, scy := pc.CurrentTransform.ExtractScale()
@@ -92010,54 +92010,33 @@ func (pc *Context) Fill() <span class="cov8" title="1">{
         pc.ClearPath()
 }</span>
 
-// BlitBox performs an optimized overwriting fill of a square region with a uniform color if
-// the given image is an [image.Uniform]. If it is not, it calls [Context.DrawRectangle]
-// and [Context.Fill] to fill the region.
-func (pc *Context) BlitBox(pos, size mat32.Vec2, img image.Image) <span class="cov8" title="1">{
-        if img == nil </span><span class="cov0" title="0">{
-                pc.BlitBoxColor(pos, size, color.RGBA{})
-                return
-        }</span>
-        <span class="cov8" title="1">if u, ok := img.(*image.Uniform); ok </span><span class="cov8" title="1">{
-                pc.BlitBoxColor(pos, size, u.C)
-                return
-        }</span>
-        <span class="cov0" title="0">pc.FillStyle.Color = img
-        pc.DrawRectangle(pos.X, pos.Y, size.X, size.Y)
-        pc.Fill()</span>
-}
-
-// FillBox performs an optimized fill of a square region with a uniform color if
-// the given image is an [image.Uniform]. If it is not, it calls [Context.DrawRectangle]
-// and [Context.Fill] to fill the region.
+// FillBox performs an optimized fill of the given
+// rectangular region with the given image.
 func (pc *Context) FillBox(pos, size mat32.Vec2, img image.Image) <span class="cov8" title="1">{
+        pc.DrawBox(pos, size, img, draw.Over)
+}</span>
+
+// BlitBox performs an optimized overwriting fill (blit) of the given
+// rectangular region with the given image.
+func (pc *Context) BlitBox(pos, size mat32.Vec2, img image.Image) <span class="cov8" title="1">{
+        pc.DrawBox(pos, size, img, draw.Src)
+}</span>
+
+// DrawBox performs an optimized fill/blit of the given rectangular region
+// with the given image, using the given draw operation.
+func (pc *Context) DrawBox(pos, size mat32.Vec2, img image.Image, op draw.Op) <span class="cov8" title="1">{
         if img == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">if u, ok := img.(*image.Uniform); ok </span><span class="cov8" title="1">{
-                pc.FillBoxColor(pos, size, u.C)
-                return
+        <span class="cov8" title="1">pos = pc.CurrentTransform.MulVec2AsPoint(pos)
+        size = pc.CurrentTransform.MulVec2AsVec(size)
+        b := pc.Bounds.Intersect(mat32.RectFromPosSizeMax(pos, size))
+        if g, ok := img.(gradient.Gradient); ok </span><span class="cov8" title="1">{
+                g.Update(pc.FillStyle.Opacity, mat32.B2FromRect(b), pc.CurrentTransform)
         }</span>
-        <span class="cov8" title="1">pc.FillStyle.Color = img
-        pc.DrawRectangle(pos.X, pos.Y, size.X, size.Y)
-        pc.Fill()</span>
+        <span class="cov8" title="1">i := gradient.ApplyOpacityImage(img, pc.FillStyle.Opacity)
+        draw.Draw(pc.Image, b, i, image.Point{}, op)</span>
 }
-
-// FillBoxColor performs an optimized overlay (alpha blend) fill
-// of a square region with the given uniform color.
-func (pc *Context) FillBoxColor(pos, size mat32.Vec2, clr color.Color) <span class="cov8" title="1">{
-        b := pc.Bounds.Intersect(mat32.RectFromPosSizeMax(pos, size))
-        c := colors.ApplyOpacity(clr, pc.FillStyle.Opacity)
-        draw.Draw(pc.Image, b, &amp;image.Uniform{c}, image.Point{}, draw.Over)
-}</span>
-
-// BlitBoxColor performs an optimized overwriting fill
-// of a square region with the given uniform color.
-func (pc *Context) BlitBoxColor(pos, size mat32.Vec2, clr color.Color) <span class="cov8" title="1">{
-        b := pc.Bounds.Intersect(mat32.RectFromPosSizeMax(pos, size))
-        c := colors.ApplyOpacity(clr, pc.FillStyle.Opacity)
-        draw.Draw(pc.Image, b, &amp;image.Uniform{c}, image.Point{}, draw.Src)
-}</span>
 
 // BlurBox blurs the given already drawn region with the given blur radius.
 // The blur radius passed to this function is the actual Gaussian
@@ -116674,7 +116653,7 @@ const VectorEffectsN VectorEffects = 2
 
 var _VectorEffectsValueMap = map[string]VectorEffects{`none`: 0, `non-scaling-stroke`: 1}
 
-var _VectorEffectsDescMap = map[VectorEffects]string{0: ``, 1: `VecEffNonScalingStroke means that the stroke width is not affected by transform properties`}
+var _VectorEffectsDescMap = map[VectorEffects]string{0: ``, 1: `VectorEffectNonScalingStroke means that the stroke width is not affected by transform properties`}
 
 var _VectorEffectsMap = map[VectorEffects]string{0: `none`, 1: `non-scaling-stroke`}
 
@@ -118007,7 +117986,7 @@ type Paint struct { //gti:add
         TextStyle Text
 
         // various rendering special effects settings
-        VecEff VectorEffects
+        VectorEffect VectorEffects
 
         // our additions to transform -- pushed to render state
         Transform mat32.Mat2
@@ -118043,7 +118022,7 @@ func (pc *Paint) CopyStyleFrom(cp *Paint) <span class="cov0" title="0">{
         pc.FillStyle = cp.FillStyle
         pc.FontStyle = cp.FontStyle
         pc.TextStyle = cp.TextStyle
-        pc.VecEff = cp.VecEff
+        pc.VectorEffect = cp.VectorEffect
 }</span>
 
 // InheritFields from parent: Manual inheriting of values is much faster than
@@ -118104,9 +118083,6 @@ func (pc *Paint) ToDots() <span class="cov0" title="0">{
         }</span>
 }
 
-/////////////////////////////////////////////////////////////////
-//  enums
-
 type FillRules int32 //enums:enum -trim-prefix FillRule -transform kebab
 
 const (
@@ -118115,14 +118091,14 @@ const (
 )
 
 // VectorEffects contains special effects for rendering
-type VectorEffects int32 //enums:enum -trim-prefix VecEff -transform kebab
+type VectorEffects int32 //enums:enum -trim-prefix VectorEffect -transform kebab
 
 const (
-        VecEffNone VectorEffects = iota
+        VectorEffectNone VectorEffects = iota
 
-        // VecEffNonScalingStroke means that the stroke width is not affected by
+        // VectorEffectNonScalingStroke means that the stroke width is not affected by
         // transform properties
-        VecEffNonScalingStroke
+        VectorEffectNonScalingStroke
 )
 
 // IMPORTANT: any changes here must be updated below in StyleFillFuncs
@@ -118431,8 +118407,8 @@ var StyleFillFuncs = map[string]StyleFunc{
 
 // StylePaintFuncs are functions for styling the Stroke object
 var StylePaintFuncs = map[string]StyleFunc{
-        "vector-effect": StyleFuncEnum(VecEffNone,
-                func(obj *Paint) enums.EnumSetter <span class="cov0" title="0">{ return &amp;(obj.VecEff) }</span>),
+        "vector-effect": StyleFuncEnum(VectorEffectNone,
+                func(obj *Paint) enums.EnumSetter <span class="cov0" title="0">{ return &amp;(obj.VectorEffect) }</span>),
         "transform": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
                 pc := obj.(*Paint)
                 if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
