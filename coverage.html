@@ -417,7 +417,7 @@
 				
 				<option value="file180">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
-				<option value="file181">cogentcore.org/core/gi/render.go (54.2%)</option>
+				<option value="file181">cogentcore.org/core/gi/render.go (53.2%)</option>
 				
 				<option value="file182">cogentcore.org/core/gi/renderwin.go (46.3%)</option>
 				
@@ -17873,6 +17873,14 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         pc.Stroke()
                 }</span>)
         },
+        "widgets/canvases-9": func(parent gi.Widget) <span class="cov0" title="0">{
+                c := gi.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
+                        pc.FillBox(mat32.Vec2{}, mat32.V2(1, 1), colors.C(colors.Scheme.Warn.Base))
+                }</span>)
+                <span class="cov0" title="0">c.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Min.Set(units.Dp(128))
+                }</span>)
+        },
         "widgets/choosers-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewChooser(parent).SetStrings("macOS", "Windows", "Linux")
         }</span>,
@@ -30912,7 +30920,7 @@ type Canvas struct {
         // Draw is the function used to draw the content of the
         // canvas every time that it is rendered. The paint context
         // is automatically normalized to the size of the canvas,
-        // so you should specify points on a 0-1 scaled.
+        // so you should specify points on a 0-1 scale.
         Draw func(pc *paint.Context)
 
         // Context is the paint context used for drawing.
@@ -41410,6 +41418,16 @@ func (wb *WidgetBase) Render() <span class="cov8" title="1">{
         }</span>
 }
 
+// RenderWidget
+func (wb *WidgetBase) RenderWidget() <span class="cov0" title="0">{
+        if wb.PushBounds() </span><span class="cov0" title="0">{
+                wb.This().(Widget).Render()
+                wb.RenderParts()
+                wb.RenderChildren()
+                wb.PopBounds()
+        }</span>
+}
+
 func (wb *WidgetBase) RenderParts() <span class="cov8" title="1">{
         if wb.Parts == nil </span><span class="cov8" title="1">{
                 return
@@ -51324,12 +51342,16 @@ type Widget interface {
         // This is the only step needed when scrolling (very fast).
         ScenePos()
 
-        // Render performs actual rendering pass.  Bracket the render calls in
-        // PushBounds / PopBounds and a false from PushBounds indicates that
-        // the node is invisible and should not be rendered.
-        // If Parts are present, RenderParts is called by default.
-        // Layouts or other widgets that manage children should call RenderChildren.
+        // Render is the method that widgets should implement to define their
+        // custom rendering steps. It should not be called outside of
+        // [Widget.RenderWidget], which also does other steps applicable
+        // for all widgets.
         Render()
+
+        // RenderWidget renders the widget and any parts, children, and scrollbars
+        // that it has. It does not render if the widget is invisible. It calls
+        // [Widget.Render] for widget-specific rendering.
+        RenderWidget()
 
         // On adds an event listener function for the given event type
         On(etype events.Types, fun func(e events.Event)) *WidgetBase
