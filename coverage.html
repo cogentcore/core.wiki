@@ -401,7 +401,7 @@
 				
 				<option value="file172">cogentcore.org/core/gi/interfaces.go (0.0%)</option>
 				
-				<option value="file173">cogentcore.org/core/gi/label.go (73.5%)</option>
+				<option value="file173">cogentcore.org/core/gi/label.go (73.2%)</option>
 				
 				<option value="file174">cogentcore.org/core/gi/layimpl.go (79.2%)</option>
 				
@@ -417,7 +417,7 @@
 				
 				<option value="file180">cogentcore.org/core/gi/recover.go (7.4%)</option>
 				
-				<option value="file181">cogentcore.org/core/gi/render.go (55.1%)</option>
+				<option value="file181">cogentcore.org/core/gi/render.go (54.2%)</option>
 				
 				<option value="file182">cogentcore.org/core/gi/renderwin.go (46.3%)</option>
 				
@@ -431,7 +431,7 @@
 				
 				<option value="file187">cogentcore.org/core/gi/sizeclasses.go (85.7%)</option>
 				
-				<option value="file188">cogentcore.org/core/gi/slider.go (41.2%)</option>
+				<option value="file188">cogentcore.org/core/gi/slider.go (41.5%)</option>
 				
 				<option value="file189">cogentcore.org/core/gi/snackbar.go (86.5%)</option>
 				
@@ -813,13 +813,13 @@
 				
 				<option value="file378">cogentcore.org/core/paint/link.go (0.0%)</option>
 				
-				<option value="file379">cogentcore.org/core/paint/paint.go (57.8%)</option>
+				<option value="file379">cogentcore.org/core/paint/paint.go (57.4%)</option>
 				
 				<option value="file380">cogentcore.org/core/paint/rune.go (50.0%)</option>
 				
 				<option value="file381">cogentcore.org/core/paint/span.go (39.2%)</option>
 				
-				<option value="file382">cogentcore.org/core/paint/state.go (40.0%)</option>
+				<option value="file382">cogentcore.org/core/paint/state.go (41.9%)</option>
 				
 				<option value="file383">cogentcore.org/core/paint/text.go (36.4%)</option>
 				
@@ -1025,7 +1025,7 @@
 				
 				<option value="file484">cogentcore.org/core/styles/xy.go (0.0%)</option>
 				
-				<option value="file485">cogentcore.org/core/svg/circle.go (31.2%)</option>
+				<option value="file485">cogentcore.org/core/svg/circle.go (28.3%)</option>
 				
 				<option value="file486">cogentcore.org/core/svg/clippath.go (0.0%)</option>
 				
@@ -1033,7 +1033,7 @@
 				
 				<option value="file488">cogentcore.org/core/svg/css.go (72.0%)</option>
 				
-				<option value="file489">cogentcore.org/core/svg/ellipse.go (31.2%)</option>
+				<option value="file489">cogentcore.org/core/svg/ellipse.go (28.3%)</option>
 				
 				<option value="file490">cogentcore.org/core/svg/enumgen.go (9.4%)</option>
 				
@@ -1051,23 +1051,23 @@
 				
 				<option value="file497">cogentcore.org/core/svg/io.go (49.0%)</option>
 				
-				<option value="file498">cogentcore.org/core/svg/line.go (33.9%)</option>
+				<option value="file498">cogentcore.org/core/svg/line.go (31.5%)</option>
 				
 				<option value="file499">cogentcore.org/core/svg/marker.go (81.4%)</option>
 				
 				<option value="file500">cogentcore.org/core/svg/node.go (52.1%)</option>
 				
-				<option value="file501">cogentcore.org/core/svg/path.go (49.3%)</option>
+				<option value="file501">cogentcore.org/core/svg/path.go (49.1%)</option>
 				
-				<option value="file502">cogentcore.org/core/svg/polygon.go (45.2%)</option>
+				<option value="file502">cogentcore.org/core/svg/polygon.go (41.4%)</option>
 				
-				<option value="file503">cogentcore.org/core/svg/polyline.go (30.0%)</option>
+				<option value="file503">cogentcore.org/core/svg/polyline.go (27.9%)</option>
 				
-				<option value="file504">cogentcore.org/core/svg/rect.go (41.8%)</option>
+				<option value="file504">cogentcore.org/core/svg/rect.go (39.6%)</option>
 				
-				<option value="file505">cogentcore.org/core/svg/svg.go (67.9%)</option>
+				<option value="file505">cogentcore.org/core/svg/svg.go (67.3%)</option>
 				
-				<option value="file506">cogentcore.org/core/svg/text.go (47.3%)</option>
+				<option value="file506">cogentcore.org/core/svg/text.go (46.8%)</option>
 				
 				<option value="file507">cogentcore.org/core/svg/urls.go (25.2%)</option>
 				
@@ -30466,9 +30466,7 @@ type Box struct {
 
 // RenderBox does the standard box model rendering
 func (bx *Box) RenderBox() <span class="cov8" title="1">{
-        _, st := bx.RenderLock()
-        bx.RenderStdBox(st)
-        bx.RenderUnlock()
+        bx.RenderStdBox(&amp;bx.Styles)
 }</span>
 
 func (bx *Box) Render() <span class="cov8" title="1">{
@@ -30936,13 +30934,11 @@ func (c *Canvas) DrawIntoScene() <span class="cov8" title="1">{
         sz := c.Geom.Size.Actual.Content
         szp := c.Geom.Size.Actual.Content.ToPoint()
         c.Context = paint.NewContext(szp.X, szp.Y)
-        c.Context.Lock()
         c.Context.UnitContext = c.Styles.UnitContext
         c.Context.ToDots()
         c.Context.PushTransform(mat32.Scale2D(sz.X, sz.Y))
         c.Context.VectorEffect = styles.VectorEffectNonScalingStroke
         c.Draw(c.Context)
-        c.Context.Unlock()
 
         draw.Draw(c.Scene.Pixels, c.Geom.ContentBBox, c.Context.Image, c.Geom.ScrollOffset(), draw.Over)
 }</span>
@@ -35052,9 +35048,7 @@ func (fr *Frame) SetStyles() <span class="cov8" title="1">{
 
 // RenderFrame does the standard rendering of the frame itself
 func (fr *Frame) RenderFrame() <span class="cov8" title="1">{
-        _, st := fr.RenderLock()
-        fr.RenderStdBox(st)
-        fr.RenderUnlock()
+        fr.RenderStdBox(&amp;fr.Styles)
 }</span>
 
 func (fr *Frame) Render() <span class="cov8" title="1">{
@@ -37443,10 +37437,8 @@ func (lb *Label) SizeDown(iter int) bool <span class="cov8" title="1">{
 }
 
 func (lb *Label) RenderLabel() <span class="cov8" title="1">{
-        pc, st := lb.RenderLock()
-        lb.RenderStdBox(st)
-        lb.TextRender.Render(pc, lb.Geom.Pos.Content)
-        lb.RenderUnlock()
+        lb.RenderStdBox(&amp;lb.Styles)
+        lb.TextRender.Render(&amp;lb.Scene.PaintContext, lb.Geom.Pos.Content)
 }</span>
 
 func (lb *Label) Render() <span class="cov8" title="1">{
@@ -40511,8 +40503,8 @@ func (m *Meter) Render() <span class="cov8" title="1">{
 }
 
 func (m *Meter) RenderMeter() <span class="cov8" title="1">{
-        pc, st := m.RenderLock()
-        defer m.RenderUnlock()
+        pc := &amp;m.Scene.PaintContext
+        st := &amp;m.Styles
 
         prop := (m.Value - m.Min) / (m.Max - m.Min)
 
@@ -40934,7 +40926,6 @@ import (
         "cogentcore.org/core/colors"
         "cogentcore.org/core/ki"
         "cogentcore.org/core/mat32"
-        "cogentcore.org/core/paint"
         "cogentcore.org/core/prof"
         "cogentcore.org/core/styles"
 )
@@ -41437,37 +41428,18 @@ func (wb *WidgetBase) RenderChildren() <span class="cov8" title="1">{
 ////////////////////////////////////////////////////////////////////////////////
 //  Standard Box Model rendering
 
-// RenderLock returns the locked [paint.Context] and [styles.Style].
-// This should be called at start of widget-level rendering, and should always
-// be associated with a corresponding [WidgetBase.RenderUnlock].
-func (wb *WidgetBase) RenderLock() (*paint.Context, *styles.Style) <span class="cov8" title="1">{
-        pc := &amp;wb.Scene.PaintContext
-        pc.Lock()
-        return pc, &amp;wb.Styles
-}</span>
-
-// RenderUnlock unlocks the widget's associated [paint.Context].
-// This should be called at the end of widget-level rendering, and should always
-// be associated with a corresponding [WidgetBase.RenderLock].
-func (wb *WidgetBase) RenderUnlock() <span class="cov8" title="1">{
-        wb.Scene.PaintContext.Unlock()
-}</span>
-
 // RenderBoxImpl implements the standard box model rendering -- assumes all
 // paint params have already been set
 func (wb *WidgetBase) RenderBoxImpl(pos mat32.Vec2, sz mat32.Vec2, bs styles.Border) <span class="cov8" title="1">{
-        pc := &amp;wb.Scene.PaintContext
-        pc.DrawBorder(pos.X, pos.Y, sz.X, sz.Y, bs)
+        wb.Scene.PaintContext.DrawBorder(pos.X, pos.Y, sz.X, sz.Y, bs)
 }</span>
 
 // RenderStdBox draws standard box using given style.
 // paint.State and Style must already be locked at this point (RenderLock)
 func (wb *WidgetBase) RenderStdBox(st *styles.Style) <span class="cov8" title="1">{
-        pc := &amp;wb.Scene.PaintContext
-
         pos := wb.Geom.Pos.Total
         sz := wb.Geom.Size.Actual.Total
-        pc.DrawStdBox(st, pos, sz, wb.ParentActualBackground())
+        wb.Scene.PaintContext.DrawStdBox(st, pos, sz, wb.ParentActualBackground())
 }</span>
 
 //////////////////////////////////////////////////////////////////
@@ -45016,9 +44988,10 @@ func (sr *Slider) Render() <span class="cov8" title="1">{
 }
 
 func (sr *Slider) RenderSlider() <span class="cov8" title="1">{
-        pc, st := sr.RenderLock()
-
         sr.SetPosFromValue(sr.Value)
+
+        pc := &amp;sr.Scene.PaintContext
+        st := &amp;sr.Styles
 
         dim := sr.Styles.Direction.Dim()
         od := dim.Other()
@@ -45044,7 +45017,6 @@ func (sr *Slider) RenderSlider() <span class="cov8" title="1">{
                         pc.FillStyle.Color = vabg
                         sr.RenderBoxImpl(tpos, tsz, styles.Border{Radius: st.Border.Radius}) // thumb
                 }</span>
-                <span class="cov8" title="1">sr.RenderUnlock()</span>
         } else<span class="cov0" title="0"> {
                 prevbg := st.Background
                 prevsl := st.StateLayer
@@ -45080,7 +45052,6 @@ func (sr *Slider) RenderSlider() <span class="cov8" title="1">{
 
                 // render thumb as icon or box
                 if sr.Icon.IsSet() &amp;&amp; sr.Parts.HasChildren() </span><span class="cov0" title="0">{
-                        sr.RenderUnlock()
                         ic := sr.Parts.Child(0).(*Icon)
                         tpos.SetSub(thsz.MulScalar(.5))
                         ic.Geom.Pos.Total = tpos
@@ -45092,7 +45063,6 @@ func (sr *Slider) RenderSlider() <span class="cov8" title="1">{
                         pc.FillStyle.Color = tabg
                         tpos.SetSub(thsz.MulScalar(0.5))
                         sr.RenderBoxImpl(tpos, thsz, styles.Border{Radius: st.Border.Radius})
-                        sr.RenderUnlock()
                 }</span>
         }
 }
@@ -50730,8 +50700,8 @@ func (tf *TextField) SetEffPosAndSize() <span class="cov8" title="1">{
 }
 
 func (tf *TextField) RenderTextField() <span class="cov8" title="1">{
-        pc, st := tf.RenderLock()
-        defer tf.RenderUnlock()
+        pc := &amp;tf.Scene.PaintContext
+        st := &amp;tf.Styles
 
         tf.AutoScroll() // inits paint with our style
         fs := st.FontRender()
@@ -62521,8 +62491,8 @@ func (tv *TreeView) ScenePos() <span class="cov8" title="1">{
 }
 
 func (tv *TreeView) RenderNode() <span class="cov8" title="1">{
-        pc, st := tv.RenderLock()
-        defer tv.RenderUnlock()
+        pc := &amp;tv.Scene.PaintContext
+        st := &amp;tv.Styles
 
         pabg := tv.ParentActualBackground()
 
@@ -91928,10 +91898,7 @@ func (pc *Context) StrokePreserve() <span class="cov8" title="1">{
                 return
         }</span>
 
-        <span class="cov8" title="1">pc.RasterMu.Lock()
-        defer pc.RasterMu.Unlock()
-
-        dash := slices.Clone(pc.StrokeStyle.Dashes)
+        <span class="cov8" title="1">dash := slices.Clone(pc.StrokeStyle.Dashes)
         if dash != nil </span><span class="cov8" title="1">{
                 scx, scy := pc.CurrentTransform.ExtractScale()
                 sc := 0.5 * (mat32.Abs(scx) + mat32.Abs(scy))
@@ -91979,10 +91946,7 @@ func (pc *Context) FillPreserve() <span class="cov8" title="1">{
                 return
         }</span>
 
-        <span class="cov8" title="1">pc.RasterMu.Lock()
-        defer pc.RasterMu.Unlock()
-
-        rf := &amp;pc.Raster.Filler
+        <span class="cov8" title="1">rf := &amp;pc.Raster.Filler
         rf.SetWinding(pc.FillStyle.Rule == styles.FillRuleNonZero)
         pc.Scanner.SetClip(pc.Bounds)
         pc.Path.AddTo(rf)
@@ -92033,9 +91997,10 @@ func (pc *Context) DrawBox(pos, size mat32.Vec2, img image.Image, op draw.Op) <s
         b := pc.Bounds.Intersect(mat32.RectFromPosSizeMax(pos, size))
         if g, ok := img.(gradient.Gradient); ok </span><span class="cov8" title="1">{
                 g.Update(pc.FillStyle.Opacity, mat32.B2FromRect(b), pc.CurrentTransform)
+        }</span> else<span class="cov8" title="1"> {
+                img = gradient.ApplyOpacityImage(img, pc.FillStyle.Opacity)
         }</span>
-        <span class="cov8" title="1">i := gradient.ApplyOpacityImage(img, pc.FillStyle.Opacity)
-        draw.Draw(pc.Image, b, i, image.Point{}, op)</span>
+        <span class="cov8" title="1">draw.Draw(pc.Image, b, img, b.Min, op)</span>
 }
 
 // BlurBox blurs the given already drawn region with the given blur radius.
@@ -93640,7 +93605,6 @@ package paint
 import (
         "image"
         "log/slog"
-        "sync"
 
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/raster"
@@ -93695,12 +93659,6 @@ type State struct {
 
         // stack of clips, if needed
         ClipStack []*image.Alpha
-
-        // mutex for overall rendering
-        RenderMu sync.Mutex
-
-        // mutex for final raster rendering -- only one at a time
-        RasterMu sync.Mutex
 }
 
 // Init initializes State -- must be called whenever image size changes
@@ -93714,21 +93672,13 @@ func (rs *State) Init(width, height int, img *image.RGBA) <span class="cov8" tit
 
 // PushTransform pushes current transform onto stack and apply new transform on top of it
 // must protect within render mutex lock (see Lock version)
-func (rs *State) PushTransform(xf mat32.Mat2) <span class="cov8" title="1">{
+func (rs *State) PushTransform(tf mat32.Mat2) <span class="cov8" title="1">{
         if rs.TransformStack == nil </span><span class="cov8" title="1">{
                 rs.TransformStack = make([]mat32.Mat2, 0)
         }</span>
         <span class="cov8" title="1">rs.TransformStack = append(rs.TransformStack, rs.CurrentTransform)
-        rs.CurrentTransform.SetMul(xf)</span>
+        rs.CurrentTransform.SetMul(tf)</span>
 }
-
-// PushTransformLock pushes current transform onto stack and apply new transform on top of it
-// protects within render mutex lock
-func (rs *State) PushTransformLock(xf mat32.Mat2) <span class="cov0" title="0">{
-        rs.RenderMu.Lock()
-        rs.PushTransform(xf)
-        rs.RenderMu.Unlock()
-}</span>
 
 // PopTransform pops transform off the stack and set to current transform
 // must protect within render mutex lock (see Lock version)
@@ -93743,22 +93693,11 @@ func (rs *State) PopTransform() <span class="cov8" title="1">{
         rs.TransformStack = rs.TransformStack[:sz-1]</span>
 }
 
-// PopTransformLock pops transform off the stack and set to current transform
-// protects within render mutex lock (see Lock version)
-func (rs *State) PopTransformLock() <span class="cov0" title="0">{
-        rs.RenderMu.Lock()
-        rs.PopTransform()
-        rs.RenderMu.Unlock()
-}</span>
-
 // PushBounds pushes current bounds onto stack and sets new bounds.
 // This is the essential first step in rendering.
 // Any further actual rendering should always be surrounded
 // by [State.Lock] and [State.Unlock] calls.
 func (rs *State) PushBounds(b image.Rectangle) <span class="cov8" title="1">{
-        rs.RenderMu.Lock()
-        defer rs.RenderMu.Unlock()
-
         if rs.BoundsStack == nil </span><span class="cov8" title="1">{
                 rs.BoundsStack = make([]image.Rectangle, 0, 100)
         }</span>
@@ -93769,22 +93708,9 @@ func (rs *State) PushBounds(b image.Rectangle) <span class="cov8" title="1">{
         rs.Bounds = b</span>
 }
 
-// Lock locks the render mutex, which must happen prior to rendering.
-func (rs *State) Lock() <span class="cov8" title="1">{
-        rs.RenderMu.Lock()
-}</span>
-
-// Unlock unlocks the render mutex, which must happen after rendering.
-func (rs *State) Unlock() <span class="cov8" title="1">{
-        rs.RenderMu.Unlock()
-}</span>
-
 // PopBounds pops the bounds off the stack and sets the current bounds.
 // This must be equally balanced with corresponding [State.PushBounds] calls.
 func (rs *State) PopBounds() <span class="cov0" title="0">{
-        rs.RenderMu.Lock()
-        defer rs.RenderMu.Unlock()
-
         sz := len(rs.BoundsStack)
         if sz == 0 </span><span class="cov0" title="0">{
                 slog.Error("programmer error: paint.State.PopBounds: stack is empty")
@@ -120363,15 +120289,13 @@ func (g *Circle) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
-        pc.DrawCircle(g.Pos.X, g.Pos.Y, g.Radius)
+        <span class="cov8" title="1">pc.DrawCircle(g.Pos.X, g.Pos.Y, g.Radius)
         pc.FillStrokeClear()
-        pc.Unlock()
 
         g.BBoxes(sv)
         g.RenderChildren(sv)
 
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -120680,15 +120604,13 @@ func (g *Ellipse) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
-        pc.DrawEllipse(g.Pos.X, g.Pos.Y, g.Radii.X, g.Radii.Y)
+        <span class="cov8" title="1">pc.DrawEllipse(g.Pos.X, g.Pos.Y, g.Radii.X, g.Radii.Y)
         pc.FillStrokeClear()
-        pc.Unlock()
 
         g.BBoxes(sv)
         g.RenderChildren(sv)
 
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -121333,12 +121255,12 @@ func (g *Group) Render(sv *SVG) <span class="cov8" title="1">{
         if pc.Off || rs == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">rs.PushTransformLock(pc.Transform)
+        <span class="cov8" title="1">rs.PushTransform(pc.Transform)
 
         g.RenderChildren(sv)
         g.BBoxes(sv) // must come after render
 
-        rs.PopTransformLock()</span>
+        rs.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -122052,12 +121974,10 @@ func (g *Image) Render(sv *SVG) <span class="cov0" title="0">{
         if !vis </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">rs.Lock()
-        g.DrawImage(sv)
-        rs.Unlock()
+        <span class="cov0" title="0">g.DrawImage(sv)
         g.BBoxes(sv)
         g.RenderChildren(sv)
-        rs.PopTransformLock()</span>
+        rs.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -123325,10 +123245,8 @@ func (g *Line) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
-        pc.DrawLine(g.Start.X, g.Start.Y, g.End.X, g.End.Y)
+        <span class="cov8" title="1">pc.DrawLine(g.Start.X, g.Start.Y, g.End.X, g.End.Y)
         pc.Stroke()
-        pc.Unlock()
         g.BBoxes(sv)
 
         if mrk := sv.MarkerByName(g, "marker-start"); mrk != nil </span><span class="cov0" title="0">{
@@ -123341,7 +123259,7 @@ func (g *Line) Render(sv *SVG) <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">g.RenderChildren(sv)
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -123494,12 +123412,12 @@ func (mrk *Marker) RenderMarker(sv *SVG, vertexPos mat32.Vec2, vertexAng, stroke
 func (g *Marker) Render(sv *SVG) <span class="cov8" title="1">{
         pc := &amp;g.Paint
         rs := &amp;sv.RenderState
-        rs.PushTransformLock(pc.Transform)
+        rs.PushTransform(pc.Transform)
 
         g.RenderChildren(sv)
         g.BBoxes(sv) // must come after render
 
-        rs.PopTransformLock()
+        rs.PopTransform()
 }</span>
 
 func (g *Marker) BBoxes(sv *SVG) <span class="cov8" title="1">{
@@ -124017,7 +123935,7 @@ func (g *NodeBase) PushTransform(sv *SVG) (bool, *paint.Context) <span class="co
         }</span>
 
         <span class="cov8" title="1">rs := &amp;sv.RenderState
-        rs.PushTransformLock(g.Paint.Transform)
+        rs.PushTransform(g.Paint.Transform)
 
         pc := &amp;paint.Context{rs, &amp;g.Paint}
         return true, pc</span>
@@ -124039,7 +123957,7 @@ func (g *NodeBase) Render(sv *SVG) <span class="cov8" title="1">{
         // render path elements, then compute bbox, then fill / stroke
         <span class="cov0" title="0">g.BBoxes(sv)
         g.RenderChildren(sv)
-        rs.PopTransformLock()</span>
+        rs.PopTransform()</span>
 }
 
 // NodeFlags extend ki.Flags to hold SVG node state
@@ -124123,10 +124041,8 @@ func (g *Path) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
-        PathDataRender(g.Data, pc)
+        <span class="cov8" title="1">PathDataRender(g.Data, pc)
         pc.FillStrokeClear()
-        pc.Unlock()
 
         g.BBoxes(sv)
 
@@ -124161,7 +124077,7 @@ func (g *Path) Render(sv *SVG) <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">g.RenderChildren(sv)
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 
 // PathCmds are the commands within the path SVG drawing data type
@@ -125177,10 +125093,8 @@ func (g *Polygon) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
-        pc.DrawPolygon(g.Points)
+        <span class="cov8" title="1">pc.DrawPolygon(g.Points)
         pc.FillStrokeClear()
-        pc.Unlock()
         g.BBoxes(sv)
 
         if mrk := sv.MarkerByName(g, "marker-start"); mrk != nil </span><span class="cov0" title="0">{
@@ -125206,7 +125120,7 @@ func (g *Polygon) Render(sv *SVG) <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">g.RenderChildren(sv)
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 </pre>
 		
@@ -125258,10 +125172,8 @@ func (g *Polyline) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
-        pc.DrawPolyline(g.Points)
+        <span class="cov8" title="1">pc.DrawPolyline(g.Points)
         pc.FillStrokeClear()
-        pc.Unlock()
         g.BBoxes(sv)
 
         if mrk := sv.MarkerByName(g, "marker-start"); mrk != nil </span><span class="cov0" title="0">{
@@ -125287,7 +125199,7 @@ func (g *Polyline) Render(sv *SVG) <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">g.RenderChildren(sv)
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -125408,9 +125320,8 @@ func (g *Rect) Render(sv *SVG) <span class="cov8" title="1">{
         if !vis </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">pc.Lock()
         // TODO: figure out a better way to do this
-        bs := styles.Border{}
+        <span class="cov8" title="1">bs := styles.Border{}
         bs.Style.Set(styles.BorderSolid)
         bs.Width.Set(pc.StrokeStyle.Width)
         bs.Color.Set(pc.StrokeStyle.Color)
@@ -125423,10 +125334,9 @@ func (g *Rect) Render(sv *SVG) <span class="cov8" title="1">{
                 pc.DrawRoundedRectangle(g.Pos.X, g.Pos.Y, g.Size.X, g.Size.Y, styles.NewSideFloats(g.Radius.X))
         }</span>
         <span class="cov8" title="1">pc.FillStrokeClear()
-        pc.Unlock()
         g.BBoxes(sv)
         g.RenderChildren(sv)
-        pc.PopTransformLock()</span>
+        pc.PopTransform()</span>
 }
 
 // ApplyTransform applies the given 2D transform to the geometry of this node
@@ -125715,9 +125625,7 @@ func (sv *SVG) Render() <span class="cov8" title="1">{
 
 func (sv *SVG) FillViewport() <span class="cov8" title="1">{
         pc := &amp;paint.Context{&amp;sv.RenderState, &amp;sv.Root.Paint}
-        pc.Lock()
         pc.FillBox(mat32.Vec2{}, mat32.V2FromPoint(sv.Geom.Size), sv.Background)
-        pc.Unlock()
 }</span>
 
 // SetRootTransform sets the Root node transform based on ViewBox, Translate, Scale
@@ -126064,27 +125972,25 @@ func (g *Text) Render(sv *SVG) <span class="cov8" title="1">{
         if g.IsParText() </span><span class="cov8" title="1">{
                 pc := &amp;g.Paint
                 rs := &amp;sv.RenderState
-                rs.PushTransformLock(pc.Transform)
+                rs.PushTransform(pc.Transform)
 
                 g.RenderChildren(sv)
                 g.BBoxes(sv) // must come after render
 
-                rs.PopTransformLock()
+                rs.PopTransform()
         }</span> else<span class="cov8" title="1"> {
                 vis, rs := g.PushTransform(sv)
                 if !vis </span><span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">if len(g.Text) &gt; 0 </span><span class="cov8" title="1">{
-                        rs.Lock()
                         g.RenderText(sv)
-                        rs.Unlock()
                 }</span>
                 <span class="cov8" title="1">g.RenderChildren(sv)
                 if g.IsParText() </span><span class="cov0" title="0">{
                         g.BBoxes(sv) // after kids have rendered
                 }</span>
-                <span class="cov8" title="1">rs.PopTransformLock()</span>
+                <span class="cov8" title="1">rs.PopTransform()</span>
         }
 }
 
@@ -136045,7 +135951,6 @@ func (ed *Editor) RenderStartPos() mat32.Vec2 <span class="cov0" title="0">{
 // after PushBounds has already been called.
 func (ed *Editor) RenderAllLines() <span class="cov0" title="0">{
         pc := &amp;ed.Scene.PaintContext
-        pc.Lock()
         sty := &amp;ed.Styles
         bb := ed.Geom.ContentBBox
         bbmin := mat32.V2FromPoint(bb.Min)
@@ -136073,7 +135978,6 @@ func (ed *Editor) RenderAllLines() <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">if stln &lt; 0 || edln &lt; 0 </span><span class="cov0" title="0">{ // shouldn't happen.
-                pc.Unlock()
                 return
         }</span>
 
@@ -136091,9 +135995,7 @@ func (ed *Editor) RenderAllLines() <span class="cov0" title="0">{
         if ed.HasLineNos() </span><span class="cov0" title="0">{
                 tbb := bb
                 tbb.Min.X += int(ed.LineNoOff)
-                pc.Unlock()
                 pc.PushBounds(tbb)
-                pc.Lock()
         }</span>
         <span class="cov0" title="0">for ln := stln; ln &lt;= edln; ln++ </span><span class="cov0" title="0">{
                 lst := pos.Y + ed.Offs[ln]
@@ -136105,8 +136007,7 @@ func (ed *Editor) RenderAllLines() <span class="cov0" title="0">{
                 }
                 <span class="cov0" title="0">ed.Renders[ln].Render(pc, lp)</span> // not top pos -- already has baseline offset
         }
-        <span class="cov0" title="0">pc.Unlock()
-        if ed.HasLineNos() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.HasLineNos() </span><span class="cov0" title="0">{
                 pc.PopBounds()
         }</span>
 }
