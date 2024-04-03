@@ -22553,9 +22553,9 @@ func views(ts *gi.Tabs) <span class="cov0" title="0">{
         str := testStruct{
                 Name:   "happy",
                 Cond:   2,
-                Val:    3.1415,
+                Value:  3.1415,
                 Vec:    mat32.V2(5, 7),
-                Inline: inlineStruct{Val: 3},
+                Inline: inlineStruct{Value: 3},
                 Cond2: tableStruct{
                         IntField:   22,
                         FloatField: 44.4,
@@ -22666,7 +22666,7 @@ type inlineStruct struct { //gti:add
         Cond2 tableStruct
 
         // a value
-        Val float32
+        Value float32
 }
 
 func (il *inlineStruct) ShouldShow(field string) bool <span class="cov0" title="0">{
@@ -22708,7 +22708,7 @@ type testStruct struct { //gti:add
         Cond2 tableStruct
 
         // a value
-        Val float32
+        Value float32
 
         Vec mat32.Vec2
 
@@ -45205,9 +45205,9 @@ func (sp *Spinner) SetStyles() <span class="cov8" title="1">{
         sp.Max = 1.0
         sp.Prec = 6
         sp.SetLeadingIcon(icons.Remove, func(e events.Event) </span><span class="cov0" title="0">{
-                sp.IncrValue(-1)
+                sp.IncrementValue(-1)
         }</span>).SetTrailingIcon(icons.Add, func(e events.Event) <span class="cov0" title="0">{
-                sp.IncrValue(1)
+                sp.IncrementValue(1)
         }</span>)
         <span class="cov8" title="1">sp.TextField.SetStyles()
         sp.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -45235,7 +45235,7 @@ func (sp *Spinner) SetStyles() <span class="cov8" title="1">{
 }
 
 func (sp *Spinner) SetTextToValue() <span class="cov8" title="1">{
-        sp.SetText(sp.ValToString(sp.Value))
+        sp.SetText(sp.ValueToString(sp.Value))
 }</span>
 
 func (sp *Spinner) SizeUp() <span class="cov8" title="1">{
@@ -45282,10 +45282,10 @@ func (sp *Spinner) SetValueAction(val float32) *Spinner <span class="cov0" title
         return sp
 }</span>
 
-// IncrValue increments the value by given number of steps (+ or -),
+// IncrementValue increments the value by given number of steps (+ or -),
 // and enforces it to be an even multiple of the step size (snap-to-value),
 // and emits the signal
-func (sp *Spinner) IncrValue(steps float32) *Spinner <span class="cov0" title="0">{
+func (sp *Spinner) IncrementValue(steps float32) *Spinner <span class="cov0" title="0">{
         if sp.IsReadOnly() </span><span class="cov0" title="0">{
                 return sp
         }</span>
@@ -45295,10 +45295,10 @@ func (sp *Spinner) IncrValue(steps float32) *Spinner <span class="cov0" title="0
         return sp.SetValueAction(val)</span>
 }
 
-// PageIncrValue increments the value by given number of page steps (+ or -),
+// PageIncrementValue increments the value by given number of page steps (+ or -),
 // and enforces it to be an even multiple of the step size (snap-to-value),
 // and emits the signal
-func (sp *Spinner) PageIncrValue(steps float32) *Spinner <span class="cov0" title="0">{
+func (sp *Spinner) PageIncrementValue(steps float32) *Spinner <span class="cov0" title="0">{
         if sp.IsReadOnly() </span><span class="cov0" title="0">{
                 return sp
         }</span>
@@ -45339,8 +45339,8 @@ func (sp *Spinner) FormatIsInt() bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return false</span>
 }
 
-// ValToString converts the value to the string representation thereof
-func (sp *Spinner) ValToString(val float32) string <span class="cov8" title="1">{
+// ValueToString converts the value to the string representation thereof
+func (sp *Spinner) ValueToString(val float32) string <span class="cov8" title="1">{
         if sp.Format == "" </span><span class="cov8" title="1">{
                 return fmt.Sprintf("%g", val)
         }</span>
@@ -45350,8 +45350,8 @@ func (sp *Spinner) ValToString(val float32) string <span class="cov8" title="1">
         <span class="cov0" title="0">return fmt.Sprintf(sp.Format, val)</span>
 }
 
-// StringToVal converts the string field back to float value
-func (sp *Spinner) StringToVal(str string) (float32, error) <span class="cov0" title="0">{
+// StringToValue converts the string field back to float value
+func (sp *Spinner) StringToValue(str string) (float32, error) <span class="cov0" title="0">{
         if sp.Format == "" </span><span class="cov0" title="0">{
                 f64, err := strconv.ParseFloat(str, 32)
                 return float32(f64), err
@@ -45391,7 +45391,7 @@ func (sp *Spinner) WidgetTooltip() string <span class="cov8" title="1">{
                 if res != "" </span><span class="cov0" title="0">{
                         res += " "
                 }</span>
-                <span class="cov0" title="0">res += "(minimum: " + sp.ValToString(sp.Min)
+                <span class="cov0" title="0">res += "(minimum: " + sp.ValueToString(sp.Min)
                 if !sp.HasMax </span><span class="cov0" title="0">{
                         res += ")"
                 }</span>
@@ -45404,7 +45404,7 @@ func (sp *Spinner) WidgetTooltip() string <span class="cov8" title="1">{
                 }</span> else<span class="cov0" title="0"> {
                         res += "("
                 }</span>
-                <span class="cov0" title="0">res += "maximum: " + sp.ValToString(sp.Max) + ")"</span>
+                <span class="cov0" title="0">res += "maximum: " + sp.ValueToString(sp.Max) + ")"</span>
         }
         <span class="cov8" title="1">return res</span>
 }
@@ -45417,11 +45417,11 @@ func (sp *Spinner) HandleEvents() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">se := e.(*events.MouseScroll)
                 se.SetHandled()
-                sp.IncrValue(float32(se.Delta.Y))</span>
+                sp.IncrementValue(float32(se.Delta.Y))</span>
         })
         <span class="cov8" title="1">sp.SetValidator(func() error </span><span class="cov0" title="0">{
                 text := sp.Text()
-                val, err := sp.StringToVal(text)
+                val, err := sp.StringToValue(text)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
@@ -45439,16 +45439,16 @@ func (sp *Spinner) HandleEvents() <span class="cov8" title="1">{
                 <span class="cov0" title="0">switch </span>{
                 case kf == keyfun.MoveUp:<span class="cov0" title="0">
                         e.SetHandled()
-                        sp.IncrValue(1)</span>
+                        sp.IncrementValue(1)</span>
                 case kf == keyfun.MoveDown:<span class="cov0" title="0">
                         e.SetHandled()
-                        sp.IncrValue(-1)</span>
+                        sp.IncrementValue(-1)</span>
                 case kf == keyfun.PageUp:<span class="cov0" title="0">
                         e.SetHandled()
-                        sp.PageIncrValue(1)</span>
+                        sp.PageIncrementValue(1)</span>
                 case kf == keyfun.PageDown:<span class="cov0" title="0">
                         e.SetHandled()
-                        sp.PageIncrValue(-1)</span>
+                        sp.PageIncrementValue(-1)</span>
                 }
         })
 }
@@ -46997,8 +46997,8 @@ func (wb *WidgetBase) ResetStyleSettings() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">fsz := AppearanceSettings.FontSize / 100
-        wb.Styles.Font.Size.Val /= fsz
-        wb.Styles.Text.LineHeight.Val /= fsz</span>
+        wb.Styles.Font.Size.Value /= fsz
+        wb.Styles.Text.LineHeight.Value /= fsz</span>
 }
 
 // ApplyStyleSettings applies [AppearanceSettingsData.Spacing]
@@ -47007,20 +47007,20 @@ func (wb *WidgetBase) ApplyStyleSettings() <span class="cov8" title="1">{
         s := &amp;wb.Styles
 
         spc := AppearanceSettings.Spacing / 100
-        s.Margin.Top.Val *= spc
-        s.Margin.Right.Val *= spc
-        s.Margin.Bottom.Val *= spc
-        s.Margin.Left.Val *= spc
-        s.Padding.Top.Val *= spc
-        s.Padding.Right.Val *= spc
-        s.Padding.Bottom.Val *= spc
-        s.Padding.Left.Val *= spc
-        s.Gap.X.Val *= spc
-        s.Gap.Y.Val *= spc
+        s.Margin.Top.Value *= spc
+        s.Margin.Right.Value *= spc
+        s.Margin.Bottom.Value *= spc
+        s.Margin.Left.Value *= spc
+        s.Padding.Top.Value *= spc
+        s.Padding.Right.Value *= spc
+        s.Padding.Bottom.Value *= spc
+        s.Padding.Left.Value *= spc
+        s.Gap.X.Value *= spc
+        s.Gap.Y.Value *= spc
 
         fsz := AppearanceSettings.FontSize / 100
-        s.Font.Size.Val *= fsz
-        s.Text.LineHeight.Val *= fsz
+        s.Font.Size.Value *= fsz
+        s.Text.LineHeight.Value *= fsz
 }</span>
 
 // ApplyStyleUpdate calls ApplyStyleTree and NeedsRender.
@@ -52589,7 +52589,7 @@ func (v *ColorMapValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov
         sl := colormap.AvailableMapsList()
         cur := laser.ToString(v.Value.Interface())
         si := 0
-        NewSliceView(d).SetSlice(&amp;sl).SetSelVal(cur).BindSelect(&amp;si)
+        NewSliceView(d).SetSlice(&amp;sl).SetSelectedValue(cur).BindSelect(&amp;si)
         return true, func() </span><span class="cov0" title="0">{
                 if si &gt;= 0 </span><span class="cov0" title="0">{
                         v.SetValue(sl[si])
@@ -54988,8 +54988,8 @@ func (t *SliceView) SetViewPath(v string) *SliceView <span class="cov0" title="0
 // SetViewMu sets the [SliceView.ViewMu]
 func (t *SliceView) SetViewMu(v *sync.Mutex) *SliceView <span class="cov0" title="0">{ t.ViewMu = v; return t }</span>
 
-// SetSelVal sets the [SliceView.SelVal]
-func (t *SliceView) SetSelVal(v any) *SliceView <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
+// SetSelectedValue sets the [SliceView.SelVal]
+func (t *SliceView) SetSelectedValue(v any) *SliceView <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
 
 // SetSelectedIndex sets the [SliceView.SelectedIndex]
 func (t *SliceView) SetSelectedIndex(v int) *SliceView <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
@@ -55033,9 +55033,9 @@ func (t *SliceViewBase) SetViewPath(v string) *SliceViewBase <span class="cov0" 
 // update points that can be likewise protected with this same mutex.
 func (t *SliceViewBase) SetViewMu(v *sync.Mutex) *SliceViewBase <span class="cov0" title="0">{ t.ViewMu = v; return t }</span>
 
-// SetSelVal sets the [SliceViewBase.SelVal]:
+// SetSelectedValue sets the [SliceViewBase.SelVal]:
 // current selection value -- initially select this value if set
-func (t *SliceViewBase) SetSelVal(v any) *SliceViewBase <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
+func (t *SliceViewBase) SetSelectedValue(v any) *SliceViewBase <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
 
 // SetSelectedIndex sets the [SliceViewBase.SelectedIndex]:
 // index of currently selected item
@@ -55199,8 +55199,8 @@ func (t *TableView) SetViewPath(v string) *TableView <span class="cov0" title="0
 // SetViewMu sets the [TableView.ViewMu]
 func (t *TableView) SetViewMu(v *sync.Mutex) *TableView <span class="cov0" title="0">{ t.ViewMu = v; return t }</span>
 
-// SetSelVal sets the [TableView.SelVal]
-func (t *TableView) SetSelVal(v any) *TableView <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
+// SetSelectedValue sets the [TableView.SelVal]
+func (t *TableView) SetSelectedValue(v any) *TableView <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
 
 // SetSelectedIndex sets the [TableView.SelectedIndex]
 func (t *TableView) SetSelectedIndex(v int) *TableView <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
@@ -56689,7 +56689,7 @@ type SliceViewBase struct {
         // read / modify the underlying Slice data.
         // Can be used to protect against random updating if your code has specific
         // update points that can be likewise protected with this same mutex.
-        ViewMu *sync.Mutex `copier:"-" view:"-" json:"-" xml:"-"`
+        ViewMu *sync.Mutex `copier:"-" view:"-" json:"-" xml:"-" set:"-"`
 
         // Changed indicates whether the underlying slice
         // has been edited in any way
@@ -56908,7 +56908,7 @@ func (sv *SliceViewBase) SetStyles() <span class="cov8" title="1">{
 func (sv *SliceViewBase) StyleValueWidget(w gi.Widget, s *styles.Style, row, col int) <span class="cov8" title="1">{
         if sv.MaxWidth &gt; 0 </span><span class="cov0" title="0">{
                 hv := units.Ch(float32(sv.MaxWidth))
-                s.Min.X.Val = max(s.Min.X.Val, hv.Convert(s.Min.X.Un, &amp;s.UnitContext).Val)
+                s.Min.X.Value = max(s.Min.X.Value, hv.Convert(s.Min.X.Unit, &amp;s.UnitContext).Value)
         }</span>
         <span class="cov8" title="1">s.SetTextWrap(false)</span>
 }
@@ -57323,7 +57323,7 @@ func (sv *SliceViewBase) SliceNewAt(idx int) <span class="cov0" title="0">{
                 vd := sv.SliceValue.AsValueData()
                 if vd.Owner != nil </span><span class="cov0" title="0">{
                         if ownki, ok := vd.Owner.(ki.Ki); ok </span><span class="cov0" title="0">{
-                                d := gi.NewBody().AddTitle("Slice New").AddText("Number and Type of Items to Insert:")
+                                d := gi.NewBody().AddTitle("Add list items").AddText("Number and type of items to insert:")
                                 nd := &amp;gi.NewItemsData{}
                                 w := NewValue(d, nd).AsWidget()
                                 ki.ChildByType[*gi.Chooser](w, ki.Embeds).SetTypes(gti.AllEmbeddersOf(ownki.BaseType())...).SetCurrentIndex(0)
@@ -59907,7 +59907,7 @@ func (tv *TableView) StyleValueWidget(w gi.Widget, s *styles.Style, row, col int
                 hw = max(float32(tv.ColMaxWidths[col]), hw)
         }</span>
         <span class="cov8" title="1">hv := units.Ch(hw)
-        s.Min.X.Val = max(s.Min.X.Val, hv.Convert(s.Min.X.Un, &amp;s.UnitContext).Val)
+        s.Min.X.Value = max(s.Min.X.Value, hv.Convert(s.Min.X.Unit, &amp;s.UnitContext).Value)
         s.SetTextWrap(false)</span>
 }
 
@@ -61335,7 +61335,7 @@ func (tv *TreeView) InsertAt(rel int, actNm string) <span class="cov0" title="0"
         if tv.SyncNode != nil </span><span class="cov0" title="0">{
                 typ = tv.SyncNode.This().BaseType()
         }</span>
-        <span class="cov0" title="0">d := gi.NewBody().AddTitle(actNm).AddText("Number and Type of Items to Insert:")
+        <span class="cov0" title="0">d := gi.NewBody().AddTitle(actNm).AddText("Number and type of items to insert:")
         nd := &amp;gi.NewItemsData{Number: 1, Type: typ}
         sg := NewStructView(d).SetStruct(nd).StructGrid()
         ki.ChildByType[*gi.Chooser](sg, ki.Embeds).SetTypes(gti.AllEmbeddersOf(typ)...).SetCurrentIndex(0)
@@ -61357,12 +61357,12 @@ func (tv *TreeView) InsertAt(rel int, actNm string) <span class="cov0" title="0"
 // prompting the user for the type of node to add
 // If SyncNode is set, operates on Sync Tree.
 func (tv *TreeView) AddChildNode() <span class="cov0" title="0">{ //gti:add
-        ttl := "Add Child"
+        ttl := "Add child"
         typ := tv.This().BaseType()
         if tv.SyncNode != nil </span><span class="cov0" title="0">{
                 typ = tv.SyncNode.This().BaseType()
         }</span>
-        <span class="cov0" title="0">d := gi.NewBody().AddTitle(ttl).AddText("Number and Type of Items to Add:")
+        <span class="cov0" title="0">d := gi.NewBody().AddTitle(ttl).AddText("Number and type of items to insert:")
         nd := &amp;gi.NewItemsData{Number: 1, Type: typ}
         sg := NewStructView(d).SetStruct(nd).StructGrid()
         ki.ChildByType[*gi.Chooser](sg, ki.Embeds).SetTypes(gti.AllEmbeddersOf(typ)...).SetCurrentIndex(0)
@@ -65185,7 +65185,7 @@ func (v *IconValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" t
         cur := icons.Icon(laser.ToString(v.Value.Interface()))
         NewSliceView(d).SetStyleFunc(func(w gi.Widget, s *styles.Style, row int) </span><span class="cov0" title="0">{
                 w.(*gi.Button).SetText(strcase.ToSentence(string(ics[row])))
-        }</span>).SetSlice(&amp;ics).SetSelVal(cur).BindSelect(&amp;si)
+        }</span>).SetSlice(&amp;ics).SetSelectedValue(cur).BindSelect(&amp;si)
         <span class="cov0" title="0">return true, func() </span><span class="cov0" title="0">{
                 if si &gt;= 0 </span><span class="cov0" title="0">{
                         ic := icons.AllIcons[si]
@@ -65228,7 +65228,7 @@ func (v *FontValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" t
                 s.Font.Weight = fi[row].Weight
                 s.Font.Style = fi[row].Style
                 s.Font.Size.Pt(18)</span>
-        }).SetSlice(&amp;fi).SetSelVal(cur).SetSelectedField("Name").BindSelect(&amp;si)
+        }).SetSlice(&amp;fi).SetSelectedValue(cur).SetSelectedField("Name").BindSelect(&amp;si)
 
         <span class="cov0" title="0">return true, func() </span><span class="cov0" title="0">{
                 if si &gt;= 0 </span><span class="cov0" title="0">{
@@ -93846,7 +93846,7 @@ func SetHTMLSimpleTag(tag string, fs *styles.FontRender, ctxt *units.Context, cs
                 did = true</span>
         case "sup":<span class="cov0" title="0">
                 fs.SetDecoration(styles.DecoSuper)
-                curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Val))
+                curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Value))
                 curpts -= 2
                 fs.Size = units.Pt(float32(curpts))
                 fs.Size.ToDots(ctxt)
@@ -93856,14 +93856,14 @@ func SetHTMLSimpleTag(tag string, fs *styles.FontRender, ctxt *units.Context, cs
                 fs.SetDecoration(styles.DecoSub)
                 fallthrough</span>
         case "small":<span class="cov0" title="0">
-                curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Val))
+                curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Value))
                 curpts -= 2
                 fs.Size = units.Pt(float32(curpts))
                 fs.Size.ToDots(ctxt)
                 fs.Font = OpenFont(fs, ctxt)
                 did = true</span>
         case "big":<span class="cov0" title="0">
-                curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Val))
+                curpts := math.Round(float64(fs.Size.Convert(units.UnitPt, ctxt).Value))
                 curpts += 2
                 fs.Size = units.Pt(float32(curpts))
                 fs.Size.ToDots(ctxt)
@@ -104136,7 +104136,7 @@ func (ls *State) ReadNumber() token.Tokens <span class="cov0" title="0">{
                 if ls.Ch == '-' || ls.Ch == '+' </span><span class="cov0" title="0">{
                         ls.NextRune()
                 }</span>
-                <span class="cov0" title="0">if DigitVal(ls.Ch) &lt; 10 </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if DigitValue(ls.Ch) &lt; 10 </span><span class="cov0" title="0">{
                         ls.ScanMantissa(10)
                 }</span> else<span class="cov0" title="0"> {
                         ls.Error(offs, "illegal floating-point exponent", nil)
@@ -104152,7 +104152,7 @@ exit:
         <span class="cov0" title="0">return tok</span>
 }
 
-func DigitVal(ch rune) int <span class="cov0" title="0">{
+func DigitValue(ch rune) int <span class="cov0" title="0">{
         switch </span>{
         case '0' &lt;= ch &amp;&amp; ch &lt;= '9':<span class="cov0" title="0">
                 return int(ch - '0')</span>
@@ -104165,7 +104165,7 @@ func DigitVal(ch rune) int <span class="cov0" title="0">{
 }
 
 func (ls *State) ScanMantissa(base int) <span class="cov0" title="0">{
-        for DigitVal(ls.Ch) &lt; base </span><span class="cov0" title="0">{
+        for DigitValue(ls.Ch) &lt; base </span><span class="cov0" title="0">{
                 if !ls.NextRune() </span><span class="cov0" title="0">{
                         break</span>
                 }
@@ -104227,7 +104227,7 @@ func (ls *State) ReadEscape(quote rune) bool <span class="cov0" title="0">{
 
         <span class="cov0" title="0">var x uint32
         for n &gt; 0 </span><span class="cov0" title="0">{
-                d := uint32(DigitVal(ls.Ch))
+                d := uint32(DigitValue(ls.Ch))
                 if d &gt;= base </span><span class="cov0" title="0">{
                         msg := fmt.Sprintf("illegal character %#U in escape sequence", ls.Ch)
                         if ls.Ch &lt; 0 </span><span class="cov0" title="0">{
@@ -116761,7 +116761,7 @@ func (fs *Font) InheritFields(par *Font) <span class="cov0" title="0">{
         // fs.Color = par.Color
         fs.Family = par.Family
         fs.Style = par.Style
-        if par.Size.Val != 0 </span><span class="cov0" title="0">{
+        if par.Size.Value != 0 </span><span class="cov0" title="0">{
                 fs.Size = par.Size
         }</span>
         <span class="cov0" title="0">fs.Weight = par.Weight
@@ -116771,8 +116771,8 @@ func (fs *Font) InheritFields(par *Font) <span class="cov0" title="0">{
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
 func (fs *Font) ToDots(uc *units.Context) <span class="cov0" title="0">{
-        if fs.Size.Un == units.UnitEm || fs.Size.Un == units.UnitEx || fs.Size.Un == units.UnitCh </span><span class="cov0" title="0">{
-                slog.Error("girl/styles.Font.Size was set to Em, Ex, or Ch; that is recursive and unstable!", "unit", fs.Size.Un)
+        if fs.Size.Unit == units.UnitEm || fs.Size.Unit == units.UnitEx || fs.Size.Unit == units.UnitCh </span><span class="cov0" title="0">{
+                slog.Error("girl/styles.Font.Size was set to Em, Ex, or Ch; that is recursive and unstable!", "unit", fs.Size.Unit)
                 fs.Size.Dp(16)
         }</span>
         <span class="cov0" title="0">fs.Size.ToDots(uc)</span>
@@ -117324,17 +117324,17 @@ func (s *Style) LayoutDefaults() <span class="cov0" title="0">{
 // LayoutHasParSizing returns true if the layout parameters use parent-relative
 // sizing units, which requires additional updating during layout
 func (s *Style) LayoutHasParSizing() bool <span class="cov0" title="0">{
-        if s.Min.X.Un == units.UnitEw || s.Min.X.Un == units.UnitEh ||
-                s.Min.Y.Un == units.UnitEw || s.Min.Y.Un == units.UnitEh ||
-                s.Max.X.Un == units.UnitEw || s.Max.X.Un == units.UnitEh ||
-                s.Max.Y.Un == units.UnitEw || s.Max.Y.Un == units.UnitEh </span><span class="cov0" title="0">{
+        if s.Min.X.Unit == units.UnitEw || s.Min.X.Unit == units.UnitEh ||
+                s.Min.Y.Unit == units.UnitEw || s.Min.Y.Unit == units.UnitEh ||
+                s.Max.X.Unit == units.UnitEw || s.Max.X.Unit == units.UnitEh ||
+                s.Max.Y.Unit == units.UnitEw || s.Max.Y.Unit == units.UnitEh </span><span class="cov0" title="0">{
                 slog.Error("styling error: cannot use Ew or Eh for Min size -- that is self-referential!")
         }</span>
 
-        <span class="cov0" title="0">return s.Min.X.Un == units.UnitPw || s.Min.X.Un == units.UnitPh ||
-                s.Min.Y.Un == units.UnitPw || s.Min.Y.Un == units.UnitPh ||
-                s.Max.X.Un == units.UnitPw || s.Max.X.Un == units.UnitPh ||
-                s.Max.Y.Un == units.UnitPw || s.Max.Y.Un == units.UnitPh</span>
+        <span class="cov0" title="0">return s.Min.X.Unit == units.UnitPw || s.Min.X.Unit == units.UnitPh ||
+                s.Min.Y.Unit == units.UnitPw || s.Min.Y.Unit == units.UnitPh ||
+                s.Max.X.Unit == units.UnitPw || s.Max.X.Unit == units.UnitPh ||
+                s.Max.Y.Unit == units.UnitPw || s.Max.Y.Unit == units.UnitPh</span>
 }
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
@@ -119795,7 +119795,7 @@ func (ts *Text) InheritFields(par *Text) <span class="cov0" title="0">{
 // EffLineHeight returns the effective line height for the given
 // font height, handling the [LineHeightNormal] special case.
 func (ts *Text) EffLineHeight(fontHeight float32) float32 <span class="cov0" title="0">{
-        if ts.LineHeight.Val &lt; 0 </span><span class="cov0" title="0">{
+        if ts.LineHeight.Value &lt; 0 </span><span class="cov0" title="0">{
                 return fontHeight
         }</span>
         <span class="cov0" title="0">return ts.LineHeight.Dots</span>
@@ -125630,7 +125630,7 @@ func (g *Text) RenderText(sv *SVG) <span class="cov8" title="1">{
                 pc.FontStyle.Color = pc.FillStyle.Color
         }</span>
         <span class="cov8" title="1">g.TextRender.SetString(g.Text, &amp;pc.FontStyle, &amp;pc.UnitContext, &amp;pc.TextStyle, true, rot, scalex)
-        pc.FontStyle.Size = units.Value{Val: orgsz.Val * scy, Un: orgsz.Un, Dots: orgsz.Dots * scy} // rescale by y
+        pc.FontStyle.Size = units.Value{Value: orgsz.Value * scy, Unit: orgsz.Unit, Dots: orgsz.Dots * scy} // rescale by y
         pc.FontStyle.Font = paint.OpenFont(&amp;pc.FontStyle, &amp;pc.UnitContext)
         sr := &amp;(g.TextRender.Spans[0])
         sr.Render[0].Face = pc.FontStyle.Face.Face // upscale
@@ -133980,7 +133980,7 @@ func (v *Value) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" title
         d.SetTitle("Select a syntax highlighting style")
         si := 0
         cur := laser.ToString(v.Value.Interface())
-        giv.NewSliceView(d).SetSlice(&amp;StyleNames).SetSelVal(cur).BindSelect(&amp;si)
+        giv.NewSliceView(d).SetSlice(&amp;StyleNames).SetSelectedValue(cur).BindSelect(&amp;si)
         return true, func() </span><span class="cov0" title="0">{
                 if si &gt;= 0 </span><span class="cov0" title="0">{
                         hs := StyleNames[si]
@@ -134089,7 +134089,7 @@ func (ed *Editor) InternalSizeFromLines() <span class="cov0" title="0">{
 // It computes the total LinesSize and TotalSize.
 func (ed *Editor) LayoutAllLines() <span class="cov0" title="0">{
         ed.UpdateFromAlloc()
-        if ed.LineLayoutSize.Y == 0 || ed.Styles.Font.Size.Val == 0 </span><span class="cov0" title="0">{
+        if ed.LineLayoutSize.Y == 0 || ed.Styles.Font.Size.Value == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">if ed.Buf == nil || ed.Buf.NumLines() == 0 </span><span class="cov0" title="0">{
@@ -134150,7 +134150,7 @@ func (ed *Editor) LayoutAllLines() <span class="cov0" title="0">{
 // ReLayoutAllLines updates the Renders Layout given current size, if changed
 func (ed *Editor) ReLayoutAllLines() <span class="cov0" title="0">{
         ed.UpdateFromAlloc()
-        if ed.LineLayoutSize.Y == 0 || ed.Styles.Font.Size.Val == 0 </span><span class="cov0" title="0">{
+        if ed.LineLayoutSize.Y == 0 || ed.Styles.Font.Size.Value == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">if ed.Buf == nil || ed.Buf.NumLines() == 0 </span><span class="cov0" title="0">{
@@ -136980,8 +136980,8 @@ import (
         "cogentcore.org/core/difflib"
 )
 
-// DiffSelData contains data for one set of text
-type DiffSelData struct {
+// DiffSelectData contains data for one set of text
+type DiffSelectData struct {
         // original text
         Orig []string
 
@@ -137009,7 +137009,7 @@ type DiffSelData struct {
 // The Orig is set directly and Edit is cloned
 // if the input will be modified during the processing,
 // call slices.Clone first
-func (ds *DiffSelData) SetStringLines(s []string) <span class="cov0" title="0">{
+func (ds *DiffSelectData) SetStringLines(s []string) <span class="cov0" title="0">{
         ds.Orig = s
         ds.Edit = slices.Clone(s)
         nl := len(s)
@@ -137019,13 +137019,13 @@ func (ds *DiffSelData) SetStringLines(s []string) <span class="cov0" title="0">{
         }</span>
 }
 
-func (ds *DiffSelData) SaveUndo(op difflib.OpCode) <span class="cov0" title="0">{
+func (ds *DiffSelectData) SaveUndo(op difflib.OpCode) <span class="cov0" title="0">{
         ds.Undos = append(ds.Undos, op)
         ds.EditUndo = append(ds.EditUndo, slices.Clone(ds.Edit))
         ds.LineMapUndo = append(ds.LineMapUndo, slices.Clone(ds.LineMap))
 }</span>
 
-func (ds *DiffSelData) Undo() bool <span class="cov0" title="0">{
+func (ds *DiffSelectData) Undo() bool <span class="cov0" title="0">{
         n := len(ds.LineMapUndo)
         if n == 0 </span><span class="cov0" title="0">{
                 return false
@@ -137085,8 +137085,8 @@ func ApplyOneDiff(op difflib.OpCode, bedit *[]string, aorig []string, blmap []in
 // DiffSelected supports the incremental application of selected diffs
 // between two files (either A -&gt; B or B &lt;- A), with Undo
 type DiffSelected struct {
-        A DiffSelData
-        B DiffSelData
+        A DiffSelectData
+        B DiffSelectData
 
         // Diffs are the diffs between A and B
         Diffs Diffs
@@ -138956,14 +138956,14 @@ package units
 // Dp returns a new dp value.
 // Dp is density-independent pixels. 1dp is 1/160 in.
 func Dp(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitDp}
+        return Value{Value: val, Unit: UnitDp}
 }</span>
 
 // Dp sets the value in terms of dp.
 // Dp is density-independent pixels. 1dp is 1/160 in.
 func (v *Value) Dp(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitDp
+        v.Value = val
+        v.Unit = UnitDp
 }</span>
 
 // Dp converts the given dp value to dots.
@@ -138975,14 +138975,14 @@ func (uc *Context) Dp(val float32) float32 <span class="cov0" title="0">{
 // Px returns a new px value.
 // Px is logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots.
 func Px(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitPx}
+        return Value{Value: val, Unit: UnitPx}
 }</span>
 
 // Px sets the value in terms of px.
 // Px is logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots.
 func (v *Value) Px(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitPx
+        v.Value = val
+        v.Unit = UnitPx
 }</span>
 
 // Px converts the given px value to dots.
@@ -138994,14 +138994,14 @@ func (uc *Context) Px(val float32) float32 <span class="cov0" title="0">{
 // Ew returns a new ew value.
 // Ew is percentage of element width, which is equivalent to CSS % in some contexts.
 func Ew(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitEw}
+        return Value{Value: val, Unit: UnitEw}
 }</span>
 
 // Ew sets the value in terms of ew.
 // Ew is percentage of element width, which is equivalent to CSS % in some contexts.
 func (v *Value) Ew(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitEw
+        v.Value = val
+        v.Unit = UnitEw
 }</span>
 
 // Ew converts the given ew value to dots.
@@ -139013,14 +139013,14 @@ func (uc *Context) Ew(val float32) float32 <span class="cov0" title="0">{
 // Eh returns a new eh value.
 // Eh is percentage of element height, which is equivalent to CSS % in some contexts.
 func Eh(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitEh}
+        return Value{Value: val, Unit: UnitEh}
 }</span>
 
 // Eh sets the value in terms of eh.
 // Eh is percentage of element height, which is equivalent to CSS % in some contexts.
 func (v *Value) Eh(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitEh
+        v.Value = val
+        v.Unit = UnitEh
 }</span>
 
 // Eh converts the given eh value to dots.
@@ -139032,14 +139032,14 @@ func (uc *Context) Eh(val float32) float32 <span class="cov0" title="0">{
 // Pw returns a new pw value.
 // Pw is percentage of parent width, which is equivalent to CSS % in some contexts.
 func Pw(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitPw}
+        return Value{Value: val, Unit: UnitPw}
 }</span>
 
 // Pw sets the value in terms of pw.
 // Pw is percentage of parent width, which is equivalent to CSS % in some contexts.
 func (v *Value) Pw(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitPw
+        v.Value = val
+        v.Unit = UnitPw
 }</span>
 
 // Pw converts the given pw value to dots.
@@ -139051,14 +139051,14 @@ func (uc *Context) Pw(val float32) float32 <span class="cov0" title="0">{
 // Ph returns a new ph value.
 // Ph is percentage of parent height, which is equivalent to CSS % in some contexts.
 func Ph(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitPh}
+        return Value{Value: val, Unit: UnitPh}
 }</span>
 
 // Ph sets the value in terms of ph.
 // Ph is percentage of parent height, which is equivalent to CSS % in some contexts.
 func (v *Value) Ph(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitPh
+        v.Value = val
+        v.Unit = UnitPh
 }</span>
 
 // Ph converts the given ph value to dots.
@@ -139070,14 +139070,14 @@ func (uc *Context) Ph(val float32) float32 <span class="cov0" title="0">{
 // Rem returns a new rem value.
 // Rem is the font size of the root element, which is always 16dp.
 func Rem(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitRem}
+        return Value{Value: val, Unit: UnitRem}
 }</span>
 
 // Rem sets the value in terms of rem.
 // Rem is the font size of the root element, which is always 16dp.
 func (v *Value) Rem(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitRem
+        v.Value = val
+        v.Unit = UnitRem
 }</span>
 
 // Rem converts the given rem value to dots.
@@ -139089,14 +139089,14 @@ func (uc *Context) Rem(val float32) float32 <span class="cov0" title="0">{
 // Em returns a new em value.
 // Em is the font size of the element.
 func Em(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitEm}
+        return Value{Value: val, Unit: UnitEm}
 }</span>
 
 // Em sets the value in terms of em.
 // Em is the font size of the element.
 func (v *Value) Em(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitEm
+        v.Value = val
+        v.Unit = UnitEm
 }</span>
 
 // Em converts the given em value to dots.
@@ -139108,14 +139108,14 @@ func (uc *Context) Em(val float32) float32 <span class="cov0" title="0">{
 // Ex returns a new ex value.
 // Ex is x-height of the element's font (size of 'x' glyph). It falls back to a default of 0.5em.
 func Ex(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitEx}
+        return Value{Value: val, Unit: UnitEx}
 }</span>
 
 // Ex sets the value in terms of ex.
 // Ex is x-height of the element's font (size of 'x' glyph). It falls back to a default of 0.5em.
 func (v *Value) Ex(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitEx
+        v.Value = val
+        v.Unit = UnitEx
 }</span>
 
 // Ex converts the given ex value to dots.
@@ -139127,14 +139127,14 @@ func (uc *Context) Ex(val float32) float32 <span class="cov0" title="0">{
 // Ch returns a new ch value.
 // Ch is width of the '0' glyph in the element's font. It falls back to a default of 0.5em.
 func Ch(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitCh}
+        return Value{Value: val, Unit: UnitCh}
 }</span>
 
 // Ch sets the value in terms of ch.
 // Ch is width of the '0' glyph in the element's font. It falls back to a default of 0.5em.
 func (v *Value) Ch(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitCh
+        v.Value = val
+        v.Unit = UnitCh
 }</span>
 
 // Ch converts the given ch value to dots.
@@ -139146,14 +139146,14 @@ func (uc *Context) Ch(val float32) float32 <span class="cov0" title="0">{
 // Vw returns a new vw value.
 // Vw is percentage of viewport (Scene) width.
 func Vw(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitVw}
+        return Value{Value: val, Unit: UnitVw}
 }</span>
 
 // Vw sets the value in terms of vw.
 // Vw is percentage of viewport (Scene) width.
 func (v *Value) Vw(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitVw
+        v.Value = val
+        v.Unit = UnitVw
 }</span>
 
 // Vw converts the given vw value to dots.
@@ -139165,14 +139165,14 @@ func (uc *Context) Vw(val float32) float32 <span class="cov0" title="0">{
 // Vh returns a new vh value.
 // Vh is percentage of viewport (Scene) height.
 func Vh(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitVh}
+        return Value{Value: val, Unit: UnitVh}
 }</span>
 
 // Vh sets the value in terms of vh.
 // Vh is percentage of viewport (Scene) height.
 func (v *Value) Vh(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitVh
+        v.Value = val
+        v.Unit = UnitVh
 }</span>
 
 // Vh converts the given vh value to dots.
@@ -139184,14 +139184,14 @@ func (uc *Context) Vh(val float32) float32 <span class="cov0" title="0">{
 // Vmin returns a new vmin value.
 // Vmin is percentage of the smaller dimension of the viewport (Scene).
 func Vmin(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitVmin}
+        return Value{Value: val, Unit: UnitVmin}
 }</span>
 
 // Vmin sets the value in terms of vmin.
 // Vmin is percentage of the smaller dimension of the viewport (Scene).
 func (v *Value) Vmin(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitVmin
+        v.Value = val
+        v.Unit = UnitVmin
 }</span>
 
 // Vmin converts the given vmin value to dots.
@@ -139203,14 +139203,14 @@ func (uc *Context) Vmin(val float32) float32 <span class="cov0" title="0">{
 // Vmax returns a new vmax value.
 // Vmax is percentage of the larger dimension of the viewport (Scene).
 func Vmax(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitVmax}
+        return Value{Value: val, Unit: UnitVmax}
 }</span>
 
 // Vmax sets the value in terms of vmax.
 // Vmax is percentage of the larger dimension of the viewport (Scene).
 func (v *Value) Vmax(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitVmax
+        v.Value = val
+        v.Unit = UnitVmax
 }</span>
 
 // Vmax converts the given vmax value to dots.
@@ -139222,14 +139222,14 @@ func (uc *Context) Vmax(val float32) float32 <span class="cov0" title="0">{
 // Cm returns a new cm value.
 // Cm is centimeters. 1cm is 1/2.54 in.
 func Cm(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitCm}
+        return Value{Value: val, Unit: UnitCm}
 }</span>
 
 // Cm sets the value in terms of cm.
 // Cm is centimeters. 1cm is 1/2.54 in.
 func (v *Value) Cm(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitCm
+        v.Value = val
+        v.Unit = UnitCm
 }</span>
 
 // Cm converts the given cm value to dots.
@@ -139241,14 +139241,14 @@ func (uc *Context) Cm(val float32) float32 <span class="cov0" title="0">{
 // Mm returns a new mm value.
 // Mm is millimeters. 1mm is 1/10 cm.
 func Mm(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitMm}
+        return Value{Value: val, Unit: UnitMm}
 }</span>
 
 // Mm sets the value in terms of mm.
 // Mm is millimeters. 1mm is 1/10 cm.
 func (v *Value) Mm(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitMm
+        v.Value = val
+        v.Unit = UnitMm
 }</span>
 
 // Mm converts the given mm value to dots.
@@ -139260,14 +139260,14 @@ func (uc *Context) Mm(val float32) float32 <span class="cov0" title="0">{
 // Q returns a new q value.
 // Q is quarter-millimeters. 1q is 1/40 cm.
 func Q(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitQ}
+        return Value{Value: val, Unit: UnitQ}
 }</span>
 
 // Q sets the value in terms of q.
 // Q is quarter-millimeters. 1q is 1/40 cm.
 func (v *Value) Q(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitQ
+        v.Value = val
+        v.Unit = UnitQ
 }</span>
 
 // Q converts the given q value to dots.
@@ -139279,14 +139279,14 @@ func (uc *Context) Q(val float32) float32 <span class="cov0" title="0">{
 // In returns a new in value.
 // In is inches. 1in is 2.54cm or 96px.
 func In(val float32) Value <span class="cov8" title="1">{
-        return Value{Val: val, Un: UnitIn}
+        return Value{Value: val, Unit: UnitIn}
 }</span>
 
 // In sets the value in terms of in.
 // In is inches. 1in is 2.54cm or 96px.
 func (v *Value) In(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitIn
+        v.Value = val
+        v.Unit = UnitIn
 }</span>
 
 // In converts the given in value to dots.
@@ -139298,14 +139298,14 @@ func (uc *Context) In(val float32) float32 <span class="cov0" title="0">{
 // Pc returns a new pc value.
 // Pc is picas. 1pc is 1/6 in.
 func Pc(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitPc}
+        return Value{Value: val, Unit: UnitPc}
 }</span>
 
 // Pc sets the value in terms of pc.
 // Pc is picas. 1pc is 1/6 in.
 func (v *Value) Pc(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitPc
+        v.Value = val
+        v.Unit = UnitPc
 }</span>
 
 // Pc converts the given pc value to dots.
@@ -139317,14 +139317,14 @@ func (uc *Context) Pc(val float32) float32 <span class="cov0" title="0">{
 // Pt returns a new pt value.
 // Pt is points. 1pt is 1/72 in.
 func Pt(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitPt}
+        return Value{Value: val, Unit: UnitPt}
 }</span>
 
 // Pt sets the value in terms of pt.
 // Pt is points. 1pt is 1/72 in.
 func (v *Value) Pt(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitPt
+        v.Value = val
+        v.Unit = UnitPt
 }</span>
 
 // Pt converts the given pt value to dots.
@@ -139357,55 +139357,55 @@ import (
 // Value and units, and converted value into raw pixels (dots in DPI)
 type Value struct { //gti:add
 
-        // the value in terms of the specified unit
-        Val float32 `label:""`
+        // Value is the value in terms of the specified unit
+        Value float32 `label:""`
 
-        // the unit used for the value
-        Un Units `label:""`
+        // Unit is the unit used for the value
+        Unit Units `label:""`
 
-        // the computed value in raw pixels (dots in DPI)
+        // Dots is the computed value in raw pixels (dots in DPI)
         Dots float32 `view:"-"`
 
-        // custom function that returns the dots of the value;
-        // if non-nil, it overrides all other fields;
-        // if nil, standard ToDots with the other fields is used
+        // Custom is a custom function that returns the dots of the value.
+        // If it is non-nil, it overrides all other fields.
+        // Otherwise, the standard ToDots with the other fields is used.
         Custom func(uc *Context) float32 `view:"-" json:"-" xml:"-"`
 }
 
 // New creates a new value with the given unit type
 func New(val float32, un Units) Value <span class="cov8" title="1">{
-        return Value{Val: val, Un: un}
+        return Value{Value: val, Unit: un}
 }</span>
 
 // Set sets the value and units of an existing value
 func (v *Value) Set(val float32, un Units) <span class="cov8" title="1">{
-        v.Val = val
-        v.Un = un
+        v.Value = val
+        v.Unit = un
 }</span>
 
 // Zero returns a new zero (0) value.
 func Zero() Value <span class="cov0" title="0">{
-        return Value{Un: UnitDot}
+        return Value{Unit: UnitDot}
 }</span>
 
 // Zero sets the value to zero (0).
 func (v *Value) Zero() <span class="cov0" title="0">{
-        v.Val = 0
-        v.Un = UnitDot
+        v.Value = 0
+        v.Unit = UnitDot
         v.Dots = 0
 }</span>
 
 // Dot returns a new dots value.
 // Dots are actual real display pixels, which are generally only used internally.
 func Dot(val float32) Value <span class="cov0" title="0">{
-        return Value{Val: val, Un: UnitDot, Dots: val}
+        return Value{Value: val, Unit: UnitDot, Dots: val}
 }</span>
 
 // Dot sets the value directly in terms of dots.
 // Dots are actual real display pixels, which are generally only used internally.
 func (v *Value) Dot(val float32) <span class="cov0" title="0">{
-        v.Val = val
-        v.Un = UnitDot
+        v.Value = val
+        v.Unit = UnitDot
         v.Dots = val
 }</span>
 
@@ -139427,7 +139427,7 @@ func (v *Value) ToDots(uc *Context) float32 <span class="cov8" title="1">{
         if v.Custom != nil </span><span class="cov0" title="0">{
                 v.Dots = v.Custom(uc)
         }</span> else<span class="cov8" title="1"> {
-                v.Dots = uc.ToDots(v.Val, v.Un)
+                v.Dots = uc.ToDots(v.Value, v.Unit)
         }</span>
         <span class="cov8" title="1">return v.Dots</span>
 }
@@ -139441,12 +139441,12 @@ func (v *Value) ToDotsFixed(uc *Context) fixed.Int26_6 <span class="cov0" title=
 // Convert converts value to the given units, given unit context
 func (v *Value) Convert(to Units, uc *Context) Value <span class="cov8" title="1">{
         dots := v.ToDots(uc)
-        return Value{Val: dots / uc.Dots(to), Un: to, Dots: dots}
+        return Value{Value: dots / uc.Dots(to), Unit: to, Dots: dots}
 }</span>
 
 // String implements the fmt.Stringer interface.
 func (v *Value) String() string <span class="cov0" title="0">{
-        return fmt.Sprintf("%g%s", v.Val, v.Un.String())
+        return fmt.Sprintf("%g%s", v.Value, v.Unit.String())
 }</span>
 
 // SetString sets value from a string
@@ -139458,8 +139458,8 @@ func (v *Value) SetString(str string) error <span class="cov8" title="1">{
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("(units.Value).SetString: unable to convert string value %q into a number: %w", trstr, err)
                 }</span>
-                <span class="cov0" title="0">v.Val = float32(vc)
-                v.Un = UnitPx
+                <span class="cov0" title="0">v.Value = float32(vc)
+                v.Unit = UnitPx
                 return nil</span>
         }
         <span class="cov8" title="1">var ends [4]string
@@ -139528,31 +139528,6 @@ func (v *Value) SetAny(iface any, key string) error <span class="cov0" title="0"
         }
         <span class="cov0" title="0">return nil</span>
 }
-
-/*
-
-// SetFmProp sets value from property of given key name in given list of properties
-// -- returns true if property found and set, error for any errors in setting
-// property
-func (v *Value) SetFmProp(key string, props map[string]any) (bool, error) {
-        pv, ok := props[key]
-        if !ok {
-                return false, nil
-        }
-        return true, v.SetAny(pv, key)
-}
-
-// SetFmInheritProp sets value from property of given key name in inherited or
-// type properties from given Ki.ki type -- returns true if property found and
-// set, error for any errors in setting property
-func (v *Value) SetFmInheritProp(key string, k ki.Ki, inherit, typ bool) (bool, error) {
-        pv, ok := k.PropInherit(key, inherit, typ)
-        if !ok {
-                return false, nil
-        }
-        return true, v.SetAny(pv, key)
-}
-*/
 </pre>
 		
 		<pre class="file" id="file547" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -164110,7 +164085,7 @@ func (v *MeshValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0" t
 
         si := 0
         cur := laser.ToString(v.Value.Interface())
-        giv.NewSliceView(d).SetSlice(&amp;sl).SetSelVal(cur).BindSelect(&amp;si)
+        giv.NewSliceView(d).SetSlice(&amp;sl).SetSelectedValue(cur).BindSelect(&amp;si)
 
         return true, func() </span><span class="cov0" title="0">{
                 if si &gt;= 0 </span><span class="cov0" title="0">{
