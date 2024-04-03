@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -20059,7 +20059,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20387,13 +20387,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -53970,8 +53970,7 @@ func (fv *FileView) AddPathToFavs() <span class="cov0" title="0">{ //gti:add
                 fnm = dp
         }</span>
         <span class="cov0" title="0">if _, found := gi.SystemSettings.FavPaths.FindPath(dp); found </span><span class="cov0" title="0">{
-                // TODO(kai/snack)
-                // gi.PromptDialog(fv, gi.DlgOpts{Title: "Add Path To Favorites", Prompt: fmt.Sprintf("Path is already on the favorites list: %v", dp), Ok: true, Cancel: false}, nil)
+                gi.MessageSnackbar(fv, "Error: path is already on the favorites list")
                 return
         }</span>
         <span class="cov0" title="0">fi := gi.FavPathItem{"folder", fnm, dp}
@@ -63176,8 +63175,7 @@ func (tv *TreeView) PasteAt(md mimedata.Mimes, mod events.DropMods, rel int, act
         }</span>
         <span class="cov0" title="0">par := AsTreeView(tv.Par)
         if par == nil </span><span class="cov0" title="0">{
-                // TODO(kai/snack)
-                // gi.PromptDialog(tv, gi.DlgOpts{Title: actNm, Prompt: "Cannot insert after the root of the tree", Ok: true, Cancel: false}, nil)
+                gi.MessageSnackbar(tv, "Error: cannot insert after the root of the tree")
                 return
         }</span>
         <span class="cov0" title="0">if tv.SyncNode != nil </span><span class="cov0" title="0">{
@@ -126666,10 +126664,7 @@ func NewSpellModelFromText() error <span class="cov0" title="0">{
         <span class="cov0" title="0">bigdatafile := filepath.Join(bigdatapath, "big.txt")
         file, err := os.Open(bigdatafile)
         if err != nil </span><span class="cov0" title="0">{
-                // TODO(kai/snack)
                 slog.Error("Could not open corpus file. This file is used to create the spelling model", "file", bigdatafile, "err", err)
-                gi.ErrorDialog(nil, err)
-                // nil).AddTitle("Corpus File Not Found").AddText("You can build a spelling model to check against by clicking the \"Train\" button and selecting text files to train on.").Ok().Run()
                 return err
         }</span>
 
@@ -127468,14 +127463,12 @@ func (tb *Buf) Revert() bool <span class="cov0" title="0">{
         if tb.NLines &lt; DiffRevertLines </span><span class="cov0" title="0">{
                 ob := NewBuf()
                 err := ob.OpenFile(tb.Filename)
-                if err != nil </span><span class="cov0" title="0">{
+                if grr.Log(err) != nil </span><span class="cov0" title="0">{
                         sc := tb.SceneFromView()
-                        if sc != nil </span>{<span class="cov0" title="0"> // only if viewing
-                                // TODO(kai/snack)
-                                // gi.PromptDialog(vp, gi.DlgOpts{Title: "File could not be Re-Opened", Prompt: err.Error(), Ok: true, Cancel: false}, nil)
+                        if sc != nil </span><span class="cov0" title="0">{ // only if viewing
+                                gi.ErrorSnackbar(sc, err, "Error reopening file")
                         }</span>
-                        <span class="cov0" title="0">slog.Error(err.Error())
-                        return false</span>
+                        <span class="cov0" title="0">return false</span>
                 }
                 <span class="cov0" title="0">tb.Stat() // "own" the new file..
                 if ob.NLines &lt; DiffRevertLines </span><span class="cov0" title="0">{
