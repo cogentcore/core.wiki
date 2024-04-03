@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -703,7 +703,7 @@
 				
 				<option value="file323">cogentcore.org/core/keyfun/init.go (66.7%)</option>
 				
-				<option value="file324">cogentcore.org/core/keyfun/keyfun.go (50.0%)</option>
+				<option value="file324">cogentcore.org/core/keyfun/keyfun.go (60.0%)</option>
 				
 				<option value="file325">cogentcore.org/core/keyfun/markdown.go (0.0%)</option>
 				
@@ -20059,7 +20059,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20387,13 +20387,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -55847,59 +55847,10 @@ func (v *KeyChordValue) Update() <span class="cov0" title="0">{
 package giv
 
 import (
-        "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
-        "cogentcore.org/core/icons"
         "cogentcore.org/core/keyfun"
         "cogentcore.org/core/laser"
-        "cogentcore.org/core/styles"
 )
-
-// KeyMapsView opens a view of a key maps table
-func KeyMapsView(km *keyfun.Maps) <span class="cov0" title="0">{
-        if gi.ActivateExistingMainWindow(km) </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">d := gi.NewBody("Key maps").SetData(km)
-        d.AddTitle("Available key maps: duplicate an existing map (using context menu) as starting point for creating a custom map")
-        tv := NewTableView(d).SetSlice(km)
-        keyfun.AvailableMapsChanged = false
-        tv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                keyfun.AvailableMapsChanged = true
-        }</span>)
-
-        <span class="cov0" title="0">d.Scene.Data = km // todo: needed?
-        d.AddAppBar(func(tb *gi.Toolbar) </span><span class="cov0" title="0">{
-                NewFuncButton(tb, km.SavePrefs).SetText("Save to preferences").SetIcon(icons.Save).SetKey(keyfun.Save).
-                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(keyfun.AvailableMapsChanged &amp;&amp; km == &amp;keyfun.AvailMaps) }</span>)
-                <span class="cov0" title="0">oj := NewFuncButton(tb, km.Open).SetText("Open from file").SetIcon(icons.Open).SetKey(keyfun.Open)
-                oj.Args[0].SetTag("ext", ".json")
-                sj := NewFuncButton(tb, km.Save).SetText("Save to file").SetIcon(icons.SaveAs).SetKey(keyfun.SaveAs)
-                sj.Args[0].SetTag("ext", ".json")
-                gi.NewSeparator(tb)
-                NewFuncButton(tb, ViewStdKeyMaps).SetConfirm(true).
-                        SetText("View standard").SetIcon(icons.Visibility).
-                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(km != &amp;keyfun.StandardMaps) }</span>)
-
-                <span class="cov0" title="0">NewFuncButton(tb, km.RevertToStandard).SetConfirm(true).
-                        SetText("Revert to standard").SetIcon(icons.DeviceReset).
-                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(km != &amp;keyfun.StandardMaps) }</span>)
-                <span class="cov0" title="0">NewFuncButton(tb, km.MarkdownDoc).SetIcon(icons.Document).
-                        SetShowReturn(true).SetShowReturnAsDialog(true)
-                tb.AddOverflowMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
-                        NewFuncButton(m, km.OpenSettings).SetIcon(icons.Open).SetKey(keyfun.OpenAlt1)
-                }</span>)
-        })
-
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
-}
-
-// ViewStdKeyMaps shows the standard maps that are compiled into the program and have
-// all the lastest key functions bound to standard values.  Useful for
-// comparing against custom maps.
-func ViewStdKeyMaps() <span class="cov0" title="0">{ //gti:add
-        KeyMapsView(&amp;keyfun.StandardMaps)
-}</span>
 
 // KeyMapValue represents a [keyfun.MapName] value with a button.
 type KeyMapValue struct {
@@ -76123,15 +76074,11 @@ package keyfun
 import (
         "encoding/json"
         "log/slog"
-        "path/filepath"
         "slices"
         "sort"
         "strings"
 
         "cogentcore.org/core/events/key"
-        "cogentcore.org/core/goosi"
-        "cogentcore.org/core/grows/jsons"
-        "cogentcore.org/core/grr"
 )
 
 // https://en.wikipedia.org/wiki/Table_of_keyboard_shortcuts
@@ -76359,9 +76306,6 @@ func (km *Map) Update(kmName MapName) <span class="cov8" title="1">{
         }</span>
 }
 
-/////////////////////////////////////////////////////////////////////////////////
-// KeyMaps -- list of KeyMap's
-
 // DefaultMap is the overall default keymap, which is set in init
 // depending on the platform
 var DefaultMap MapName = "LinuxStandard"
@@ -76405,62 +76349,12 @@ func (km *Maps) MapByName(name MapName) (*Map, int, bool) <span class="cov8" tit
         return nil, -1, false</span>
 }
 
-// PrefsMapsFilename is the name of the preferences file in Cogent Core prefs
-// directory for saving / loading the default AvailMaps key maps list
-var PrefsMapsFilename = "key_maps_prefs.json"
-
-// Open opens keymaps from a json-formatted file.
-// You can save and open key maps to / from files to share, experiment, transfer, etc
-func (km *Maps) Open(filename string) error <span class="cov0" title="0">{ //gti:add
-        *km = make(Maps, 0, 10) // reset
-        return grr.Log(jsons.Open(km, filename))
-}</span>
-
-// Save saves keymaps to a json-formatted file.
-// You can save and open key maps to / from files to share, experiment, transfer, etc
-func (km *Maps) Save(filename string) error <span class="cov0" title="0">{ //gti:add
-        return grr.Log(jsons.Save(km, filename))
-}</span>
-
-// OpenSettings opens KeyMaps from Cogent Core standard prefs directory, in file key_maps_prefs.json.
-// This is called automatically, so calling it manually should not be necessary in most cases.
-func (km *Maps) OpenSettings() error <span class="cov0" title="0">{ //gti:add
-        pdir := goosi.TheApp.CogentCoreDataDir()
-        pnm := filepath.Join(pdir, PrefsMapsFilename)
-        AvailableMapsChanged = false
-        return km.Open(pnm)
-}</span>
-
-// SavePrefs saves KeyMaps to Cogent Core standard prefs directory, in file key_maps_prefs.json,
-// which will be loaded automatically at startup if prefs SaveKeyMaps is checked
-// (should be if you're using custom keymaps)
-func (km *Maps) SavePrefs() error <span class="cov0" title="0">{ //gti:add
-        pdir := goosi.TheApp.CogentCoreDataDir()
-        pnm := filepath.Join(pdir, PrefsMapsFilename)
-        AvailableMapsChanged = false
-        return km.Save(pnm)
-}</span>
-
 // CopyFrom copies keymaps from given other map
 func (km *Maps) CopyFrom(cp Maps) <span class="cov8" title="1">{
         *km = make(Maps, 0, len(cp)) // reset
         b, _ := json.Marshal(cp)
         json.Unmarshal(b, km)
 }</span>
-
-// RevertToStandard reverts the keymaps to using the StdKeyMaps that are compiled into the program
-// and have all the lastest key functions defined.  If you have edited your maps, and are finding
-// things not working, it is a good idea to save your current maps and try this, or at least do
-// ViewStdMaps to see the current standards. Your current map edits will be lost if you proceed!
-func (km *Maps) RevertToStandard() <span class="cov0" title="0">{ //gti:add
-        km.CopyFrom(StandardMaps)
-        AvailableMapsChanged = true
-}</span>
-
-// AvailableMapsChanged is used to update giv.KeyMapsView toolbars via
-// following menu, toolbar props update methods -- not accurate if editing any
-// other map but works for now..
-var AvailableMapsChanged = false
 
 // order is: Shift, Control, Alt, Meta
 // note: shift and meta modifiers for navigation keys do select + move
