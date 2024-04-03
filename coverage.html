@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -395,7 +395,7 @@
 				
 				<option value="file169">cogentcore.org/core/gi/icon.go (83.7%)</option>
 				
-				<option value="file170">cogentcore.org/core/gi/image.go (76.5%)</option>
+				<option value="file170">cogentcore.org/core/gi/image.go (78.8%)</option>
 				
 				<option value="file171">cogentcore.org/core/gi/init.go (100.0%)</option>
 				
@@ -17669,6 +17669,9 @@ var content embed.FS
 //go:embed icon.svg
 var icon []byte
 
+//go:embed image.png
+var myImage embed.FS
+
 func main() <span class="cov0" title="0">{
         b := gi.NewBody("Cogent Core Docs")
         pg := webcore.NewPage(b).SetSource(grr.Log1(fs.Sub(content, "content")))
@@ -18008,6 +18011,9 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         }</span>,
         "widgets/icons-2": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewButton(parent).SetIcon(icons.Home.Fill())
+        }</span>,
+        "widgets/images-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                gi.NewImage(parent).OpenFS(myImage, "image.png")
         }</span>,
         "widgets/labels-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewLabel(parent).SetText("Hello, world!")
@@ -20059,7 +20065,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20387,13 +20393,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -36747,9 +36753,9 @@ package gi
 import (
         "image"
         "io/fs"
-        "log/slog"
 
         "cogentcore.org/core/grows/images"
+        "cogentcore.org/core/grr"
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/styles"
         "github.com/anthonynsimon/bild/clone"
@@ -36791,7 +36797,7 @@ func (im *Image) OnInit() <span class="cov8" title="1">{
 // Open sets the image to the image located at the given filename.
 func (im *Image) Open(filename Filename) error <span class="cov8" title="1">{ //gti:add
         img, _, err := images.Open(string(filename))
-        if err != nil </span><span class="cov0" title="0">{
+        if grr.Log(err) != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov8" title="1">im.SetImage(img)
@@ -36801,8 +36807,7 @@ func (im *Image) Open(filename Filename) error <span class="cov8" title="1">{ //
 // OpenFS sets the image to the image located at the given filename in the given fs.
 func (im *Image) OpenFS(fsys fs.FS, filename string) error <span class="cov0" title="0">{
         img, _, err := images.OpenFS(fsys, filename)
-        if err != nil </span><span class="cov0" title="0">{
-                slog.Error("gi.Image.OpenImage: could not open", "file", filename, "err", err)
+        if grr.Log(err) != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">im.SetImage(img)
