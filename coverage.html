@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -14899,9 +14899,9 @@ func HandleElement(ctx *Context) <span class="cov8" title="1">{
                         New[*gi.TextField](ctx).SetText(val)</span>
                 }
         case "textarea":<span class="cov0" title="0">
-                buf := texteditor.NewBuf()
+                buf := texteditor.NewBuffer()
                 buf.SetText([]byte(ExtractText(ctx)))
-                New[*texteditor.Editor](ctx).SetBuf(buf)</span>
+                New[*texteditor.Editor](ctx).SetBuffer(buf)</span>
         default:<span class="cov8" title="1">
                 ctx.NewParent = ctx.Parent()</span>
         }
@@ -17702,6 +17702,8 @@ package main
 import (
         "errors"
         "fmt"
+        "image"
+        "image/draw"
         "maps"
         "strings"
         "time"
@@ -17717,6 +17719,7 @@ import (
         "cogentcore.org/core/mat32"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/texteditor"
         "cogentcore.org/core/units"
         "cogentcore.org/core/webcore"
 )
@@ -17947,6 +17950,34 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                         <span class="cov0" title="0">d.NewDialog(bt).Run()</span>
                 })
         },
+        "widgets/dialogs-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("Input")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := gi.NewBody().AddTitle("Input").AddText("What is your name?")
+                        tf := gi.NewTextField(d)
+                        d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
+                                d.AddCancel(pw)
+                                d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        gi.MessageSnackbar(bt, "Your name is "+tf.Text())
+                                }</span>)
+                        })
+                        <span class="cov0" title="0">d.NewDialog(bt).Run()</span>
+                })
+        },
+        "widgets/dialogs-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("Full window")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := gi.NewBody().AddTitle("Full window dialog")
+                        d.NewFullDialog(bt).Run()
+                }</span>)
+        },
+        "widgets/dialogs-5": func(parent gi.Widget) <span class="cov0" title="0">{
+                bt := gi.NewButton(parent).SetText("New window")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := gi.NewBody().AddTitle("New window dialog")
+                        d.NewDialog(bt).SetNewWindow(true).Run()
+                }</span>)
+        },
         "widgets/frames-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 fr := gi.NewFrame(parent)
                 gi.NewButton(fr).SetText("First")
@@ -18014,6 +18045,20 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         }</span>,
         "widgets/images-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewImage(parent).OpenFS(myImage, "image.png")
+        }</span>,
+        "widgets/images-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                img := gi.NewImage(parent)
+                img.OpenFS(myImage, "image.png")
+                img.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Min.Set(units.Dp(256))
+                }</span>)
+        },
+        "widgets/images-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                img := image.NewRGBA(image.Rect(0, 0, 100, 100))
+                draw.Draw(img, image.Rect(10, 5, 100, 90), colors.C(colors.Scheme.Warn.Container), image.Point{}, draw.Src)
+                draw.Draw(img, image.Rect(20, 20, 60, 50), colors.C(colors.Scheme.Success.Base), image.Point{}, draw.Src)
+                draw.Draw(img, image.Rect(60, 70, 80, 100), colors.C(colors.Scheme.Error.Base), image.Point{}, draw.Src)
+                gi.NewImage(parent).SetImage(img)
         }</span>,
         "widgets/labels-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewLabel(parent).SetText("Hello, world!")
@@ -18331,6 +18376,15 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 ts := gi.NewTabs(parent).SetNewTabButton(true)
                 ts.NewTab("First")
                 ts.NewTab("Second")
+        }</span>,
+        "widgets/text-editors-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                texteditor.NewSoloEditor(parent)
+        }</span>,
+        "widgets/text-editors-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                texteditor.NewSoloEditor(parent).SetPlaceholder("Enter text here")
+        }</span>,
+        "widgets/text-editors-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                texteditor.NewSoloEditor(parent).SetTextString("Hello, world!")
         }</span>,
         "widgets/text-fields-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewTextField(parent)
@@ -20065,7 +20119,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20393,13 +20447,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -23077,8 +23131,8 @@ func (fb *FileBrowse) SetActiveTextEditor(idx int) *texteditor.Editor <span clas
         }</span>
         <span class="cov0" title="0">fb.ActiveTextEditorIndex = idx
         av := fb.ActiveTextEditor()
-        if av.Buf != nil </span><span class="cov0" title="0">{
-                fb.ActiveFilename = av.Buf.Filename
+        if av.Buffer != nil </span><span class="cov0" title="0">{
+                fb.ActiveFilename = av.Buffer.Filename
         }</span>
         <span class="cov0" title="0">av.SetFocusEvent()
         return av</span>
@@ -23089,7 +23143,7 @@ func (fb *FileBrowse) SetActiveTextEditor(idx int) *texteditor.Editor <span clas
 // it is the next one
 func (fb *FileBrowse) NextTextEditor() (*texteditor.Editor, int) <span class="cov0" title="0">{
         av := fb.TextEditorByIndex(fb.ActiveTextEditorIndex)
-        if av.Buf == nil </span><span class="cov0" title="0">{
+        if av.Buffer == nil </span><span class="cov0" title="0">{
                 return av, fb.ActiveTextEditorIndex
         }</span>
         <span class="cov0" title="0">nxt := (fb.ActiveTextEditorIndex + 1) % fb.NTextEditors
@@ -23099,8 +23153,8 @@ func (fb *FileBrowse) NextTextEditor() (*texteditor.Editor, int) <span class="co
 // SaveActiveView saves the contents of the currently-active texteditor
 func (fb *FileBrowse) SaveActiveView() <span class="cov0" title="0">{ //gti:add
         tv := fb.ActiveTextEditor()
-        if tv.Buf != nil </span><span class="cov0" title="0">{
-                tv.Buf.Save() // todo: errs..
+        if tv.Buffer != nil </span><span class="cov0" title="0">{
+                tv.Buffer.Save() // todo: errs..
                 fb.UpdateFiles()
         }</span>
 }
@@ -23109,8 +23163,8 @@ func (fb *FileBrowse) SaveActiveView() <span class="cov0" title="0">{ //gti:add
 // currently-active texteditor
 func (fb *FileBrowse) SaveActiveViewAs(filename gi.Filename) <span class="cov0" title="0">{ //gti:add
         tv := fb.ActiveTextEditor()
-        if tv.Buf != nil </span><span class="cov0" title="0">{
-                tv.Buf.SaveAs(filename)
+        if tv.Buffer != nil </span><span class="cov0" title="0">{
+                tv.Buffer.SaveAs(filename)
         }</span>
 }
 
@@ -23119,10 +23173,10 @@ func (fb *FileBrowse) SaveActiveViewAs(filename gi.Filename) <span class="cov0" 
 func (fb *FileBrowse) ViewFileNode(fn *filetree.Node) <span class="cov0" title="0">{
         if _, err := fn.OpenBuf(); err == nil </span><span class="cov0" title="0">{
                 nv, nidx := fb.NextTextEditor()
-                if nv.Buf != nil &amp;&amp; nv.Buf.IsNotSaved() </span><span class="cov0" title="0">{ // todo: save current changes?
-                        fmt.Printf("Changes not saved in file: %v before switching view there to new file\n", nv.Buf.Filename)
+                if nv.Buffer != nil &amp;&amp; nv.Buffer.IsNotSaved() </span><span class="cov0" title="0">{ // todo: save current changes?
+                        fmt.Printf("Changes not saved in file: %v before switching view there to new file\n", nv.Buffer.Filename)
                 }</span>
-                <span class="cov0" title="0">nv.SetBuf(fn.Buf)
+                <span class="cov0" title="0">nv.SetBuffer(fn.Buf)
                 fn.Buf.Hi.Style = "emacs" // todo prefs
                 fb.SetActiveTextEditor(nidx)
                 fb.UpdateFiles()</span>
@@ -23627,9 +23681,9 @@ func main() <span class="cov0" title="0">{
                 s.Min.Y.Ch(10)
         }</span>)
 
-        <span class="cov0" title="0">tb := texteditor.NewBuf()
-        te1.SetBuf(tb)
-        te2.SetBuf(tb)
+        <span class="cov0" title="0">tb := texteditor.NewBuffer()
+        te1.SetBuffer(tb)
+        te2.SetBuffer(tb)
 
         tb.Hi.Lang = "Go"
         tb.OpenFS(samplefile, "texteditor.go")
@@ -27828,7 +27882,7 @@ type Node struct { //core:embedder
         Info fi.FileInfo `edit:"-" set:"-" json:"-" xml:"-" copier:"-"`
 
         // file buffer for editing this file
-        Buf *texteditor.Buf `edit:"-" set:"-" json:"-" xml:"-" copier:"-"`
+        Buf *texteditor.Buffer `edit:"-" set:"-" json:"-" xml:"-" copier:"-"`
 
         // root of the tree -- has global state
         FRoot *Tree `edit:"-" set:"-" json:"-" xml:"-" copier:"-"`
@@ -28265,8 +28319,8 @@ func (fn *Node) OpenBuf() (bool, error) <span class="cov0" title="0">{
                         return false, nil
                 }</span>
         } else<span class="cov0" title="0"> {
-                fn.Buf = texteditor.NewBuf()
-                fn.Buf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                fn.Buf = texteditor.NewBuffer()
+                fn.Buf.OnBufferChange(func(e events.Event) </span><span class="cov0" title="0">{
                         if fn.Info.Vcs == vci.Stored </span><span class="cov0" title="0">{
                                 fn.Info.Vcs = vci.Modified
                         }</span>
@@ -29419,11 +29473,11 @@ func (lv *VCSLogView) ConfigRepo(repo vci.Repo, lg vci.Log, file, since string) 
                         return
                 }</span>
                 <span class="cov0" title="0">d := gi.NewBody().AddTitle("Commit Info: " + cmt.Rev)
-                buf := texteditor.NewBuf()
+                buf := texteditor.NewBuffer()
                 buf.Filename = gi.Filename(lv.File)
                 buf.Opts.LineNos = true
                 buf.Stat()
-                texteditor.NewEditor(d).SetBuf(buf)
+                texteditor.NewEditor(d).SetBuffer(buf)
                 buf.SetText(cinfo)
                 d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                         gi.NewButton(pw).SetText("Copy to clipboard").SetIcon(icons.ContentCopy).
@@ -29564,8 +29618,8 @@ func FileAtRevDialog(ctx gi.Widget, repo vci.Repo, file, rev string) *gi.Body <s
         <span class="cov0" title="0">title := "File at VCS Revision: " + dirs.DirAndFile(file) + "@" + rev
         d := gi.NewBody().AddTitle(title)
 
-        tb := texteditor.NewBuf().SetText(fb).SetFilename(file) // file is key for getting lang
-        texteditor.NewEditor(d).SetBuf(tb).SetReadOnly(true)
+        tb := texteditor.NewBuffer().SetText(fb).SetFilename(file) // file is key for getting lang
+        texteditor.NewEditor(d).SetBuffer(tb).SetReadOnly(true)
         d.NewFullDialog(ctx).SetNewWindow(true).Run()
         tb.StartDelayedReMarkup() // update markup
         return d</span>
@@ -126942,24 +126996,24 @@ import (
         "cogentcore.org/core/texteditor/textbuf"
 )
 
-// Buf is a buffer of text, which can be viewed by View(s).
+// Buffer is a buffer of text, which can be viewed by [Editor](s).
 // It holds the raw text lines (in original string and rune formats,
 // and marked-up from syntax highlighting), and sends signals for making
 // edits to the text and coordinating those edits across multiple views.
 // Views always only view a single buffer, so they directly call methods
 // on the buffer to drive updates, which are then broadcast.
 // It also has methods for loading and saving buffers to files.
-// Unlike GUI Widgets, its methods are generally signaling, without an
+// Unlike GUI Widgets, its methods generally send events, without an
 // explicit Action suffix.
 // Internally, the buffer represents new lines using \n = LF, but saving
 // and loading can deal with Windows/DOS CRLF format.
-type Buf struct {
+type Buffer struct {
 
         // filename of file last loaded or saved
         Filename gi.Filename `json:"-" xml:"-"`
 
         // Flags are key state flags
-        Flags BufFlags
+        Flags BufferFlags
 
         // the current value of the entire text being edited -- using byte slice for greater efficiency
         Txt []byte `json:"-" xml:"text"`
@@ -127024,8 +127078,8 @@ type Buf struct {
         // mutex for updating markup delay timer
         MarkupDelayMu sync.Mutex `json:"-" xml:"-"`
 
-        // the Views that are currently viewing this buffer
-        Views []*Editor `json:"-" xml:"-"`
+        // the [Editor]s that are currently viewing this buffer
+        Editors []*Editor `json:"-" xml:"-"`
 
         // undo manager
         Undos textbuf.Undo `json:"-" xml:"-"`
@@ -127046,162 +127100,164 @@ type Buf struct {
         Listeners events.Listeners
 }
 
-func NewBuf() *Buf <span class="cov0" title="0">{
-        tb := &amp;Buf{}
+// NewBuffer makes a new [Buffer] with default settings.
+func NewBuffer() *Buffer <span class="cov0" title="0">{
+        tb := &amp;Buffer{}
         tb.SetHiStyle(histyle.StyleDefault)
         tb.Opts.EditorSettings = gi.SystemSettings.Editor
         return tb
 }</span>
 
-func (tb *Buf) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return (*BufFlags)(&amp;tb.Flags)
-}</span>
-
-// BufSignals are signals that text buffer can send to View
-type BufSignals int32 //enums:enum
+// BufferSignals are signals that text buffer can send to View
+type BufferSignals int32 //enums:enum -trim-prefix Buffer
 
 const (
-        // BufDone means that editing was completed and applied to Txt field
+        // BufferDone means that editing was completed and applied to Txt field
         // -- data is Txt bytes
-        BufDone BufSignals = iota
+        BufferDone BufferSignals = iota
 
-        // BufNew signals that entirely new text is present.
+        // BufferNew signals that entirely new text is present.
         // All views should do full layout update.
-        BufNew
+        BufferNew
 
-        // BufMods signals that potentially diffuse modifications
+        // BufferMods signals that potentially diffuse modifications
         // have been made.  Views should do a Layout and Render.
-        BufMods
+        BufferMods
 
-        // BufInsert signals that some text was inserted.
+        // BufferInsert signals that some text was inserted.
         // data is textbuf.Edit describing change.
         // The Buf always reflects the current state *after* the edit.
-        BufInsert
+        BufferInsert
 
-        // BufDelete signals that some text was deleted.
+        // BufferDelete signals that some text was deleted.
         // data is textbuf.Edit describing change.
         // The Buf always reflects the current state *after* the edit.
-        BufDelete
+        BufferDelete
 
-        // BufMarkUpdt signals that the Markup text has been updated
+        // BufferMarkupUpdated signals that the Markup text has been updated
         // This signal is typically sent from a separate goroutine,
         // so should be used with a mutex
-        BufMarkUpdt
+        BufferMarkupUpdated
 
-        // BufClosed signals that the textbuf was closed.
-        BufClosed
+        // BufferClosed signals that the textbuf was closed.
+        BufferClosed
 )
 
 // SignalViews sends the given signal and optional edit info
 // to all the Views for this Buf
-func (tb *Buf) SignalViews(sig BufSignals, edit *textbuf.Edit) <span class="cov0" title="0">{
-        for _, vw := range tb.Views </span><span class="cov0" title="0">{
+func (tb *Buffer) SignalViews(sig BufferSignals, edit *textbuf.Edit) <span class="cov0" title="0">{
+        for _, vw := range tb.Editors </span><span class="cov0" title="0">{
                 vw.BufSignal(sig, edit)
         }</span>
-        <span class="cov0" title="0">if sig == BufDone </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if sig == BufferDone </span><span class="cov0" title="0">{
                 e := &amp;events.Base{Typ: events.Change}
                 e.Init()
                 tb.Listeners.Call(e)
-        }</span> else<span class="cov0" title="0"> if sig == BufInsert || sig == BufDelete </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if sig == BufferInsert || sig == BufferDelete </span><span class="cov0" title="0">{
                 e := &amp;events.Base{Typ: events.Input}
                 e.Init()
                 tb.Listeners.Call(e)
         }</span>
 }
 
-// OnChange adds an event listener function for the [events.Change] event
-func (tb *Buf) OnChange(fun func(e events.Event)) <span class="cov0" title="0">{
+// OnBufferChange adds an event listener function for the [events.Change] event
+func (tb *Buffer) OnBufferChange(fun func(e events.Event)) <span class="cov0" title="0">{
         tb.Listeners.Add(events.Change, fun)
 }</span>
 
-// OnInput adds an event listener function for the [events.Input] event
-func (tb *Buf) OnInput(fun func(e events.Event)) <span class="cov0" title="0">{
+// OnBufferInput adds an event listener function for the [events.Input] event
+func (tb *Buffer) OnBufferInput(fun func(e events.Event)) <span class="cov0" title="0">{
         tb.Listeners.Add(events.Input, fun)
 }</span>
 
-// BufFlags hold key Buf state
-type BufFlags gi.WidgetFlags //enums:bitflag -trim-prefix Buf
+// BufferFlags hold key Buf state
+type BufferFlags gi.WidgetFlags //enums:bitflag -trim-prefix Buffer
 
 const (
-        // BufAutoSaving is used in atomically safe way to protect autosaving
-        BufAutoSaving BufFlags = BufFlags(gi.WidgetFlagsN) + iota
+        // BufferAutoSaving is used in atomically safe way to protect autosaving
+        BufferAutoSaving BufferFlags = BufferFlags(gi.WidgetFlagsN) + iota
 
-        // BufMarkingUp indicates current markup operation in progress -- don't redo
-        BufMarkingUp
+        // BufferMarkingUp indicates current markup operation in progress -- don't redo
+        BufferMarkingUp
 
-        // BufChanged indicates if the text has been changed (edited) relative to the
+        // BufferChanged indicates if the text has been changed (edited) relative to the
         // original, since last EditDone
-        BufChanged
+        BufferChanged
 
-        // BufNotSaved indicates if the text has been changed (edited) relative to the
+        // BufferNotSaved indicates if the text has been changed (edited) relative to the
         // original, since last Save
-        BufNotSaved
+        BufferNotSaved
 
-        // BufFileModOk have already asked about fact that file has changed since being
+        // BufferFileModOK have already asked about fact that file has changed since being
         // opened, user is ok
-        BufFileModOk
+        BufferFileModOK
 )
 
-// Is returns true if given flag is set
-func (tb *Buf) Is(flag enums.BitFlag) bool <span class="cov0" title="0">{
+// BufferIs returns true if given flag is set
+func (tb *Buffer) BufferIs(flag enums.BitFlag) bool <span class="cov0" title="0">{
         return tb.Flags.HasFlag(flag)
 }</span>
 
-// SetFlag sets value of given flag(s)
-func (tb *Buf) SetFlag(on bool, flag ...enums.BitFlag) <span class="cov0" title="0">{
+// SetBufferFlag sets value of given flag(s)
+func (tb *Buffer) SetBufferFlag(on bool, flag ...enums.BitFlag) <span class="cov0" title="0">{
         tb.Flags.SetFlag(on, flag...)
 }</span>
 
 // ClearChanged marks buffer as un-changed
-func (tb *Buf) ClearChanged() <span class="cov0" title="0">{
-        tb.SetFlag(false, BufChanged)
+func (tb *Buffer) ClearChanged() <span class="cov0" title="0">{
+        tb.SetBufferFlag(false, BufferChanged)
 }</span>
 
 // ClearNotSaved resets the BufNotSaved flag, and also calls ClearChanged
-func (tb *Buf) ClearNotSaved() <span class="cov0" title="0">{
+func (tb *Buffer) ClearNotSaved() <span class="cov0" title="0">{
         tb.ClearChanged()
-        tb.SetFlag(false, BufNotSaved)
+        tb.SetBufferFlag(false, BufferNotSaved)
 }</span>
 
 // IsChanged indicates if the text has been changed (edited) relative to
 // the original, since last EditDone
-func (tb *Buf) IsChanged() bool <span class="cov0" title="0">{
-        return tb.Is(BufChanged)
+func (tb *Buffer) IsChanged() bool <span class="cov0" title="0">{
+        return tb.BufferIs(BufferChanged)
 }</span>
 
 // IsNotSaved indicates if the text has been changed (edited) relative to
 // the original, since last Save
-func (tb *Buf) IsNotSaved() bool <span class="cov0" title="0">{
-        return tb.Is(BufNotSaved)
+func (tb *Buffer) IsNotSaved() bool <span class="cov0" title="0">{
+        return tb.BufferIs(BufferNotSaved)
 }</span>
 
 // SetChanged marks buffer as changed
-func (tb *Buf) SetChanged() <span class="cov0" title="0">{
-        tb.SetFlag(true, BufChanged)
-        tb.SetFlag(true, BufNotSaved)
+func (tb *Buffer) SetChanged() <span class="cov0" title="0">{
+        tb.SetBufferFlag(true, BufferChanged)
+        tb.SetBufferFlag(true, BufferNotSaved)
 }</span>
 
-// SetText sets the text to given bytes
-func (tb *Buf) SetText(txt []byte) *Buf <span class="cov0" title="0">{
+// SetText sets the text to the given bytes.
+func (tb *Buffer) SetText(txt []byte) *Buffer <span class="cov0" title="0">{
         tb.Txt = txt
         tb.BytesToLines()
         tb.InitialMarkup()
-        tb.SignalViews(BufNew, nil)
+        tb.SignalViews(BufferNew, nil)
         tb.ReMarkup()
         return tb
 }</span>
 
-func (tb *Buf) Update() <span class="cov0" title="0">{
+// SetTextString sets the text to the given string.
+func (tb *Buffer) SetTextString(txt string) *Buffer <span class="cov0" title="0">{
+        return tb.SetText([]byte(txt))
+}</span>
+
+func (tb *Buffer) UpdateBuffer() <span class="cov0" title="0">{
         tb.SignalMods()
 }</span>
 
 // SetTextLines sets the text to given lines of bytes
 // if cpy is true, make a copy of bytes -- otherwise use
-func (tb *Buf) SetTextLines(lns [][]byte, cpy bool) <span class="cov0" title="0">{
+func (tb *Buffer) SetTextLines(lns [][]byte, cpy bool) <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         tb.NLines = len(lns)
         tb.LinesMu.Unlock()
-        tb.NewBuf(tb.NLines)
+        tb.NewBuffer(tb.NLines)
         tb.LinesMu.Lock()
         bo := 0
         for ln, txt := range lns </span><span class="cov0" title="0">{
@@ -127220,35 +127276,35 @@ func (tb *Buf) SetTextLines(lns [][]byte, cpy bool) <span class="cov0" title="0"
         tb.LinesMu.Unlock()
         tb.LinesToBytes()
         tb.InitialMarkup()
-        tb.SignalViews(BufNew, nil)
+        tb.SignalViews(BufferNew, nil)
         tb.ReMarkup()</span>
 }
 
 // EditDone finalizes any current editing, sends signal
-func (tb *Buf) EditDone() <span class="cov0" title="0">{
+func (tb *Buffer) EditDone() <span class="cov0" title="0">{
         tb.AutoSaveDelete()
         tb.ClearChanged()
         tb.LinesToBytes()
-        tb.SignalViews(BufDone, nil)
+        tb.SignalViews(BufferDone, nil)
 }</span>
 
 // Text returns the current text as a []byte array, applying all current
 // changes -- calls EditDone and will generate that signal if there have been
 // changes
-func (tb *Buf) Text() []byte <span class="cov0" title="0">{
+func (tb *Buffer) Text() []byte <span class="cov0" title="0">{
         tb.EditDone()
         return tb.Txt
 }</span>
 
 // NumLines is the concurrent-safe accessor to NLines
-func (tb *Buf) NumLines() int <span class="cov0" title="0">{
+func (tb *Buffer) NumLines() int <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         return tb.NLines
 }</span>
 
 // IsValidLine returns true if given line is in range
-func (tb *Buf) IsValidLine(ln int) bool <span class="cov0" title="0">{
+func (tb *Buffer) IsValidLine(ln int) bool <span class="cov0" title="0">{
         if ln &lt; 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -127260,7 +127316,7 @@ func (tb *Buf) IsValidLine(ln int) bool <span class="cov0" title="0">{
 }
 
 // Line is the concurrent-safe accessor to specific Line of Lines runes
-func (tb *Buf) Line(ln int) []rune <span class="cov0" title="0">{
+func (tb *Buffer) Line(ln int) []rune <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         if ln &gt;= tb.NLines || ln &lt; 0 </span><span class="cov0" title="0">{
@@ -127270,7 +127326,7 @@ func (tb *Buf) Line(ln int) []rune <span class="cov0" title="0">{
 }
 
 // LineLen is the concurrent-safe accessor to length of specific Line of Lines runes
-func (tb *Buf) LineLen(ln int) int <span class="cov0" title="0">{
+func (tb *Buffer) LineLen(ln int) int <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         if ln &gt;= tb.NLines || ln &lt; 0 </span><span class="cov0" title="0">{
@@ -127280,7 +127336,7 @@ func (tb *Buf) LineLen(ln int) int <span class="cov0" title="0">{
 }
 
 // BytesLine is the concurrent-safe accessor to specific Line of LineBytes
-func (tb *Buf) BytesLine(ln int) []byte <span class="cov0" title="0">{
+func (tb *Buffer) BytesLine(ln int) []byte <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         if ln &gt;= tb.NLines || ln &lt; 0 </span><span class="cov0" title="0">{
@@ -127290,7 +127346,7 @@ func (tb *Buf) BytesLine(ln int) []byte <span class="cov0" title="0">{
 }
 
 // SetHiStyle sets the highlighting style -- needs to be protected by mutex
-func (tb *Buf) SetHiStyle(style gi.HiStyleName) *Buf <span class="cov0" title="0">{
+func (tb *Buffer) SetHiStyle(style gi.HiStyleName) *Buffer <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         tb.Hi.SetHiStyle(style)
         tb.MarkupMu.Unlock()
@@ -127299,18 +127355,18 @@ func (tb *Buf) SetHiStyle(style gi.HiStyleName) *Buf <span class="cov0" title="0
 
 // SignalMods sends the BufMods signal for misc, potentially
 // widespread modifications to buffer.
-func (tb *Buf) SignalMods() <span class="cov0" title="0">{
-        tb.SignalViews(BufMods, nil)
+func (tb *Buffer) SignalMods() <span class="cov0" title="0">{
+        tb.SignalViews(BufferMods, nil)
 }</span>
 
 // SetReadOnly sets the buffer in a ReadOnly state if readonly = true
 // otherwise is in editable state.
-func (tb *Buf) SetReadOnly(readonly bool) *Buf <span class="cov0" title="0">{
+func (tb *Buffer) SetReadOnly(readonly bool) *Buffer <span class="cov0" title="0">{
         tb.Undos.Off = readonly
         return tb
 }</span>
 
-func (tb *Buf) SetFilename(fn string) *Buf <span class="cov0" title="0">{
+func (tb *Buffer) SetFilename(fn string) *Buffer <span class="cov0" title="0">{
         tb.Filename = gi.Filename(fn)
         tb.Stat()
         tb.Hi.Init(&amp;tb.Info, &amp;tb.PiState)
@@ -127321,7 +127377,7 @@ func (tb *Buf) SetFilename(fn string) *Buf <span class="cov0" title="0">{
 // internally just use lf = \n
 
 // New initializes a new buffer with n blank lines
-func (tb *Buf) NewBuf(nlines int) <span class="cov0" title="0">{
+func (tb *Buffer) NewBuffer(nlines int) <span class="cov0" title="0">{
         nlines = max(nlines, 1)
         tb.LinesMu.Lock()
         tb.MarkupMu.Lock()
@@ -127352,12 +127408,12 @@ func (tb *Buf) NewBuf(nlines int) <span class="cov0" title="0">{
 
         tb.MarkupMu.Unlock()
         tb.LinesMu.Unlock()
-        tb.SignalViews(BufNew, nil)</span>
+        tb.SignalViews(BufferNew, nil)</span>
 }
 
 // Stat gets info about the file, including highlighting language
-func (tb *Buf) Stat() error <span class="cov0" title="0">{
-        tb.SetFlag(false, BufFileModOk)
+func (tb *Buffer) Stat() error <span class="cov0" title="0">{
+        tb.SetBufferFlag(false, BufferFileModOK)
         err := tb.Info.InitFile(string(tb.Filename))
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -127368,7 +127424,7 @@ func (tb *Buf) Stat() error <span class="cov0" title="0">{
 
 // ConfigKnown configures options based on the supported language info in GoPi
 // returns true if supported
-func (tb *Buf) ConfigKnown() bool <span class="cov0" title="0">{
+func (tb *Buffer) ConfigKnown() bool <span class="cov0" title="0">{
         if tb.Info.Known != fi.Unknown </span><span class="cov0" title="0">{
                 if tb.Spell == nil </span><span class="cov0" title="0">{
                         tb.SetSpell()
@@ -127384,8 +127440,8 @@ func (tb *Buf) ConfigKnown() bool <span class="cov0" title="0">{
 // FileModCheck checks if the underlying file has been modified since last
 // Stat (open, save) -- if haven't yet prompted, user is prompted to ensure
 // that this is OK.  returns true if file was modified
-func (tb *Buf) FileModCheck() bool <span class="cov0" title="0">{
-        if tb.Is(BufFileModOk) </span><span class="cov0" title="0">{
+func (tb *Buffer) FileModCheck() bool <span class="cov0" title="0">{
+        if tb.BufferIs(BufferFileModOK) </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">info, err := os.Stat(string(tb.Filename))
@@ -127407,7 +127463,7 @@ func (tb *Buf) FileModCheck() bool <span class="cov0" title="0">{
                         }</span>)
                         <span class="cov0" title="0">gi.NewButton(pw).SetText("Ignore and proceed").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 d.Close()
-                                tb.SetFlag(true, BufFileModOk)
+                                tb.SetBufferFlag(true, BufferFileModOK)
                         }</span>)
                 })
                 <span class="cov0" title="0">d.NewDialog(sc).Run()
@@ -127417,19 +127473,19 @@ func (tb *Buf) FileModCheck() bool <span class="cov0" title="0">{
 }
 
 // Open loads the given file into the buffer.
-func (tb *Buf) Open(filename gi.Filename) error <span class="cov0" title="0">{
+func (tb *Buffer) Open(filename gi.Filename) error <span class="cov0" title="0">{
         err := tb.OpenFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return grr.Log(err)
         }</span>
         <span class="cov0" title="0">tb.InitialMarkup()
-        tb.SignalViews(BufNew, nil)
+        tb.SignalViews(BufferNew, nil)
         tb.ReMarkup()
         return nil</span>
 }
 
 // OpenFS loads the given file in the given filesystem into the buffer.
-func (tb *Buf) OpenFS(fsys fs.FS, filename string) error <span class="cov0" title="0">{
+func (tb *Buffer) OpenFS(fsys fs.FS, filename string) error <span class="cov0" title="0">{
         txt, err := fs.ReadFile(fsys, filename)
         if err != nil </span><span class="cov0" title="0">{
                 return grr.Log(err)
@@ -127438,7 +127494,7 @@ func (tb *Buf) OpenFS(fsys fs.FS, filename string) error <span class="cov0" titl
         tb.SetFilename(filename)
         tb.BytesToLines()
         tb.InitialMarkup()
-        tb.SignalViews(BufNew, nil)
+        tb.SignalViews(BufferNew, nil)
         tb.ReMarkup()
         return nil</span>
 }
@@ -127446,7 +127502,7 @@ func (tb *Buf) OpenFS(fsys fs.FS, filename string) error <span class="cov0" titl
 // OpenFile just loads the given file into the buffer, without doing
 // any markup or signaling. It is typically used in other functions or
 // for temporary buffers.
-func (tb *Buf) OpenFile(filename gi.Filename) error <span class="cov0" title="0">{
+func (tb *Buffer) OpenFile(filename gi.Filename) error <span class="cov0" title="0">{
         txt, err := os.ReadFile(string(filename))
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -127460,7 +127516,7 @@ func (tb *Buf) OpenFile(filename gi.Filename) error <span class="cov0" title="0"
 // Revert re-opens text from current file, if filename set -- returns false if
 // not -- uses an optimized diff-based update to preserve existing formatting
 // -- very fast if not very different
-func (tb *Buf) Revert() bool <span class="cov0" title="0">{
+func (tb *Buffer) Revert() bool <span class="cov0" title="0">{
         tb.StopDelayedReMarkup()
         tb.AutoSaveDelete() // justin case
         if tb.Filename == "" </span><span class="cov0" title="0">{
@@ -127469,7 +127525,7 @@ func (tb *Buf) Revert() bool <span class="cov0" title="0">{
 
         <span class="cov0" title="0">didDiff := false
         if tb.NLines &lt; DiffRevertLines </span><span class="cov0" title="0">{
-                ob := NewBuf()
+                ob := NewBuffer()
                 err := ob.OpenFile(tb.Filename)
                 if grr.Log(err) != nil </span><span class="cov0" title="0">{
                         sc := tb.SceneFromView()
@@ -127480,9 +127536,9 @@ func (tb *Buf) Revert() bool <span class="cov0" title="0">{
                 }
                 <span class="cov0" title="0">tb.Stat() // "own" the new file..
                 if ob.NLines &lt; DiffRevertLines </span><span class="cov0" title="0">{
-                        diffs := tb.DiffBufs(ob)
+                        diffs := tb.DiffBuffers(ob)
                         if len(diffs) &lt; DiffRevertDiffs </span><span class="cov0" title="0">{
-                                tb.PatchFromBuf(ob, diffs, true) // true = send sigs for each update -- better than full, assuming changes are minor
+                                tb.PatchFromBuffer(ob, diffs, true) // true = send sigs for each update -- better than full, assuming changes are minor
                                 didDiff = true
                         }</span>
                 }
@@ -127492,7 +127548,7 @@ func (tb *Buf) Revert() bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">tb.ClearNotSaved()
         tb.AutoSaveDelete()
-        tb.SignalViews(BufNew, nil)
+        tb.SignalViews(BufferNew, nil)
         tb.ReMarkup()
         return true</span>
 }
@@ -127501,7 +127557,7 @@ func (tb *Buf) Revert() bool <span class="cov0" title="0">{
 // Does an EditDone first to save edits and checks for an existing file.
 // If it does exist then prompts to overwrite or not.
 // If afterFunc is non-nil, then it is called with the status of the user action.
-func (tb *Buf) SaveAsFunc(filename gi.Filename, afterFunc func(canceled bool)) <span class="cov0" title="0">{
+func (tb *Buffer) SaveAsFunc(filename gi.Filename, afterFunc func(canceled bool)) <span class="cov0" title="0">{
         // todo: filemodcheck!
         tb.EditDone()
         if !grr.Log1(dirs.FileExists(string(filename))) </span><span class="cov0" title="0">{
@@ -127532,12 +127588,12 @@ func (tb *Buf) SaveAsFunc(filename gi.Filename, afterFunc func(canceled bool)) <
 
 // SaveAs saves the current text into given file -- does an EditDone first to save edits
 // and checks for an existing file -- if it does exist then prompts to overwrite or not.
-func (tb *Buf) SaveAs(filename gi.Filename) <span class="cov0" title="0">{
+func (tb *Buffer) SaveAs(filename gi.Filename) <span class="cov0" title="0">{
         tb.SaveAsFunc(filename, nil)
 }</span>
 
 // SaveFile writes current buffer to file, with no prompting, etc
-func (tb *Buf) SaveFile(filename gi.Filename) error <span class="cov0" title="0">{
+func (tb *Buffer) SaveFile(filename gi.Filename) error <span class="cov0" title="0">{
         err := os.WriteFile(string(filename), tb.Txt, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 gi.ErrorSnackbar(tb.SceneFromView(), err)
@@ -127552,7 +127608,7 @@ func (tb *Buf) SaveFile(filename gi.Filename) error <span class="cov0" title="0"
 
 // Save saves the current text into current Filename associated with this
 // buffer
-func (tb *Buf) Save() error <span class="cov0" title="0">{
+func (tb *Buffer) Save() error <span class="cov0" title="0">{
         if tb.Filename == "" </span><span class="cov0" title="0">{
                 return fmt.Errorf("giv.Buf: filename is empty for Save")
         }</span>
@@ -127583,7 +127639,7 @@ func (tb *Buf) Save() error <span class="cov0" title="0">{
 
 // Close closes the buffer -- prompts to save if changes, and disconnects from views
 // if afterFun is non-nil, then it is called with the status of the user action
-func (tb *Buf) Close(afterFun func(canceled bool)) bool <span class="cov0" title="0">{
+func (tb *Buffer) Close(afterFun func(canceled bool)) bool <span class="cov0" title="0">{
         if tb.IsChanged() </span><span class="cov0" title="0">{
                 tb.StopDelayedReMarkup()
                 sc := tb.SceneFromView()
@@ -127628,8 +127684,8 @@ func (tb *Buf) Close(afterFun func(canceled bool)) bool <span class="cov0" title
                 }
                 <span class="cov0" title="0">return false</span> // awaiting decisions..
         }
-        <span class="cov0" title="0">tb.SignalViews(BufClosed, nil)
-        tb.NewBuf(1)
+        <span class="cov0" title="0">tb.SignalViews(BufferClosed, nil)
+        tb.NewBuffer(1)
         tb.Filename = ""
         tb.ClearNotSaved()
         if afterFun != nil </span><span class="cov0" title="0">{
@@ -127645,7 +127701,7 @@ func (tb *Buf) Close(afterFun func(canceled bool)) bool <span class="cov0" title
 // prior state of Autosave flag.
 // Call AutoSaveRestore with rval when done.
 // See BatchUpdate methods for auto-use of this.
-func (tb *Buf) AutoSaveOff() bool <span class="cov0" title="0">{
+func (tb *Buffer) AutoSaveOff() bool <span class="cov0" title="0">{
         asv := tb.Autosave
         tb.Autosave = false
         return asv
@@ -127653,12 +127709,12 @@ func (tb *Buf) AutoSaveOff() bool <span class="cov0" title="0">{
 
 // AutoSaveRestore restores prior Autosave setting,
 // from AutoSaveOff
-func (tb *Buf) AutoSaveRestore(asv bool) <span class="cov0" title="0">{
+func (tb *Buffer) AutoSaveRestore(asv bool) <span class="cov0" title="0">{
         tb.Autosave = asv
 }</span>
 
 // AutoSaveFilename returns the autosave filename
-func (tb *Buf) AutoSaveFilename() string <span class="cov0" title="0">{
+func (tb *Buffer) AutoSaveFilename() string <span class="cov0" title="0">{
         path, fn := filepath.Split(string(tb.Filename))
         if fn == "" </span><span class="cov0" title="0">{
                 fn = "new_file"
@@ -127668,30 +127724,30 @@ func (tb *Buf) AutoSaveFilename() string <span class="cov0" title="0">{
 }
 
 // AutoSave does the autosave -- safe to call in a separate goroutine
-func (tb *Buf) AutoSave() error <span class="cov0" title="0">{
-        if tb.Is(BufAutoSaving) </span><span class="cov0" title="0">{
+func (tb *Buffer) AutoSave() error <span class="cov0" title="0">{
+        if tb.BufferIs(BufferAutoSaving) </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">tb.SetFlag(true, BufAutoSaving)
+        <span class="cov0" title="0">tb.SetBufferFlag(true, BufferAutoSaving)
         asfn := tb.AutoSaveFilename()
         b := tb.LinesToBytesCopy()
         err := os.WriteFile(asfn, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("giv.Buf: Could not AutoSave file: %v, error: %v\n", asfn, err)
         }</span>
-        <span class="cov0" title="0">tb.SetFlag(false, BufAutoSaving)
+        <span class="cov0" title="0">tb.SetBufferFlag(false, BufferAutoSaving)
         return err</span>
 }
 
 // AutoSaveDelete deletes any existing autosave file
-func (tb *Buf) AutoSaveDelete() <span class="cov0" title="0">{
+func (tb *Buffer) AutoSaveDelete() <span class="cov0" title="0">{
         asfn := tb.AutoSaveFilename()
         os.Remove(asfn)
 }</span>
 
 // AutoSaveCheck checks if an autosave file exists -- logic for dealing with
 // it is left to larger app -- call this before opening a file
-func (tb *Buf) AutoSaveCheck() bool <span class="cov0" title="0">{
+func (tb *Buffer) AutoSaveCheck() bool <span class="cov0" title="0">{
         asfn := tb.AutoSaveFilename()
         if _, err := os.Stat(asfn); os.IsNotExist(err) </span><span class="cov0" title="0">{
                 return false // does not exist
@@ -127703,7 +127759,7 @@ func (tb *Buf) AutoSaveCheck() bool <span class="cov0" title="0">{
 //   Appending Lines
 
 // EndPos returns the ending position at end of buffer
-func (tb *Buf) EndPos() lex.Pos <span class="cov0" title="0">{
+func (tb *Buffer) EndPos() lex.Pos <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
 
@@ -127715,7 +127771,7 @@ func (tb *Buf) EndPos() lex.Pos <span class="cov0" title="0">{
 }
 
 // AppendText appends new text to end of buffer, using insert, returns edit
-func (tb *Buf) AppendText(text []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) AppendText(text []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         if len(text) == 0 </span><span class="cov0" title="0">{
                 return &amp;textbuf.Edit{}
         }</span>
@@ -127726,7 +127782,7 @@ func (tb *Buf) AppendText(text []byte, signal bool) *textbuf.Edit <span class="c
 // AppendTextLine appends one line of new text to end of buffer, using insert,
 // and appending a LF at the end of the line if it doesn't already have one.
 // Returns the edit region.
-func (tb *Buf) AppendTextLine(text []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) AppendTextLine(text []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         ed := tb.EndPos()
         sz := len(text)
         addLF := false
@@ -127750,7 +127806,7 @@ func (tb *Buf) AppendTextLine(text []byte, signal bool) *textbuf.Edit <span clas
 
 // AppendTextMarkup appends new text to end of buffer, using insert, returns
 // edit, and uses supplied markup to render it
-func (tb *Buf) AppendTextMarkup(text []byte, markup []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) AppendTextMarkup(text []byte, markup []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         if len(text) == 0 </span><span class="cov0" title="0">{
                 return &amp;textbuf.Edit{}
         }</span>
@@ -127769,7 +127825,7 @@ func (tb *Buf) AppendTextMarkup(text []byte, markup []byte, signal bool) *textbu
                 tb.Markup[ln] = msplt[ln-st]
         }</span>
         <span class="cov0" title="0">if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufInsert, tbe)
+                tb.SignalViews(BufferInsert, tbe)
         }</span>
         <span class="cov0" title="0">return tbe</span>
 }
@@ -127777,7 +127833,7 @@ func (tb *Buf) AppendTextMarkup(text []byte, markup []byte, signal bool) *textbu
 // AppendTextLineMarkup appends one line of new text to end of buffer, using
 // insert, and appending a LF at the end of the line if it doesn't already
 // have one.  user-supplied markup is used.  Returns the edit region.
-func (tb *Buf) AppendTextLineMarkup(text []byte, markup []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) AppendTextLineMarkup(text []byte, markup []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         ed := tb.EndPos()
         sz := len(text)
         addLF := false
@@ -127798,7 +127854,7 @@ func (tb *Buf) AppendTextLineMarkup(text []byte, markup []byte, signal bool) *te
         <span class="cov0" title="0">tbe := tb.InsertText(ed, efft, false)
         tb.Markup[tbe.Reg.Start.Ln] = markup
         if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufInsert, tbe)
+                tb.SignalViews(BufferInsert, tbe)
         }</span>
         <span class="cov0" title="0">return tbe</span>
 }
@@ -127807,13 +127863,13 @@ func (tb *Buf) AppendTextLineMarkup(text []byte, markup []byte, signal bool) *te
 //   Views
 
 // AddView adds a viewer of this buffer -- connects our signals to the viewer
-func (tb *Buf) AddView(vw *Editor) <span class="cov0" title="0">{
-        tb.Views = append(tb.Views, vw)
+func (tb *Buffer) AddView(vw *Editor) <span class="cov0" title="0">{
+        tb.Editors = append(tb.Editors, vw)
         // tb.BufSig.Connect(vw.This(), ViewBufSigRecv)
 }</span>
 
 // DeleteView removes given viewer from our buffer
-func (tb *Buf) DeleteView(vw *Editor) <span class="cov0" title="0">{
+func (tb *Buffer) DeleteView(vw *Editor) <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         tb.LinesMu.Lock()
         defer func() </span><span class="cov0" title="0">{
@@ -127821,25 +127877,25 @@ func (tb *Buf) DeleteView(vw *Editor) <span class="cov0" title="0">{
                 tb.MarkupMu.Unlock()
         }</span>()
 
-        <span class="cov0" title="0">for i, ede := range tb.Views </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for i, ede := range tb.Editors </span><span class="cov0" title="0">{
                 if ede == vw </span><span class="cov0" title="0">{
-                        tb.Views = append(tb.Views[:i], tb.Views[i+1:]...)
+                        tb.Editors = append(tb.Editors[:i], tb.Editors[i+1:]...)
                         break</span>
                 }
         }
 }
 
 // SceneFromView returns Scene from text editor, if avail
-func (tb *Buf) SceneFromView() *gi.Scene <span class="cov0" title="0">{
-        if len(tb.Views) &gt; 0 </span><span class="cov0" title="0">{
-                return tb.Views[0].Scene
+func (tb *Buffer) SceneFromView() *gi.Scene <span class="cov0" title="0">{
+        if len(tb.Editors) &gt; 0 </span><span class="cov0" title="0">{
+                return tb.Editors[0].Scene
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AutoscrollViews ensures that views are always viewing the end of the buffer
-func (tb *Buf) AutoScrollViews() <span class="cov0" title="0">{
-        for _, ed := range tb.Views </span><span class="cov0" title="0">{
+func (tb *Buffer) AutoScrollViews() <span class="cov0" title="0">{
+        for _, ed := range tb.Editors </span><span class="cov0" title="0">{
                 if ed != nil &amp;&amp; ed.This() != nil </span><span class="cov0" title="0">{
                         ed.CursorPos = tb.EndPos()
                         ed.ScrollCursorInView()
@@ -127851,14 +127907,14 @@ func (tb *Buf) AutoScrollViews() <span class="cov0" title="0">{
 // BatchUpdateStart call this when starting a batch of updates.
 // It calls AutoSaveOff and returns the prior state of that flag
 // which must be restored using BatchUpdateEnd.
-func (tb *Buf) BatchUpdateStart() (autoSave bool) <span class="cov0" title="0">{
+func (tb *Buffer) BatchUpdateStart() (autoSave bool) <span class="cov0" title="0">{
         tb.Undos.NewGroup()
         autoSave = tb.AutoSaveOff()
         return
 }</span>
 
 // BatchUpdateEnd call to complete BatchUpdateStart
-func (tb *Buf) BatchUpdateEnd(autoSave bool) <span class="cov0" title="0">{
+func (tb *Buffer) BatchUpdateEnd(autoSave bool) <span class="cov0" title="0">{
         tb.AutoSaveRestore(autoSave)
 }</span>
 
@@ -127866,7 +127922,7 @@ func (tb *Buf) BatchUpdateEnd(autoSave bool) <span class="cov0" title="0">{
 //   Accessing Text
 
 // SetByteOffs sets the byte offsets for each line into the raw text
-func (tb *Buf) SetByteOffs() <span class="cov0" title="0">{
+func (tb *Buffer) SetByteOffs() <span class="cov0" title="0">{
         bo := 0
         for ln, txt := range tb.LineBytes </span><span class="cov0" title="0">{
                 tb.ByteOffs[ln] = bo
@@ -127876,7 +127932,7 @@ func (tb *Buf) SetByteOffs() <span class="cov0" title="0">{
 }
 
 // LinesToBytes converts current Lines back to the Txt slice of bytes.
-func (tb *Buf) LinesToBytes() <span class="cov0" title="0">{
+func (tb *Buffer) LinesToBytes() <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
 
@@ -127895,7 +127951,7 @@ func (tb *Buf) LinesToBytes() <span class="cov0" title="0">{
 // LinesToBytesCopy converts current Lines into a separate text byte copy --
 // e.g., for autosave or other "offline" uses of the text -- doesn't affect
 // byte offsets etc
-func (tb *Buf) LinesToBytesCopy() []byte <span class="cov0" title="0">{
+func (tb *Buffer) LinesToBytesCopy() []byte <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
 
@@ -127906,9 +127962,9 @@ func (tb *Buf) LinesToBytesCopy() []byte <span class="cov0" title="0">{
 
 // BytesToLines converts current Txt bytes into lines, and initializes markup
 // with raw text
-func (tb *Buf) BytesToLines() <span class="cov0" title="0">{
+func (tb *Buffer) BytesToLines() <span class="cov0" title="0">{
         if len(tb.Txt) == 0 </span><span class="cov0" title="0">{
-                tb.NewBuf(1)
+                tb.NewBuffer(1)
                 return
         }</span>
         <span class="cov0" title="0">tb.LinesMu.Lock()
@@ -127919,7 +127975,7 @@ func (tb *Buf) BytesToLines() <span class="cov0" title="0">{
                 lns = lns[:tb.NLines]
         }</span>
         <span class="cov0" title="0">tb.LinesMu.Unlock()
-        tb.NewBuf(tb.NLines)
+        tb.NewBuffer(tb.NLines)
         tb.LinesMu.Lock()
         bo := 0
         for ln, txt := range lns </span><span class="cov0" title="0">{
@@ -127936,7 +127992,7 @@ func (tb *Buf) BytesToLines() <span class="cov0" title="0">{
 
 // Strings returns the current text as []string array.
 // If addNewLn is true, each string line has a \n appended at end.
-func (tb *Buf) Strings(addNewLn bool) []string <span class="cov0" title="0">{
+func (tb *Buffer) Strings(addNewLn bool) []string <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         str := make([]string, tb.NLines)
@@ -127952,7 +128008,7 @@ func (tb *Buf) Strings(addNewLn bool) []string <span class="cov0" title="0">{
 // Search looks for a string (no regexp) within buffer,
 // with given case-sensitivity, returning number of occurrences
 // and specific match position list. column positions are in runes.
-func (tb *Buf) Search(find []byte, ignoreCase, lexItems bool) (int, []textbuf.Match) <span class="cov0" title="0">{
+func (tb *Buffer) Search(find []byte, ignoreCase, lexItems bool) (int, []textbuf.Match) <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         if lexItems </span><span class="cov0" title="0">{
@@ -127967,7 +128023,7 @@ func (tb *Buf) Search(find []byte, ignoreCase, lexItems bool) (int, []textbuf.Ma
 // SearchRegexp looks for a string (regexp) within buffer,
 // returning number of occurrences and specific match position list.
 // Column positions are in runes.
-func (tb *Buf) SearchRegexp(re *regexp.Regexp) (int, []textbuf.Match) <span class="cov0" title="0">{
+func (tb *Buffer) SearchRegexp(re *regexp.Regexp) (int, []textbuf.Match) <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         return textbuf.SearchByteLinesRegexp(tb.LineBytes, re)
@@ -127975,7 +128031,7 @@ func (tb *Buf) SearchRegexp(re *regexp.Regexp) (int, []textbuf.Match) <span clas
 
 // BraceMatch finds the brace, bracket, or parens that is the partner
 // of the one passed to function.
-func (tb *Buf) BraceMatch(r rune, st lex.Pos) (en lex.Pos, found bool) <span class="cov0" title="0">{
+func (tb *Buffer) BraceMatch(r rune, st lex.Pos) (en lex.Pos, found bool) <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         tb.MarkupMu.RLock()
@@ -127987,7 +128043,7 @@ func (tb *Buf) BraceMatch(r rune, st lex.Pos) (en lex.Pos, found bool) <span cla
 //   Edits
 
 // ValidPos returns a position that is in a valid range
-func (tb *Buf) ValidPos(pos lex.Pos) lex.Pos <span class="cov0" title="0">{
+func (tb *Buffer) ValidPos(pos lex.Pos) lex.Pos <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
 
@@ -128032,7 +128088,7 @@ const (
 // optionally signaling views after text lines have been updated.
 // Sets the timestamp on resulting Edit to now.
 // An Undo record is automatically saved depending on Undo.Off setting.
-func (tb *Buf) DeleteText(st, ed lex.Pos, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) DeleteText(st, ed lex.Pos, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         st = tb.ValidPos(st)
         ed = tb.ValidPos(ed)
         if st == ed </span><span class="cov0" title="0">{
@@ -128049,7 +128105,7 @@ func (tb *Buf) DeleteText(st, ed lex.Pos, signal bool) *textbuf.Edit <span class
         tb.SaveUndo(tbe)
         tb.LinesMu.Unlock()
         if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufDelete, tbe)
+                tb.SignalViews(BufferDelete, tbe)
         }</span>
         <span class="cov0" title="0">if tb.Autosave </span><span class="cov0" title="0">{
                 go tb.AutoSave()
@@ -128060,7 +128116,7 @@ func (tb *Buf) DeleteText(st, ed lex.Pos, signal bool) *textbuf.Edit <span class
 // DeleteTextImpl deletes region of text between start and end positions.
 // Sets the timestamp on resulting textbuf.Edit to now.  Must be called under
 // LinesMu.Lock.
-func (tb *Buf) DeleteTextImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) DeleteTextImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
         tbe := tb.RegionImpl(st, ed)
         if tbe == nil </span><span class="cov0" title="0">{
                 return nil
@@ -128094,7 +128150,7 @@ func (tb *Buf) DeleteTextImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" t
 // defining the upper-left and lower-right corners of a rectangle.
 // Fails if st.Ch &gt;= ed.Ch. Sets the timestamp on resulting textbuf.Edit to now.
 // An Undo record is automatically saved depending on Undo.Off setting.
-func (tb *Buf) DeleteTextRect(st, ed lex.Pos, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) DeleteTextRect(st, ed lex.Pos, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         st = tb.ValidPos(st)
         ed = tb.ValidPos(ed)
         if st == ed </span><span class="cov0" title="0">{
@@ -128123,7 +128179,7 @@ func (tb *Buf) DeleteTextRect(st, ed lex.Pos, signal bool) *textbuf.Edit <span c
 // defining the upper-left and lower-right corners of a rectangle.
 // Fails if st.Ch &gt;= ed.Ch. Sets the timestamp on resulting textbuf.Edit to now.
 // Must be called under LinesMu.Lock.
-func (tb *Buf) DeleteTextRectImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) DeleteTextRectImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
         tbe := tb.RegionRectImpl(st, ed)
         if tbe == nil </span><span class="cov0" title="0">{
                 return nil
@@ -128147,7 +128203,7 @@ func (tb *Buf) DeleteTextRectImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov
 // It inserts new text at given starting position, optionally signaling
 // views after text has been inserted.  Sets the timestamp on resulting Edit to now.
 // An Undo record is automatically saved depending on Undo.Off setting.
-func (tb *Buf) InsertText(st lex.Pos, text []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) InsertText(st lex.Pos, text []byte, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         if len(text) == 0 </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -128155,14 +128211,14 @@ func (tb *Buf) InsertText(st lex.Pos, text []byte, signal bool) *textbuf.Edit <s
         tb.FileModCheck() // will just revert changes if shouldn't have changed
         tb.SetChanged()
         if len(tb.Lines) == 0 </span><span class="cov0" title="0">{
-                tb.NewBuf(1)
+                tb.NewBuffer(1)
         }</span>
         <span class="cov0" title="0">tb.LinesMu.Lock()
         tbe := tb.InsertTextImpl(st, text)
         tb.SaveUndo(tbe)
         tb.LinesMu.Unlock()
         if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufInsert, tbe)
+                tb.SignalViews(BufferInsert, tbe)
         }</span>
         <span class="cov0" title="0">if tb.Autosave </span><span class="cov0" title="0">{
                 go tb.AutoSave()
@@ -128172,7 +128228,7 @@ func (tb *Buf) InsertText(st lex.Pos, text []byte, signal bool) *textbuf.Edit <s
 
 // InsertTextImpl does the raw insert of new text at given starting position, returning
 // a new Edit with timestamp of Now.  LinesMu must be locked surrounding this call.
-func (tb *Buf) InsertTextImpl(st lex.Pos, text []byte) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) InsertTextImpl(st lex.Pos, text []byte) *textbuf.Edit <span class="cov0" title="0">{
         lns := bytes.Split(text, []byte("\n"))
         sz := len(lns)
         rs := bytes.Runes(lns[0])
@@ -128226,7 +128282,7 @@ func (tb *Buf) InsertTextImpl(st lex.Pos, text []byte) *textbuf.Edit <span class
 // views after text has been inserted.
 // Returns a copy of the Edit record with an updated timestamp.
 // An Undo record is automatically saved depending on Undo.Off setting.
-func (tb *Buf) InsertTextRect(tbe *textbuf.Edit, signal bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) InsertTextRect(tbe *textbuf.Edit, signal bool) *textbuf.Edit <span class="cov0" title="0">{
         if tbe == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -128242,7 +128298,7 @@ func (tb *Buf) InsertTextRect(tbe *textbuf.Edit, signal bool) *textbuf.Edit <spa
                         ie := &amp;textbuf.Edit{}
                         ie.Reg.Start.Ln = nln - 1
                         ie.Reg.End.Ln = re.Reg.End.Ln
-                        tb.SignalViews(BufInsert, ie)
+                        tb.SignalViews(BufferInsert, ie)
                 }</span> else<span class="cov0" title="0"> {
                         tb.SignalMods()
                 }</span>
@@ -128256,7 +128312,7 @@ func (tb *Buf) InsertTextRect(tbe *textbuf.Edit, signal bool) *textbuf.Edit <spa
 // InsertTextRectImpl does the raw insert of new text at given starting position,
 // using a Rect textbuf.Edit  (e.g., from RegionRect or DeleteRect).
 // Returns a copy of the Edit record with an updated timestamp.
-func (tb *Buf) InsertTextRectImpl(tbe *textbuf.Edit) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) InsertTextRectImpl(tbe *textbuf.Edit) *textbuf.Edit <span class="cov0" title="0">{
         st := tbe.Reg.Start
         ed := tbe.Reg.End
         nlns := (ed.Ln - st.Ln) + 1
@@ -128266,7 +128322,7 @@ func (tb *Buf) InsertTextRectImpl(tbe *textbuf.Edit) *textbuf.Edit <span class="
         // make sure there are enough lines -- add as needed
         <span class="cov0" title="0">cln := len(tb.Lines)
         if cln == 0 </span><span class="cov0" title="0">{
-                tb.NewBuf(nlns)
+                tb.NewBuffer(nlns)
         }</span> else<span class="cov0" title="0"> if cln &lt;= ed.Ln </span><span class="cov0" title="0">{
                 nln := (1 + ed.Ln) - cln
                 tmp := make([][]rune, nln)
@@ -128299,7 +128355,7 @@ func (tb *Buf) InsertTextRectImpl(tbe *textbuf.Edit) *textbuf.Edit <span class="
 
 // Region returns a textbuf.Edit representation of text between start and end positions
 // returns nil if not a valid region.  sets the timestamp on the textbuf.Edit to now
-func (tb *Buf) Region(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) Region(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
         st = tb.ValidPos(st)
         ed = tb.ValidPos(ed)
         tb.LinesMu.RLock()
@@ -128311,7 +128367,7 @@ func (tb *Buf) Region(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0"
 // start and end positions. Returns nil if not a valid region.
 // Sets the timestamp on the textbuf.Edit to now.
 // Impl version must be called under LinesMu.RLock or Lock
-func (tb *Buf) RegionImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) RegionImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
         if st == ed || ed.IsLess(st) </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -128365,7 +128421,7 @@ func (tb *Buf) RegionImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title
 // RegionRect returns a textbuf.Edit representation of text between start and end positions
 // as a rectangle,
 // returns nil if not a valid region.  sets the timestamp on the textbuf.Edit to now
-func (tb *Buf) RegionRect(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) RegionRect(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
         st = tb.ValidPos(st)
         ed = tb.ValidPos(ed)
         tb.LinesMu.RLock()
@@ -128380,7 +128436,7 @@ func (tb *Buf) RegionRect(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title
 // even if line had fewer chars.
 // Sets the timestamp on the textbuf.Edit to now.
 // Impl version must be called under LinesMu.RLock or Lock
-func (tb *Buf) RegionRectImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) RegionRectImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
         if st == ed </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -128418,7 +128474,7 @@ func (tb *Buf) RegionRectImpl(st, ed lex.Pos) *textbuf.Edit <span class="cov0" t
 // if matchCase is true, then the lex.MatchCase function is called to match the
 // case (upper / lower) of the new inserted text to that of the text being replaced.
 // returns the textbuf.Edit for the inserted text.
-func (tb *Buf) ReplaceText(delSt, delEd, insPos lex.Pos, insTxt string, signal, matchCase bool) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) ReplaceText(delSt, delEd, insPos lex.Pos, insTxt string, signal, matchCase bool) *textbuf.Edit <span class="cov0" title="0">{
         if matchCase </span><span class="cov0" title="0">{
                 red := tb.Region(delSt, delEd)
                 cur := string(red.ToBytes())
@@ -128433,7 +128489,7 @@ func (tb *Buf) ReplaceText(delSt, delEd, insPos lex.Pos, insTxt string, signal, 
 
 // SavePosHistory saves the cursor position in history stack of cursor positions --
 // tracks across views -- returns false if position was on same line as last one saved
-func (tb *Buf) SavePosHistory(pos lex.Pos) bool <span class="cov0" title="0">{
+func (tb *Buffer) SavePosHistory(pos lex.Pos) bool <span class="cov0" title="0">{
         if tb.PosHistory == nil </span><span class="cov0" title="0">{
                 tb.PosHistory = make([]lex.Pos, 0, 1000)
         }</span>
@@ -128453,7 +128509,7 @@ func (tb *Buf) SavePosHistory(pos lex.Pos) bool <span class="cov0" title="0">{
 
 // LinesEdited re-marks-up lines in edit (typically only 1).  Locks and
 // unlocks the Markup mutex.  Must be called under Lines mutex lock.
-func (tb *Buf) LinesEdited(tbe *textbuf.Edit) <span class="cov0" title="0">{
+func (tb *Buffer) LinesEdited(tbe *textbuf.Edit) <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         st, ed := tbe.Reg.Start.Ln, tbe.Reg.End.Ln
         for ln := st; ln &lt;= ed; ln++ </span><span class="cov0" title="0">{
@@ -128468,7 +128524,7 @@ func (tb *Buf) LinesEdited(tbe *textbuf.Edit) <span class="cov0" title="0">{
 // LinesInserted inserts new lines in Markup corresponding to lines
 // inserted in Lines text.  Locks and unlocks the Markup mutex, and
 // must be called under lines mutex
-func (tb *Buf) LinesInserted(tbe *textbuf.Edit) <span class="cov0" title="0">{
+func (tb *Buffer) LinesInserted(tbe *textbuf.Edit) <span class="cov0" title="0">{
         stln := tbe.Reg.Start.Ln + 1
         nsz := (tbe.Reg.End.Ln - tbe.Reg.Start.Ln)
 
@@ -128531,7 +128587,7 @@ func (tb *Buf) LinesInserted(tbe *textbuf.Edit) <span class="cov0" title="0">{
 // LinesDeleted deletes lines in Markup corresponding to lines
 // deleted in Lines text.  Locks and unlocks the Markup mutex, and
 // must be called under lines mutex.
-func (tb *Buf) LinesDeleted(tbe *textbuf.Edit) <span class="cov0" title="0">{
+func (tb *Buffer) LinesDeleted(tbe *textbuf.Edit) <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
 
         tb.MarkupEdits = append(tb.MarkupEdits, tbe)
@@ -128562,7 +128618,7 @@ func (tb *Buf) LinesDeleted(tbe *textbuf.Edit) <span class="cov0" title="0">{
 //  Markup
 
 // MarkupLine does markup on a single line
-func (tb *Buf) MarkupLine(ln int) <span class="cov0" title="0">{
+func (tb *Buffer) MarkupLine(ln int) <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         tb.MarkupMu.Lock()
 
@@ -128576,12 +128632,12 @@ func (tb *Buf) MarkupLine(ln int) <span class="cov0" title="0">{
 }
 
 // IsMarkingUp is true if the MarkupAllLines process is currently running
-func (tb *Buf) IsMarkingUp() bool <span class="cov0" title="0">{
-        return tb.Is(BufMarkingUp)
+func (tb *Buffer) IsMarkingUp() bool <span class="cov0" title="0">{
+        return tb.BufferIs(BufferMarkingUp)
 }</span>
 
 // InitialMarkup does the first-pass markup on the file
-func (tb *Buf) InitialMarkup() <span class="cov0" title="0">{
+func (tb *Buffer) InitialMarkup() <span class="cov0" title="0">{
         if tb.Hi.UsingPi() </span><span class="cov0" title="0">{
                 fs := tb.PiState.Done() // initialize
                 fs.Src.SetBytes(tb.Txt)
@@ -128591,7 +128647,7 @@ func (tb *Buf) InitialMarkup() <span class="cov0" title="0">{
 }
 
 // StartDelayedReMarkup starts a timer for doing markup after an interval
-func (tb *Buf) StartDelayedReMarkup() <span class="cov0" title="0">{
+func (tb *Buffer) StartDelayedReMarkup() <span class="cov0" title="0">{
         tb.MarkupDelayMu.Lock()
         defer tb.MarkupDelayMu.Unlock()
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov0" title="0">{
@@ -128620,7 +128676,7 @@ func (tb *Buf) StartDelayedReMarkup() <span class="cov0" title="0">{
 }
 
 // StopDelayedReMarkup stops timer for doing markup after an interval
-func (tb *Buf) StopDelayedReMarkup() <span class="cov0" title="0">{
+func (tb *Buffer) StopDelayedReMarkup() <span class="cov0" title="0">{
         tb.MarkupDelayMu.Lock()
         defer tb.MarkupDelayMu.Unlock()
         if tb.MarkupDelayTimer != nil </span><span class="cov0" title="0">{
@@ -128630,7 +128686,7 @@ func (tb *Buf) StopDelayedReMarkup() <span class="cov0" title="0">{
 }
 
 // ReMarkup runs re-markup on text in background
-func (tb *Buf) ReMarkup() <span class="cov0" title="0">{
+func (tb *Buffer) ReMarkup() <span class="cov0" title="0">{
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -128642,12 +128698,12 @@ func (tb *Buf) ReMarkup() <span class="cov0" title="0">{
 
 // AdjustedTags updates tag positions for edits
 // must be called under MarkupMu lock
-func (tb *Buf) AdjustedTags(ln int) lex.Line <span class="cov0" title="0">{
+func (tb *Buffer) AdjustedTags(ln int) lex.Line <span class="cov0" title="0">{
         return tb.AdjustedTagsImpl(tb.Tags[ln], ln)
 }</span>
 
 // AdjustedTagsImpl updates tag positions for edits, for given list of tags
-func (tb *Buf) AdjustedTagsImpl(tags lex.Line, ln int) lex.Line <span class="cov0" title="0">{
+func (tb *Buffer) AdjustedTagsImpl(tags lex.Line, ln int) lex.Line <span class="cov0" title="0">{
         sz := len(tags)
         if sz == 0 </span><span class="cov0" title="0">{
                 return nil
@@ -128670,14 +128726,14 @@ func (tb *Buf) AdjustedTagsImpl(tags lex.Line, ln int) lex.Line <span class="cov
 // calling MarkupMu mutex when setting the marked-up lines with the result --
 // designed to be called in a separate goroutine.
 // if maxLines &gt; 0 then it specifies a maximum number of lines (for InitialMarkup)
-func (tb *Buf) MarkupAllLines(maxLines int) <span class="cov0" title="0">{
+func (tb *Buffer) MarkupAllLines(maxLines int) <span class="cov0" title="0">{
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">if tb.IsMarkingUp() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">tb.SetFlag(true, BufMarkingUp)
+        <span class="cov0" title="0">tb.SetBufferFlag(true, BufferMarkingUp)
 
         tb.MarkupMu.Lock()
         tb.MarkupEdits = nil
@@ -128695,7 +128751,7 @@ func (tb *Buf) MarkupAllLines(maxLines int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">mtags, err := tb.Hi.MarkupTagsAll(txt) // does full parse, outside of markup lock
         if err != nil </span><span class="cov0" title="0">{
-                tb.SetFlag(false, BufMarkingUp)
+                tb.SetBufferFlag(false, BufferMarkingUp)
                 return
         }</span>
 
@@ -128761,31 +128817,31 @@ func (tb *Buf) MarkupAllLines(maxLines int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">tb.MarkupMu.Unlock()
         tb.LinesMu.Unlock()
-        tb.SetFlag(false, BufMarkingUp)
-        tb.SignalViews(BufMarkUpdt, nil)</span>
+        tb.SetBufferFlag(false, BufferMarkingUp)
+        tb.SignalViews(BufferMarkupUpdated, nil)</span>
 }
 
 // MarkupFromTags does syntax highlighting markup using existing HiTags without
 // running new tagging -- for special case where tagging is under external
 // control
-func (tb *Buf) MarkupFromTags() <span class="cov0" title="0">{
+func (tb *Buffer) MarkupFromTags() <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         // getting the lock means we are in control of the flag
-        tb.SetFlag(true, BufMarkingUp)
+        tb.SetBufferFlag(true, BufferMarkingUp)
 
         maxln := min(len(tb.HiTags), tb.NLines)
         for ln := 0; ln &lt; maxln; ln++ </span><span class="cov0" title="0">{
                 tb.Markup[ln] = tb.Hi.MarkupLine(tb.Lines[ln], tb.HiTags[ln], nil)
         }</span>
         <span class="cov0" title="0">tb.MarkupMu.Unlock()
-        tb.SetFlag(false, BufMarkingUp)
-        tb.SignalViews(BufMarkUpdt, nil)</span>
+        tb.SetBufferFlag(false, BufferMarkingUp)
+        tb.SignalViews(BufferMarkupUpdated, nil)</span>
 }
 
 // MarkupLines generates markup of given range of lines. end is *inclusive*
 // line.  returns true if all lines were marked up successfully.  This does
 // NOT lock the MarkupMu mutex (done at outer loop)
-func (tb *Buf) MarkupLines(st, ed int) bool <span class="cov0" title="0">{
+func (tb *Buffer) MarkupLines(st, ed int) bool <span class="cov0" title="0">{
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -128811,7 +128867,7 @@ func (tb *Buf) MarkupLines(st, ed int) bool <span class="cov0" title="0">{
 }
 
 // MarkupLinesLock does MarkupLines and gets the mutex lock first
-func (tb *Buf) MarkupLinesLock(st, ed int) bool <span class="cov0" title="0">{
+func (tb *Buffer) MarkupLinesLock(st, ed int) bool <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         defer tb.MarkupMu.Unlock()
         return tb.MarkupLines(st, ed)
@@ -128821,12 +128877,12 @@ func (tb *Buf) MarkupLinesLock(st, ed int) bool <span class="cov0" title="0">{
 //   Undo
 
 // SaveUndo saves given edit to undo stack
-func (tb *Buf) SaveUndo(tbe *textbuf.Edit) <span class="cov0" title="0">{
+func (tb *Buffer) SaveUndo(tbe *textbuf.Edit) <span class="cov0" title="0">{
         tb.Undos.Save(tbe)
 }</span>
 
 // Undo undoes next group of items on the undo stack
-func (tb *Buf) Undo() *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) Undo() *textbuf.Edit <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         tbe := tb.Undos.UndoPop()
         if tbe == nil </span><span class="cov0" title="0">{
@@ -128866,7 +128922,7 @@ func (tb *Buf) Undo() *textbuf.Edit <span class="cov0" title="0">{
                                         tb.Undos.SaveUndo(utbe)
                                 }</span>
                                 <span class="cov0" title="0">tb.LinesMu.Unlock()
-                                tb.SignalViews(BufInsert, utbe)</span>
+                                tb.SignalViews(BufferInsert, utbe)</span>
                         } else<span class="cov0" title="0"> {
                                 utbe := tb.DeleteTextImpl(tbe.Reg.Start, tbe.Reg.End)
                                 utbe.Group = stgp + tbe.Group
@@ -128874,7 +128930,7 @@ func (tb *Buf) Undo() *textbuf.Edit <span class="cov0" title="0">{
                                         tb.Undos.SaveUndo(utbe)
                                 }</span>
                                 <span class="cov0" title="0">tb.LinesMu.Unlock()
-                                tb.SignalViews(BufDelete, utbe)</span>
+                                tb.SignalViews(BufferDelete, utbe)</span>
                         }
                 }
                 <span class="cov0" title="0">tb.LinesMu.Lock()
@@ -128895,7 +128951,7 @@ func (tb *Buf) Undo() *textbuf.Edit <span class="cov0" title="0">{
 // EmacsUndoSave is called by View at end of latest set of undo commands.
 // If EmacsUndo mode is active, saves the current UndoStack to the regular Undo stack
 // at the end, and moves undo to the very end -- undo is a constant stream.
-func (tb *Buf) EmacsUndoSave() <span class="cov0" title="0">{
+func (tb *Buffer) EmacsUndoSave() <span class="cov0" title="0">{
         if !tb.Opts.EmacsUndo </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -128904,7 +128960,7 @@ func (tb *Buf) EmacsUndoSave() <span class="cov0" title="0">{
 
 // Redo redoes next group of items on the undo stack,
 // and returns the last record, nil if no more
-func (tb *Buf) Redo() *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) Redo() *textbuf.Edit <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         tbe := tb.Undos.RedoNext()
         if tbe == nil </span><span class="cov0" title="0">{
@@ -128930,11 +128986,11 @@ func (tb *Buf) Redo() *textbuf.Edit <span class="cov0" title="0">{
                         if tbe.Delete </span><span class="cov0" title="0">{
                                 tb.DeleteTextImpl(tbe.Reg.Start, tbe.Reg.End)
                                 tb.LinesMu.Unlock()
-                                tb.SignalViews(BufDelete, tbe)
+                                tb.SignalViews(BufferDelete, tbe)
                         }</span> else<span class="cov0" title="0"> {
                                 tb.InsertTextImpl(tbe.Reg.Start, tbe.ToBytes())
                                 tb.LinesMu.Unlock()
-                                tb.SignalViews(BufInsert, tbe)
+                                tb.SignalViews(BufferInsert, tbe)
                         }</span>
                 }
                 <span class="cov0" title="0">tb.LinesMu.Lock()
@@ -128952,7 +129008,7 @@ func (tb *Buf) Redo() *textbuf.Edit <span class="cov0" title="0">{
 // for any edits that have taken place since that time (using the Undo stack).
 // del determines what to do with positions within a deleted region -- either move
 // to start or end of the region, or return an error
-func (tb *Buf) AdjustPos(pos lex.Pos, t time.Time, del textbuf.AdjustPosDel) lex.Pos <span class="cov0" title="0">{
+func (tb *Buffer) AdjustPos(pos lex.Pos, t time.Time, del textbuf.AdjustPosDel) lex.Pos <span class="cov0" title="0">{
         return tb.Undos.AdjustPos(pos, t, del)
 }</span>
 
@@ -128960,7 +129016,7 @@ func (tb *Buf) AdjustPos(pos lex.Pos, t time.Time, del textbuf.AdjustPosDel) lex
 // have taken place since time stamp on region (using the Undo stack).
 // If region was wholly within a deleted region, then RegionNil will be
 // returned -- otherwise it is clipped appropriately as function of deletes.
-func (tb *Buf) AdjustReg(reg textbuf.Region) textbuf.Region <span class="cov0" title="0">{
+func (tb *Buffer) AdjustReg(reg textbuf.Region) textbuf.Region <span class="cov0" title="0">{
         return tb.Undos.AdjustReg(reg)
 }</span>
 
@@ -128968,7 +129024,7 @@ func (tb *Buf) AdjustReg(reg textbuf.Region) textbuf.Region <span class="cov0" t
 //   Tags
 
 // AddTag adds a new custom tag for given line, at given position
-func (tb *Buf) AddTag(ln, st, ed int, tag token.Tokens) <span class="cov0" title="0">{
+func (tb *Buffer) AddTag(ln, st, ed int, tag token.Tokens) <span class="cov0" title="0">{
         if !tb.IsValidLine(ln) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -128986,12 +129042,12 @@ func (tb *Buf) AddTag(ln, st, ed int, tag token.Tokens) <span class="cov0" title
 }
 
 // AddTagEdit adds a new custom tag for given line, using textbuf.Edit for location
-func (tb *Buf) AddTagEdit(tbe *textbuf.Edit, tag token.Tokens) <span class="cov0" title="0">{
+func (tb *Buffer) AddTagEdit(tbe *textbuf.Edit, tag token.Tokens) <span class="cov0" title="0">{
         tb.AddTag(tbe.Reg.Start.Ln, tbe.Reg.Start.Ch, tbe.Reg.End.Ch, tag)
 }</span>
 
 // TagAt returns tag at given text position, if one exists -- returns false if not
-func (tb *Buf) TagAt(pos lex.Pos) (reg lex.Lex, ok bool) <span class="cov0" title="0">{
+func (tb *Buffer) TagAt(pos lex.Pos) (reg lex.Lex, ok bool) <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         defer tb.MarkupMu.Unlock()
         if !tb.IsValidLine(pos.Ln) </span><span class="cov0" title="0">{
@@ -129008,7 +129064,7 @@ func (tb *Buf) TagAt(pos lex.Pos) (reg lex.Lex, ok bool) <span class="cov0" titl
 
 // RemoveTag removes tag (optionally only given tag if non-zero) at given position
 // if it exists -- returns tag
-func (tb *Buf) RemoveTag(pos lex.Pos, tag token.Tokens) (reg lex.Lex, ok bool) <span class="cov0" title="0">{
+func (tb *Buffer) RemoveTag(pos lex.Pos, tag token.Tokens) (reg lex.Lex, ok bool) <span class="cov0" title="0">{
         if !tb.IsValidLine(pos.Ln) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129034,7 +129090,7 @@ func (tb *Buf) RemoveTag(pos lex.Pos, tag token.Tokens) (reg lex.Lex, ok bool) <
 
 // HiTagAtPos returns the highlighting (markup) lexical tag at given position
 // using current Markup tags, and index, -- could be nil if none or out of range
-func (tb *Buf) HiTagAtPos(pos lex.Pos) (*lex.Lex, int) <span class="cov0" title="0">{
+func (tb *Buffer) HiTagAtPos(pos lex.Pos) (*lex.Lex, int) <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
         defer tb.MarkupMu.Unlock()
         if !tb.IsValidLine(pos.Ln) </span><span class="cov0" title="0">{
@@ -129044,7 +129100,7 @@ func (tb *Buf) HiTagAtPos(pos lex.Pos) (*lex.Lex, int) <span class="cov0" title=
 }
 
 // LexString returns the string associated with given Lex (Tag) at given line
-func (tb *Buf) LexString(ln int, lx *lex.Lex) string <span class="cov0" title="0">{
+func (tb *Buffer) LexString(ln int, lx *lex.Lex) string <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         if !tb.IsValidLine(ln) </span><span class="cov0" title="0">{
@@ -129058,7 +129114,7 @@ func (tb *Buf) LexString(ln int, lx *lex.Lex) string <span class="cov0" title="0
 // lex-tagged regions that include sequences of PunctSepPeriod and NameTag
 // which are used for object paths -- used for e.g., debugger to pull out
 // variable expressions that can be evaluated.
-func (tb *Buf) LexObjPathString(ln int, lx *lex.Lex) string <span class="cov0" title="0">{
+func (tb *Buffer) LexObjPathString(ln int, lx *lex.Lex) string <span class="cov0" title="0">{
         tb.LinesMu.RLock()
         defer tb.LinesMu.RUnlock()
         if !tb.IsValidLine(ln) </span><span class="cov0" title="0">{
@@ -129071,19 +129127,19 @@ func (tb *Buf) LexObjPathString(ln int, lx *lex.Lex) string <span class="cov0" t
 
 // InTokenSubCat returns true if the given text position is marked with lexical
 // type in given SubCat sub-category
-func (tb *Buf) InTokenSubCat(pos lex.Pos, subCat token.Tokens) bool <span class="cov0" title="0">{
+func (tb *Buffer) InTokenSubCat(pos lex.Pos, subCat token.Tokens) bool <span class="cov0" title="0">{
         lx, _ := tb.HiTagAtPos(pos)
         return lx != nil &amp;&amp; lx.Tok.Tok.InSubCat(subCat)
 }</span>
 
 // InLitString returns true if position is in a string literal
-func (tb *Buf) InLitString(pos lex.Pos) bool <span class="cov0" title="0">{
+func (tb *Buffer) InLitString(pos lex.Pos) bool <span class="cov0" title="0">{
         return tb.InTokenSubCat(pos, token.LitStr)
 }</span>
 
 // InTokenCode returns true if position is in a Keyword, Name, Operator, or Punctuation.
 // This is useful for turning off spell checking in docs
-func (tb *Buf) InTokenCode(pos lex.Pos) bool <span class="cov0" title="0">{
+func (tb *Buffer) InTokenCode(pos lex.Pos) bool <span class="cov0" title="0">{
         lx, _ := tb.HiTagAtPos(pos)
         if lx == nil </span><span class="cov0" title="0">{
                 return false
@@ -129095,7 +129151,7 @@ func (tb *Buf) InTokenCode(pos lex.Pos) bool <span class="cov0" title="0">{
 //   LineIcons / Colors
 
 // SetLineIcon sets given icon at given line (0 starting)
-func (tb *Buf) SetLineIcon(ln int, icon icons.Icon) <span class="cov0" title="0">{
+func (tb *Buffer) SetLineIcon(ln int, icon icons.Icon) <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         defer tb.LinesMu.Unlock()
         if tb.LineIcons == nil </span><span class="cov0" title="0">{
@@ -129118,7 +129174,7 @@ func (tb *Buf) SetLineIcon(ln int, icon icons.Icon) <span class="cov0" title="0"
 
 // DeleteLineIcon deletes any icon at given line (0 starting)
 // if ln = -1 then delete all line icons.
-func (tb *Buf) DeleteLineIcon(ln int) <span class="cov0" title="0">{
+func (tb *Buffer) DeleteLineIcon(ln int) <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         defer tb.LinesMu.Unlock()
         if ln &lt; 0 </span><span class="cov0" title="0">{
@@ -129132,7 +129188,7 @@ func (tb *Buf) DeleteLineIcon(ln int) <span class="cov0" title="0">{
 }
 
 // SetLineColor sets given color at given line (0 starting)
-func (tb *Buf) SetLineColor(ln int, clr image.Image) <span class="cov0" title="0">{
+func (tb *Buffer) SetLineColor(ln int, clr image.Image) <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         defer tb.LinesMu.Unlock()
         if tb.LineColors == nil </span><span class="cov0" title="0">{
@@ -129142,7 +129198,7 @@ func (tb *Buf) SetLineColor(ln int, clr image.Image) <span class="cov0" title="0
 }
 
 // HasLineColor checks if given line has a line color set
-func (tb *Buf) HasLineColor(ln int) bool <span class="cov0" title="0">{
+func (tb *Buffer) HasLineColor(ln int) bool <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         defer tb.LinesMu.Unlock()
         if ln &lt; 0 </span><span class="cov0" title="0">{
@@ -129156,7 +129212,7 @@ func (tb *Buf) HasLineColor(ln int) bool <span class="cov0" title="0">{
 }
 
 // HasLineColor
-func (tb *Buf) DeleteLineColor(ln int) <span class="cov0" title="0">{
+func (tb *Buffer) DeleteLineColor(ln int) <span class="cov0" title="0">{
         tb.LinesMu.Lock()
         defer tb.LinesMu.Unlock()
         if ln &lt; 0 </span><span class="cov0" title="0">{
@@ -129177,7 +129233,7 @@ func (tb *Buf) DeleteLineColor(ln int) <span class="cov0" title="0">{
 // IndentLine indents line by given number of tab stops, using tabs or spaces,
 // for given tab size (if using spaces) -- either inserts or deletes to reach target.
 // Returns edit record for any change.
-func (tb *Buf) IndentLine(ln, ind int) *textbuf.Edit <span class="cov0" title="0">{
+func (tb *Buffer) IndentLine(ln, ind int) *textbuf.Edit <span class="cov0" title="0">{
         asv := tb.AutoSaveOff()
         defer tb.AutoSaveRestore(asv)
 
@@ -129205,7 +129261,7 @@ func (tb *Buf) IndentLine(ln, ind int) *textbuf.Edit <span class="cov0" title="0
 // strings, or the prior line ends with one of the given indent strings.
 // Returns any edit that took place (could be nil), along with the auto-indented
 // level and character position for the indent of the current line.
-func (tb *Buf) AutoIndent(ln int) (tbe *textbuf.Edit, indLev, chPos int) <span class="cov0" title="0">{
+func (tb *Buffer) AutoIndent(ln int) (tbe *textbuf.Edit, indLev, chPos int) <span class="cov0" title="0">{
         tabSz := tb.Opts.TabSize
 
         tb.LinesMu.RLock()
@@ -129228,7 +129284,7 @@ func (tb *Buf) AutoIndent(ln int) (tbe *textbuf.Edit, indLev, chPos int) <span c
 }
 
 // AutoIndentRegion does auto-indent over given region -- end is *exclusive*
-func (tb *Buf) AutoIndentRegion(st, ed int) <span class="cov0" title="0">{
+func (tb *Buffer) AutoIndentRegion(st, ed int) <span class="cov0" title="0">{
         autoSave := tb.BatchUpdateStart()
         defer tb.BatchUpdateEnd(autoSave)
         for ln := st; ln &lt; ed; ln++ </span><span class="cov0" title="0">{
@@ -129240,7 +129296,7 @@ func (tb *Buf) AutoIndentRegion(st, ed int) <span class="cov0" title="0">{
 }
 
 // CommentStart returns the char index where the comment starts on given line, -1 if no comment
-func (tb *Buf) CommentStart(ln int) int <span class="cov0" title="0">{
+func (tb *Buffer) CommentStart(ln int) int <span class="cov0" title="0">{
         if !tb.IsValidLine(ln) </span><span class="cov0" title="0">{
                 return -1
         }</span>
@@ -129254,7 +129310,7 @@ func (tb *Buf) CommentStart(ln int) int <span class="cov0" title="0">{
 }
 
 // InComment returns true if the given text position is within a commented region
-func (tb *Buf) InComment(pos lex.Pos) bool <span class="cov0" title="0">{
+func (tb *Buffer) InComment(pos lex.Pos) bool <span class="cov0" title="0">{
         if tb.InTokenSubCat(pos, token.Comment) </span><span class="cov0" title="0">{
                 return true
         }</span>
@@ -129266,7 +129322,7 @@ func (tb *Buf) InComment(pos lex.Pos) bool <span class="cov0" title="0">{
 }
 
 // LineCommented returns true if the given line is a full-comment line (i.e., starts with a comment)
-func (tb *Buf) LineCommented(ln int) bool <span class="cov0" title="0">{
+func (tb *Buffer) LineCommented(ln int) bool <span class="cov0" title="0">{
         tb.MarkupMu.RLock()
         defer tb.MarkupMu.RUnlock()
         tags := tb.HiTags[ln]
@@ -129277,7 +129333,7 @@ func (tb *Buf) LineCommented(ln int) bool <span class="cov0" title="0">{
 }
 
 // CommentRegion inserts comment marker on given lines -- end is *exclusive*
-func (tb *Buf) CommentRegion(st, ed int) <span class="cov0" title="0">{
+func (tb *Buffer) CommentRegion(st, ed int) <span class="cov0" title="0">{
         autoSave := tb.BatchUpdateStart()
         defer tb.BatchUpdateEnd(autoSave)
 
@@ -129341,7 +129397,7 @@ func (tb *Buf) CommentRegion(st, ed int) <span class="cov0" title="0">{
 // JoinParaLines merges sequences of lines with hard returns forming paragraphs,
 // separated by blank lines, into a single line per paragraph,
 // within the given line regions -- edLn is *inclusive*
-func (tb *Buf) JoinParaLines(stLn, edLn int) <span class="cov0" title="0">{
+func (tb *Buffer) JoinParaLines(stLn, edLn int) <span class="cov0" title="0">{
         autoSave := tb.BatchUpdateStart()
 
         curEd := edLn                      // current end of region being joined == last blank line
@@ -129371,7 +129427,7 @@ func (tb *Buf) JoinParaLines(stLn, edLn int) <span class="cov0" title="0">{
 }
 
 // TabsToSpaces replaces tabs with spaces in given line.
-func (tb *Buf) TabsToSpaces(ln int) <span class="cov0" title="0">{
+func (tb *Buffer) TabsToSpaces(ln int) <span class="cov0" title="0">{
         tabSz := tb.Opts.TabSize
 
         lr := tb.Lines[ln]
@@ -129398,7 +129454,7 @@ func (tb *Buf) TabsToSpaces(ln int) <span class="cov0" title="0">{
 }
 
 // TabsToSpacesRegion replaces tabs with spaces over given region -- end is *exclusive*
-func (tb *Buf) TabsToSpacesRegion(st, ed int) <span class="cov0" title="0">{
+func (tb *Buffer) TabsToSpacesRegion(st, ed int) <span class="cov0" title="0">{
         autoSave := tb.BatchUpdateStart()
         for ln := st; ln &lt; ed; ln++ </span><span class="cov0" title="0">{
                 if ln &gt;= tb.NLines </span><span class="cov0" title="0">{
@@ -129411,7 +129467,7 @@ func (tb *Buf) TabsToSpacesRegion(st, ed int) <span class="cov0" title="0">{
 }
 
 // SpacesToTabs replaces spaces with tabs in given line.
-func (tb *Buf) SpacesToTabs(ln int) <span class="cov0" title="0">{
+func (tb *Buffer) SpacesToTabs(ln int) <span class="cov0" title="0">{
         tabSz := tb.Opts.TabSize
 
         lr := tb.Lines[ln]
@@ -129444,7 +129500,7 @@ func (tb *Buf) SpacesToTabs(ln int) <span class="cov0" title="0">{
 }
 
 // SpacesToTabsRegion replaces tabs with spaces over given region -- end is *exclusive*
-func (tb *Buf) SpacesToTabsRegion(st, ed int) <span class="cov0" title="0">{
+func (tb *Buffer) SpacesToTabsRegion(st, ed int) <span class="cov0" title="0">{
         autoSave := tb.BatchUpdateStart()
         for ln := st; ln &lt; ed; ln++ </span><span class="cov0" title="0">{
                 if ln &gt;= tb.NLines </span><span class="cov0" title="0">{
@@ -129461,7 +129517,7 @@ func (tb *Buf) SpacesToTabsRegion(st, ed int) <span class="cov0" title="0">{
 
 // SetCompleter sets completion functions so that completions will
 // automatically be offered as the user types
-func (tb *Buf) SetCompleter(data any, matchFun complete.MatchFunc, editFun complete.EditFunc,
+func (tb *Buffer) SetCompleter(data any, matchFun complete.MatchFunc, editFun complete.EditFunc,
         lookupFun complete.LookupFunc) <span class="cov0" title="0">{
         if tb.Complete != nil </span><span class="cov0" title="0">{
                 if tb.Complete.Context == data </span><span class="cov0" title="0">{
@@ -129490,7 +129546,7 @@ func (tb *Buf) SetCompleter(data any, matchFun complete.MatchFunc, editFun compl
         // })
 }
 
-func (tb *Buf) DeleteCompleter() <span class="cov0" title="0">{
+func (tb *Buffer) DeleteCompleter() <span class="cov0" title="0">{
         if tb.Complete == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129498,7 +129554,7 @@ func (tb *Buf) DeleteCompleter() <span class="cov0" title="0">{
 }
 
 // CompleteText edits the text using the string chosen from the completion menu
-func (tb *Buf) CompleteText(s string) <span class="cov0" title="0">{
+func (tb *Buffer) CompleteText(s string) <span class="cov0" title="0">{
         if s == "" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129531,7 +129587,7 @@ func (tb *Buf) CompleteText(s string) <span class="cov0" title="0">{
 }
 
 // CompleteExtend inserts the extended seed at the current cursor position
-func (tb *Buf) CompleteExtend(s string) <span class="cov0" title="0">{
+func (tb *Buffer) CompleteExtend(s string) <span class="cov0" title="0">{
         if s == "" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129550,7 +129606,7 @@ func (tb *Buf) CompleteExtend(s string) <span class="cov0" title="0">{
 // IsSpellEnabled returns true if spelling correction is enabled,
 // taking into account given position in text if it is relevant for cases
 // where it is only conditionally enabled
-func (tb *Buf) IsSpellEnabled(pos lex.Pos) bool <span class="cov0" title="0">{
+func (tb *Buffer) IsSpellEnabled(pos lex.Pos) bool <span class="cov0" title="0">{
         if tb.Spell == nil || !tb.Opts.SpellCorrect </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -129566,7 +129622,7 @@ func (tb *Buf) IsSpellEnabled(pos lex.Pos) bool <span class="cov0" title="0">{
 
 // SetSpell sets spell correct functions so that spell correct will
 // automatically be offered as the user types
-func (tb *Buf) SetSpell() <span class="cov0" title="0">{
+func (tb *Buffer) SetSpell() <span class="cov0" title="0">{
         if tb.Spell != nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129578,7 +129634,7 @@ func (tb *Buf) SetSpell() <span class="cov0" title="0">{
 }
 
 // DeleteSpell deletes any existing spell object
-func (tb *Buf) DeleteSpell() <span class="cov0" title="0">{
+func (tb *Buffer) DeleteSpell() <span class="cov0" title="0">{
         if tb.Spell == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129586,7 +129642,7 @@ func (tb *Buf) DeleteSpell() <span class="cov0" title="0">{
 }
 
 // CorrectText edits the text using the string chosen from the correction menu
-func (tb *Buf) CorrectText(s string) <span class="cov0" title="0">{
+func (tb *Buffer) CorrectText(s string) <span class="cov0" title="0">{
         st := lex.Pos{tb.Spell.SrcLn, tb.Spell.SrcCh} // start of word
         tb.RemoveTag(st, token.TextSpellErr)
         oend := st
@@ -129601,14 +129657,14 @@ func (tb *Buf) CorrectText(s string) <span class="cov0" title="0">{
 }
 
 // CorrectClear clears the TextSpellErr tag for given word
-func (tb *Buf) CorrectClear(s string) <span class="cov0" title="0">{
+func (tb *Buffer) CorrectClear(s string) <span class="cov0" title="0">{
         st := lex.Pos{tb.Spell.SrcLn, tb.Spell.SrcCh} // start of word
         tb.RemoveTag(st, token.TextSpellErr)
 }</span>
 
 // SpellCheckLineErrs runs spell check on given line, and returns Lex tags
 // with token.TextSpellErr for any misspelled words
-func (tb *Buf) SpellCheckLineErrs(ln int) lex.Line <span class="cov0" title="0">{
+func (tb *Buffer) SpellCheckLineErrs(ln int) lex.Line <span class="cov0" title="0">{
         if !tb.IsValidLine(ln) </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -129621,7 +129677,7 @@ func (tb *Buf) SpellCheckLineErrs(ln int) lex.Line <span class="cov0" title="0">
 
 // SpellCheckLineTag runs spell check on given line, and sets Tags for any
 // misspelled words and updates markup for that line.
-func (tb *Buf) SpellCheckLineTag(ln int) <span class="cov0" title="0">{
+func (tb *Buffer) SpellCheckLineTag(ln int) <span class="cov0" title="0">{
         if !tb.IsValidLine(ln) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -129641,20 +129697,20 @@ func (tb *Buf) SpellCheckLineTag(ln int) <span class="cov0" title="0">{
 ///////////////////////////////////////////////////////////////////
 //  Diff
 
-// DiffBufs computes the diff between this buffer and the other buffer,
+// DiffBuffers computes the diff between this buffer and the other buffer,
 // reporting a sequence of operations that would convert this buffer (a) into
 // the other buffer (b).  Each operation is either an 'r' (replace), 'd'
 // (delete), 'i' (insert) or 'e' (equal).  Everything is line-based (0, offset).
-func (tb *Buf) DiffBufs(ob *Buf) textbuf.Diffs <span class="cov0" title="0">{
+func (tb *Buffer) DiffBuffers(ob *Buffer) textbuf.Diffs <span class="cov0" title="0">{
         astr := tb.Strings(false)
         bstr := ob.Strings(false)
         return textbuf.DiffLines(astr, bstr)
 }</span>
 
-// DiffBufsUnified computes the diff between this buffer and the other buffer,
+// DiffBuffersUnified computes the diff between this buffer and the other buffer,
 // returning a unified diff with given amount of context (default of 3 will be
 // used if -1)
-func (tb *Buf) DiffBufsUnified(ob *Buf, context int) []byte <span class="cov0" title="0">{
+func (tb *Buffer) DiffBuffersUnified(ob *Buffer, context int) []byte <span class="cov0" title="0">{
         astr := tb.Strings(true) // needs newlines for some reason
         bstr := ob.Strings(true)
 
@@ -129662,11 +129718,11 @@ func (tb *Buf) DiffBufsUnified(ob *Buf, context int) []byte <span class="cov0" t
                 string(ob.Filename), ob.Info.ModTime.String())
 }</span>
 
-// PatchFromBuf patches (edits) this buffer using content from other buffer,
+// PatchFromBuffer patches (edits) this buffer using content from other buffer,
 // according to diff operations (e.g., as generated from DiffBufs).  signal
 // determines whether each patch is signaled -- if an overall signal will be
 // sent at the end, then that would not be necessary (typical)
-func (tb *Buf) PatchFromBuf(ob *Buf, diffs textbuf.Diffs, signal bool) bool <span class="cov0" title="0">{
+func (tb *Buffer) PatchFromBuffer(ob *Buffer, diffs textbuf.Diffs, signal bool) bool <span class="cov0" title="0">{
         autoSave := tb.BatchUpdateStart()
         defer tb.BatchUpdateEnd(autoSave)
 
@@ -129695,22 +129751,6 @@ func (tb *Buf) PatchFromBuf(ob *Buf, diffs textbuf.Diffs, signal bool) bool <spa
         }
         <span class="cov0" title="0">return mods</span>
 }
-
-////////////////////////////////////////////////////////////////////////////
-//   BufList, Bufs
-
-// BufList is a slice list of text buffers
-type BufList []*Buf
-
-// New returns a new Buf buffer
-func (tl *BufList) NewBuf() *Buf <span class="cov0" title="0">{
-        tb := NewBuf()
-        *tl = append(*tl, tb)
-        return tb
-}</span>
-
-// Bufs is the default list of Buf buffers for open texts
-var Bufs BufList
 </pre>
 		
 		<pre class="file" id="file512" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -130046,7 +130086,7 @@ func DiffFiles(ctx gi.Widget, afile, bfile string) (*DiffView, error) <span clas
 // at two different revisions from given repository
 // if empty, defaults to: A = current HEAD, B = current WC file.
 // -1, -2 etc also work as universal ways of specifying prior revisions.
-func DiffViewDialogFromRevs(ctx gi.Widget, repo vci.Repo, file string, fbuf *Buf, rev_a, rev_b string) (*DiffView, error) <span class="cov0" title="0">{
+func DiffViewDialogFromRevs(ctx gi.Widget, repo vci.Repo, file string, fbuf *Buffer, rev_a, rev_b string) (*DiffView, error) <span class="cov0" title="0">{
         var astr, bstr []string
         if rev_b == "" </span><span class="cov0" title="0">{ // default to current file
                 if fbuf != nil </span><span class="cov0" title="0">{
@@ -130099,8 +130139,8 @@ func DiffViewDialog(ctx gi.Widget, title string, astr, bstr []string, afile, bfi
 // TextDialog opens a dialog for displaying text string
 func TextDialog(ctx gi.Widget, title, text string) *Editor <span class="cov0" title="0">{
         d := gi.NewBody().AddTitle(title)
-        buf := NewBuf()
-        ed := NewEditor(d).SetBuf(buf)
+        buf := NewBuffer()
+        ed := NewEditor(d).SetBuffer(buf)
         buf.SetText([]byte(text))
         d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                 gi.NewButton(pw).SetText("Copy to clipboard").SetIcon(icons.ContentCopy).
@@ -130134,10 +130174,10 @@ type DiffView struct {
         RevB string
 
         // textbuf for A showing the aligned edit view
-        BufA *Buf `json:"-" xml:"-" set:"-"`
+        BufA *Buffer `json:"-" xml:"-" set:"-"`
 
         // textbuf for B showing the aligned edit view
-        BufB *Buf `json:"-" xml:"-" set:"-"`
+        BufB *Buffer `json:"-" xml:"-" set:"-"`
 
         // aligned diffs records diff for aligned lines
         AlignD textbuf.Diffs `json:"-" xml:"-" set:"-"`
@@ -130491,15 +130531,15 @@ func (dv *DiffView) ConfigDiffView() <span class="cov0" title="0">{
         if dv.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">dv.BufA = NewBuf().SetFilename(dv.FileA)
-        dv.BufB = NewBuf().SetFilename(dv.FileB)
+        <span class="cov0" title="0">dv.BufA = NewBuffer().SetFilename(dv.FileA)
+        dv.BufB = NewBuffer().SetFilename(dv.FileB)
         dv.BufA.Opts.LineNos = true
         dv.BufA.Stat() // update markup
         dv.BufB.Opts.LineNos = true
         dv.BufB.Stat() // update markup
-        av := NewDiffTextEditor(dv, "text-a").SetBuf(dv.BufA)
+        av := NewDiffTextEditor(dv, "text-a").SetBuffer(dv.BufA)
         av.SetReadOnly(true)
-        bv := NewDiffTextEditor(dv, "text-b").SetBuf(dv.BufB)
+        bv := NewDiffTextEditor(dv, "text-b").SetBuffer(dv.BufB)
         bv.SetReadOnly(true)
 
         av.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
@@ -130667,7 +130707,7 @@ func (tv *DiffTextEditor) HandleDoubleClick() <span class="cov0" title="0">{
                         newPos := tv.PixelToCursor(pt)
                         ln := newPos.Ln
                         dv := tv.DiffView()
-                        if dv != nil &amp;&amp; tv.Buf != nil </span><span class="cov0" title="0">{
+                        if dv != nil &amp;&amp; tv.Buffer != nil </span><span class="cov0" title="0">{
                                 if tv.Nm == "text-a" </span><span class="cov0" title="0">{
                                         dv.ApplyDiff(0, ln)
                                 }</span> else<span class="cov0" title="0"> {
@@ -130728,10 +130768,10 @@ var (
         MarkupDelay = 1000 * time.Millisecond // `default:"1000" min:"100" step:"100"`
 )
 
-// Editor is a widget for editing multiple lines of text (as compared to
-// [gi.TextField] for a single line).  The Editor is driven by a [Buf]
+// Editor is a widget for editing multiple lines of complicated text (as compared to
+// [gi.TextField] for a single line of simple text).  The Editor is driven by a [Buffer]
 // buffer which contains all the text, and manages all the edits,
-// sending update signals out to the views.
+// sending update events out to the editors.
 //
 // Use NeedsRender to drive an render update for any change that does
 // not change the line-level layout of the text.
@@ -130739,14 +130779,14 @@ var (
 // re-layout of the text.  This sets the Widget NeedsRender flag and triggers
 // layout during that render.
 //
-// Multiple views can be attached to a given buffer.  All updating in the
+// Multiple editors can be attached to a given buffer.  All updating in the
 // Editor should be within a single goroutine, as it would require
 // extensive protections throughout code otherwise.
 type Editor struct { //core:embedder
         gi.Layout
 
-        // the text buffer that we're editing
-        Buf *Buf `set:"-" json:"-" xml:"-"`
+        // Buffer is the text buffer being edited.
+        *Buffer `set:"-" json:"-" xml:"-"`
 
         // text that is displayed when the field is empty, in a lower-contrast manner
         Placeholder string `json:"-" xml:"placeholder"`
@@ -130867,18 +130907,16 @@ type Editor struct { //core:embedder
         lastFilename   gi.Filename `set:"-"`
 }
 
-func (ed *Editor) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return (*EditorFlags)(&amp;ed.Flags)
+// NewSoloEditor returns a new [Editor] with an associated [Buffer].
+// This is appropriate for making a standalone editor in which there
+// is there is one editor per buffer.
+func NewSoloEditor(par ki.Ki, name ...string) *Editor <span class="cov0" title="0">{
+        tb := NewBuffer().SetText([]byte{})
+        return NewEditor(par, name...).SetBuffer(tb)
 }</span>
 
-// NewViewLayout adds a new layout with text editor
-// to given parent node, with given name.  Layout adds "-lay" suffix.
-// Texediew should always have a parent Layout to manage
-// the scrollbars.
-func NewViewLayout(parent ki.Ki, name string) (*Editor, *gi.Layout) <span class="cov0" title="0">{
-        ly := parent.NewChild(gi.LayoutType, name+"-lay").(*gi.Layout)
-        ed := NewEditor(ly, name)
-        return ed, ly
+func (ed *Editor) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
+        return (*EditorFlags)(&amp;ed.Flags)
 }</span>
 
 func (ed *Editor) OnInit() <span class="cov0" title="0">{
@@ -130955,8 +130993,8 @@ func (ed *Editor) Destroy() <span class="cov0" title="0">{
 // EditDone completes editing and copies the active edited text to the text --
 // called when the return key is pressed or goes out of focus
 func (ed *Editor) EditDone() <span class="cov0" title="0">{
-        if ed.Buf != nil </span><span class="cov0" title="0">{
-                ed.Buf.EditDone()
+        if ed.Buffer != nil </span><span class="cov0" title="0">{
+                ed.Buffer.EditDone()
         }</span>
         <span class="cov0" title="0">ed.ClearSelected()
         ed.ClearCursor()
@@ -130967,20 +131005,20 @@ func (ed *Editor) EditDone() <span class="cov0" title="0">{
 // can do this when needed if the markup gets off due to multi-line
 // formatting issues -- via Recenter key
 func (ed *Editor) ReMarkup() <span class="cov0" title="0">{
-        if ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.Buf.ReMarkup()</span>
+        <span class="cov0" title="0">ed.Buffer.ReMarkup()</span>
 }
 
 // IsChanged returns true if buffer was changed (edited) since last EditDone
 func (ed *Editor) IsChanged() bool <span class="cov0" title="0">{
-        return ed.Buf != nil &amp;&amp; ed.Buf.IsChanged()
+        return ed.Buffer != nil &amp;&amp; ed.Buffer.IsChanged()
 }</span>
 
 // IsNotSaved returns true if buffer was changed (edited) since last Save
 func (ed *Editor) IsNotSaved() bool <span class="cov0" title="0">{
-        return ed.Buf != nil &amp;&amp; ed.Buf.IsNotSaved()
+        return ed.Buffer != nil &amp;&amp; ed.Buffer.IsNotSaved()
 }</span>
 
 // HasLineNos returns true if view is showing line numbers (per textbuf option, cached here)
@@ -130990,10 +131028,10 @@ func (ed *Editor) HasLineNos() bool <span class="cov0" title="0">{
 
 // Clear resets all the text in the buffer for this view
 func (ed *Editor) Clear() <span class="cov0" title="0">{
-        if ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.Buf.NewBuf(0)</span>
+        <span class="cov0" title="0">ed.Buffer.NewBuffer(0)</span>
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -131005,25 +131043,25 @@ func (ed *Editor) ResetState() <span class="cov0" title="0">{
         ed.Highlights = nil
         ed.ISearch.On = false
         ed.QReplace.On = false
-        if ed.Buf == nil || ed.lastFilename != ed.Buf.Filename </span><span class="cov0" title="0">{ // don't reset if reopening..
+        if ed.Buffer == nil || ed.lastFilename != ed.Buffer.Filename </span><span class="cov0" title="0">{ // don't reset if reopening..
                 ed.CursorPos = lex.Pos{}
         }</span>
-        <span class="cov0" title="0">if ed.Buf != nil </span><span class="cov0" title="0">{
-                ed.Buf.SetReadOnly(ed.IsReadOnly())
+        <span class="cov0" title="0">if ed.Buffer != nil </span><span class="cov0" title="0">{
+                ed.Buffer.SetReadOnly(ed.IsReadOnly())
         }</span>
 }
 
-// SetBuf sets the Buf that this is a view of, and interconnects their signals
-func (ed *Editor) SetBuf(buf *Buf) *Editor <span class="cov0" title="0">{
-        if buf != nil &amp;&amp; ed.Buf == buf </span><span class="cov0" title="0">{
+// SetBuffer sets the [Buffer] that this is a view of, and interconnects their events.
+func (ed *Editor) SetBuffer(buf *Buffer) *Editor <span class="cov0" title="0">{
+        if buf != nil &amp;&amp; ed.Buffer == buf </span><span class="cov0" title="0">{
                 return ed
         }</span>
         // had := false
-        <span class="cov0" title="0">if ed.Buf != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.Buffer != nil </span><span class="cov0" title="0">{
                 // had = true
-                ed.Buf.DeleteView(ed)
+                ed.Buffer.DeleteView(ed)
         }</span>
-        <span class="cov0" title="0">ed.Buf = buf
+        <span class="cov0" title="0">ed.Buffer = buf
         ed.ResetState()
         if buf != nil </span><span class="cov0" title="0">{
                 buf.AddView(ed)
@@ -131091,16 +131129,16 @@ func (ed *Editor) LinesDeleted(tbe *textbuf.Edit) <span class="cov0" title="0">{
 
 // BufSignal receives a signal from the Buf when underlying text
 // is changed.
-func (ed *Editor) BufSignal(sig BufSignals, tbe *textbuf.Edit) <span class="cov0" title="0">{
+func (ed *Editor) BufSignal(sig BufferSignals, tbe *textbuf.Edit) <span class="cov0" title="0">{
         switch sig </span>{
-        case BufDone:<span class="cov0" title="0"></span>
-        case BufNew:<span class="cov0" title="0">
+        case BufferDone:<span class="cov0" title="0"></span>
+        case BufferNew:<span class="cov0" title="0">
                 ed.ResetState()
                 ed.SetCursorShow(ed.CursorPos)
                 ed.NeedsLayout()</span>
-        case BufMods:<span class="cov0" title="0">
+        case BufferMods:<span class="cov0" title="0">
                 ed.NeedsLayout()</span>
-        case BufInsert:<span class="cov0" title="0">
+        case BufferInsert:<span class="cov0" title="0">
                 if ed == nil || ed.This() == nil || !ed.This().(gi.Widget).IsVisible() </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -131115,7 +131153,7 @@ func (ed *Editor) BufSignal(sig BufSignals, tbe *textbuf.Edit) <span class="cov0
                 <span class="cov0" title="0">if ndup </span><span class="cov0" title="0">{
                         ed.Update()
                 }</span>
-        case BufDelete:<span class="cov0" title="0">
+        case BufferDelete:<span class="cov0" title="0">
                 if ed == nil || ed.This() == nil || !ed.This().(gi.Widget).IsVisible() </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -131128,10 +131166,10 @@ func (ed *Editor) BufSignal(sig BufSignals, tbe *textbuf.Edit) <span class="cov0
                 <span class="cov0" title="0">if ndup </span><span class="cov0" title="0">{
                         ed.Update()
                 }</span>
-        case BufMarkUpdt:<span class="cov0" title="0">
+        case BufferMarkupUpdated:<span class="cov0" title="0">
                 ed.NeedsLayout()</span> // comes from another goroutine
-        case BufClosed:<span class="cov0" title="0">
-                ed.SetBuf(nil)</span>
+        case BufferClosed:<span class="cov0" title="0">
+                ed.SetBuffer(nil)</span>
         }
 }
 
@@ -131140,7 +131178,7 @@ func (ed *Editor) BufSignal(sig BufSignals, tbe *textbuf.Edit) <span class="cov0
 
 // Undo undoes previous action
 func (ed *Editor) Undo() <span class="cov0" title="0">{
-        tbe := ed.Buf.Undo()
+        tbe := ed.Buffer.Undo()
         if tbe != nil </span><span class="cov0" title="0">{
                 if tbe.Delete </span><span class="cov0" title="0">{ // now an insert
                         ed.SetCursorShow(tbe.Reg.End)
@@ -131157,7 +131195,7 @@ func (ed *Editor) Undo() <span class="cov0" title="0">{
 
 // Redo redoes previously undone action
 func (ed *Editor) Redo() <span class="cov0" title="0">{
-        tbe := ed.Buf.Redo()
+        tbe := ed.Buffer.Redo()
         if tbe != nil </span><span class="cov0" title="0">{
                 if tbe.Delete </span><span class="cov0" title="0">{
                         ed.SetCursorShow(tbe.Reg.Start)
@@ -131181,8 +131219,8 @@ func (ed *Editor) Config() <span class="cov0" title="0">{
 // StyleView sets the style of widget
 func (ed *Editor) StyleView() <span class="cov0" title="0">{
         if ed.NeedsRebuild() </span><span class="cov0" title="0">{
-                if ed.Buf != nil </span><span class="cov0" title="0">{
-                        ed.Buf.SetHiStyle(histyle.StyleDefault)
+                if ed.Buffer != nil </span><span class="cov0" title="0">{
+                        ed.Buffer.SetHiStyle(histyle.StyleDefault)
                 }</span>
         }
         <span class="cov0" title="0">ed.ApplyStyleWidget()
@@ -131248,115 +131286,115 @@ func (i *SpellSignals) UnmarshalText(text []byte) error <span class="cov0" title
         return enums.UnmarshalText(i, text, "SpellSignals")
 }</span>
 
-var _BufSignalsValues = []BufSignals{0, 1, 2, 3, 4, 5, 6}
+var _BufSignalsValues = []BufferSignals{0, 1, 2, 3, 4, 5, 6}
 
 // BufSignalsN is the highest valid value for type BufSignals, plus one.
-const BufSignalsN BufSignals = 7
+const BufSignalsN BufferSignals = 7
 
-var _BufSignalsValueMap = map[string]BufSignals{`BufDone`: 0, `BufNew`: 1, `BufMods`: 2, `BufInsert`: 3, `BufDelete`: 4, `BufMarkUpdt`: 5, `BufClosed`: 6}
+var _BufSignalsValueMap = map[string]BufferSignals{`BufDone`: 0, `BufNew`: 1, `BufMods`: 2, `BufInsert`: 3, `BufDelete`: 4, `BufMarkUpdt`: 5, `BufClosed`: 6}
 
-var _BufSignalsDescMap = map[BufSignals]string{0: `BufDone means that editing was completed and applied to Txt field -- data is Txt bytes`, 1: `BufNew signals that entirely new text is present. All views should do full layout update.`, 2: `BufMods signals that potentially diffuse modifications have been made. Views should do a Layout and Render.`, 3: `BufInsert signals that some text was inserted. data is textbuf.Edit describing change. The Buf always reflects the current state *after* the edit.`, 4: `BufDelete signals that some text was deleted. data is textbuf.Edit describing change. The Buf always reflects the current state *after* the edit.`, 5: `BufMarkUpdt signals that the Markup text has been updated This signal is typically sent from a separate goroutine, so should be used with a mutex`, 6: `BufClosed signals that the textbuf was closed.`}
+var _BufSignalsDescMap = map[BufferSignals]string{0: `BufDone means that editing was completed and applied to Txt field -- data is Txt bytes`, 1: `BufNew signals that entirely new text is present. All views should do full layout update.`, 2: `BufMods signals that potentially diffuse modifications have been made. Views should do a Layout and Render.`, 3: `BufInsert signals that some text was inserted. data is textbuf.Edit describing change. The Buf always reflects the current state *after* the edit.`, 4: `BufDelete signals that some text was deleted. data is textbuf.Edit describing change. The Buf always reflects the current state *after* the edit.`, 5: `BufMarkUpdt signals that the Markup text has been updated This signal is typically sent from a separate goroutine, so should be used with a mutex`, 6: `BufClosed signals that the textbuf was closed.`}
 
-var _BufSignalsMap = map[BufSignals]string{0: `BufDone`, 1: `BufNew`, 2: `BufMods`, 3: `BufInsert`, 4: `BufDelete`, 5: `BufMarkUpdt`, 6: `BufClosed`}
+var _BufSignalsMap = map[BufferSignals]string{0: `BufDone`, 1: `BufNew`, 2: `BufMods`, 3: `BufInsert`, 4: `BufDelete`, 5: `BufMarkUpdt`, 6: `BufClosed`}
 
 // String returns the string representation of this BufSignals value.
-func (i BufSignals) String() string <span class="cov0" title="0">{ return enums.String(i, _BufSignalsMap) }</span>
+func (i BufferSignals) String() string <span class="cov0" title="0">{ return enums.String(i, _BufSignalsMap) }</span>
 
 // SetString sets the BufSignals value from its string representation,
 // and returns an error if the string is invalid.
-func (i *BufSignals) SetString(s string) error <span class="cov0" title="0">{
+func (i *BufferSignals) SetString(s string) error <span class="cov0" title="0">{
         return enums.SetString(i, s, _BufSignalsValueMap, "BufSignals")
 }</span>
 
 // Int64 returns the BufSignals value as an int64.
-func (i BufSignals) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
+func (i BufferSignals) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
 
 // SetInt64 sets the BufSignals value from an int64.
-func (i *BufSignals) SetInt64(in int64) <span class="cov0" title="0">{ *i = BufSignals(in) }</span>
+func (i *BufferSignals) SetInt64(in int64) <span class="cov0" title="0">{ *i = BufferSignals(in) }</span>
 
 // Desc returns the description of the BufSignals value.
-func (i BufSignals) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _BufSignalsDescMap) }</span>
+func (i BufferSignals) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _BufSignalsDescMap) }</span>
 
 // BufSignalsValues returns all possible values for the type BufSignals.
-func BufSignalsValues() []BufSignals <span class="cov0" title="0">{ return _BufSignalsValues }</span>
+func BufSignalsValues() []BufferSignals <span class="cov0" title="0">{ return _BufSignalsValues }</span>
 
 // Values returns all possible values for the type BufSignals.
-func (i BufSignals) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_BufSignalsValues) }</span>
+func (i BufferSignals) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_BufSignalsValues) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i BufSignals) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
+func (i BufferSignals) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *BufSignals) UnmarshalText(text []byte) error <span class="cov0" title="0">{
+func (i *BufferSignals) UnmarshalText(text []byte) error <span class="cov0" title="0">{
         return enums.UnmarshalText(i, text, "BufSignals")
 }</span>
 
-var _BufFlagsValues = []BufFlags{2, 3, 4, 5, 6}
+var _BufFlagsValues = []BufferFlags{2, 3, 4, 5, 6}
 
 // BufFlagsN is the highest valid value for type BufFlags, plus one.
-const BufFlagsN BufFlags = 7
+const BufFlagsN BufferFlags = 7
 
-var _BufFlagsValueMap = map[string]BufFlags{`AutoSaving`: 2, `MarkingUp`: 3, `Changed`: 4, `NotSaved`: 5, `FileModOk`: 6}
+var _BufFlagsValueMap = map[string]BufferFlags{`AutoSaving`: 2, `MarkingUp`: 3, `Changed`: 4, `NotSaved`: 5, `FileModOk`: 6}
 
-var _BufFlagsDescMap = map[BufFlags]string{2: `BufAutoSaving is used in atomically safe way to protect autosaving`, 3: `BufMarkingUp indicates current markup operation in progress -- don&amp;#39;t redo`, 4: `BufChanged indicates if the text has been changed (edited) relative to the original, since last EditDone`, 5: `BufNotSaved indicates if the text has been changed (edited) relative to the original, since last Save`, 6: `BufFileModOk have already asked about fact that file has changed since being opened, user is ok`}
+var _BufFlagsDescMap = map[BufferFlags]string{2: `BufAutoSaving is used in atomically safe way to protect autosaving`, 3: `BufMarkingUp indicates current markup operation in progress -- don&amp;#39;t redo`, 4: `BufChanged indicates if the text has been changed (edited) relative to the original, since last EditDone`, 5: `BufNotSaved indicates if the text has been changed (edited) relative to the original, since last Save`, 6: `BufFileModOk have already asked about fact that file has changed since being opened, user is ok`}
 
-var _BufFlagsMap = map[BufFlags]string{2: `AutoSaving`, 3: `MarkingUp`, 4: `Changed`, 5: `NotSaved`, 6: `FileModOk`}
+var _BufFlagsMap = map[BufferFlags]string{2: `AutoSaving`, 3: `MarkingUp`, 4: `Changed`, 5: `NotSaved`, 6: `FileModOk`}
 
 // String returns the string representation of this BufFlags value.
-func (i BufFlags) String() string <span class="cov0" title="0">{
+func (i BufferFlags) String() string <span class="cov0" title="0">{
         return enums.BitFlagStringExtended(i, _BufFlagsValues, gi.WidgetFlagsValues())
 }</span>
 
 // BitIndexString returns the string representation of this BufFlags value
 // if it is a bit index value (typically an enum constant), and
 // not an actual bit flag value.
-func (i BufFlags) BitIndexString() string <span class="cov0" title="0">{
-        return enums.BitIndexStringExtended[BufFlags, gi.WidgetFlags](i, _BufFlagsMap)
+func (i BufferFlags) BitIndexString() string <span class="cov0" title="0">{
+        return enums.BitIndexStringExtended[BufferFlags, gi.WidgetFlags](i, _BufFlagsMap)
 }</span>
 
 // SetString sets the BufFlags value from its string representation,
 // and returns an error if the string is invalid.
-func (i *BufFlags) SetString(s string) error <span class="cov0" title="0">{ *i = 0; return i.SetStringOr(s) }</span>
+func (i *BufferFlags) SetString(s string) error <span class="cov0" title="0">{ *i = 0; return i.SetStringOr(s) }</span>
 
 // SetStringOr sets the BufFlags value from its string representation
 // while preserving any bit flags already set, and returns an
 // error if the string is invalid.
-func (i *BufFlags) SetStringOr(s string) error <span class="cov0" title="0">{
+func (i *BufferFlags) SetStringOr(s string) error <span class="cov0" title="0">{
         return enums.SetStringOrExtended(i, (*gi.WidgetFlags)(i), s, _BufFlagsValueMap)
 }</span>
 
 // Int64 returns the BufFlags value as an int64.
-func (i BufFlags) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
+func (i BufferFlags) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
 
 // SetInt64 sets the BufFlags value from an int64.
-func (i *BufFlags) SetInt64(in int64) <span class="cov0" title="0">{ *i = BufFlags(in) }</span>
+func (i *BufferFlags) SetInt64(in int64) <span class="cov0" title="0">{ *i = BufferFlags(in) }</span>
 
 // Desc returns the description of the BufFlags value.
-func (i BufFlags) Desc() string <span class="cov0" title="0">{
-        return enums.DescExtended[BufFlags, gi.WidgetFlags](i, _BufFlagsDescMap)
+func (i BufferFlags) Desc() string <span class="cov0" title="0">{
+        return enums.DescExtended[BufferFlags, gi.WidgetFlags](i, _BufFlagsDescMap)
 }</span>
 
 // BufFlagsValues returns all possible values for the type BufFlags.
-func BufFlagsValues() []BufFlags <span class="cov0" title="0">{
+func BufFlagsValues() []BufferFlags <span class="cov0" title="0">{
         return enums.ValuesGlobalExtended(_BufFlagsValues, gi.WidgetFlagsValues())
 }</span>
 
 // Values returns all possible values for the type BufFlags.
-func (i BufFlags) Values() []enums.Enum <span class="cov0" title="0">{
+func (i BufferFlags) Values() []enums.Enum <span class="cov0" title="0">{
         return enums.ValuesExtended(_BufFlagsValues, gi.WidgetFlagsValues())
 }</span>
 
 // HasFlag returns whether these bit flags have the given bit flag set.
-func (i BufFlags) HasFlag(f enums.BitFlag) bool <span class="cov0" title="0">{ return enums.HasFlag((*int64)(&amp;i), f) }</span>
+func (i BufferFlags) HasFlag(f enums.BitFlag) bool <span class="cov0" title="0">{ return enums.HasFlag((*int64)(&amp;i), f) }</span>
 
 // SetFlag sets the value of the given flags in these flags to the given value.
-func (i *BufFlags) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{ enums.SetFlag((*int64)(i), on, f...) }</span>
+func (i *BufferFlags) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{ enums.SetFlag((*int64)(i), on, f...) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i BufFlags) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
+func (i BufferFlags) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *BufFlags) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "BufFlags") }</span>
+func (i *BufferFlags) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "BufFlags") }</span>
 
 var _EditorFlagsValues = []EditorFlags{2, 3, 4, 5, 6}
 
@@ -131529,7 +131567,7 @@ func (ed *Editor) KeyInput(kt events.Event) <span class="cov0" title="0">{
         if kt.IsHandled() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ed.Buf == nil || ed.Buf.NumLines() == 0 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.Buffer == nil || ed.Buffer.NumLines() == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -131547,7 +131585,7 @@ func (ed *Editor) KeyInput(kt events.Event) <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">if kf != keyfun.Undo &amp;&amp; ed.Is(EditorLastWasUndo) </span><span class="cov0" title="0">{
-                ed.Buf.EmacsUndoSave()
+                ed.Buffer.EmacsUndoSave()
                 ed.SetFlag(false, EditorLastWasUndo)
         }</span>
 
@@ -131770,7 +131808,7 @@ func (ed *Editor) KeyInput(kt events.Event) <span class="cov0" title="0">{
         case keyfun.Complete:<span class="cov0" title="0">
                 ed.ISearchCancel()
                 kt.SetHandled()
-                if ed.Buf.IsSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
+                if ed.Buffer.IsSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
                         ed.OfferCorrect()
                 }</span> else<span class="cov0" title="0"> {
                         ed.OfferComplete()
@@ -131779,19 +131817,19 @@ func (ed *Editor) KeyInput(kt events.Event) <span class="cov0" title="0">{
                 cancelAll()
                 if !kt.HasAnyModifier(key.Control, key.Meta) </span><span class="cov0" title="0">{
                         kt.SetHandled()
-                        if ed.Buf.Opts.AutoIndent </span><span class="cov0" title="0">{
-                                lp, _ := pi.LangSupport.Props(ed.Buf.PiState.Sup)
+                        if ed.Buffer.Opts.AutoIndent </span><span class="cov0" title="0">{
+                                lp, _ := pi.LangSupport.Props(ed.Buffer.PiState.Sup)
                                 if lp != nil &amp;&amp; lp.Lang != nil &amp;&amp; lp.HasFlag(pi.ReAutoIndent) </span><span class="cov0" title="0">{
                                         // only re-indent current line for supported types
-                                        tbe, _, _ := ed.Buf.AutoIndent(ed.CursorPos.Ln) // reindent current line
+                                        tbe, _, _ := ed.Buffer.AutoIndent(ed.CursorPos.Ln) // reindent current line
                                         if tbe != nil </span><span class="cov0" title="0">{
                                                 // go back to end of line!
-                                                npos := lex.Pos{Ln: ed.CursorPos.Ln, Ch: ed.Buf.LineLen(ed.CursorPos.Ln)}
+                                                npos := lex.Pos{Ln: ed.CursorPos.Ln, Ch: ed.Buffer.LineLen(ed.CursorPos.Ln)}
                                                 ed.SetCursor(npos)
                                         }</span>
                                 }
                                 <span class="cov0" title="0">ed.InsertAtCursor([]byte("\n"))
-                                tbe, _, cpos := ed.Buf.AutoIndent(ed.CursorPos.Ln)
+                                tbe, _, cpos := ed.Buffer.AutoIndent(ed.CursorPos.Ln)
                                 if tbe != nil </span><span class="cov0" title="0">{
                                         ed.SetCursorShow(lex.Pos{Ln: tbe.Reg.End.Ln, Ch: cpos})
                                 }</span>
@@ -131806,13 +131844,13 @@ func (ed *Editor) KeyInput(kt events.Event) <span class="cov0" title="0">{
                 if !kt.HasAnyModifier(key.Control, key.Meta) </span><span class="cov0" title="0">{
                         kt.SetHandled()
                         lasttab := ed.Is(EditorLastWasTabAI)
-                        if !lasttab &amp;&amp; ed.CursorPos.Ch == 0 &amp;&amp; ed.Buf.Opts.AutoIndent </span><span class="cov0" title="0">{
-                                _, _, cpos := ed.Buf.AutoIndent(ed.CursorPos.Ln)
+                        if !lasttab &amp;&amp; ed.CursorPos.Ch == 0 &amp;&amp; ed.Buffer.Opts.AutoIndent </span><span class="cov0" title="0">{
+                                _, _, cpos := ed.Buffer.AutoIndent(ed.CursorPos.Ln)
                                 ed.CursorPos.Ch = cpos
                                 ed.RenderCursor(true)
                                 gotTabAI = true
                         }</span> else<span class="cov0" title="0"> {
-                                ed.InsertAtCursor(indent.Bytes(ed.Buf.Opts.IndentChar(), 1, ed.Styles.Text.TabSize))
+                                ed.InsertAtCursor(indent.Bytes(ed.Buffer.Opts.IndentChar(), 1, ed.Styles.Text.TabSize))
                         }</span>
                         <span class="cov0" title="0">ed.NeedsRender()
                         ed.ISpellKeyInput(kt)</span>
@@ -131822,10 +131860,10 @@ func (ed *Editor) KeyInput(kt events.Event) <span class="cov0" title="0">{
                 if !kt.HasAnyModifier(key.Control, key.Meta) </span><span class="cov0" title="0">{
                         kt.SetHandled()
                         if ed.CursorPos.Ch &gt; 0 </span><span class="cov0" title="0">{
-                                ind, _ := lex.LineIndent(ed.Buf.Line(ed.CursorPos.Ln), ed.Styles.Text.TabSize)
+                                ind, _ := lex.LineIndent(ed.Buffer.Line(ed.CursorPos.Ln), ed.Styles.Text.TabSize)
                                 if ind &gt; 0 </span><span class="cov0" title="0">{
-                                        ed.Buf.IndentLine(ed.CursorPos.Ln, ind-1)
-                                        intxt := indent.Bytes(ed.Buf.Opts.IndentChar(), ind-1, ed.Styles.Text.TabSize)
+                                        ed.Buffer.IndentLine(ed.CursorPos.Ln, ind-1)
+                                        intxt := indent.Bytes(ed.Buffer.Opts.IndentChar(), ind-1, ed.Styles.Text.TabSize)
                                         npos := lex.Pos{Ln: ed.CursorPos.Ln, Ch: len(intxt)}
                                         ed.SetCursorShow(npos)
                                 }</span>
@@ -131848,11 +131886,11 @@ func (ed *Editor) KeyInputInsertBra(kt events.Event) <span class="cov0" title="0
         pos := ed.CursorPos
         match := true
         newLine := false
-        curLn := ed.Buf.Line(pos.Ln)
+        curLn := ed.Buffer.Line(pos.Ln)
         lnLen := len(curLn)
-        lp, _ := pi.LangSupport.Props(ed.Buf.PiState.Sup)
+        lp, _ := pi.LangSupport.Props(ed.Buffer.PiState.Sup)
         if lp != nil &amp;&amp; lp.Lang != nil </span><span class="cov0" title="0">{
-                match, newLine = lp.Lang.AutoBracket(&amp;ed.Buf.PiState, kt.KeyRune(), pos, curLn)
+                match, newLine = lp.Lang.AutoBracket(&amp;ed.Buffer.PiState, kt.KeyRune(), pos, curLn)
         }</span> else<span class="cov0" title="0"> {
                 if kt.KeyRune() == '{' </span><span class="cov0" title="0">{
                         if pos.Ch == lnLen </span><span class="cov0" title="0">{
@@ -131869,15 +131907,15 @@ func (ed *Editor) KeyInputInsertBra(kt events.Event) <span class="cov0" title="0
         }
         <span class="cov0" title="0">if match </span><span class="cov0" title="0">{
                 ket, _ := lex.BracePair(kt.KeyRune())
-                if newLine &amp;&amp; ed.Buf.Opts.AutoIndent </span><span class="cov0" title="0">{
+                if newLine &amp;&amp; ed.Buffer.Opts.AutoIndent </span><span class="cov0" title="0">{
                         ed.InsertAtCursor([]byte(string(kt.KeyRune()) + "\n"))
-                        tbe, _, cpos := ed.Buf.AutoIndent(ed.CursorPos.Ln)
+                        tbe, _, cpos := ed.Buffer.AutoIndent(ed.CursorPos.Ln)
                         if tbe != nil </span><span class="cov0" title="0">{
                                 pos = lex.Pos{Ln: tbe.Reg.End.Ln, Ch: cpos}
                                 ed.SetCursorShow(pos)
                         }</span>
                         <span class="cov0" title="0">ed.InsertAtCursor([]byte("\n" + string(ket)))
-                        ed.Buf.AutoIndent(ed.CursorPos.Ln)</span>
+                        ed.Buffer.AutoIndent(ed.CursorPos.Ln)</span>
                 } else<span class="cov0" title="0"> {
                         ed.InsertAtCursor([]byte(string(kt.KeyRune()) + string(ket)))
                         pos.Ch++
@@ -131903,11 +131941,11 @@ func (ed *Editor) KeyInputInsertRune(kt events.Event) <span class="cov0" title="
         }</span> else<span class="cov0" title="0"> {
                 if kt.KeyRune() == '{' || kt.KeyRune() == '(' || kt.KeyRune() == '[' </span><span class="cov0" title="0">{
                         ed.KeyInputInsertBra(kt)
-                }</span> else<span class="cov0" title="0"> if kt.KeyRune() == '}' &amp;&amp; ed.Buf.Opts.AutoIndent &amp;&amp; ed.CursorPos.Ch == ed.Buf.LineLen(ed.CursorPos.Ln) </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if kt.KeyRune() == '}' &amp;&amp; ed.Buffer.Opts.AutoIndent &amp;&amp; ed.CursorPos.Ch == ed.Buffer.LineLen(ed.CursorPos.Ln) </span><span class="cov0" title="0">{
                         ed.CancelComplete()
                         ed.lastAutoInsert = 0
                         ed.InsertAtCursor([]byte(string(kt.KeyRune())))
-                        tbe, _, cpos := ed.Buf.AutoIndent(ed.CursorPos.Ln)
+                        tbe, _, cpos := ed.Buffer.AutoIndent(ed.CursorPos.Ln)
                         if tbe != nil </span><span class="cov0" title="0">{
                                 ed.SetCursorShow(lex.Pos{Ln: tbe.Reg.End.Ln, Ch: cpos})
                         }</span>
@@ -131928,7 +131966,7 @@ func (ed *Editor) KeyInputInsertRune(kt events.Event) <span class="cov0" title="
                         cp := ed.CursorPos
                         np := cp
                         np.Ch--
-                        tp, found := ed.Buf.BraceMatch(kt.KeyRune(), np)
+                        tp, found := ed.Buffer.BraceMatch(kt.KeyRune(), np)
                         if found </span><span class="cov0" title="0">{
                                 ed.Scopelights = append(ed.Scopelights, textbuf.NewRegionPos(tp, lex.Pos{tp.Ln, tp.Ch + 1}))
                                 ed.Scopelights = append(ed.Scopelights, textbuf.NewRegionPos(np, lex.Pos{cp.Ln, cp.Ch}))
@@ -132037,7 +132075,7 @@ func (ed *Editor) HandleMouse() <span class="cov0" title="0">{
                         ed.Send(events.Focus, e) // sets focused flag
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
-                sz := ed.Buf.LineLen(ed.CursorPos.Ln)
+                sz := ed.Buffer.LineLen(ed.CursorPos.Ln)
                 if sz &gt; 0 </span><span class="cov0" title="0">{
                         ed.SelectReg.Start.Ln = ed.CursorPos.Ln
                         ed.SelectReg.Start.Ch = 0
@@ -132166,7 +132204,7 @@ func (ed *Editor) FindMatches(find string, useCase, lexItems bool) ([]textbuf.Ma
                 ed.Highlights = nil
                 return nil, false
         }</span>
-        <span class="cov0" title="0">_, matches := ed.Buf.Search([]byte(find), !useCase, lexItems)
+        <span class="cov0" title="0">_, matches := ed.Buffer.Search([]byte(find), !useCase, lexItems)
         if len(matches) == 0 </span><span class="cov0" title="0">{
                 ed.Highlights = nil
                 return matches, false
@@ -132185,7 +132223,7 @@ func (ed *Editor) FindMatches(find string, useCase, lexItems bool) ([]textbuf.Ma
 // MatchFromPos finds the match at or after the given text position -- returns 0, false if none
 func (ed *Editor) MatchFromPos(matches []textbuf.Match, cpos lex.Pos) (int, bool) <span class="cov0" title="0">{
         for i, m := range matches </span><span class="cov0" title="0">{
-                reg := ed.Buf.AdjustReg(m.Reg)
+                reg := ed.Buffer.AdjustReg(m.Reg)
                 if reg.Start == cpos || cpos.IsLess(reg.Start) </span><span class="cov0" title="0">{
                         return i, true
                 }</span>
@@ -132251,7 +132289,7 @@ func (ed *Editor) ISearchSelectMatch(midx int) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">m := ed.ISearch.Matches[midx]
-        reg := ed.Buf.AdjustReg(m.Reg)
+        reg := ed.Buffer.AdjustReg(m.Reg)
         pos := reg.Start
         ed.SelectReg = reg
         ed.SetCursor(pos)
@@ -132517,7 +132555,7 @@ func (ed *Editor) QReplaceSelectMatch(midx int) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">m := ed.QReplace.Matches[midx]
-        reg := ed.Buf.AdjustReg(m.Reg)
+        reg := ed.Buffer.AdjustReg(m.Reg)
         pos := reg.Start
         ed.SelectReg = reg
         ed.SetCursor(pos)
@@ -132534,11 +132572,11 @@ func (ed *Editor) QReplaceReplace(midx int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">m := ed.QReplace.Matches[midx]
         rep := ed.QReplace.Replace
-        reg := ed.Buf.AdjustReg(m.Reg)
+        reg := ed.Buffer.AdjustReg(m.Reg)
         pos := reg.Start
         // last arg is matchCase, only if not using case to match and rep is also lower case
         matchCase := !ed.QReplace.UseCase &amp;&amp; !lex.HasUpperCase(rep)
-        ed.Buf.ReplaceText(reg.Start, reg.End, pos, rep, EditSignal, matchCase)
+        ed.Buffer.ReplaceText(reg.Start, reg.End, pos, rep, EditSignal, matchCase)
         ed.Highlights[midx] = textbuf.RegionNil
         ed.SetCursor(pos)
         ed.SavePosHistory(ed.CursorPos)
@@ -132739,7 +132777,7 @@ var EditorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/texteditor
 
 // NewEditor adds a new [Editor] with the given name to the given parent:
 // Editor is a widget for editing multiple lines of text (as compared to
-// [gi.TextField] for a single line).  The Editor is driven by a [Buf]
+// [gi.TextField] for a single line).  The Editor is driven by a [Buffer]
 // buffer which contains all the text, and manages all the edits,
 // sending update signals out to the views.
 //
@@ -132831,11 +132869,11 @@ func (t *TwinEditors) New() ki.Ki <span class="cov0" title="0">{ return &amp;Twi
 
 // SetBufA sets the [TwinEditors.BufA]:
 // textbuf for A
-func (t *TwinEditors) SetBufA(v *Buf) *TwinEditors <span class="cov0" title="0">{ t.BufA = v; return t }</span>
+func (t *TwinEditors) SetBufA(v *Buffer) *TwinEditors <span class="cov0" title="0">{ t.BufA = v; return t }</span>
 
 // SetBufB sets the [TwinEditors.BufB]:
 // textbuf for B
-func (t *TwinEditors) SetBufB(v *Buf) *TwinEditors <span class="cov0" title="0">{ t.BufB = v; return t }</span>
+func (t *TwinEditors) SetBufB(v *Buffer) *TwinEditors <span class="cov0" title="0">{ t.BufB = v; return t }</span>
 
 // SetTooltip sets the [TwinEditors.Tooltip]
 func (t *TwinEditors) SetTooltip(v string) *TwinEditors <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -134013,8 +134051,8 @@ func (ed *Editor) StyleSizes() <span class="cov0" title="0">{
         ed.FontAscent = mat32.FromFixed(ed.Styles.Font.Face.Face.Metrics().Ascent)
         ed.LineNoDigs = max(1+int(mat32.Log10(float32(ed.NLines))), 3)
         lno := true
-        if ed.Buf != nil </span><span class="cov0" title="0">{
-                lno = ed.Buf.Opts.LineNos
+        if ed.Buffer != nil </span><span class="cov0" title="0">{
+                lno = ed.Buffer.Opts.LineNos
         }</span>
         <span class="cov0" title="0">if lno </span><span class="cov0" title="0">{
                 ed.SetFlag(true, EditorHasLineNos)
@@ -134068,15 +134106,15 @@ func (ed *Editor) LayoutAllLines() <span class="cov0" title="0">{
         if ed.LineLayoutSize.Y == 0 || ed.Styles.Font.Size.Value == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ed.Buf == nil || ed.Buf.NumLines() == 0 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.Buffer == nil || ed.Buffer.NumLines() == 0 </span><span class="cov0" title="0">{
                 ed.NLines = 0
                 return
         }</span>
-        <span class="cov0" title="0">ed.lastFilename = ed.Buf.Filename
+        <span class="cov0" title="0">ed.lastFilename = ed.Buffer.Filename
 
-        ed.Buf.Hi.TabSize = ed.Styles.Text.TabSize
-        ed.NLines = ed.Buf.NumLines()
-        buf := ed.Buf
+        ed.Buffer.Hi.TabSize = ed.Styles.Text.TabSize
+        ed.NLines = ed.Buffer.NumLines()
+        buf := ed.Buffer
         buf.MarkupMu.RLock()
 
         nln := ed.NLines
@@ -134129,14 +134167,14 @@ func (ed *Editor) ReLayoutAllLines() <span class="cov0" title="0">{
         if ed.LineLayoutSize.Y == 0 || ed.Styles.Font.Size.Value == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ed.Buf == nil || ed.Buf.NumLines() == 0 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.Buffer == nil || ed.Buffer.NumLines() == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">if ed.lastlineLayoutSize == ed.LineLayoutSize </span><span class="cov0" title="0">{
                 ed.InternalSizeFromLines()
                 return
         }</span>
-        <span class="cov0" title="0">buf := ed.Buf
+        <span class="cov0" title="0">buf := ed.Buffer
         buf.MarkupMu.RLock()
 
         nln := ed.NLines
@@ -134202,7 +134240,7 @@ func (ed *Editor) ScenePos() <span class="cov0" title="0">{
 // lines (e.g., from word-wrap) is different, then NeedsLayout is called
 // and it returns true.
 func (ed *Editor) LayoutLine(ln int) bool <span class="cov0" title="0">{
-        if ed.Buf == nil || ed.Buf.NumLines() == 0 </span><span class="cov0" title="0">{
+        if ed.Buffer == nil || ed.Buffer.NumLines() == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">sty := &amp;ed.Styles
@@ -134211,9 +134249,9 @@ func (ed *Editor) LayoutLine(ln int) bool <span class="cov0" title="0">{
         mxwd := float32(ed.LinesSize.X)
         needLay := false
 
-        ed.Buf.MarkupMu.RLock()
+        ed.Buffer.MarkupMu.RLock()
         curspans := len(ed.Renders[ln].Spans)
-        ed.Renders[ln].SetHTMLPre(ed.Buf.Markup[ln], fst, &amp;sty.Text, &amp;sty.UnitContext, ed.TextStyleProps())
+        ed.Renders[ln].SetHTMLPre(ed.Buffer.Markup[ln], fst, &amp;sty.Text, &amp;sty.UnitContext, ed.TextStyleProps())
         ed.Renders[ln].Layout(&amp;sty.Text, sty.FontRender(), &amp;sty.UnitContext, ed.LineLayoutSize)
         if !ed.HasLinks &amp;&amp; len(ed.Renders[ln].Links) &gt; 0 </span><span class="cov0" title="0">{
                 ed.HasLinks = true
@@ -134225,7 +134263,7 @@ func (ed *Editor) LayoutLine(ln int) bool <span class="cov0" title="0">{
         <span class="cov0" title="0">if ed.Renders[ln].Size.X &gt; mxwd </span><span class="cov0" title="0">{
                 needLay = true
         }</span>
-        <span class="cov0" title="0">ed.Buf.MarkupMu.RUnlock()
+        <span class="cov0" title="0">ed.Buffer.MarkupMu.RUnlock()
 
         if needLay </span><span class="cov0" title="0">{
                 ed.NeedsLayout()
@@ -134263,8 +134301,8 @@ func (ed *Editor) CursorMovedSig() <span class="cov0" title="0">{
 
 // ValidateCursor sets current cursor to a valid cursor position
 func (ed *Editor) ValidateCursor() <span class="cov0" title="0">{
-        if ed.Buf != nil </span><span class="cov0" title="0">{
-                ed.CursorPos = ed.Buf.ValidPos(ed.CursorPos)
+        if ed.Buffer != nil </span><span class="cov0" title="0">{
+                ed.CursorPos = ed.Buffer.ValidPos(ed.CursorPos)
         }</span> else<span class="cov0" title="0"> {
                 ed.CursorPos = lex.PosZero
         }</span>
@@ -134291,20 +134329,20 @@ func (ed *Editor) WrappedLineNo(pos lex.Pos) (si, ri int, ok bool) <span class="
 // SetCursor sets a new cursor position, enforcing it in range.
 // This is the main final pathway for all cursor movement.
 func (ed *Editor) SetCursor(pos lex.Pos) <span class="cov0" title="0">{
-        if ed.NLines == 0 || ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.NLines == 0 || ed.Buffer == nil </span><span class="cov0" title="0">{
                 ed.CursorPos = lex.PosZero
                 return
         }</span>
 
         <span class="cov0" title="0">ed.ClearScopelights()
-        ed.CursorPos = ed.Buf.ValidPos(pos)
+        ed.CursorPos = ed.Buffer.ValidPos(pos)
         ed.CursorMovedSig()
-        txt := ed.Buf.Line(ed.CursorPos.Ln)
+        txt := ed.Buffer.Line(ed.CursorPos.Ln)
         ch := ed.CursorPos.Ch
         if ch &lt; len(txt) </span><span class="cov0" title="0">{
                 r := txt[ch]
                 if r == '{' || r == '}' || r == '(' || r == ')' || r == '[' || r == ']' </span><span class="cov0" title="0">{
-                        tp, found := ed.Buf.BraceMatch(txt[ch], ed.CursorPos)
+                        tp, found := ed.Buffer.BraceMatch(txt[ch], ed.CursorPos)
                         if found </span><span class="cov0" title="0">{
                                 ed.Scopelights = append(ed.Scopelights, textbuf.NewRegionPos(ed.CursorPos, lex.Pos{ed.CursorPos.Ln, ed.CursorPos.Ch + 1}))
                                 ed.Scopelights = append(ed.Scopelights, textbuf.NewRegionPos(tp, lex.Pos{tp.Ln, tp.Ch + 1}))
@@ -134346,21 +134384,21 @@ func (ed *Editor) SetCursorCol(pos lex.Pos) <span class="cov0" title="0">{
 
 // SavePosHistory saves the cursor position in history stack of cursor positions
 func (ed *Editor) SavePosHistory(pos lex.Pos) <span class="cov0" title="0">{
-        if ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.Buf.SavePosHistory(pos)
-        ed.PosHistIndex = len(ed.Buf.PosHistory) - 1</span>
+        <span class="cov0" title="0">ed.Buffer.SavePosHistory(pos)
+        ed.PosHistIndex = len(ed.Buffer.PosHistory) - 1</span>
 }
 
 // CursorToHistPrev moves cursor to previous position on history list --
 // returns true if moved
 func (ed *Editor) CursorToHistPrev() bool <span class="cov0" title="0">{
-        if ed.NLines == 0 || ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.NLines == 0 || ed.Buffer == nil </span><span class="cov0" title="0">{
                 ed.CursorPos = lex.PosZero
                 return false
         }</span>
-        <span class="cov0" title="0">sz := len(ed.Buf.PosHistory)
+        <span class="cov0" title="0">sz := len(ed.Buffer.PosHistory)
         if sz == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -134370,8 +134408,8 @@ func (ed *Editor) CursorToHistPrev() bool <span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">ed.PosHistIndex = min(sz-1, ed.PosHistIndex)
-        pos := ed.Buf.PosHistory[ed.PosHistIndex]
-        ed.CursorPos = ed.Buf.ValidPos(pos)
+        pos := ed.Buffer.PosHistory[ed.PosHistIndex]
+        ed.CursorPos = ed.Buffer.ValidPos(pos)
         ed.CursorMovedSig()
         ed.ScrollCursorToCenterIfHidden()
         ed.RenderCursor(true)
@@ -134381,11 +134419,11 @@ func (ed *Editor) CursorToHistPrev() bool <span class="cov0" title="0">{
 // CursorToHistNext moves cursor to previous position on history list --
 // returns true if moved
 func (ed *Editor) CursorToHistNext() bool <span class="cov0" title="0">{
-        if ed.NLines == 0 || ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.NLines == 0 || ed.Buffer == nil </span><span class="cov0" title="0">{
                 ed.CursorPos = lex.PosZero
                 return false
         }</span>
-        <span class="cov0" title="0">sz := len(ed.Buf.PosHistory)
+        <span class="cov0" title="0">sz := len(ed.Buffer.PosHistory)
         if sz == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -134394,8 +134432,8 @@ func (ed *Editor) CursorToHistNext() bool <span class="cov0" title="0">{
                 ed.PosHistIndex = sz - 1
                 return false
         }</span>
-        <span class="cov0" title="0">pos := ed.Buf.PosHistory[ed.PosHistIndex]
-        ed.CursorPos = ed.Buf.ValidPos(pos)
+        <span class="cov0" title="0">pos := ed.Buffer.PosHistory[ed.PosHistIndex]
+        ed.CursorPos = ed.Buffer.ValidPos(pos)
         ed.CursorMovedSig()
         ed.ScrollCursorToCenterIfHidden()
         ed.RenderCursor(true)
@@ -134429,12 +134467,12 @@ func (ed *Editor) CursorForward(steps int) <span class="cov0" title="0">{
         org := ed.CursorPos
         for i := 0; i &lt; steps; i++ </span><span class="cov0" title="0">{
                 ed.CursorPos.Ch++
-                if ed.CursorPos.Ch &gt; ed.Buf.LineLen(ed.CursorPos.Ln) </span><span class="cov0" title="0">{
+                if ed.CursorPos.Ch &gt; ed.Buffer.LineLen(ed.CursorPos.Ln) </span><span class="cov0" title="0">{
                         if ed.CursorPos.Ln &lt; ed.NLines-1 </span><span class="cov0" title="0">{
                                 ed.CursorPos.Ch = 0
                                 ed.CursorPos.Ln++
                         }</span> else<span class="cov0" title="0"> {
-                                ed.CursorPos.Ch = ed.Buf.LineLen(ed.CursorPos.Ln)
+                                ed.CursorPos.Ch = ed.Buffer.LineLen(ed.CursorPos.Ln)
                         }</span>
                 }
         }
@@ -134449,7 +134487,7 @@ func (ed *Editor) CursorForwardWord(steps int) <span class="cov0" title="0">{
         ed.ValidateCursor()
         org := ed.CursorPos
         for i := 0; i &lt; steps; i++ </span><span class="cov0" title="0">{
-                txt := ed.Buf.Line(ed.CursorPos.Ln)
+                txt := ed.Buffer.Line(ed.CursorPos.Ln)
                 sz := len(txt)
                 if sz &gt; 0 &amp;&amp; ed.CursorPos.Ch &lt; sz </span><span class="cov0" title="0">{
                         ch := ed.CursorPos.Ch
@@ -134485,7 +134523,7 @@ func (ed *Editor) CursorForwardWord(steps int) <span class="cov0" title="0">{
                                 ed.CursorPos.Ch = 0
                                 ed.CursorPos.Ln++
                         }</span> else<span class="cov0" title="0"> {
-                                ed.CursorPos.Ch = ed.Buf.LineLen(ed.CursorPos.Ln)
+                                ed.CursorPos.Ch = ed.Buffer.LineLen(ed.CursorPos.Ln)
                         }</span>
                 }
         }
@@ -134524,7 +134562,7 @@ func (ed *Editor) CursorDown(steps int) <span class="cov0" title="0">{
                                 pos.Ln = ed.NLines - 1
                                 break</span>
                         }
-                        <span class="cov0" title="0">mxlen := min(ed.Buf.LineLen(pos.Ln), ed.CursorCol)
+                        <span class="cov0" title="0">mxlen := min(ed.Buffer.LineLen(pos.Ln), ed.CursorCol)
                         if ed.CursorCol &lt; mxlen </span><span class="cov0" title="0">{
                                 pos.Ch = ed.CursorCol
                         }</span> else<span class="cov0" title="0"> {
@@ -134548,7 +134586,7 @@ func (ed *Editor) CursorPageDown(steps int) <span class="cov0" title="0">{
                 if ed.CursorPos.Ln &gt;= ed.NLines </span><span class="cov0" title="0">{
                         ed.CursorPos.Ln = ed.NLines - 1
                 }</span>
-                <span class="cov0" title="0">ed.CursorPos.Ch = min(ed.Buf.LineLen(ed.CursorPos.Ln), ed.CursorCol)
+                <span class="cov0" title="0">ed.CursorPos.Ch = min(ed.Buffer.LineLen(ed.CursorPos.Ln), ed.CursorCol)
                 ed.ScrollCursorToTop()
                 ed.RenderCursor(true)</span>
         }
@@ -134566,7 +134604,7 @@ func (ed *Editor) CursorBackward(steps int) <span class="cov0" title="0">{
                 if ed.CursorPos.Ch &lt; 0 </span><span class="cov0" title="0">{
                         if ed.CursorPos.Ln &gt; 0 </span><span class="cov0" title="0">{
                                 ed.CursorPos.Ln--
-                                ed.CursorPos.Ch = ed.Buf.LineLen(ed.CursorPos.Ln)
+                                ed.CursorPos.Ch = ed.Buffer.LineLen(ed.CursorPos.Ln)
                         }</span> else<span class="cov0" title="0"> {
                                 ed.CursorPos.Ch = 0
                         }</span>
@@ -134583,7 +134621,7 @@ func (ed *Editor) CursorBackwardWord(steps int) <span class="cov0" title="0">{
         ed.ValidateCursor()
         org := ed.CursorPos
         for i := 0; i &lt; steps; i++ </span><span class="cov0" title="0">{
-                txt := ed.Buf.Line(ed.CursorPos.Ln)
+                txt := ed.Buffer.Line(ed.CursorPos.Ln)
                 sz := len(txt)
                 if sz &gt; 0 &amp;&amp; ed.CursorPos.Ch &gt; 0 </span><span class="cov0" title="0">{
                         ch := min(ed.CursorPos.Ch, sz-1)
@@ -134620,7 +134658,7 @@ func (ed *Editor) CursorBackwardWord(steps int) <span class="cov0" title="0">{
                 } else<span class="cov0" title="0"> {
                         if ed.CursorPos.Ln &gt; 0 </span><span class="cov0" title="0">{
                                 ed.CursorPos.Ln--
-                                ed.CursorPos.Ch = ed.Buf.LineLen(ed.CursorPos.Ln)
+                                ed.CursorPos.Ch = ed.Buffer.LineLen(ed.CursorPos.Ln)
                         }</span> else<span class="cov0" title="0"> {
                                 ed.CursorPos.Ch = 0
                         }</span>
@@ -134665,7 +134703,7 @@ func (ed *Editor) CursorUp(steps int) <span class="cov0" title="0">{
                                 nwc, _ := ed.Renders[pos.Ln].SpanPosToRuneIndex(si, ri)
                                 pos.Ch = nwc
                         }</span> else<span class="cov0" title="0"> {
-                                mxlen := min(ed.Buf.LineLen(pos.Ln), ed.CursorCol)
+                                mxlen := min(ed.Buffer.LineLen(pos.Ln), ed.CursorCol)
                                 if ed.CursorCol &lt; mxlen </span><span class="cov0" title="0">{
                                         pos.Ch = ed.CursorCol
                                 }</span> else<span class="cov0" title="0"> {
@@ -134690,7 +134728,7 @@ func (ed *Editor) CursorPageUp(steps int) <span class="cov0" title="0">{
                 if ed.CursorPos.Ln &lt;= 0 </span><span class="cov0" title="0">{
                         ed.CursorPos.Ln = 0
                 }</span>
-                <span class="cov0" title="0">ed.CursorPos.Ch = min(ed.Buf.LineLen(ed.CursorPos.Ln), ed.CursorCol)
+                <span class="cov0" title="0">ed.CursorPos.Ch = min(ed.Buffer.LineLen(ed.CursorPos.Ln), ed.CursorCol)
                 ed.ScrollCursorToBottom()
                 ed.RenderCursor(true)</span>
         }
@@ -134783,7 +134821,7 @@ func (ed *Editor) CursorEndLine() <span class="cov0" title="0">{
                 gotwrap = true</span>
         }
         <span class="cov0" title="0">if !gotwrap </span><span class="cov0" title="0">{
-                ed.CursorPos.Ch = ed.Buf.LineLen(ed.CursorPos.Ln)
+                ed.CursorPos.Ch = ed.Buffer.LineLen(ed.CursorPos.Ln)
                 ed.CursorCol = ed.CursorPos.Ch
         }</span>
         <span class="cov0" title="0">ed.SetCursor(ed.CursorPos)
@@ -134799,7 +134837,7 @@ func (ed *Editor) CursorEndDoc() <span class="cov0" title="0">{
         ed.ValidateCursor()
         org := ed.CursorPos
         ed.CursorPos.Ln = max(ed.NLines-1, 0)
-        ed.CursorPos.Ch = ed.Buf.LineLen(ed.CursorPos.Ln)
+        ed.CursorPos.Ch = ed.Buffer.LineLen(ed.CursorPos.Ln)
         ed.CursorCol = ed.CursorPos.Ch
         ed.SetCursor(ed.CursorPos)
         ed.ScrollCursorToBottom()
@@ -134826,7 +134864,7 @@ func (ed *Editor) CursorBackspace(steps int) <span class="cov0" title="0">{
         <span class="cov0" title="0">ed.CursorBackward(steps)
         ed.ScrollCursorToCenterIfHidden()
         ed.RenderCursor(true)
-        ed.Buf.DeleteText(ed.CursorPos, org, EditSignal)
+        ed.Buffer.DeleteText(ed.CursorPos, org, EditSignal)
         ed.NeedsRender()</span>
 }
 
@@ -134840,7 +134878,7 @@ func (ed *Editor) CursorDelete(steps int) <span class="cov0" title="0">{
         // note: no update b/c signal from buf will drive update
         <span class="cov0" title="0">org := ed.CursorPos
         ed.CursorForward(steps)
-        ed.Buf.DeleteText(org, ed.CursorPos, EditSignal)
+        ed.Buffer.DeleteText(org, ed.CursorPos, EditSignal)
         ed.SetCursorShow(org)
         ed.NeedsRender()</span>
 }
@@ -134858,7 +134896,7 @@ func (ed *Editor) CursorBackspaceWord(steps int) <span class="cov0" title="0">{
         <span class="cov0" title="0">ed.CursorBackwardWord(steps)
         ed.ScrollCursorToCenterIfHidden()
         ed.RenderCursor(true)
-        ed.Buf.DeleteText(ed.CursorPos, org, EditSignal)
+        ed.Buffer.DeleteText(ed.CursorPos, org, EditSignal)
         ed.NeedsRender()</span>
 }
 
@@ -134872,7 +134910,7 @@ func (ed *Editor) CursorDeleteWord(steps int) <span class="cov0" title="0">{
         // note: no update b/c signal from buf will drive update
         <span class="cov0" title="0">org := ed.CursorPos
         ed.CursorForwardWord(steps)
-        ed.Buf.DeleteText(org, ed.CursorPos, EditSignal)
+        ed.Buffer.DeleteText(org, ed.CursorPos, EditSignal)
         ed.SetCursorShow(org)
         ed.NeedsRender()</span>
 }
@@ -134892,7 +134930,7 @@ func (ed *Editor) CursorKill() <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">atEnd = (ri == llen)</span>
         } else<span class="cov0" title="0"> {
-                llen := ed.Buf.LineLen(pos.Ln)
+                llen := ed.Buffer.LineLen(pos.Ln)
                 atEnd = (ed.CursorPos.Ch == llen)
         }</span>
         <span class="cov0" title="0">if atEnd </span><span class="cov0" title="0">{
@@ -134900,7 +134938,7 @@ func (ed *Editor) CursorKill() <span class="cov0" title="0">{
         }</span> else<span class="cov0" title="0"> {
                 ed.CursorEndLine()
         }</span>
-        <span class="cov0" title="0">ed.Buf.DeleteText(org, ed.CursorPos, EditSignal)
+        <span class="cov0" title="0">ed.Buffer.DeleteText(org, ed.CursorPos, EditSignal)
         ed.SetCursorShow(org)
         ed.NeedsRender()</span>
 }
@@ -134914,20 +134952,20 @@ func (ed *Editor) CursorTranspose() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">ppos := pos
         ppos.Ch--
-        ed.Buf.LinesMu.Lock()
-        lln := len(ed.Buf.Lines[pos.Ln])
+        ed.Buffer.LinesMu.Lock()
+        lln := len(ed.Buffer.Lines[pos.Ln])
         end := false
         if pos.Ch &gt;= lln </span><span class="cov0" title="0">{
                 end = true
                 pos.Ch = lln - 1
                 ppos.Ch = lln - 2
         }</span>
-        <span class="cov0" title="0">chr := ed.Buf.Lines[pos.Ln][pos.Ch]
-        pchr := ed.Buf.Lines[pos.Ln][ppos.Ch]
-        ed.Buf.LinesMu.Unlock()
+        <span class="cov0" title="0">chr := ed.Buffer.Lines[pos.Ln][pos.Ch]
+        pchr := ed.Buffer.Lines[pos.Ln][ppos.Ch]
+        ed.Buffer.LinesMu.Unlock()
         repl := string([]rune{chr, pchr})
         pos.Ch++
-        ed.Buf.ReplaceText(ppos, pos, ppos, repl, EditSignal, ReplaceMatchCase)
+        ed.Buffer.ReplaceText(ppos, pos, ppos, repl, EditSignal, ReplaceMatchCase)
         if !end </span><span class="cov0" title="0">{
                 ed.SetCursorShow(pos)
         }</span>
@@ -134997,10 +135035,10 @@ func (ed *Editor) FindPrevLink(pos lex.Pos) (lex.Pos, textbuf.Region, bool) <spa
         for ln := pos.Ln - 1; ln &gt;= 0; ln-- </span><span class="cov0" title="0">{
                 if len(ed.Renders[ln].Links) == 0 </span><span class="cov0" title="0">{
                         if ln-1 &gt;= 0 </span><span class="cov0" title="0">{
-                                pos.Ch = ed.Buf.LineLen(ln-1) - 2
+                                pos.Ch = ed.Buffer.LineLen(ln-1) - 2
                         }</span> else<span class="cov0" title="0"> {
                                 ln = ed.NLines
-                                pos.Ch = ed.Buf.LineLen(ln - 2)
+                                pos.Ch = ed.Buffer.LineLen(ln - 2)
                         }</span>
                         <span class="cov0" title="0">continue</span>
                 }
@@ -135252,7 +135290,7 @@ type OutBuf struct {
         Out io.Reader
 
         // the Buf that we output to
-        Buf *Buf
+        Buf *Buffer
 
         // how much time to wait while batching output (default: 200ms)
         Batch time.Duration
@@ -135277,7 +135315,7 @@ type OutBuf struct {
 }
 
 // Init sets the various params and prepares for running
-func (ob *OutBuf) Init(out io.Reader, buf *Buf, batch time.Duration, markup OutBufMarkupFunc) <span class="cov0" title="0">{
+func (ob *OutBuf) Init(out io.Reader, buf *Buffer, batch time.Duration, markup OutBufMarkupFunc) <span class="cov0" title="0">{
         ob.Out = out
         ob.Buf = buf
         ob.MarkupFun = markup
@@ -135415,10 +135453,10 @@ func (ed *Editor) RenderWidget() <span class="cov0" title="0">{
 
 // TextStyleProps returns the styling properties for text based on HiStyle Markup
 func (ed *Editor) TextStyleProps() ki.Props <span class="cov0" title="0">{
-        if ed.Buf == nil || !ed.Buf.Hi.HasHi() </span><span class="cov0" title="0">{
+        if ed.Buffer == nil || !ed.Buffer.Hi.HasHi() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return ed.Buf.Hi.CSSProps</span>
+        <span class="cov0" title="0">return ed.Buffer.Hi.CSSProps</span>
 }
 
 // CharStartPos returns the starting (top left) render coords for the given
@@ -135507,13 +135545,13 @@ var ViewDepthColors = []color.RGBA{
 
 // RenderDepthBackground renders the depth background color.
 func (ed *Editor) RenderDepthBackground(stln, edln int) <span class="cov0" title="0">{
-        if ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if !ed.Buf.Opts.DepthColor || ed.IsDisabled() || !ed.StateIs(states.Focused) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !ed.Buffer.Opts.DepthColor || ed.IsDisabled() || !ed.StateIs(states.Focused) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">buf := ed.Buf
+        <span class="cov0" title="0">buf := ed.Buffer
         buf.MarkupMu.RLock() // needed for HiTags access
         defer buf.MarkupMu.RUnlock()
 
@@ -135577,7 +135615,7 @@ func (ed *Editor) RenderSelect() <span class="cov0" title="0">{
 // highlighted background color.
 func (ed *Editor) RenderHighlights(stln, edln int) <span class="cov0" title="0">{
         for _, reg := range ed.Highlights </span><span class="cov0" title="0">{
-                reg := ed.Buf.AdjustReg(reg)
+                reg := ed.Buffer.AdjustReg(reg)
                 if reg.IsNil() || (stln &gt;= 0 &amp;&amp; (reg.Start.Ln &gt; edln || reg.End.Ln &lt; stln)) </span><span class="cov0" title="0">{
                         continue</span>
                 }
@@ -135589,7 +135627,7 @@ func (ed *Editor) RenderHighlights(stln, edln int) <span class="cov0" title="0">
 // in the Scopelights list.
 func (ed *Editor) RenderScopelights(stln, edln int) <span class="cov0" title="0">{
         for _, reg := range ed.Scopelights </span><span class="cov0" title="0">{
-                reg := ed.Buf.AdjustReg(reg)
+                reg := ed.Buffer.AdjustReg(reg)
                 if reg.IsNil() || (stln &gt;= 0 &amp;&amp; (reg.Start.Ln &gt; edln || reg.End.Ln &lt; stln)) </span><span class="cov0" title="0">{
                         continue</span>
                 }
@@ -135763,7 +135801,7 @@ func (ed *Editor) RenderLineNosBox(st, end int) <span class="cov0" title="0">{
 // RenderLineNo renders given line number -- called within context of other render
 // if defFill is true, it fills box color for default background color (use false for batch mode)
 func (ed *Editor) RenderLineNo(ln int, defFill bool) <span class="cov0" title="0">{
-        if !ed.HasLineNos() || ed.Buf == nil </span><span class="cov0" title="0">{
+        if !ed.HasLineNos() || ed.Buffer == nil </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -135785,7 +135823,7 @@ func (ed *Editor) RenderLineNo(ln int, defFill bool) <span class="cov0" title="0
         }</span>
         <span class="cov0" title="0">ebox.X = sbox.X + ed.LineNoOff
         bsz := ebox.Sub(sbox)
-        lclr, hasLClr := ed.Buf.LineColors[ln]
+        lclr, hasLClr := ed.Buffer.LineColors[ln]
         actClr := lclr
         if ed.CursorPos.Ln == ln </span><span class="cov0" title="0">{
                 if hasLClr </span><span class="cov0" title="0">{ // split the diff!
@@ -135933,7 +135971,7 @@ func (ed *Editor) PixelToCursor(pt image.Point) lex.Pos <span class="cov0" title
         <span class="cov0" title="0">if cln &gt;= len(ed.Renders) </span><span class="cov0" title="0">{
                 return lex.Pos{Ln: cln, Ch: 0}
         }</span>
-        <span class="cov0" title="0">lnsz := ed.Buf.LineLen(cln)
+        <span class="cov0" title="0">lnsz := ed.Buffer.LineLen(cln)
         if lnsz == 0 || sty.Font.Face == nil </span><span class="cov0" title="0">{
                 return lex.Pos{Ln: cln, Ch: 0}
         }</span>
@@ -136026,7 +136064,7 @@ func (ed *Editor) HasSelection() bool <span class="cov0" title="0">{
 // captures start, end, and full lines in between -- nil if no selection
 func (ed *Editor) Selection() *textbuf.Edit <span class="cov0" title="0">{
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                return ed.Buf.Region(ed.SelectReg.Start, ed.SelectReg.End)
+                return ed.Buffer.Region(ed.SelectReg.Start, ed.SelectReg.End)
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
@@ -136046,14 +136084,14 @@ func (ed *Editor) SelectModeToggle() <span class="cov0" title="0">{
 // SelectAll selects all the text
 func (ed *Editor) SelectAll() <span class="cov0" title="0">{
         ed.SelectReg.Start = lex.PosZero
-        ed.SelectReg.End = ed.Buf.EndPos()
+        ed.SelectReg.End = ed.Buffer.EndPos()
         ed.NeedsRender()
 }</span>
 
 // WordBefore returns the word before the lex.Pos
 // uses IsWordBreak to determine the bounds of the word
 func (ed *Editor) WordBefore(tp lex.Pos) *textbuf.Edit <span class="cov0" title="0">{
-        txt := ed.Buf.Line(tp.Ln)
+        txt := ed.Buffer.Line(tp.Ln)
         ch := tp.Ch
         ch = min(ch, len(txt))
         st := ch
@@ -136070,7 +136108,7 @@ func (ed *Editor) WordBefore(tp lex.Pos) *textbuf.Edit <span class="cov0" title=
                 }
         }
         <span class="cov0" title="0">if st != ch </span><span class="cov0" title="0">{
-                return ed.Buf.Region(lex.Pos{Ln: tp.Ln, Ch: st}, tp)
+                return ed.Buffer.Region(lex.Pos{Ln: tp.Ln, Ch: st}, tp)
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
@@ -136078,7 +136116,7 @@ func (ed *Editor) WordBefore(tp lex.Pos) *textbuf.Edit <span class="cov0" title=
 // IsWordStart returns true if the cursor is just before the start of a word
 // word is a string of characters none of which are classified as a word break
 func (ed *Editor) IsWordStart(tp lex.Pos) bool <span class="cov0" title="0">{
-        txt := ed.Buf.Line(ed.CursorPos.Ln)
+        txt := ed.Buffer.Line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz == 0 </span><span class="cov0" title="0">{
                 return false
@@ -136101,7 +136139,7 @@ func (ed *Editor) IsWordStart(tp lex.Pos) bool <span class="cov0" title="0">{
 // IsWordEnd returns true if the cursor is just past the last letter of a word
 // word is a string of characters none of which are classified as a word break
 func (ed *Editor) IsWordEnd(tp lex.Pos) bool <span class="cov0" title="0">{
-        txt := ed.Buf.Line(ed.CursorPos.Ln)
+        txt := ed.Buffer.Line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz == 0 </span><span class="cov0" title="0">{
                 return false
@@ -136129,7 +136167,7 @@ func (ed *Editor) IsWordEnd(tp lex.Pos) bool <span class="cov0" title="0">{
 // i.e. the character before the cursor and the one after the cursor
 // are not classified as word break characters
 func (ed *Editor) IsWordMiddle(tp lex.Pos) bool <span class="cov0" title="0">{
-        txt := ed.Buf.Line(ed.CursorPos.Ln)
+        txt := ed.Buffer.Line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz &lt; 2 </span><span class="cov0" title="0">{
                 return false
@@ -136148,10 +136186,10 @@ func (ed *Editor) IsWordMiddle(tp lex.Pos) bool <span class="cov0" title="0">{
 // SelectWord selects the word (whitespace, punctuation delimited) that the cursor is on
 // returns true if word selected
 func (ed *Editor) SelectWord() bool <span class="cov0" title="0">{
-        if ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">txt := ed.Buf.Line(ed.CursorPos.Ln)
+        <span class="cov0" title="0">txt := ed.Buffer.Line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz == 0 </span><span class="cov0" title="0">{
                 return false
@@ -136166,7 +136204,7 @@ func (ed *Editor) SelectWord() bool <span class="cov0" title="0">{
 func (ed *Editor) WordAt() (reg textbuf.Region) <span class="cov0" title="0">{
         reg.Start = ed.CursorPos
         reg.End = ed.CursorPos
-        txt := ed.Buf.Line(ed.CursorPos.Ln)
+        txt := ed.Buffer.Line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz == 0 </span><span class="cov0" title="0">{
                 return reg
@@ -136321,7 +136359,7 @@ func (ed *Editor) Cut() *textbuf.Edit <span class="cov0" title="0">{
 // DeleteSelection deletes any selected text, without adding to clipboard --
 // returns text deleted as textbuf.Edit (nil if none)
 func (ed *Editor) DeleteSelection() *textbuf.Edit <span class="cov0" title="0">{
-        tbe := ed.Buf.DeleteText(ed.SelectReg.Start, ed.SelectReg.End, EditSignal)
+        tbe := ed.Buffer.DeleteText(ed.SelectReg.Start, ed.SelectReg.End, EditSignal)
         ed.SelectReset()
         return tbe
 }</span>
@@ -136360,7 +136398,7 @@ func (ed *Editor) InsertAtCursor(txt []byte) <span class="cov0" title="0">{
                 tbe := ed.DeleteSelection()
                 ed.CursorPos = tbe.AdjustPos(ed.CursorPos, textbuf.AdjustPosDelStart) // move to start if in reg
         }</span>
-        <span class="cov0" title="0">tbe := ed.Buf.InsertText(ed.CursorPos, txt, EditSignal)
+        <span class="cov0" title="0">tbe := ed.Buffer.InsertText(ed.CursorPos, txt, EditSignal)
         if tbe == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -136388,7 +136426,7 @@ func (ed *Editor) CutRect() *textbuf.Edit <span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">npos := lex.Pos{Ln: ed.SelectReg.End.Ln, Ch: ed.SelectReg.Start.Ch}
-        cut := ed.Buf.DeleteTextRect(ed.SelectReg.Start, ed.SelectReg.End, EditSignal)
+        cut := ed.Buffer.DeleteTextRect(ed.SelectReg.Start, ed.SelectReg.End, EditSignal)
         if cut != nil </span><span class="cov0" title="0">{
                 cb := cut.ToBytes()
                 ed.Clipboard().Write(mimedata.NewTextBytes(cb))
@@ -136403,7 +136441,7 @@ func (ed *Editor) CutRect() *textbuf.Edit <span class="cov0" title="0">{
 // CopyRect copies any selected text to the clipboard, and returns that text,
 // optionally resetting the current selection
 func (ed *Editor) CopyRect(reset bool) *textbuf.Edit <span class="cov0" title="0">{
-        tbe := ed.Buf.RegionRect(ed.SelectReg.Start, ed.SelectReg.End)
+        tbe := ed.Buffer.RegionRect(ed.SelectReg.Start, ed.SelectReg.End)
         if tbe == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -136430,7 +136468,7 @@ func (ed *Editor) PasteRect() <span class="cov0" title="0">{
         ce.Reg.End.Ln = ed.CursorPos.Ln + nl
         ce.Reg.Start.Ch = ed.CursorPos.Ch
         ce.Reg.End.Ch = ed.CursorPos.Ch + nch
-        tbe := ed.Buf.InsertTextRect(ce, EditSignal)
+        tbe := ed.Buffer.InsertTextRect(ce, EditSignal)
 
         pos := tbe.Reg.End
         ed.SetCursorShow(pos)
@@ -136447,7 +136485,7 @@ func (ed *Editor) ReCaseSelection(c strcase.Cases) string <span class="cov0" tit
         }</span>
         <span class="cov0" title="0">sel := ed.Selection()
         nstr := strcase.To(string(sel.ToBytes()), c)
-        ed.Buf.ReplaceText(sel.Reg.Start, sel.Reg.End, sel.Reg.Start, nstr, EditSignal, ReplaceNoMatchCase)
+        ed.Buffer.ReplaceText(sel.Reg.Start, sel.Reg.End, sel.Reg.Start, nstr, EditSignal, ReplaceNoMatchCase)
         return nstr</span>
 }
 
@@ -136456,8 +136494,8 @@ func (ed *Editor) ReCaseSelection(c strcase.Cases) string <span class="cov0" tit
 
 // ShowContextMenu displays the context menu with options dependent on situation
 func (ed *Editor) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
-        if ed.Buf.Spell != nil &amp;&amp; !ed.HasSelection() &amp;&amp; ed.Buf.IsSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
-                if ed.Buf.Spell != nil </span><span class="cov0" title="0">{
+        if ed.Buffer.Spell != nil &amp;&amp; !ed.HasSelection() &amp;&amp; ed.Buffer.IsSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
+                if ed.Buffer.Spell != nil </span><span class="cov0" title="0">{
                         if ed.OfferCorrect() </span><span class="cov0" title="0">{
                                 return
                         }</span>
@@ -136517,22 +136555,22 @@ import (
 
 // OfferComplete pops up a menu of possible completions
 func (ed *Editor) OfferComplete() <span class="cov0" title="0">{
-        if ed.Buf.Complete == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
+        if ed.Buffer.Complete == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.Buf.Complete.Cancel()
-        if !ed.Buf.Opts.Completion </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">ed.Buffer.Complete.Cancel()
+        if !ed.Buffer.Opts.Completion </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ed.Buf.InComment(ed.CursorPos) || ed.Buf.InLitString(ed.CursorPos) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.Buffer.InComment(ed.CursorPos) || ed.Buffer.InLitString(ed.CursorPos) </span><span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">ed.Buf.Complete.SrcLn = ed.CursorPos.Ln
-        ed.Buf.Complete.SrcCh = ed.CursorPos.Ch
+        <span class="cov0" title="0">ed.Buffer.Complete.SrcLn = ed.CursorPos.Ln
+        ed.Buffer.Complete.SrcCh = ed.CursorPos.Ch
         st := lex.Pos{ed.CursorPos.Ln, 0}
         en := lex.Pos{ed.CursorPos.Ln, ed.CursorPos.Ch}
-        tbe := ed.Buf.Region(st, en)
+        tbe := ed.Buffer.Region(st, en)
         var s string
         if tbe != nil </span><span class="cov0" title="0">{
                 s = string(tbe.ToBytes())
@@ -136543,31 +136581,31 @@ func (ed *Editor) OfferComplete() <span class="cov0" title="0">{
         <span class="cov0" title="0">cpos := ed.CharStartPos(ed.CursorPos).ToPoint() // physical location
         cpos.X += 5
         cpos.Y += 10
-        ed.Buf.SetByteOffs() // make sure the pos offset is updated!!
-        ed.Buf.CurView = ed
-        ed.Buf.Complete.SrcLn = ed.CursorPos.Ln
-        ed.Buf.Complete.SrcCh = ed.CursorPos.Ch
-        ed.Buf.Complete.Show(ed, cpos, s)</span>
+        ed.Buffer.SetByteOffs() // make sure the pos offset is updated!!
+        ed.Buffer.CurView = ed
+        ed.Buffer.Complete.SrcLn = ed.CursorPos.Ln
+        ed.Buffer.Complete.SrcCh = ed.CursorPos.Ch
+        ed.Buffer.Complete.Show(ed, cpos, s)</span>
 }
 
 // CancelComplete cancels any pending completion.
 // Call this when new events have moved beyond any prior completion scenario.
 func (ed *Editor) CancelComplete() <span class="cov0" title="0">{
-        if ed.Buf == nil </span><span class="cov0" title="0">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ed.Buf.Complete == nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if ed.Buffer.Complete == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if ed.Buf.Complete.Cancel() </span><span class="cov0" title="0">{
-                ed.Buf.CurView = nil
+        <span class="cov0" title="0">if ed.Buffer.Complete.Cancel() </span><span class="cov0" title="0">{
+                ed.Buffer.CurView = nil
         }</span>
 }
 
 // Lookup attempts to lookup symbol at current location, popping up a window
 // if something is found.
 func (ed *Editor) Lookup() <span class="cov0" title="0">{ //gti:add
-        if ed.Buf.Complete == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
+        if ed.Buffer.Complete == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -136587,12 +136625,12 @@ func (ed *Editor) Lookup() <span class="cov0" title="0">{ //gti:add
                         ch = ed.WordAt().End.Ch
                 }</span>
         }
-        <span class="cov0" title="0">ed.Buf.Complete.SrcLn = ln
-        ed.Buf.Complete.SrcCh = ch
+        <span class="cov0" title="0">ed.Buffer.Complete.SrcLn = ln
+        ed.Buffer.Complete.SrcCh = ch
         st := lex.Pos{ed.CursorPos.Ln, 0}
         en := lex.Pos{ed.CursorPos.Ln, ch}
 
-        tbe := ed.Buf.Region(st, en)
+        tbe := ed.Buffer.Region(st, en)
         var s string
         if tbe != nil </span><span class="cov0" title="0">{
                 s = string(tbe.ToBytes())
@@ -136603,30 +136641,30 @@ func (ed *Editor) Lookup() <span class="cov0" title="0">{ //gti:add
         <span class="cov0" title="0">cpos := ed.CharStartPos(ed.CursorPos).ToPoint() // physical location
         cpos.X += 5
         cpos.Y += 10
-        ed.Buf.SetByteOffs() // make sure the pos offset is updated!!
-        ed.Buf.CurView = ed
-        ed.Buf.Complete.Lookup(s, ed.CursorPos.Ln, ed.CursorPos.Ch, ed.Scene, cpos)</span>
+        ed.Buffer.SetByteOffs() // make sure the pos offset is updated!!
+        ed.Buffer.CurView = ed
+        ed.Buffer.Complete.Lookup(s, ed.CursorPos.Ln, ed.CursorPos.Ch, ed.Scene, cpos)</span>
 }
 
 // ISpellKeyInput locates the word to spell check based on cursor position and
 // the key input, then passes the text region to SpellCheck
 func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov0" title="0">{
-        if !ed.Buf.IsSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
+        if !ed.Buffer.IsSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">isDoc := ed.Buf.Info.Cat == fi.Doc
+        <span class="cov0" title="0">isDoc := ed.Buffer.Info.Cat == fi.Doc
         tp := ed.CursorPos
 
         kf := keyfun.Of(kt.KeyChord())
         switch kf </span>{
         case keyfun.MoveUp:<span class="cov0" title="0">
                 if isDoc </span><span class="cov0" title="0">{
-                        ed.Buf.SpellCheckLineTag(tp.Ln)
+                        ed.Buffer.SpellCheckLineTag(tp.Ln)
                 }</span>
         case keyfun.MoveDown:<span class="cov0" title="0">
                 if isDoc </span><span class="cov0" title="0">{
-                        ed.Buf.SpellCheckLineTag(tp.Ln)
+                        ed.Buffer.SpellCheckLineTag(tp.Ln)
                 }</span>
         case keyfun.MoveRight:<span class="cov0" title="0">
                 if ed.IsWordEnd(tp) </span><span class="cov0" title="0">{
@@ -136637,14 +136675,14 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov0" title="0">{
                 <span class="cov0" title="0">if tp.Ch == 0 </span><span class="cov0" title="0">{ // end of line
                         tp.Ln--
                         if isDoc </span><span class="cov0" title="0">{
-                                ed.Buf.SpellCheckLineTag(tp.Ln) // redo prior line
+                                ed.Buffer.SpellCheckLineTag(tp.Ln) // redo prior line
                         }</span>
-                        <span class="cov0" title="0">tp.Ch = ed.Buf.LineLen(tp.Ln)
+                        <span class="cov0" title="0">tp.Ch = ed.Buffer.LineLen(tp.Ln)
                         reg := ed.WordBefore(tp)
                         ed.SpellCheck(reg)
                         break</span>
                 }
-                <span class="cov0" title="0">txt := ed.Buf.Line(tp.Ln)
+                <span class="cov0" title="0">txt := ed.Buffer.Line(tp.Ln)
                 var r rune
                 atend := false
                 if tp.Ch &gt;= len(txt) </span><span class="cov0" title="0">{
@@ -136661,9 +136699,9 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov0" title="0">{
         case keyfun.Enter:<span class="cov0" title="0">
                 tp.Ln--
                 if isDoc </span><span class="cov0" title="0">{
-                        ed.Buf.SpellCheckLineTag(tp.Ln) // redo prior line
+                        ed.Buffer.SpellCheckLineTag(tp.Ln) // redo prior line
                 }</span>
-                <span class="cov0" title="0">tp.Ch = ed.Buf.LineLen(tp.Ln)
+                <span class="cov0" title="0">tp.Ch = ed.Buffer.LineLen(tp.Ln)
                 reg := ed.WordBefore(tp)
                 ed.SpellCheck(reg)</span>
         case keyfun.FocusNext:<span class="cov0" title="0">
@@ -136673,7 +136711,7 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov0" title="0">{
         case keyfun.Backspace, keyfun.Delete:<span class="cov0" title="0">
                 if ed.IsWordMiddle(ed.CursorPos) </span><span class="cov0" title="0">{
                         reg := ed.WordAt()
-                        ed.SpellCheck(ed.Buf.Region(reg.Start, reg.End))
+                        ed.SpellCheck(ed.Buffer.Region(reg.Start, reg.End))
                 }</span> else<span class="cov0" title="0"> {
                         reg := ed.WordBefore(tp)
                         ed.SpellCheck(reg)
@@ -136686,7 +136724,7 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov0" title="0">{
                 }</span> else<span class="cov0" title="0"> {
                         if ed.IsWordMiddle(ed.CursorPos) </span><span class="cov0" title="0">{
                                 reg := ed.WordAt()
-                                ed.SpellCheck(ed.Buf.Region(reg.Start, reg.End))
+                                ed.SpellCheck(ed.Buffer.Region(reg.Start, reg.End))
                         }</span>
                 }
         }
@@ -136695,7 +136733,7 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov0" title="0">{
 // SpellCheck offers spelling corrections if we are at a word break or other word termination
 // and the word before the break is unknown -- returns true if misspelled word found
 func (ed *Editor) SpellCheck(reg *textbuf.Edit) bool <span class="cov0" title="0">{
-        if ed.Buf.Spell == nil </span><span class="cov0" title="0">{
+        if ed.Buffer.Spell == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">wb := string(reg.ToBytes())
@@ -136708,15 +136746,15 @@ func (ed *Editor) SpellCheck(reg *textbuf.Edit) bool <span class="cov0" title="0
         reg.Reg.Start.Ch += widx
         reg.Reg.End.Ch += widx - ld
 
-        sugs, knwn := ed.Buf.Spell.CheckWord(lwb)
+        sugs, knwn := ed.Buffer.Spell.CheckWord(lwb)
         if knwn </span><span class="cov0" title="0">{
-                ed.Buf.RemoveTag(reg.Reg.Start, token.TextSpellErr)
+                ed.Buffer.RemoveTag(reg.Reg.Start, token.TextSpellErr)
                 return false
         }</span>
         // fmt.Printf("spell err: %s\n", wb)
-        <span class="cov0" title="0">ed.Buf.Spell.SetWord(wb, sugs, reg.Reg.Start.Ln, reg.Reg.Start.Ch)
-        ed.Buf.RemoveTag(reg.Reg.Start, token.TextSpellErr)
-        ed.Buf.AddTagEdit(reg, token.TextSpellErr)
+        <span class="cov0" title="0">ed.Buffer.Spell.SetWord(wb, sugs, reg.Reg.Start.Ln, reg.Reg.Start.Ch)
+        ed.Buffer.RemoveTag(reg.Reg.Start, token.TextSpellErr)
+        ed.Buffer.AddTagEdit(reg, token.TextSpellErr)
         return true</span>
 }
 
@@ -136724,7 +136762,7 @@ func (ed *Editor) SpellCheck(reg *textbuf.Edit) bool <span class="cov0" title="0
 // current CursorPos. If no misspelling there or not in spellcorrect mode
 // returns false
 func (ed *Editor) OfferCorrect() bool <span class="cov0" title="0">{
-        if ed.Buf.Spell == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
+        if ed.Buffer.Spell == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">sel := ed.SelectReg
@@ -136743,31 +136781,31 @@ func (ed *Editor) OfferCorrect() bool <span class="cov0" title="0">{
         if len(wb) != len(wbn) </span><span class="cov0" title="0">{
                 return false // SelectWord captures leading whitespace - don't offer if there is leading whitespace
         }</span>
-        <span class="cov0" title="0">sugs, knwn := ed.Buf.Spell.CheckWord(wb)
-        if knwn &amp;&amp; !ed.Buf.Spell.IsLastLearned(wb) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">sugs, knwn := ed.Buffer.Spell.CheckWord(wb)
+        if knwn &amp;&amp; !ed.Buffer.Spell.IsLastLearned(wb) </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">ed.Buf.Spell.SetWord(wb, sugs, tbe.Reg.Start.Ln, tbe.Reg.Start.Ch)
+        <span class="cov0" title="0">ed.Buffer.Spell.SetWord(wb, sugs, tbe.Reg.Start.Ln, tbe.Reg.Start.Ch)
 
         cpos := ed.CharStartPos(ed.CursorPos).ToPoint() // physical location
         cpos.X += 5
         cpos.Y += 10
-        ed.Buf.CurView = ed
-        ed.Buf.Spell.Show(wb, ed.Scene, cpos)
+        ed.Buffer.CurView = ed
+        ed.Buffer.Spell.Show(wb, ed.Scene, cpos)
         return true</span>
 }
 
 // CancelCorrect cancels any pending spell correction.
 // Call this when new events have moved beyond any prior correction scenario.
 func (ed *Editor) CancelCorrect() <span class="cov0" title="0">{
-        if ed.Buf.Spell == nil || ed.ISearch.On || ed.QReplace.On </span><span class="cov0" title="0">{
+        if ed.Buffer.Spell == nil || ed.ISearch.On || ed.QReplace.On </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if !ed.Buf.Opts.SpellCorrect </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !ed.Buffer.Opts.SpellCorrect </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.Buf.CurView = nil
-        ed.Buf.Spell.Cancel()</span>
+        <span class="cov0" title="0">ed.Buffer.CurView = nil
+        ed.Buffer.Spell.Cancel()</span>
 }
 </pre>
 		
@@ -138208,10 +138246,10 @@ type TwinEditors struct {
         gi.Splits
 
         // textbuf for A
-        BufA *Buf `json:"-" xml:"-"`
+        BufA *Buffer `json:"-" xml:"-"`
 
         // textbuf for B
-        BufB *Buf `json:"-" xml:"-"`
+        BufB *Buffer `json:"-" xml:"-"`
 }
 
 func (te *TwinEditors) OnInit() <span class="cov0" title="0">{
@@ -138241,8 +138279,8 @@ func (te *TwinEditors) MakeBufs() <span class="cov0" title="0">{
         if te.BufA != nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">te.BufA = NewBuf()
-        te.BufB = NewBuf()</span>
+        <span class="cov0" title="0">te.BufA = NewBuffer()
+        te.BufB = NewBuffer()</span>
 }
 
 // SetFiles sets files for each text buf
@@ -138263,8 +138301,8 @@ func (te *TwinEditors) ConfigTexts() <span class="cov0" title="0">{
         <span class="cov0" title="0">te.MakeBufs()
         av := NewEditor(te, "text-a")
         bv := NewEditor(te, "text-b")
-        av.SetBuf(te.BufA)
-        bv.SetBuf(te.BufB)
+        av.SetBuffer(te.BufA)
+        bv.SetBuffer(te.BufB)
 
         av.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
                 // bv.ScrollDelta(e)
@@ -138324,18 +138362,18 @@ type Value struct {
 }
 
 func (v *Value) Config() <span class="cov0" title="0">{
-        tb := NewBuf()
+        tb := NewBuffer()
         grr.Log(tb.Stat())
-        tb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+        tb.OnBufferChange(func(e events.Event) </span><span class="cov0" title="0">{
                 v.SetValue(string(tb.Text()))
                 fmt.Println(laser.OnePtrUnderlyingValue(v.Value).Interface())
         }</span>)
-        <span class="cov0" title="0">v.Widget.SetBuf(tb)</span>
+        <span class="cov0" title="0">v.Widget.SetBuffer(tb)</span>
 }
 
 func (v *Value) Update() <span class="cov0" title="0">{
         npv := laser.NonPtrValue(v.Value)
-        v.Widget.Buf.SetText([]byte(npv.String()))
+        v.Widget.Buffer.SetText([]byte(npv.String()))
 }</span>
 </pre>
 		
