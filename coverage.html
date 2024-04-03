@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -20059,7 +20059,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20387,13 +20387,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -29790,29 +29790,29 @@ func Quit() <span class="cov0" title="0">{
 //////////////////////////////////////////////////////////////////////////////
 //                AppBar
 
-// StdAppBarConfig is the standard impl for a [App.AppBarConfig].
+// StandardAppBarConfig is the standard impl for a [App.AppBarConfig].
 // It adds a Back navigation buttons and the AppChooser,
 // followed by the [Widget.ConfigToolbar] for the current FullWindow
 // Scene being viewed, along with [StdOverflowMenu] items.
 // and calls AddDefaultOverflowMenu to provide default menu items,
 // which will appear below any other OverflowMenu items added.
-func StdAppBarConfig(pw Widget) <span class="cov8" title="1">{
+func StandardAppBarConfig(pw Widget) <span class="cov8" title="1">{
         tb := RecycleToolbar(pw)
-        StdAppBarStart(tb) // adds back nav and AppChooser
+        StandardAppBarStart(tb) // adds back nav and AppChooser
         StdOverflowMenu(tb)
         CurrentWindowAppBar(tb)
         // apps should add their own app-general functions here
 }</span>
 
-// StdAppBarStart adds standard items to start of an AppBar:
-// [StdAppBarBack] and [StdAppBarChooser]
-func StdAppBarStart(tb *Toolbar) <span class="cov8" title="1">{
-        StdAppBarBack(tb)
-        StdAppBarChooser(tb)
+// StandardAppBarStart adds standard items to start of an AppBar:
+// [StandardAppBarBack] and [StandardAppBarChooser]
+func StandardAppBarStart(tb *Toolbar) <span class="cov8" title="1">{
+        StandardAppBarBack(tb)
+        StandardAppBarChooser(tb)
 }</span>
 
-// StdAppBarBack adds a back button
-func StdAppBarBack(tb *Toolbar) *Button <span class="cov8" title="1">{
+// StandardAppBarBack adds a back button
+func StandardAppBarBack(tb *Toolbar) *Button <span class="cov8" title="1">{
         bt := NewButton(tb, "back").SetIcon(icons.ArrowBack).SetTooltip("Back").SetKey(keyfun.HistPrev)
         // bt.StyleFirst(func(s *styles.Style) {
         //         if tb.Scene.Stage.MainMgr == nil {
@@ -29839,8 +29839,8 @@ func StdAppBarBack(tb *Toolbar) *Button <span class="cov8" title="1">{
         <span class="cov8" title="1">return bt</span>
 }
 
-// StdAppBarChooser adds an AppChooser
-func StdAppBarChooser(tb *Toolbar) *Chooser <span class="cov8" title="1">{
+// StandardAppBarChooser adds an AppChooser
+func StandardAppBarChooser(tb *Toolbar) *Chooser <span class="cov8" title="1">{
         return ConfigAppChooser(NewChooser(tb, "app-chooser"), tb)
 }</span>
 
@@ -30473,7 +30473,7 @@ type Box struct {
 }
 
 func (bx *Box) Render() <span class="cov8" title="1">{
-        bx.RenderStdBox(&amp;bx.Styles)
+        bx.RenderStandardBox()
 }</span>
 </pre>
 		
@@ -35034,7 +35034,7 @@ func (fr *Frame) SetStyles() <span class="cov8" title="1">{
 }
 
 func (fr *Frame) Render() <span class="cov8" title="1">{
-        fr.RenderStdBox(&amp;fr.Styles)
+        fr.RenderStandardBox()
 }</span>
 
 func (fr *Frame) RenderWidget() <span class="cov8" title="1">{
@@ -36898,7 +36898,7 @@ import (
 func init() <span class="cov8" title="1">{
         goosi.HandleRecover = HandleRecover
         goosi.InitScreenLogicalDPIFunc = AppearanceSettings.ApplyDPI // called when screens are initialized
-        TheApp.AppBarConfig = StdAppBarConfig
+        TheApp.AppBarConfig = StandardAppBarConfig
         TheApp.CogentCoreDataDir() // ensure it exists
         WinGeomMgr.NeedToReload()  // gets time stamp associated with open, so it doesn't re-open
         WinGeomMgr.Open()
@@ -37403,7 +37403,7 @@ func (lb *Label) SizeDown(iter int) bool <span class="cov8" title="1">{
 }
 
 func (lb *Label) Render() <span class="cov8" title="1">{
-        lb.RenderStdBox(&amp;lb.Styles)
+        lb.RenderStandardBox()
         lb.TextRender.Render(&amp;lb.Scene.PaintContext, lb.Geom.Pos.Content)
 }</span>
 </pre>
@@ -40456,7 +40456,7 @@ func (m *Meter) Render() <span class="cov8" title="1">{
         prop := (m.Value - m.Min) / (m.Max - m.Min)
 
         if m.Type == MeterLinear </span><span class="cov8" title="1">{
-                m.RenderStdBox(st)
+                m.RenderStandardBox()
                 if m.ValueColor != nil </span><span class="cov8" title="1">{
                         dim := m.Styles.Direction.Dim()
                         size := m.Geom.Size.Actual.Content.MulDim(dim, prop)
@@ -41389,12 +41389,11 @@ func (wb *WidgetBase) RenderBoxImpl(pos mat32.Vec2, sz mat32.Vec2, bs styles.Bor
         wb.Scene.PaintContext.DrawBorder(pos.X, pos.Y, sz.X, sz.Y, bs)
 }</span>
 
-// RenderStdBox draws standard box using given style.
-// paint.State and Style must already be locked at this point (RenderLock)
-func (wb *WidgetBase) RenderStdBox(st *styles.Style) <span class="cov8" title="1">{
+// RenderStandardBox renders the standard box model.
+func (wb *WidgetBase) RenderStandardBox() <span class="cov8" title="1">{
         pos := wb.Geom.Pos.Total
         sz := wb.Geom.Size.Actual.Total
-        wb.Scene.PaintContext.DrawStdBox(st, pos, sz, wb.ParentActualBackground())
+        wb.Scene.PaintContext.DrawStandardBox(&amp;wb.Styles, pos, sz, wb.ParentActualBackground())
 }</span>
 
 //////////////////////////////////////////////////////////////////
@@ -44949,7 +44948,7 @@ func (sr *Slider) Render() <span class="cov8" title="1">{
         pabg := sr.ParentActualBackground()
 
         if sr.Type == SliderScrollbar </span><span class="cov8" title="1">{
-                pc.DrawStdBox(st, pos, sz, pabg) // track
+                pc.DrawStandardBox(st, pos, sz, pabg) // track
                 if sr.ValueColor != nil </span><span class="cov8" title="1">{
                         thsz := sr.SlideThumbSize()
                         osz := sr.ThumbSizeDots().Dim(od)
@@ -44973,7 +44972,7 @@ func (sr *Slider) Render() <span class="cov8" title="1">{
                 st.StateLayer = 0
                 st.ComputeActualBackground(pabg)
                 // surrounding box (needed to prevent it from rendering over itself)
-                sr.RenderStdBox(st)
+                sr.RenderStandardBox()
                 st.Background = prevbg
                 st.StateLayer = prevsl
                 st.ComputeActualBackground(pabg)
@@ -50659,7 +50658,7 @@ func (tf *TextField) Render() <span class="cov8" title="1">{
         fs := st.FontRender()
         txs := &amp;st.Text
         st.Font = paint.OpenFont(fs, &amp;st.UnitContext)
-        tf.RenderStdBox(st)
+        tf.RenderStandardBox()
         if tf.StartPos &lt; 0 || tf.EndPos &gt; len(tf.EditTxt) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -62440,7 +62439,7 @@ func (tv *TreeView) Render() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">tv.Styles.ComputeActualBackground(pabg)
 
-        pc.DrawStdBox(st, tv.Geom.Pos.Total, tv.Geom.Size.Actual.Total, pabg)
+        pc.DrawStandardBox(st, tv.Geom.Pos.Total, tv.Geom.Size.Actual.Total, pabg)
 
         // after we are done rendering, we clear the values so they aren't inherited
         st.StateLayer = 0
@@ -90644,10 +90643,10 @@ import (
         "cogentcore.org/core/styles"
 )
 
-// DrawStdBox draws the CSS "standard box" model using the given styling information,
+// DrawStandardBox draws the CSS "standard box" model using the given styling information,
 // position, size, and parent actual background. This is used for rendering
 // widgets such as buttons, textfields, etc in a GUI.
-func (pc *Context) DrawStdBox(st *styles.Style, pos mat32.Vec2, sz mat32.Vec2, pabg image.Image) <span class="cov8" title="1">{
+func (pc *Context) DrawStandardBox(st *styles.Style, pos mat32.Vec2, sz mat32.Vec2, pabg image.Image) <span class="cov8" title="1">{
         tm := st.TotalMargin().Round()
         mpos := pos.Add(tm.Pos())
         msz := sz.Sub(tm.Size())
@@ -90708,7 +90707,6 @@ func (pc *Context) DrawStdBox(st *styles.Style, pos mat32.Vec2, sz mat32.Vec2, p
         }
 
         // then draw the box over top of that.
-        // need to set clipping to box first.. (?)
         // we need to draw things twice here because we need to clear
         // the whole area with the background color first so the border
         // doesn't render weirdly
@@ -135724,8 +135722,8 @@ var ViewDepthColors = []color.RGBA{
         {5, 0, 5, 0},
 }
 
-// RenderDepthBg renders the depth background color.
-func (ed *Editor) RenderDepthBg(stln, edln int) <span class="cov0" title="0">{
+// RenderDepthBackground renders the depth background color.
+func (ed *Editor) RenderDepthBackground(stln, edln int) <span class="cov0" title="0">{
         if ed.Buf == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -135925,7 +135923,7 @@ func (ed *Editor) RenderAllLines() <span class="cov0" title="0">{
                 }</span>
         }
 
-        <span class="cov0" title="0">ed.RenderDepthBg(stln, edln)
+        <span class="cov0" title="0">ed.RenderDepthBackground(stln, edln)
         ed.RenderHighlights(stln, edln)
         ed.RenderScopelights(stln, edln)
         ed.RenderSelect()
