@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -60678,16 +60678,19 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">if !gi.SystemSettings.Clock24 </span><span class="cov0" title="0">{
                 sw := gi.NewSwitches(tv, "am-pm").SetMutex(true).SetType(gi.SwitchSegmentedButton).SetItems(gi.SwitchItem{Label: "AM"}, gi.SwitchItem{Label: "PM"})
-                if tv.Time.Hour() &lt; 12 </span><span class="cov0" title="0">{
-                        tv.PM = false
-                        sw.SelectItemAction(0)
-                }</span> else<span class="cov0" title="0"> {
-                        tv.PM = true
-                        sw.SelectItemAction(1)
-                }</span>
-                <span class="cov0" title="0">sw.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                sw.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Column
                 }</span>)
+                <span class="cov0" title="0">sw.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
+                        if tv.Time.Hour() &lt; 12 </span><span class="cov0" title="0">{
+                                tv.PM = false
+                                sw.SelectItem(0)
+                        }</span> else<span class="cov0" title="0"> {
+                                tv.PM = true
+                                sw.SelectItem(1)
+                        }</span>
+                        <span class="cov0" title="0">sw.Update()</span>
+                })
                 <span class="cov0" title="0">sw.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         si := sw.SelectedItem()
                         tt := tv.Time
@@ -149359,7 +149362,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
