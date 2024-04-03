@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -389,7 +389,7 @@
 				
 				<option value="file166">cogentcore.org/core/gi/frame.go (100.0%)</option>
 				
-				<option value="file167">cogentcore.org/core/gi/gtigen.go (25.9%)</option>
+				<option value="file167">cogentcore.org/core/gi/gtigen.go (26.9%)</option>
 				
 				<option value="file168">cogentcore.org/core/gi/handle.go (83.3%)</option>
 				
@@ -483,7 +483,7 @@
 				
 				<option value="file213">cogentcore.org/core/giv/funcbutton.go (38.0%)</option>
 				
-				<option value="file214">cogentcore.org/core/giv/gtigen.go (16.1%)</option>
+				<option value="file214">cogentcore.org/core/giv/gtigen.go (18.8%)</option>
 				
 				<option value="file215">cogentcore.org/core/giv/inspector.go (0.0%)</option>
 				
@@ -20059,7 +20059,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20387,13 +20387,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -23821,7 +23821,7 @@ func main() <span class="cov0" title="0">{
         sv.Config()
         sw := sv.SceneWidget()
         sc := sv.SceneXYZ()
-        sw.SelMode = xyzv.Manipulable
+        sw.SelectionMode = xyzv.Manipulable
 
         // options - must be set here
         // sc.MultiSample = 1
@@ -35101,14 +35101,11 @@ func (t *Body) New() ki.Ki <span class="cov0" title="0">{ return &amp;Body{} }</
 // SetTooltip sets the [Body.Tooltip]
 func (t *Body) SetTooltip(v string) *Body <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [Body.StackTop]
-func (t *Body) SetStackTop(v int) *Body <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // BoxType is the [gti.Type] for [Box]
-var BoxType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Box", IDName: "box", Doc: "Box is a simple base [Widget] that renders the Std Box model", Embeds: []gti.Field{{Name: "WidgetBase"}}, Instance: &amp;Box{}})
+var BoxType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Box", IDName: "box", Doc: "Box is a simple base [Widget] that renders the standard box model.", Embeds: []gti.Field{{Name: "WidgetBase"}}, Instance: &amp;Box{}})
 
 // NewBox adds a new [Box] with the given name to the given parent:
-// Box is a simple base [Widget] that renders the Std Box model
+// Box is a simple base [Widget] that renders the standard box model.
 func NewBox(par ki.Ki, name ...string) *Box <span class="cov8" title="1">{
         return par.NewChild(BoxType, name...).(*Box)
 }</span>
@@ -35195,7 +35192,7 @@ func (t *Button) SetMenu(v func(m *Scene)) *Button <span class="cov8" title="1">
 func (t *Button) SetTooltip(v string) *Button <span class="cov8" title="1">{ t.Tooltip = v; return t }</span>
 
 // CanvasType is the [gti.Type] for [Canvas]
-var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. The paint context\nis automatically normalized to the size of the canvas,\nso you should specify points on a 0-1 scaled."}, {Name: "Context", Doc: "Context is the paint context used for drawing."}}, Instance: &amp;Canvas{}})
+var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. The paint context\nis automatically normalized to the size of the canvas,\nso you should specify points on a 0-1 scale."}, {Name: "Context", Doc: "Context is the paint context used for drawing."}}, Instance: &amp;Canvas{}})
 
 // NewCanvas adds a new [Canvas] with the given name to the given parent:
 // Canvas is a widget that can be arbitrarily drawn to by setting
@@ -35214,7 +35211,7 @@ func (t *Canvas) New() ki.Ki <span class="cov8" title="1">{ return &amp;Canvas{}
 // Draw is the function used to draw the content of the
 // canvas every time that it is rendered. The paint context
 // is automatically normalized to the size of the canvas,
-// so you should specify points on a 0-1 scaled.
+// so you should specify points on a 0-1 scale.
 func (t *Canvas) SetDraw(v func(pc *paint.Context)) *Canvas <span class="cov8" title="1">{ t.Draw = v; return t }</span>
 
 // SetTooltip sets the [Canvas.Tooltip]
@@ -35340,9 +35337,6 @@ func (t *Frame) New() ki.Ki <span class="cov8" title="1">{ return &amp;Frame{} }
 
 // SetTooltip sets the [Frame.Tooltip]
 func (t *Frame) SetTooltip(v string) *Frame <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [Frame.StackTop]
-func (t *Frame) SetStackTop(v int) *Frame <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // HandleType is the [gti.Type] for [Handle]
 var HandleType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Handle", IDName: "handle", Doc: "Handle represents a draggable handle that can be used to\ncontrol the size of an element. The [Handle.Styles.Direction]\ncontrols the direction in which the handle moves.", Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Min", Doc: "Min is the minimum value that the handle can go to\n(typically the lower bound of the dialog/splits)"}, {Name: "Max", Doc: "Max is the maximum value that the handle can go to\n(typically the upper bound of the dialog/splits)"}, {Name: "Pos", Doc: "Pos is the current position of the handle on the\nscale of [Handle.Min] to [Handle.Max]"}}, Instance: &amp;Handle{}})
@@ -35501,11 +35495,6 @@ func (t *Layout) KiType() *gti.Type <span class="cov8" title="1">{ return Layout
 
 // New returns a new [*Layout] value
 func (t *Layout) New() ki.Ki <span class="cov8" title="1">{ return &amp;Layout{} }</span>
-
-// SetStackTop sets the [Layout.StackTop]:
-// StackTop, for a [styles.Stacked] layout, is the index of the node to use as the top of the stack.
-// Only the node at this index is rendered; if not a valid index, nothing is rendered.
-func (t *Layout) SetStackTop(v int) *Layout <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SetTooltip sets the [Layout.Tooltip]
 func (t *Layout) SetTooltip(v string) *Layout <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -35704,9 +35693,6 @@ func (t *Scene) SetDirectRenders(v ...Widget) *Scene <span class="cov0" title="0
 
 // SetTooltip sets the [Scene.Tooltip]
 func (t *Scene) SetTooltip(v string) *Scene <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [Scene.StackTop]
-func (t *Scene) SetStackTop(v int) *Scene <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SeparatorType is the [gti.Type] for [Separator]
 var SeparatorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Separator", IDName: "separator", Doc: "Separator draws a separator line. It goes in the direction\nspecified by [style.Style.Direction].", Embeds: []gti.Field{{Name: "Box"}}, Instance: &amp;Separator{}})
@@ -36027,9 +36013,6 @@ func (t *Splits) SetSplits(v ...float32) *Splits <span class="cov0" title="0">{ 
 // SetTooltip sets the [Splits.Tooltip]
 func (t *Splits) SetTooltip(v string) *Splits <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [Splits.StackTop]
-func (t *Splits) SetStackTop(v int) *Splits <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Stage", IDName: "stage", Doc: "Stage is a container and manager for displaying a Scene\nin different functional ways, defined by StageTypes, in two categories:\nMain types (WindowStage and DialogStage) and Popup types\n(Menu, Tooltip, Snackbar, Chooser).", Directives: []gti.Directive{{Tool: "gti", Directive: "add", Args: []string{"-setters"}}}, Fields: []gti.Field{{Name: "Type", Doc: "type of Stage: determines behavior and Styling"}, {Name: "Scene", Doc: "Scene contents of this Stage (what it displays)."}, {Name: "Context", Doc: "widget in another scene that requested this stage to be created\nand provides context (stage)"}, {Name: "Name", Doc: "Name is the name of the Stage, which is generally auto-set\nbased on the Scene Name."}, {Name: "Title", Doc: "Title is the title of the Stage, which is generally auto-set\nbased on the Scene Title. Used for title of WindowStage and\nDialogStage types."}, {Name: "Modal", Doc: "Modal, if true, blocks input to all other stages."}, {Name: "Scrim", Doc: "Scrim, if true, places a darkening scrim over other stages,\nif not a full window."}, {Name: "ClickOff", Doc: "ClickOff, if true, dismisses the Stage if user clicks anywhere\noff the Stage."}, {Name: "IgnoreEvents", Doc: "IgnoreEvents is whether to send no events to the stage and\njust pass them down to lower stages."}, {Name: "NewWindow", Doc: "NewWindow, if true, opens a WindowStage or DialogStage in its own\nseparate operating system window (RenderWin).  This is true by\ndefault for WindowStage on non-mobile platforms, otherwise false."}, {Name: "FullWindow", Doc: "FullWindow, if NewWindow is false, makes DialogStages and\nWindowStages take up the entire window they are created in."}, {Name: "CloseOnBack", Doc: "CloseOnBack is whether to close the stage when the back button\nis pressed in the app bar. Otherwise, it goes back to the next\nstage but keeps this one open. This is on by default for\nDialogStages and off for WindowStages."}, {Name: "Closeable", Doc: "Closeable, if true, includes a close button for closing dialogs."}, {Name: "Movable", Doc: "Movable, if true, adds a handle titlebar Decor for moving dialogs."}, {Name: "Resizable", Doc: "Resizable, if true, adds a resize handle Decor for resizing dialogs."}, {Name: "Timeout", Doc: "Timeout, if greater than 0, results in a popup stages disappearing\nafter a timeout duration."}, {Name: "Pos", Doc: "Pos is the target position for Scene to be placed within RenderWin."}, {Name: "Data", Doc: "Data is item represented by this main stage -- used for recycling windows"}, {Name: "Main", Doc: "If a Popup Stage, this is the Main Stage that owns it (via its PopupMgr)\nIf a Main Stage, it points to itself."}, {Name: "PopupMgr", Doc: "For Main stages, this is the manager for the popups within it (created\nspecifically for the main stage).\nFor Popups, this is the pointer to the PopupMgr within the\nMain Stage managing it."}, {Name: "MainMgr", Doc: "For all stages, this is the Main stage manager that lives in a RenderWin\nand manages the Main Scenes."}, {Name: "RenderContext", Doc: "rendering context which has info about the RenderWin onto which we render.\nThis should be used instead of the RenderWin itself for all relevant\nrendering information.  This is only available once a Stage is Run,\nand must always be checked for nil."}, {Name: "Sprites", Doc: "sprites are named images that are rendered last overlaying everything else."}, {Name: "SpriteDragging", Doc: "name of sprite that is being dragged -- sprite event function is responsible for setting this."}}})
 
 // SetContext sets the [Stage.Context]:
@@ -36237,9 +36220,6 @@ func (t *Switches) SetMutex(v bool) *Switches <span class="cov0" title="0">{ t.M
 // SetTooltip sets the [Switches.Tooltip]
 func (t *Switches) SetTooltip(v string) *Switches <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [Switches.StackTop]
-func (t *Switches) SetStackTop(v int) *Switches <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // TabsType is the [gti.Type] for [Tabs]
 var TabsType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Tabs", IDName: "tabs", Doc: "Tabs switches among child widgets via tabs.  The selected widget gets\nthe full allocated space avail after the tabs are accounted for.  The\nTabs is just a Vertical layout that manages two child widgets: a\nHorizFlow Layout for the tabs (which can flow across multiple rows as\nneeded) and a Stacked Frame that actually contains all the children, and\nprovides scrollbars as needed to any content within.  Typically should have\nmax stretch and a set preferred size, so it expands.", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Type", Doc: "Type is the styling type of the tabs. If it is changed after\nthe tabs are first configured, Update needs to be called on\nthe tabs."}, {Name: "NewTabButton", Doc: "NewTabButton is whether to show a new tab button at the end of the list of tabs."}, {Name: "MaxChars", Doc: "MaxChars is the maximum number of characters to include in the tab label.\nIt elides labels that are longer than that."}, {Name: "CloseIcon", Doc: "CloseIcon is the icon used for tab close buttons.\nIf it is \"\" or [icons.None], the tab is not closeable.\nThe default value is [icons.Close].\nOnly [FunctionalTabs] can be closed; all other types of\ntabs will not render a close button and can not be closed."}, {Name: "PrevEffectiveType", Doc: "PrevEffectiveType is the previous effective type of the tabs\nas computed by [TabTypes.Effective]."}, {Name: "Mu", Doc: "Mu is a mutex protecting updates to tabs. Tabs can be driven\nprogrammatically and via user input so need extra protection."}}, Instance: &amp;Tabs{}})
 
@@ -36306,9 +36286,6 @@ func (t *Tabs) SetCloseIcon(v icons.Icon) *Tabs <span class="cov0" title="0">{ t
 
 // SetTooltip sets the [Tabs.Tooltip]
 func (t *Tabs) SetTooltip(v string) *Tabs <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [Tabs.StackTop]
-func (t *Tabs) SetStackTop(v int) *Tabs <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // TabType is the [gti.Type] for [Tab]
 var TabType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Tab", IDName: "tab", Doc: "Tab is a tab button that contains any, all, or none of a label, an icon,\nand a close icon. Tabs should be made using the [Tabs.NewTab] function.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "Type", Doc: "Type is the styling type of the tab. This property\nmust be set on the parent [Tabs] for it to work correctly."}, {Name: "Text", Doc: "Text is the label text for the tab.\nIf it is nil, no label is shown.\nLabels are never shown for [NavigationRail] tabs."}, {Name: "Icon", Doc: "Icon is the icon for the tab.\nIf it is \"\" or [icons.None], no icon is shown."}, {Name: "CloseIcon", Doc: "CloseIcon is the icon used as a close button for the tab.\nIf it is \"\" or [icons.None], the tab is not closeable.\nThe default value is [icons.Close].\nOnly [FunctionalTabs] can be closed; all other types of\ntabs will not render a close button and can not be closed."}, {Name: "MaxChars", Doc: "Maximum number of characters to include in tab label.\nElides labels that are longer than that"}}, Instance: &amp;Tab{}})
@@ -36466,7 +36443,7 @@ func (t *TextField) SetUndoMgr(v TextFieldUndoMgr) *TextField <span class="cov0"
 func (t *TextField) SetTooltip(v string) *TextField <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // ToolbarType is the [gti.Type] for [Toolbar]
-var ToolbarType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Toolbar", IDName: "toolbar", Doc: "Toolbar is a [Frame] that is useful for holding [Button]s that do things.\nIt automatically moves items that do not fit into an overflow menu, and\nmanages additional items that are always placed onto this overflow menu.\nIn general it should be possible to use a single toolbar + overflow to\nmanage all an app's functionality, in a way that is portable across\nmobile and desktop environments.\nSee [Widget.ConfigToolbar] for the standard toolbar config method for\nany given widget, and [Scene.AppBars] for [ToolbarFuncs] for [Scene]\nelements who should be represented in the main AppBar (e.g., TopAppBar).", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Methods: []gti.Method{{Name: "StdOverflowMenu", Doc: "StdOverflowMenu adds standard overflow menu items.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"m"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "OverflowItems", Doc: "items moved from the main toolbar, will be shown in the overflow menu"}, {Name: "OverflowMenus", Doc: "functions for overflow menu: use AddOverflowMenu to add.\nThese are processed in _reverse_ order (last in, first called)\nso that the default items are added last."}, {Name: "ToolbarFuncs", Doc: "ToolbarFuncs contains functions for configuring this toolbar,\ncalled on Config"}, {Name: "OverflowButton", Doc: "This is the overflow button"}}, Instance: &amp;Toolbar{}})
+var ToolbarType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Toolbar", IDName: "toolbar", Doc: "Toolbar is a [Frame] that is useful for holding [Button]s that do things.\nIt automatically moves items that do not fit into an overflow menu, and\nmanages additional items that are always placed onto this overflow menu.\nIn general it should be possible to use a single toolbar + overflow to\nmanage all an app's functionality, in a way that is portable across\nmobile and desktop environments.\nSee [Widget.ConfigToolbar] for the standard toolbar config method for\nany given widget, and [Scene.AppBars] for [ToolbarFuncs] for [Scene]\nelements who should be represented in the main AppBar (e.g., TopAppBar).", Directives: []gti.Directive{{Tool: "core", Directive: "embedder"}}, Methods: []gti.Method{{Name: "StandardOverflowMenu", Doc: "StandardOverflowMenu adds standard overflow menu items.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"m"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "OverflowItems", Doc: "items moved from the main toolbar, will be shown in the overflow menu"}, {Name: "OverflowMenus", Doc: "functions for overflow menu: use AddOverflowMenu to add.\nThese are processed in _reverse_ order (last in, first called)\nso that the default items are added last."}, {Name: "ToolbarFuncs", Doc: "ToolbarFuncs contains functions for configuring this toolbar,\ncalled on Config"}, {Name: "OverflowButton", Doc: "This is the overflow button"}}, Instance: &amp;Toolbar{}})
 
 // NewToolbar adds a new [Toolbar] with the given name to the given parent:
 // Toolbar is a [Frame] that is useful for holding [Button]s that do things.
@@ -36520,9 +36497,6 @@ func (t *Toolbar) SetOverflowButton(v *Button) *Toolbar <span class="cov0" title
 // SetTooltip sets the [Toolbar.Tooltip]
 func (t *Toolbar) SetTooltip(v string) *Toolbar <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [Toolbar.StackTop]
-func (t *Toolbar) SetStackTop(v int) *Toolbar <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // BasicBarType is the [gti.Type] for [BasicBar]
 var BasicBarType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.BasicBar", IDName: "basic-bar", Doc: "BasicBar is just a styled Frame layout for holding buttons\nand other widgets.  Use this when the more advanced features\nof the Toolbar are not needed.", Embeds: []gti.Field{{Name: "Frame"}}, Instance: &amp;BasicBar{}})
 
@@ -36542,9 +36516,6 @@ func (t *BasicBar) New() ki.Ki <span class="cov0" title="0">{ return &amp;BasicB
 
 // SetTooltip sets the [BasicBar.Tooltip]
 func (t *BasicBar) SetTooltip(v string) *BasicBar <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [BasicBar.StackTop]
-func (t *BasicBar) SetStackTop(v int) *BasicBar <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // WidgetBaseType is the [gti.Type] for [WidgetBase]
 var WidgetBaseType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.WidgetBase", IDName: "widget-base", Doc: "WidgetBase is the base type for all Widget Widget elements, which are\nmanaged by a containing Layout, and use all 5 rendering passes.  All\nelemental widgets must support the ReadOnly and Selected states in a\nreasonable way (Selected only essential when also ReadOnly), so they can\nfunction appropriately in a chooser (e.g., SliceView or TableView) -- this\nincludes toggling selection on left mouse press.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Methods: []gti.Method{{Name: "Update", Doc: "Update does a general purpose update of the widget and everything\nbelow it by reconfiguring it, applying its styles, and indicating\nthat it needs a new layout pass. It is the main way that end users\nshould update widgets, and it should be called after making any\nchanges to the core properties of a widget (for example, the text\nof a label, the icon of a button, or the slice of a table view).\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that implement discrete parts\nof a widget.  Positions are relative to the parent widget.\nThese are fully managed by the parent widget"}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this Widget"}, {Name: "OverrideStyle", Doc: "If true, Override the computed styles and allow directly editing Style"}, {Name: "Styles", Doc: "Styles are styling settings for this widget.\nThese are set in SetApplyStyle which should be called after any Config\nchange (e.g., as done by the Update method).  See Stylers for functions\nthat set all of the styles, ordered from initial base defaults to later\nadded overrides."}, {Name: "Stylers", Doc: "Stylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using Style function. FirstStylers and\nFinalStylers are called before and after these stylers, respectively."}, {Name: "FirstStylers", Doc: "FirstStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFirst function. These stylers\nare called before Stylers and FinalStylers."}, {Name: "FinalStylers", Doc: "FinalStylers are a slice of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus overrides all other functions) to style the element.\nThese should be set using StyleFinal function. These stylers\nare called after FirstStylers and Stylers."}, {Name: "Listeners", Doc: "Listeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the On function. FirstListeners\nand FinalListeners are called before and after these listeners, respectively."}, {Name: "FirstListeners", Doc: "FirstListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFirst function. These listeners\nare called before Listeners and FinalListeners."}, {Name: "FinalListeners", Doc: "FinalListeners are event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the OnFinal function. These listeners\nare called after FirstListeners and Listeners."}, {Name: "OnWidgetAdders", Doc: "A slice of functions to call on all widgets that are added as children\nto this widget or its children.  These functions are called in sequential\nascending order, so the last added one is called last and thus can\noverride anything set by the other ones. These should be set using\nOnWidgetAdded, which can be called by both end-user and internal code."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [Widget.AddContextMenu].\nSeparators will be added between each context menu function."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}}, Instance: &amp;WidgetBase{}})
@@ -36617,11 +36588,11 @@ func (hl *Handle) SetStyles() <span class="cov8" title="1">{
                 if s.Direction == styles.Row </span><span class="cov8" title="1">{
                         s.Min.X.Dp(6)
                         s.Min.Y.Em(2)
-                        s.Margin.SetHoriz(units.Dp(6))
+                        s.Margin.SetHorizontal(units.Dp(6))
                 }</span> else<span class="cov8" title="1"> {
                         s.Min.X.Em(2)
                         s.Min.Y.Dp(6)
-                        s.Margin.SetVert(units.Dp(6))
+                        s.Margin.SetVertical(units.Dp(6))
                 }</span>
 
                 <span class="cov8" title="1">if !hl.IsReadOnly() </span><span class="cov8" title="1">{
@@ -39359,7 +39330,7 @@ type Layout struct {
 
         // StackTop, for a [styles.Stacked] layout, is the index of the node to use as the top of the stack.
         // Only the node at this index is rendered; if not a valid index, nothing is rendered.
-        StackTop int
+        StackTop int `set:"-"`
 
         // LayImpl contains implementation state info for doing layout
         LayImpl LayImplState `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
@@ -43605,11 +43576,11 @@ func (sp *Separator) SetStyles() <span class="cov0" title="0">{
                 if s.Direction == styles.Row </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 0)
                         s.Min.Y.Dp(1)
-                        s.Margin.SetHoriz(units.Dp(6))
+                        s.Margin.SetHorizontal(units.Dp(6))
                 }</span> else<span class="cov0" title="0"> {
                         s.Grow.Set(0, 1)
                         s.Min.X.Dp(1)
-                        s.Margin.SetVert(units.Dp(6))
+                        s.Margin.SetVertical(units.Dp(6))
                 }</span>
         })
 }
@@ -45085,7 +45056,7 @@ func (bd *Body) SnackbarStyles() <span class="cov8" title="1">{
                 s.Direction = styles.Row
                 s.Overflow.Set(styles.OverflowVisible) // key for avoiding sizing errors when re-rendering with small pref size
                 s.Border.Radius = styles.BorderRadiusExtraSmall
-                s.Padding.SetHoriz(units.Dp(16))
+                s.Padding.SetHorizontal(units.Dp(16))
                 s.Background = colors.C(colors.Scheme.InverseSurface)
                 s.Color = colors.C(colors.Scheme.InverseOnSurface)
                 // we go on top of things so we want no margin background
@@ -51033,10 +51004,10 @@ func ToolbarStyles(ly Layouter) <span class="cov8" title="1">{
         <span class="cov8" title="1">ly.AsWidget().StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
                 if s.Direction == styles.Row </span><span class="cov8" title="1">{
                         s.Grow.Set(1, 0)
-                        s.Padding.SetHoriz(units.Dp(16))
+                        s.Padding.SetHorizontal(units.Dp(16))
                 }</span> else<span class="cov0" title="0"> {
                         s.Grow.Set(0, 1)
-                        s.Padding.SetVert(units.Dp(16))
+                        s.Padding.SetVertical(units.Dp(16))
                 }</span>
         })
         <span class="cov8" title="1">ly.OnWidgetAdded(func(w Widget) </span><span class="cov8" title="1">{
@@ -53432,10 +53403,10 @@ type FileView struct {
         gi.Frame
 
         // path to directory of files to display
-        DirPath string
+        DirPath string `set:"-"`
 
-        // selected file
-        SelFile string
+        // currently selected file
+        CurrentSelectedFile string `set:"-"`
 
         // target extension(s) (comma separated if multiple, including initial .), if any
         Ext string `set:"-"`
@@ -53573,22 +53544,22 @@ func FileViewExtOnlyFilter(fv *FileView, fi *fi.FileInfo) bool <span class="cov0
 // SetFilename sets the initial filename (splitting out path and filename) and
 // initializes the view
 func (fv *FileView) SetFilename(filename, ext string) *FileView <span class="cov0" title="0">{
-        fv.DirPath, fv.SelFile = filepath.Split(filename)
+        fv.DirPath, fv.CurrentSelectedFile = filepath.Split(filename)
         return fv.SetExt(ext)
 }</span>
 
 // SetPathFile sets the path, initial select file (or "") and initializes the view
 func (fv *FileView) SetPathFile(path, file, ext string) *FileView <span class="cov0" title="0">{
         fv.DirPath = path
-        fv.SelFile = file
+        fv.CurrentSelectedFile = file
         return fv.SetExt(ext)
 }</span>
 
 // SelectedFile returns the full path to selected file
 func (fv *FileView) SelectedFile() string <span class="cov0" title="0">{
-        sf := fv.SelField()
+        sf := fv.SelectField()
         sf.EditDone()
-        return filepath.Join(fv.DirPath, fv.SelFile)
+        return filepath.Join(fv.DirPath, fv.CurrentSelectedFile)
 }</span>
 
 // SelectedFileInfo returns the currently-selected fileinfo, returns
@@ -53608,7 +53579,7 @@ func (fv *FileView) SelectFile() bool <span class="cov0" title="0">{
         if fi, ok := fv.SelectedFileInfo(); ok </span><span class="cov0" title="0">{
                 if fi.IsDir() </span><span class="cov0" title="0">{
                         fv.DirPath = filepath.Join(fv.DirPath, fi.Name)
-                        fv.SelFile = ""
+                        fv.CurrentSelectedFile = ""
                         fv.SelectedIndex = -1
                         fv.UpdateFilesAction()
                         return false
@@ -53776,11 +53747,11 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
 }
 
 func (fv *FileView) ConfigSelRow() <span class="cov0" title="0">{
-        sr := fv.SelRow()
+        sr := fv.SelectRow()
         gi.NewLabel(sr, "sel-lbl").SetText("File: ").
                 SetTooltip("enter file name here (or select from above list)")
 
-        sf := gi.NewTextField(sr, "sel").SetText(fv.SelFile).
+        sf := gi.NewTextField(sr, "sel").SetText(fv.CurrentSelectedFile).
                 SetTooltip(fmt.Sprintf("Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field", keyfun.WordLeft.Label(), keyfun.Jump.Label(), keyfun.SelectMode.Label(), keyfun.Insert.Label(), keyfun.InsertAfter.Label(), keyfun.Open.Label(), keyfun.HistPrev.Label(), keyfun.HistNext.Label(), keyfun.Search.Label()))
         sf.SetCompleter(fv, fv.FileComplete, fv.FileCompleteEdit)
         sf.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -53854,18 +53825,18 @@ func (fv *FileView) FilesView() *TableView <span class="cov0" title="0">{
         return fv.FilesRow().ChildByName("files-view", 1).(*TableView)
 }</span>
 
-func (fv *FileView) SelRow() *gi.Layout <span class="cov0" title="0">{
+func (fv *FileView) SelectRow() *gi.Layout <span class="cov0" title="0">{
         return fv.ChildByName("sel-row", 4).(*gi.Layout)
 }</span>
 
-// SelField returns the TextField of the selected file
-func (fv *FileView) SelField() *gi.TextField <span class="cov0" title="0">{
-        return fv.SelRow().ChildByName("sel", 1).(*gi.TextField)
+// SelectField returns the TextField of the select file
+func (fv *FileView) SelectField() *gi.TextField <span class="cov0" title="0">{
+        return fv.SelectRow().ChildByName("sel", 1).(*gi.TextField)
 }</span>
 
 // ExtField returns the TextField of the extension
 func (fv *FileView) ExtField() *gi.TextField <span class="cov0" title="0">{
-        return fv.SelRow().ChildByName("ext", 2).(*gi.TextField)
+        return fv.SelectRow().ChildByName("ext", 2).(*gi.TextField)
 }</span>
 
 // UpdatePath ensures that path is in abs form and ready to be used..
@@ -53880,7 +53851,7 @@ func (fv *FileView) UpdatePath() <span class="cov0" title="0">{
 // UpdateFilesAction updates the list of files and other views for the current path.
 func (fv *FileView) UpdateFilesAction() <span class="cov0" title="0">{ //gti:add
         fv.UpdateFiles()
-        sf := fv.SelField()
+        sf := fv.SelectField()
         sf.SetFocusEvent()
 }</span>
 
@@ -53936,8 +53907,8 @@ func (fv *FileView) UpdateFiles() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">gi.RecentPaths.AddPath(fv.DirPath, gi.SystemSettings.SavedPathsMax)
         gi.SaveRecentPaths()
-        sf := fv.SelField()
-        sf.SetText(fv.SelFile)
+        sf := fv.SelectField()
+        sf.SetText(fv.CurrentSelectedFile)
 
         fv.Scene.UpdateTitle("Files: " + fv.DirPath)
 
@@ -53949,7 +53920,7 @@ func (fv *FileView) UpdateFiles() <span class="cov0" title="0">{
         sv := fv.FilesView()
         sv.ResetSelectedIndexs()
         sv.SelectedField = "Name"
-        sv.SelVal = fv.SelFile
+        sv.SelectedValue = fv.CurrentSelectedFile
         sv.SortSlice()
         sv.Update()
 
@@ -54037,22 +54008,22 @@ func (fv *FileView) NewFolder(name string) error <span class="cov0" title="0">{ 
 // selection action with current full file name, and updates selection in
 // table view
 func (fv *FileView) SetSelFileAction(sel string) <span class="cov0" title="0">{
-        fv.SelFile = sel
+        fv.CurrentSelectedFile = sel
         sv := fv.FilesView()
         ef := fv.ExtField()
         exts := ef.Text()
-        if !sv.SelectFieldVal("Name", fv.SelFile) </span><span class="cov0" title="0">{ // not found
+        if !sv.SelectFieldVal("Name", fv.CurrentSelectedFile) </span><span class="cov0" title="0">{ // not found
                 extl := strings.Split(exts, ",")
                 if len(extl) == 1 </span><span class="cov0" title="0">{
-                        if !strings.HasSuffix(fv.SelFile, extl[0]) </span><span class="cov0" title="0">{
-                                fv.SelFile += extl[0]
+                        if !strings.HasSuffix(fv.CurrentSelectedFile, extl[0]) </span><span class="cov0" title="0">{
+                                fv.CurrentSelectedFile += extl[0]
                         }</span>
                 }
         }
         <span class="cov0" title="0">fv.SelectedIndex = sv.SelectedIndex
-        sf := fv.SelField()
-        sf.SetText(fv.SelFile) // make sure
-        fv.Send(events.Select)</span> // receiver needs to get selectedFile
+        sf := fv.SelectField()
+        sf.SetText(fv.CurrentSelectedFile) // make sure
+        fv.Send(events.Select)</span>             // receiver needs to get selectedFile
 }
 
 // FileSelectAction updates selection with given selected file and emits
@@ -54064,9 +54035,9 @@ func (fv *FileView) FileSelectAction(idx int) <span class="cov0" title="0">{
         <span class="cov0" title="0">fv.SaveSortPrefs()
         fi := fv.Files[idx]
         fv.SelectedIndex = idx
-        fv.SelFile = fi.Name
-        sf := fv.SelField()
-        sf.SetText(fv.SelFile)
+        fv.CurrentSelectedFile = fi.Name
+        sf := fv.SelectField()
+        sf.SetText(fv.CurrentSelectedFile)
         fv.Send(events.Select)</span>
         // fv.WidgetSig.Emit(fv.This(), int64(gi.WidgetSelected), fv.SelectedFile())
 }
@@ -54074,8 +54045,8 @@ func (fv *FileView) FileSelectAction(idx int) <span class="cov0" title="0">{
 // SetExt updates the ext to given (list of, comma separated) extensions
 func (fv *FileView) SetExt(ext string) *FileView <span class="cov0" title="0">{
         if ext == "" </span><span class="cov0" title="0">{
-                if fv.SelFile != "" </span><span class="cov0" title="0">{
-                        ext = strings.ToLower(filepath.Ext(fv.SelFile))
+                if fv.CurrentSelectedFile != "" </span><span class="cov0" title="0">{
+                        ext = strings.ToLower(filepath.Ext(fv.CurrentSelectedFile))
                 }</span>
         }
         <span class="cov0" title="0">fv.Ext = ext
@@ -54124,7 +54095,7 @@ func (fv *FileView) SaveSortPrefs() <span class="cov0" title="0">{
 
 func (fv *FileView) ApplyStyle() <span class="cov0" title="0">{
         fv.Frame.ApplyStyle()
-        sf := fv.SelField()
+        sf := fv.SelectField()
         sf.StartFocus() // need to call this when window is actually active
 }</span>
 
@@ -54150,7 +54121,7 @@ func (fv *FileView) KeyInput(kt events.Event) <span class="cov0" title="0">{
                 }</span>
         case keyfun.Search:<span class="cov0" title="0">
                 kt.SetHandled()
-                sf := fv.SelField()
+                sf := fv.SelectField()
                 sf.SetFocusEvent()</span>
         }
 }
@@ -54778,9 +54749,6 @@ func (t *ArgView) SetArgs(v ...Value) *ArgView <span class="cov0" title="0">{ t.
 // SetTooltip sets the [ArgView.Tooltip]
 func (t *ArgView) SetTooltip(v string) *ArgView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [ArgView.StackTop]
-func (t *ArgView) SetStackTop(v int) *ArgView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // ColorViewType is the [gti.Type] for [ColorView]
 var ColorViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.ColorView", IDName: "color-view", Doc: "ColorView shows a color, using sliders or numbers to set values.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Color", Doc: "the color that we view"}}, Instance: &amp;ColorView{}})
 
@@ -54799,11 +54767,8 @@ func (t *ColorView) New() ki.Ki <span class="cov0" title="0">{ return &amp;Color
 // SetTooltip sets the [ColorView.Tooltip]
 func (t *ColorView) SetTooltip(v string) *ColorView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [ColorView.StackTop]
-func (t *ColorView) SetStackTop(v int) *ColorView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // FileViewType is the [gti.Type] for [FileView]
-var FileViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FileView", IDName: "file-view", Doc: "FileView is a viewer onto files -- core of the file chooser dialog", Methods: []gti.Method{{Name: "UpdateFilesAction", Doc: "UpdateFilesAction updates the list of files and other views for the current path.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "AddPathToFavs", Doc: "AddPathToFavs adds the current path to favorites", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DirPathUp", Doc: "DirPathUp moves up one directory in the path", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "NewFolder", Doc: "NewFolder creates a new folder with the given name in the current directory.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "DirPath", Doc: "path to directory of files to display"}, {Name: "SelFile", Doc: "selected file"}, {Name: "Ext", Doc: "target extension(s) (comma separated if multiple, including initial .), if any"}, {Name: "FilterFunc", Doc: "optional styling function"}, {Name: "ExtMap", Doc: "map of lower-cased extensions from Ext -- used for highlighting files with one of these extensions -- maps onto original ext value"}, {Name: "Files", Doc: "files for current directory"}, {Name: "SelectedIndex", Doc: "index of currently-selected file in Files list (-1 if none)"}, {Name: "Watcher", Doc: "change notify for current dir"}, {Name: "DoneWatcher", Doc: "channel to close watcher watcher"}, {Name: "UpdtMu", Doc: "UpdateFiles mutex"}, {Name: "PrevPath", Doc: "Previous path that was processed via UpdateFiles"}}, Instance: &amp;FileView{}})
+var FileViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FileView", IDName: "file-view", Doc: "FileView is a viewer onto files -- core of the file chooser dialog", Methods: []gti.Method{{Name: "UpdateFilesAction", Doc: "UpdateFilesAction updates the list of files and other views for the current path.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "AddPathToFavs", Doc: "AddPathToFavs adds the current path to favorites", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DirPathUp", Doc: "DirPathUp moves up one directory in the path", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "NewFolder", Doc: "NewFolder creates a new folder with the given name in the current directory.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "DirPath", Doc: "path to directory of files to display"}, {Name: "CurrentSelectedFile", Doc: "currently selected file"}, {Name: "Ext", Doc: "target extension(s) (comma separated if multiple, including initial .), if any"}, {Name: "FilterFunc", Doc: "optional styling function"}, {Name: "ExtMap", Doc: "map of lower-cased extensions from Ext -- used for highlighting files with one of these extensions -- maps onto original ext value"}, {Name: "Files", Doc: "files for current directory"}, {Name: "SelectedIndex", Doc: "index of currently-selected file in Files list (-1 if none)"}, {Name: "Watcher", Doc: "change notify for current dir"}, {Name: "DoneWatcher", Doc: "channel to close watcher watcher"}, {Name: "UpdtMu", Doc: "UpdateFiles mutex"}, {Name: "PrevPath", Doc: "Previous path that was processed via UpdateFiles"}}, Instance: &amp;FileView{}})
 
 // NewFileView adds a new [FileView] with the given name to the given parent:
 // FileView is a viewer onto files -- core of the file chooser dialog
@@ -54816,14 +54781,6 @@ func (t *FileView) KiType() *gti.Type <span class="cov0" title="0">{ return File
 
 // New returns a new [*FileView] value
 func (t *FileView) New() ki.Ki <span class="cov0" title="0">{ return &amp;FileView{} }</span>
-
-// SetDirPath sets the [FileView.DirPath]:
-// path to directory of files to display
-func (t *FileView) SetDirPath(v string) *FileView <span class="cov0" title="0">{ t.DirPath = v; return t }</span>
-
-// SetSelFile sets the [FileView.SelFile]:
-// selected file
-func (t *FileView) SetSelFile(v string) *FileView <span class="cov0" title="0">{ t.SelFile = v; return t }</span>
 
 // SetFilterFunc sets the [FileView.FilterFunc]:
 // optional styling function
@@ -54839,9 +54796,6 @@ func (t *FileView) SetFiles(v ...*fi.FileInfo) *FileView <span class="cov0" titl
 
 // SetTooltip sets the [FileView.Tooltip]
 func (t *FileView) SetTooltip(v string) *FileView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [FileView.StackTop]
-func (t *FileView) SetStackTop(v int) *FileView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // FuncButtonType is the [gti.Type] for [FuncButton]
 var FuncButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.FuncButton", IDName: "func-button", Doc: "FuncButton is a button that is set up to call a function when it\nis pressed, using a dialog to prompt the user for any arguments.\nAlso, it automatically sets various properties of the button like\nthe name, text, tooltip, and icon based on the properties of the\nfunction, using reflect and gti. The function must be registered\nwith gti to get documentation information, but that is not required;\nadd a `//gti:add` comment directive and run `core generate`\nif you want tooltips. If the function is a method, both the method and\nits receiver type must be added to gti to get documentation.", Directives: []gti.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []gti.Field{{Name: "Button"}}, Fields: []gti.Field{{Name: "Func", Doc: "Func is the [gti.Func] associated with this button.\nThis function can also be a method, but it must be\nconverted to a [gti.Func] first. It should typically\nbe set using [FuncButton.SetFunc]."}, {Name: "ReflectFunc", Doc: "ReflectFunc is the [reflect.Value] of the function or\nmethod associated with this button. It should typically\nbet set using [FuncButton.SetFunc]."}, {Name: "Args", Doc: "Args are the [Value] objects associated with the\narguments of the function. They are automatically set in\n[SetFunc], but they can be customized to configure\ndefault values and other options."}, {Name: "Returns", Doc: "Returns are the [Value] objects associated with the\nreturn values of the function. They are automatically\nset in [SetFunc], but they can be customized to configure\ndefault values and other options. The [reflect.Value]s of\nthe [Value] objects are not set until the function is\ncalled, and are thus not typically applicable to access."}, {Name: "Confirm", Doc: "Confirm is whether to prompt the user for confirmation\nbefore calling the function."}, {Name: "ShowReturn", Doc: "ShowReturn is whether to display the return values of\nthe function (and a success message if there are none).\nThe way that the return values are shown is determined\nby ShowReturnAsDialog. Non-nil error return values will\nalways be shown, even if ShowReturn is set to false."}, {Name: "ShowReturnAsDialog", Doc: "ShowReturnAsDialog, if and only if ShowReturn is true,\nindicates to show the return values of the function in\na dialog, instead of in a snackbar, as they are by default.\nIf there are multiple return values from the function, or if\none of them is a complex type (pointer, struct, slice,\narray, map), then ShowReturnAsDialog will\nautomatically be set to true."}, {Name: "NewWindow", Doc: "NewWindow makes the ReturnDialog a NewWindow dialog\n(if supported by platform)."}, {Name: "WarnUnadded", Doc: "WarnUnadded is whether to log warnings when a function that\nhas not been added to gti is used. It is on by default and\nmust be set before [FuncButton.SetFunc] is called for it to\nhave any effect."}, {Name: "Context", Doc: "Context is used for opening Dialogs if non-nil."}, {Name: "AfterFunc", Doc: "AfterFunc is an optional function called after the funcbutton\nfunction is executed"}}, Instance: &amp;FuncButton{}})
@@ -54943,9 +54897,6 @@ func (t *Inspector) SetFilename(v gi.Filename) *Inspector <span class="cov0" tit
 // SetTooltip sets the [Inspector.Tooltip]
 func (t *Inspector) SetTooltip(v string) *Inspector <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [Inspector.StackTop]
-func (t *Inspector) SetStackTop(v int) *Inspector <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // MapViewType is the [gti.Type] for [MapView]
 var MapViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.MapView", IDName: "map-view", Doc: "MapView represents a map, creating a property editor of the values --\nconstructs Children widgets to show the key / value pairs, within an\noverall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Map", Doc: "the map that we are a view onto"}, {Name: "MapValView", Doc: "Value for the map itself, if this was created within value view framework; otherwise nil"}, {Name: "Changed", Doc: "has the map been edited?"}, {Name: "Keys", Doc: "Value representations of the map keys"}, {Name: "Values", Doc: "Value representations of the map values"}, {Name: "SortVals", Doc: "sort by values instead of keys"}, {Name: "NCols", Doc: "the number of columns in the map; do not set externally;\ngenerally only access internally"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view.\nDisplayed as extra contextual information in view dialog windows."}}, Instance: &amp;MapView{}})
 
@@ -54979,9 +54930,6 @@ func (t *MapView) SetViewPath(v string) *MapView <span class="cov0" title="0">{ 
 // SetTooltip sets the [MapView.Tooltip]
 func (t *MapView) SetTooltip(v string) *MapView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [MapView.StackTop]
-func (t *MapView) SetStackTop(v int) *MapView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // MapViewInlineType is the [gti.Type] for [MapViewInline]
 var MapViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.MapViewInline", IDName: "map-view-inline", Doc: "MapViewInline represents a map as a single line widget,\nfor smaller maps and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Map", Doc: "the map that we are a view onto"}, {Name: "MapValue", Doc: "MapValue is the Value for the map itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "Changed", Doc: "has the map been edited?"}, {Name: "Keys", Doc: "Value representations of the map keys"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ConfigSize", Doc: "size of map when gui configed"}}, Instance: &amp;MapViewInline{}})
 
@@ -55004,9 +54952,6 @@ func (t *MapViewInline) SetViewPath(v string) *MapViewInline <span class="cov0" 
 
 // SetTooltip sets the [MapViewInline.Tooltip]
 func (t *MapViewInline) SetTooltip(v string) *MapViewInline <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [MapViewInline.StackTop]
-func (t *MapViewInline) SetStackTop(v int) *MapViewInline <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SliceViewType is the [gti.Type] for [SliceView]
 var SliceViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceView", IDName: "slice-view", Doc: "SliceView represents a slice, creating an interactive viewer / editor of the\nelements as rows in a table.  Widgets to show the index / value pairs, within an\noverall frame.\nSet to ReadOnly for select-only mode, which emits WidgetSig WidgetSelected\nsignals when selection is updated.", Embeds: []gti.Field{{Name: "SliceViewBase"}}, Fields: []gti.Field{{Name: "StyleFunc", Doc: "optional styling function"}}, Instance: &amp;SliceView{}})
@@ -55034,9 +54979,6 @@ func (t *SliceView) SetStyleFunc(v SliceViewStyleFunc) *SliceView <span class="c
 // SetTooltip sets the [SliceView.Tooltip]
 func (t *SliceView) SetTooltip(v string) *SliceView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [SliceView.StackTop]
-func (t *SliceView) SetStackTop(v int) *SliceView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // SetMinRows sets the [SliceView.MinRows]
 func (t *SliceView) SetMinRows(v int) *SliceView <span class="cov0" title="0">{ t.MinRows = v; return t }</span>
 
@@ -55047,7 +54989,7 @@ func (t *SliceView) SetViewPath(v string) *SliceView <span class="cov0" title="0
 func (t *SliceView) SetViewMu(v *sync.Mutex) *SliceView <span class="cov0" title="0">{ t.ViewMu = v; return t }</span>
 
 // SetSelVal sets the [SliceView.SelVal]
-func (t *SliceView) SetSelVal(v any) *SliceView <span class="cov0" title="0">{ t.SelVal = v; return t }</span>
+func (t *SliceView) SetSelVal(v any) *SliceView <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
 
 // SetSelectedIndex sets the [SliceView.SelectedIndex]
 func (t *SliceView) SetSelectedIndex(v int) *SliceView <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
@@ -55093,7 +55035,7 @@ func (t *SliceViewBase) SetViewMu(v *sync.Mutex) *SliceViewBase <span class="cov
 
 // SetSelVal sets the [SliceViewBase.SelVal]:
 // current selection value -- initially select this value if set
-func (t *SliceViewBase) SetSelVal(v any) *SliceViewBase <span class="cov0" title="0">{ t.SelVal = v; return t }</span>
+func (t *SliceViewBase) SetSelVal(v any) *SliceViewBase <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
 
 // SetSelectedIndex sets the [SliceViewBase.SelectedIndex]:
 // index of currently selected item
@@ -55105,9 +55047,6 @@ func (t *SliceViewBase) SetInitSelectedIndex(v int) *SliceViewBase <span class="
 
 // SetTooltip sets the [SliceViewBase.Tooltip]
 func (t *SliceViewBase) SetTooltip(v string) *SliceViewBase <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [SliceViewBase.StackTop]
-func (t *SliceViewBase) SetStackTop(v int) *SliceViewBase <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // SliceViewGridType is the [gti.Type] for [SliceViewGrid]
 var SliceViewGridType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewGrid", IDName: "slice-view-grid", Doc: "SliceViewGrid handles the resizing logic for SliceView, TableView.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "MinRows", Doc: "MinRows is set from parent SV"}, {Name: "RowHeight", Doc: "height of a single row, computed during layout"}, {Name: "VisRows", Doc: "total number of rows visible in allocated display size"}, {Name: "BgStripe", Doc: "Various computed backgrounds"}, {Name: "BgSelect", Doc: "Various computed backgrounds"}, {Name: "BgSelectStripe", Doc: "Various computed backgrounds"}, {Name: "BgHover", Doc: "Various computed backgrounds"}, {Name: "BgHoverStripe", Doc: "Various computed backgrounds"}, {Name: "BgHoverSelect", Doc: "Various computed backgrounds"}, {Name: "BgHoverSelectStripe", Doc: "Various computed backgrounds"}, {Name: "LastBackground", Doc: "LastBackground is the background for which modified\nbackgrounds were computed -- don't update if same"}}, Instance: &amp;SliceViewGrid{}})
@@ -55135,9 +55074,6 @@ func (t *SliceViewGrid) SetLastBackground(v image.Image) *SliceViewGrid <span cl
 // SetTooltip sets the [SliceViewGrid.Tooltip]
 func (t *SliceViewGrid) SetTooltip(v string) *SliceViewGrid <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [SliceViewGrid.StackTop]
-func (t *SliceViewGrid) SetStackTop(v int) *SliceViewGrid <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // SliceViewInlineType is the [gti.Type] for [SliceViewInline]
 var SliceViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.SliceViewInline", IDName: "slice-view-inline", Doc: "SliceViewInline represents a slice as a single line widget,\nfor smaller slices and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Slice", Doc: "the slice that we are a view onto"}, {Name: "SliceValue", Doc: "SliceValue is the Value for the slice itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "IsArray", Doc: "whether the slice is actually an array -- no modifications"}, {Name: "IsFixedLen", Doc: "whether the slice has a fixed-len flag on it"}, {Name: "Changed", Doc: "has the slice been edited?"}, {Name: "Values", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "ConfigSize", Doc: "size of map when gui was configured"}}, Instance: &amp;SliceViewInline{}})
 
@@ -55161,11 +55097,8 @@ func (t *SliceViewInline) SetViewPath(v string) *SliceViewInline <span class="co
 // SetTooltip sets the [SliceViewInline.Tooltip]
 func (t *SliceViewInline) SetTooltip(v string) *SliceViewInline <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [SliceViewInline.StackTop]
-func (t *SliceViewInline) SetStackTop(v int) *SliceViewInline <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // StructViewType is the [gti.Type] for [StructView]
-var StructViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructView", IDName: "struct-view", Doc: "StructView represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "StructValue is the Value for the struct itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "Changed", Doc: "has the value of any field changed?  updated by the ViewSig signals from fields"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}, {Name: "TypeFieldTags", Doc: "extra tags by field name -- from type properties"}}, Instance: &amp;StructView{}})
+var StructViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructView", IDName: "struct-view", Doc: "StructView represents a struct, creating a property editor of the fields --\nconstructs Children widgets to show the field names and editor fields for\neach field, within an overall frame.", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "StructValue is the Value for the struct itself\nif this was created within the Value framework.\nOtherwise, it is nil."}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}, {Name: "TypeFieldTags", Doc: "extra tags by field name -- from type properties"}}, Instance: &amp;StructView{}})
 
 // NewStructView adds a new [StructView] with the given name to the given parent:
 // StructView represents a struct, creating a property editor of the fields --
@@ -55187,9 +55120,6 @@ func (t *StructView) SetViewPath(v string) *StructView <span class="cov0" title=
 
 // SetTooltip sets the [StructView.Tooltip]
 func (t *StructView) SetTooltip(v string) *StructView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [StructView.StackTop]
-func (t *StructView) SetStackTop(v int) *StructView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // StructViewInlineType is the [gti.Type] for [StructViewInline]
 var StructViewInlineType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.StructViewInline", IDName: "struct-view-inline", Doc: "StructViewInline represents a struct as a single line widget,\nfor smaller structs and those explicitly marked inline.", Embeds: []gti.Field{{Name: "Layout"}}, Fields: []gti.Field{{Name: "Struct", Doc: "the struct that we are a view onto"}, {Name: "StructValue", Doc: "Value for the struct itself, if this was created within value view framework -- otherwise nil"}, {Name: "AddButton", Doc: "if true, add an edit button at the end"}, {Name: "FieldViews", Doc: "Value representations of the fields"}, {Name: "ViewPath", Doc: "a record of parent View names that have led up to this view -- displayed as extra contextual information in view dialog windows"}, {Name: "IsShouldShower", Doc: "IsShouldShower is whether the struct implements [gi.ShouldShower], which results\nin additional updating being done at certain points."}}, Instance: &amp;StructViewInline{}})
@@ -55221,9 +55151,6 @@ func (t *StructViewInline) SetViewPath(v string) *StructViewInline <span class="
 
 // SetTooltip sets the [StructViewInline.Tooltip]
 func (t *StructViewInline) SetTooltip(v string) *StructViewInline <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [StructViewInline.StackTop]
-func (t *StructViewInline) SetStackTop(v int) *StructViewInline <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // TableViewType is the [gti.Type] for [TableView]
 var TableViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TableView", IDName: "table-view", Doc: "TableView represents a slice-of-structs as a table, where the fields are\nthe columns, within an overall frame.  It is a full-featured editor with\nmultiple-selection, cut-and-paste, and drag-and-drop.\nIf ReadOnly, it functions as a mutually-exclusive item\nselector, highlighting the selected row and emitting a Selected action.", Embeds: []gti.Field{{Name: "SliceViewBase"}}, Fields: []gti.Field{{Name: "StyleFunc", Doc: "optional styling function"}, {Name: "SelectedField", Doc: "current selection field -- initially select value in this field"}, {Name: "SortIndex", Doc: "current sort index"}, {Name: "SortDesc", Doc: "whether current sort order is descending"}, {Name: "StruType", Doc: "struct type for each row"}, {Name: "VisFields", Doc: "the visible fields"}, {Name: "NVisFields", Doc: "number of visible fields"}, {Name: "HeaderWidths", Doc: "HeaderWidths has number of characters in each header, per visfields"}, {Name: "ColMaxWidths", Doc: "ColMaxWidths records maximum width in chars of string type fields"}}, Instance: &amp;TableView{}})
@@ -55263,9 +55190,6 @@ func (t *TableView) SetSortDesc(v bool) *TableView <span class="cov0" title="0">
 // SetTooltip sets the [TableView.Tooltip]
 func (t *TableView) SetTooltip(v string) *TableView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [TableView.StackTop]
-func (t *TableView) SetStackTop(v int) *TableView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // SetMinRows sets the [TableView.MinRows]
 func (t *TableView) SetMinRows(v int) *TableView <span class="cov0" title="0">{ t.MinRows = v; return t }</span>
 
@@ -55276,7 +55200,7 @@ func (t *TableView) SetViewPath(v string) *TableView <span class="cov0" title="0
 func (t *TableView) SetViewMu(v *sync.Mutex) *TableView <span class="cov0" title="0">{ t.ViewMu = v; return t }</span>
 
 // SetSelVal sets the [TableView.SelVal]
-func (t *TableView) SetSelVal(v any) *TableView <span class="cov0" title="0">{ t.SelVal = v; return t }</span>
+func (t *TableView) SetSelVal(v any) *TableView <span class="cov0" title="0">{ t.SelectedValue = v; return t }</span>
 
 // SetSelectedIndex sets the [TableView.SelectedIndex]
 func (t *TableView) SetSelectedIndex(v int) *TableView <span class="cov0" title="0">{ t.SelectedIndex = v; return t }</span>
@@ -55302,9 +55226,6 @@ func (t *TimeView) New() ki.Ki <span class="cov0" title="0">{ return &amp;TimeVi
 // SetTooltip sets the [TimeView.Tooltip]
 func (t *TimeView) SetTooltip(v string) *TimeView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [TimeView.StackTop]
-func (t *TimeView) SetStackTop(v int) *TimeView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // DateViewType is the [gti.Type] for [DateView]
 var DateViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.DateView", IDName: "date-view", Doc: "DateView is a view for selecting a date", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Time", Doc: "the time that we are viewing"}, {Name: "ConfigTime", Doc: "ConfigTime is the time that was configured"}}, Instance: &amp;DateView{}})
 
@@ -55323,9 +55244,6 @@ func (t *DateView) New() ki.Ki <span class="cov0" title="0">{ return &amp;DateVi
 // SetTooltip sets the [DateView.Tooltip]
 func (t *DateView) SetTooltip(v string) *DateView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-// SetStackTop sets the [DateView.StackTop]
-func (t *DateView) SetStackTop(v int) *DateView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
-
 // TreeTableViewType is the [gti.Type] for [TreeTableView]
 var TreeTableViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TreeTableView", IDName: "tree-table-view", Doc: "TreeTableView combines a [TreeView] and [TableView].", Embeds: []gti.Field{{Name: "Frame"}}, Fields: []gti.Field{{Name: "Tree", Doc: "Tree is the tree view component of the tree table view."}, {Name: "Table", Doc: "Table is the table view component of the tree table view."}}, Instance: &amp;TreeTableView{}})
 
@@ -55343,9 +55261,6 @@ func (t *TreeTableView) New() ki.Ki <span class="cov8" title="1">{ return &amp;T
 
 // SetTooltip sets the [TreeTableView.Tooltip]
 func (t *TreeTableView) SetTooltip(v string) *TreeTableView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-// SetStackTop sets the [TreeTableView.StackTop]
-func (t *TreeTableView) SetStackTop(v int) *TreeTableView <span class="cov0" title="0">{ t.StackTop = v; return t }</span>
 
 // TreeViewType is the [gti.Type] for [TreeView]
 var TreeViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/giv.TreeView", IDName: "tree-view", Doc: "TreeView provides a graphical representation of a tree structure,\nproviding full navigation and manipulation abilities.\n\nIt does not handle layout by itself, so if you want it to scroll\nseparately from the rest of the surrounding context, use [NewTreeViewFrame].\n\nIf the SyncNode field is non-nil, typically via\nSyncRootNode method, then the TreeView mirrors another\nKi tree structure, and tree editing functions apply to\nthe source tree first, and then to the TreeView by sync.\n\nOtherwise, data can be directly encoded in a TreeView\nderived type, to represent any kind of tree structure\nand associated data.\n\nStandard events.Event are sent to any listeners, including\nSelect, Change, and DoubleClick.  The selected nodes\nare in the root SelectedNodes list.", Methods: []gti.Method{{Name: "InsertAfter", Doc: "InsertAfter inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InsertBefore", Doc: "InsertBefore inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "AddChildNode", Doc: "AddChildNode adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "DeleteNode", Doc: "DeleteNode deletes the tree node or sync node corresponding\nto this view node in the sync tree.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Duplicate", Doc: "Duplicate duplicates the sync node corresponding to this view node in\nthe tree, and inserts the duplicate after this node (as a new sibling).\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "EditNode", Doc: "EditNode pulls up a StructViewDialog window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "InspectNode", Doc: "InspectNode pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "OpenAll", Doc: "OpenAll opens the given node and all of its sub-nodes", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes the given node and all of its sub-nodes.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Copy", Doc: "Copy copies to goosi.Clipboard, optionally resetting the selection.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"reset"}}, {Name: "Cut", Doc: "Cut copies to goosi.Clipboard and deletes selected items.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}, {Name: "Paste", Doc: "Paste pastes clipboard at given node.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}}}, Embeds: []gti.Field{{Name: "WidgetBase"}}, Fields: []gti.Field{{Name: "SyncNode", Doc: "If non-nil, the Ki Node that this widget is viewing in the tree (the source)"}, {Name: "Text", Doc: "The text to display for the tree view item label, which automatically\ndefaults to the [ki.Node.Name] of the tree view node. It has no effect\nif [TreeView.SyncNode] is non-nil."}, {Name: "Icon", Doc: "optional icon, displayed to the the left of the text label"}, {Name: "IconOpen", Doc: "icon to use for an open (expanded) branch; defaults to [icons.KeyboardArrowDown]"}, {Name: "IconClosed", Doc: "icon to use for a closed (collapsed) branch; defaults to [icons.KeyboardArrowRight]"}, {Name: "IconLeaf", Doc: "icon to use for a terminal node branch that has no children; defaults to [icons.Blank]"}, {Name: "Indent", Doc: "amount to indent children relative to this node"}, {Name: "OpenDepth", Doc: "depth for nodes be initialized as open (default 4).\nNodes beyond this depth will be initialized as closed."}, {Name: "ViewIndex", Doc: "linear index of this node within the entire tree.\nupdated on full rebuilds and may sometimes be off,\nbut close enough for expected uses"}, {Name: "WidgetSize", Doc: "size of just this node widget.\nour alloc includes all of our children, but we only draw us."}, {Name: "RootView", Doc: "The cached root of the view. It is automatically set and does not need to be\nset by the end user."}, {Name: "SelectedNodes", Doc: "SelectedNodes holds the currently-selected nodes, on the\nRootView node only."}, {Name: "actStateLayer", Doc: "actStateLayer is the actual state layer of the tree view, which\nshould be used when rendering it and its parts (but not its children).\nthe reason that it exists is so that the children of the tree view\n(other tree views) do not inherit its stateful background color, as\nthat does not look good."}}, Instance: &amp;TreeView{}})
@@ -55433,8 +55348,6 @@ func (t *TreeView) SetSelectedNodes(v ...TreeViewer) *TreeView <span class="cov0
 
 // SetTooltip sets the [TreeView.Tooltip]
 func (t *TreeView) SetTooltip(v string) *TreeView <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
-
-var _ = gti.AddFunc(&amp;gti.Func{Name: "cogentcore.org/core/giv.ViewStdKeyMaps", Doc: "ViewStdKeyMaps shows the standard maps that are compiled into the program and have\nall the lastest key functions bound to standard values.  Useful for\ncomparing against custom maps.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}})
 </pre>
 		
 		<pre class="file" id="file215" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -56661,9 +56574,9 @@ const (
         // SliceViewSelectMode is whether to be in select rows mode or editing mode
         SliceViewSelectMode
 
-        // SliceViewReadOnlyMultiSel: if view is ReadOnly, default selection mode is to choose one row only.
+        // SliceViewReadOnlyMultiSelect: if view is ReadOnly, default selection mode is to choose one row only.
         // If this is true, standard multiple selection logic with modifier keys is instead supported
-        SliceViewReadOnlyMultiSel
+        SliceViewReadOnlyMultiSelect
 
         // SliceViewInFocusGrab is a guard for recursive focus grabbing
         SliceViewInFocusGrab
@@ -56736,8 +56649,8 @@ type SliceViewer interface {
         // (copy / paste) data e.g., fi.DataJson
         MimeDataType() string
 
-        // CopySelToMime copies selected rows to mime data
-        CopySelToMime() mimedata.Mimes
+        // CopySelectToMime copies selected rows to mime data
+        CopySelectToMime() mimedata.Mimes
 
         // PasteAssign assigns mime data (only the first one!) to this idx
         PasteAssign(md mimedata.Mimes, idx int)
@@ -56783,7 +56696,7 @@ type SliceViewBase struct {
         Changed bool `set:"-"`
 
         // current selection value -- initially select this value if set
-        SelVal any `copier:"-" view:"-" json:"-" xml:"-"`
+        SelectedValue any `copier:"-" view:"-" json:"-" xml:"-"`
 
         // index of currently selected item
         SelectedIndex int `copier:"-" json:"-" xml:"-"`
@@ -57316,13 +57229,13 @@ func (sv *SliceViewBase) UpdateWidgets() <span class="cov8" title="1">{
         nWidgPerRow, idxOff := sv.RowWidgetNs()
 
         scrollTo := -1
-        if sv.SelVal != nil </span><span class="cov0" title="0">{
-                idx, ok := SliceIndexByValue(sv.Slice, sv.SelVal)
+        if sv.SelectedValue != nil </span><span class="cov0" title="0">{
+                idx, ok := SliceIndexByValue(sv.Slice, sv.SelectedValue)
                 if ok </span><span class="cov0" title="0">{
                         sv.SelectedIndex = idx
                         scrollTo = sv.SelectedIndex
                 }</span>
-                <span class="cov0" title="0">sv.SelVal = nil
+                <span class="cov0" title="0">sv.SelectedValue = nil
                 sv.InitSelectedIndex = -1</span>
         } else<span class="cov0" title="0"> if sv.InitSelectedIndex &gt;= 0 </span><span class="cov0" title="0">{
                 sv.SelectedIndex = sv.InitSelectedIndex
@@ -57395,7 +57308,7 @@ func (sv *SliceViewBase) SliceNewAt(idx int) <span class="cov0" title="0">{
 
         <span class="cov0" title="0">sv.ViewMuLock() // no return!  must unlock before return below
 
-        sv.SliceNewAtSel(idx)
+        sv.SliceNewAtSelect(idx)
 
         sltyp := laser.SliceElType(sv.Slice) // has pointer if it is there
         iski := ki.IsKi(sltyp)
@@ -57461,31 +57374,31 @@ func (sv *SliceViewBase) SliceDeleteAtRow(row int) <span class="cov0" title="0">
         sv.This().(SliceViewer).SliceDeleteAt(sv.StartIndex + row)
 }</span>
 
-// SliceNewAtSel updates selected rows based on
+// SliceNewAtSelect updates selected rows based on
 // inserting new element at given index.
 // must be called with successful SliceNewAt
-func (sv *SliceViewBase) SliceNewAtSel(idx int) <span class="cov0" title="0">{
+func (sv *SliceViewBase) SliceNewAtSelect(i int) <span class="cov0" title="0">{
         sl := sv.SelectedIndexsList(false) // ascending
         sv.ResetSelectedIndexs()
         for _, ix := range sl </span><span class="cov0" title="0">{
-                if ix &gt;= idx </span><span class="cov0" title="0">{
+                if ix &gt;= i </span><span class="cov0" title="0">{
                         ix++
                 }</span>
                 <span class="cov0" title="0">sv.SelectedIndexs[ix] = struct{}{}</span>
         }
 }
 
-// SliceDeleteAtSel updates selected rows based on
+// SliceDeleteAtSelect updates selected rows based on
 // deleting element at given index
 // must be called with successful SliceDeleteAt
-func (sv *SliceViewBase) SliceDeleteAtSel(idx int) <span class="cov0" title="0">{
+func (sv *SliceViewBase) SliceDeleteAtSelect(i int) <span class="cov0" title="0">{
         sl := sv.SelectedIndexsList(true) // desscending
         sv.ResetSelectedIndexs()
         for _, ix := range sl </span><span class="cov0" title="0">{
                 switch </span>{
-                case ix == idx:<span class="cov0" title="0">
+                case ix == i:<span class="cov0" title="0">
                         continue</span>
-                case ix &gt; idx:<span class="cov0" title="0">
+                case ix &gt; i:<span class="cov0" title="0">
                         ix--</span>
                 }
                 <span class="cov0" title="0">sv.SelectedIndexs[ix] = struct{}{}</span>
@@ -57493,18 +57406,18 @@ func (sv *SliceViewBase) SliceDeleteAtSel(idx int) <span class="cov0" title="0">
 }
 
 // SliceDeleteAt deletes element at given index from slice
-func (sv *SliceViewBase) SliceDeleteAt(idx int) <span class="cov0" title="0">{
+func (sv *SliceViewBase) SliceDeleteAt(i int) <span class="cov0" title="0">{
         if sv.Is(SliceViewIsArray) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if idx &lt; 0 || idx &gt;= sv.SliceSize </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if i &lt; 0 || i &gt;= sv.SliceSize </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">sv.ViewMuLock()
 
-        sv.SliceDeleteAtSel(idx)
+        sv.SliceDeleteAtSelect(i)
 
-        laser.SliceDeleteAt(sv.Slice, idx)
+        laser.SliceDeleteAt(sv.Slice, i)
 
         sv.This().(SliceViewer).UpdtSliceSize()
 
@@ -57670,14 +57583,14 @@ func (sv *SliceViewBase) ScrollToIndex(idx int) bool <span class="cov0" title="0
         <span class="cov0" title="0">return updt</span>
 }
 
-// SelectVal sets SelVal and attempts to find corresponding row, setting
+// SelectValue sets SelVal and attempts to find corresponding row, setting
 // SelectedIndex and selecting row if found -- returns true if found, false
 // otherwise.
-func (sv *SliceViewBase) SelectVal(val string) bool <span class="cov0" title="0">{
-        sv.SelVal = val
-        if sv.SelVal != nil </span><span class="cov0" title="0">{
+func (sv *SliceViewBase) SelectValue(val string) bool <span class="cov0" title="0">{
+        sv.SelectedValue = val
+        if sv.SelectedValue != nil </span><span class="cov0" title="0">{
                 sv.ViewMuLock()
-                idx, _ := SliceIndexByValue(sv.Slice, sv.SelVal)
+                idx, _ := SliceIndexByValue(sv.Slice, sv.SelectedValue)
                 sv.ViewMuUnlock()
                 if idx &gt;= 0 </span><span class="cov0" title="0">{
                         sv.UpdateSelectIndex(idx, true, events.SelectOne)
@@ -57877,7 +57790,7 @@ func (sv *SliceViewBase) UpdateSelectRow(row int, selMode events.SelectModes) <s
 
 // UpdateSelectIndex updates the selection for the given index
 func (sv *SliceViewBase) UpdateSelectIndex(idx int, sel bool, selMode events.SelectModes) <span class="cov0" title="0">{
-        if sv.IsReadOnly() &amp;&amp; !sv.Is(SliceViewReadOnlyMultiSel) </span><span class="cov0" title="0">{
+        if sv.IsReadOnly() &amp;&amp; !sv.Is(SliceViewReadOnlyMultiSelect) </span><span class="cov0" title="0">{
                 sv.UnselectAllIndexs()
                 if sel || sv.SelectedIndex == idx </span><span class="cov0" title="0">{
                         sv.SelectedIndex = idx
@@ -58103,8 +58016,8 @@ func (sv *SliceViewBase) MimeDataType() string <span class="cov0" title="0">{
         return fi.DataJson
 }</span>
 
-// CopySelToMime copies selected rows to mime data
-func (sv *SliceViewBase) CopySelToMime() mimedata.Mimes <span class="cov0" title="0">{
+// CopySelectToMime copies selected rows to mime data
+func (sv *SliceViewBase) CopySelectToMime() mimedata.Mimes <span class="cov0" title="0">{
         nitms := len(sv.SelectedIndexs)
         if nitms == 0 </span><span class="cov0" title="0">{
                 return nil
@@ -58123,7 +58036,7 @@ func (sv *SliceViewBase) CopyIndexs(reset bool) <span class="cov0" title="0">{ /
         if nitms == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">md := sv.This().(SliceViewer).CopySelToMime()
+        <span class="cov0" title="0">md := sv.This().(SliceViewer).CopySelectToMime()
         if md != nil </span><span class="cov0" title="0">{
                 sv.Clipboard().Write(md)
         }</span>
@@ -58298,7 +58211,7 @@ func (sv *SliceViewBase) DragStart(e events.Event) <span class="cov0" title="0">
         if !sv.SelectRowIfNone(e) || !sv.MousePosInGrid(e) </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">md := sv.This().(SliceViewer).CopySelToMime()
+        <span class="cov0" title="0">md := sv.This().(SliceViewer).CopySelectToMime()
         ixs := sv.SelectedIndexsList(false) // ascending
         w, ok := sv.This().(SliceViewer).RowFirstWidget(ixs[0] - sv.StartIndex)
         if ok </span><span class="cov0" title="0">{
@@ -58487,7 +58400,7 @@ func (sv *SliceViewBase) KeyInputEditable(kt events.Event) <span class="cov0" ti
 }
 
 func (sv *SliceViewBase) KeyInputReadOnly(kt events.Event) <span class="cov0" title="0">{
-        if sv.Is(SliceViewReadOnlyMultiSel) </span><span class="cov0" title="0">{
+        if sv.Is(SliceViewReadOnlyMultiSelect) </span><span class="cov0" title="0">{
                 sv.KeyInputNav(kt)
                 if kt.IsHandled() </span><span class="cov0" title="0">{
                         return
@@ -60311,10 +60224,10 @@ func (tv *TableView) UpdateWidgets() <span class="cov8" title="1">{
         nWidgPerRow, idxOff := tv.RowWidgetNs()
 
         scrollTo := -1
-        if tv.SelectedField != "" &amp;&amp; tv.SelVal != nil </span><span class="cov0" title="0">{
-                tv.SelectedIndex, _ = StructSliceIndexByValue(tv.Slice, tv.SelectedField, tv.SelVal)
+        if tv.SelectedField != "" &amp;&amp; tv.SelectedValue != nil </span><span class="cov0" title="0">{
+                tv.SelectedIndex, _ = StructSliceIndexByValue(tv.Slice, tv.SelectedField, tv.SelectedValue)
                 tv.SelectedField = ""
-                tv.SelVal = nil
+                tv.SelectedValue = nil
                 tv.InitSelectedIndex = -1
                 scrollTo = tv.SelectedIndex
         }</span> else<span class="cov0" title="0"> if tv.InitSelectedIndex &gt;= 0 </span><span class="cov0" title="0">{
@@ -60414,7 +60327,7 @@ func (tv *TableView) StyleRow(w gi.Widget, idx, fidx int) <span class="cov8" tit
 func (tv *TableView) SliceNewAt(idx int) <span class="cov0" title="0">{
         tv.ViewMuLock()
 
-        tv.SliceNewAtSel(idx)
+        tv.SliceNewAtSelect(idx)
         laser.SliceNewAt(tv.Slice, idx)
         if idx &lt; 0 </span><span class="cov0" title="0">{
                 idx = tv.SliceSize
@@ -60436,7 +60349,7 @@ func (tv *TableView) SliceDeleteAt(idx int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">tv.ViewMuLock()
 
-        tv.SliceDeleteAtSel(idx)
+        tv.SliceDeleteAtSelect(idx)
 
         laser.SliceDeleteAt(tv.Slice, idx)
 
@@ -60591,9 +60504,9 @@ func (tv *TableView) RowGrabFocus(row int) *gi.WidgetBase <span class="cov0" tit
 // found, false otherwise
 func (tv *TableView) SelectFieldVal(fld, val string) bool <span class="cov0" title="0">{
         tv.SelectedField = fld
-        tv.SelVal = val
-        if tv.SelectedField != "" &amp;&amp; tv.SelVal != nil </span><span class="cov0" title="0">{
-                idx, _ := StructSliceIndexByValue(tv.Slice, tv.SelectedField, tv.SelVal)
+        tv.SelectedValue = val
+        if tv.SelectedField != "" &amp;&amp; tv.SelectedValue != nil </span><span class="cov0" title="0">{
+                idx, _ := StructSliceIndexByValue(tv.Slice, tv.SelectedField, tv.SelectedValue)
                 if idx &gt;= 0 </span><span class="cov0" title="0">{
                         tv.ScrollToIndex(idx)
                         tv.UpdateSelectIndex(idx, true, events.SelectOne)
@@ -60854,7 +60767,7 @@ func (dv *DateView) Config() <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">arrowStyle := func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Padding.SetHoriz(units.Dp(12))
+                s.Padding.SetHorizontal(units.Dp(12))
                 s.Color = colors.C(colors.Scheme.OnSurfaceVariant)
         }</span>
 
@@ -118284,11 +118197,11 @@ func (s *Sides[T]) Set(vals ...T) *Sides[T] <span class="cov8" title="1">{
         case 1:<span class="cov8" title="1">
                 s.SetAll(vals[0])</span>
         case 2:<span class="cov0" title="0">
-                s.SetVert(vals[0])
-                s.SetHoriz(vals[1])</span>
+                s.SetVertical(vals[0])
+                s.SetHorizontal(vals[1])</span>
         case 3:<span class="cov0" title="0">
                 s.Top = vals[0]
-                s.SetHoriz(vals[1])
+                s.SetHorizontal(vals[1])
                 s.Bottom = vals[2]</span>
         case 4:<span class="cov8" title="1">
                 s.Top = vals[0]
@@ -118311,19 +118224,19 @@ func (s *Sides[T]) Zero() *Sides[T] <span class="cov0" title="0">{
         return s
 }</span>
 
-// SetVert sets the values for the sides/corners in the
+// SetVertical sets the values for the sides/corners in the
 // vertical/diagonally descending direction
 // (top/top-left and bottom/bottom-right) to the given value
-func (s *Sides[T]) SetVert(val T) *Sides[T] <span class="cov0" title="0">{
+func (s *Sides[T]) SetVertical(val T) *Sides[T] <span class="cov0" title="0">{
         s.Top = val
         s.Bottom = val
         return s
 }</span>
 
-// SetHoriz sets the values for the sides/corners in the
+// SetHorizontal sets the values for the sides/corners in the
 // horizontal/diagonally ascending direction
 // (right/top-right and left/bottom-left) to the given value
-func (s *Sides[T]) SetHoriz(val T) *Sides[T] <span class="cov0" title="0">{
+func (s *Sides[T]) SetHorizontal(val T) *Sides[T] <span class="cov0" title="0">{
         s.Right = val
         s.Left = val
         return s
@@ -163300,46 +163213,48 @@ import (
         "cogentcore.org/core/enums"
 )
 
-var _SelModesValues = []SelModes{0, 1, 2, 3}
+var _SelectionModesValues = []SelectionModes{0, 1, 2, 3}
 
-// SelModesN is the highest valid value for type SelModes, plus one.
-const SelModesN SelModes = 4
+// SelectionModesN is the highest valid value for type SelectionModes, plus one.
+const SelectionModesN SelectionModes = 4
 
-var _SelModesValueMap = map[string]SelModes{`NotSelectable`: 0, `Selectable`: 1, `SelectionBox`: 2, `Manipulable`: 3}
+var _SelectionModesValueMap = map[string]SelectionModes{`NotSelectable`: 0, `Selectable`: 1, `SelectionBox`: 2, `Manipulable`: 3}
 
-var _SelModesDescMap = map[SelModes]string{0: `NotSelectable means that selection events are ignored entirely`, 1: `Selectable means that nodes can be selected but no visible consequence occurs`, 2: `SelectionBox means that a selection bounding box is drawn around selected nodes`, 3: `Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically.`}
+var _SelectionModesDescMap = map[SelectionModes]string{0: `NotSelectable means that selection events are ignored entirely`, 1: `Selectable means that nodes can be selected but no visible consequence occurs`, 2: `SelectionBox means that a selection bounding box is drawn around selected nodes`, 3: `Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically.`}
 
-var _SelModesMap = map[SelModes]string{0: `NotSelectable`, 1: `Selectable`, 2: `SelectionBox`, 3: `Manipulable`}
+var _SelectionModesMap = map[SelectionModes]string{0: `NotSelectable`, 1: `Selectable`, 2: `SelectionBox`, 3: `Manipulable`}
 
-// String returns the string representation of this SelModes value.
-func (i SelModes) String() string <span class="cov0" title="0">{ return enums.String(i, _SelModesMap) }</span>
+// String returns the string representation of this SelectionModes value.
+func (i SelectionModes) String() string <span class="cov0" title="0">{ return enums.String(i, _SelectionModesMap) }</span>
 
-// SetString sets the SelModes value from its string representation,
+// SetString sets the SelectionModes value from its string representation,
 // and returns an error if the string is invalid.
-func (i *SelModes) SetString(s string) error <span class="cov0" title="0">{
-        return enums.SetString(i, s, _SelModesValueMap, "SelModes")
+func (i *SelectionModes) SetString(s string) error <span class="cov0" title="0">{
+        return enums.SetString(i, s, _SelectionModesValueMap, "SelectionModes")
 }</span>
 
-// Int64 returns the SelModes value as an int64.
-func (i SelModes) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
+// Int64 returns the SelectionModes value as an int64.
+func (i SelectionModes) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
 
-// SetInt64 sets the SelModes value from an int64.
-func (i *SelModes) SetInt64(in int64) <span class="cov0" title="0">{ *i = SelModes(in) }</span>
+// SetInt64 sets the SelectionModes value from an int64.
+func (i *SelectionModes) SetInt64(in int64) <span class="cov0" title="0">{ *i = SelectionModes(in) }</span>
 
-// Desc returns the description of the SelModes value.
-func (i SelModes) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _SelModesDescMap) }</span>
+// Desc returns the description of the SelectionModes value.
+func (i SelectionModes) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _SelectionModesDescMap) }</span>
 
-// SelModesValues returns all possible values for the type SelModes.
-func SelModesValues() []SelModes <span class="cov0" title="0">{ return _SelModesValues }</span>
+// SelectionModesValues returns all possible values for the type SelectionModes.
+func SelectionModesValues() []SelectionModes <span class="cov0" title="0">{ return _SelectionModesValues }</span>
 
-// Values returns all possible values for the type SelModes.
-func (i SelModes) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_SelModesValues) }</span>
+// Values returns all possible values for the type SelectionModes.
+func (i SelectionModes) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_SelectionModesValues) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i SelModes) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
+func (i SelectionModes) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *SelModes) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "SelModes") }</span>
+func (i *SelectionModes) UnmarshalText(text []byte) error <span class="cov0" title="0">{
+        return enums.UnmarshalText(i, text, "SelectionModes")
+}</span>
 </pre>
 		
 		<pre class="file" id="file653" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
@@ -163383,19 +163298,19 @@ func (t *Scene) New() ki.Ki <span class="cov0" title="0">{ return &amp;Scene{} }
 
 // SetSelMode sets the [Scene.SelMode]:
 // how to deal with selection / manipulation events
-func (t *Scene) SetSelMode(v SelModes) *Scene <span class="cov0" title="0">{ t.SelMode = v; return t }</span>
+func (t *Scene) SetSelMode(v SelectionModes) *Scene <span class="cov0" title="0">{ t.SelectionMode = v; return t }</span>
 
 // SetCurSel sets the [Scene.CurSel]:
 // currently selected node
-func (t *Scene) SetCurSel(v xyz.Node) *Scene <span class="cov0" title="0">{ t.CurSel = v; return t }</span>
+func (t *Scene) SetCurSel(v xyz.Node) *Scene <span class="cov0" title="0">{ t.CurrentSelected = v; return t }</span>
 
 // SetCurManipPt sets the [Scene.CurManipPt]:
 // currently selected manipulation control point
-func (t *Scene) SetCurManipPt(v *ManipPt) *Scene <span class="cov0" title="0">{ t.CurManipPt = v; return t }</span>
+func (t *Scene) SetCurManipPt(v *ManipPt) *Scene <span class="cov0" title="0">{ t.CurrentManipPoint = v; return t }</span>
 
 // SetSelParams sets the [Scene.SelParams]:
 // parameters for selection / manipulation box
-func (t *Scene) SetSelParams(v SelParams) *Scene <span class="cov0" title="0">{ t.SelParams = v; return t }</span>
+func (t *Scene) SetSelParams(v SelectionParams) *Scene <span class="cov0" title="0">{ t.SelectionParams = v; return t }</span>
 
 // SetTooltip sets the [Scene.Tooltip]
 func (t *Scene) SetTooltip(v string) *Scene <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -163440,12 +163355,12 @@ import (
         "cogentcore.org/core/xyz"
 )
 
-// SelModes are selection modes for Scene
-type SelModes int32 //enums:enum
+// SelectionModes are selection modes for Scene
+type SelectionModes int32 //enums:enum
 
 const (
         // NotSelectable means that selection events are ignored entirely
-        NotSelectable SelModes = iota
+        NotSelectable SelectionModes = iota
 
         // Selectable means that nodes can be selected but no visible consequence occurs
         Selectable
@@ -163459,18 +163374,18 @@ const (
 )
 
 const (
-        // SelBoxName is the reserved top-level Group name for holding
+        // SelectedBoxName is the reserved top-level Group name for holding
         // a bounding box or manipulator for currently selected object.
         // also used for meshes representing the box.
-        SelBoxName = "__SelectedBox"
+        SelectedBoxName = "__SelectedBox"
 
         // ManipBoxName is the reserved top-level name for meshes
         // representing the manipulation box.
         ManipBoxName = "__ManipBox"
 )
 
-// SelParams are parameters for selection / manipulation box
-type SelParams struct {
+// SelectionParams are parameters for selection / manipulation box
+type SelectionParams struct {
         // color for selection box (default yellow)
         Color color.RGBA
 
@@ -163481,7 +163396,7 @@ type SelParams struct {
         Radius float32 `default:"0.005"`
 }
 
-func (sp *SelParams) Defaults() <span class="cov0" title="0">{
+func (sp *SelectionParams) Defaults() <span class="cov0" title="0">{
         sp.Color = colors.Yellow
         sp.Width = .001
         sp.Radius = .005
@@ -163490,13 +163405,13 @@ func (sp *SelParams) Defaults() <span class="cov0" title="0">{
 /////////////////////////////////////////////////////////////////////////////////////
 //                 Scene interface
 
-// SetSel -- if Selectable is true, then given object is selected
+// SetSelected -- if Selectable is true, then given object is selected
 // if node is nil then selection is reset.
-func (sw *Scene) SetSel(nd xyz.Node) <span class="cov0" title="0">{
-        if sw.SelMode == NotSelectable </span><span class="cov0" title="0">{
+func (sw *Scene) SetSelected(nd xyz.Node) <span class="cov0" title="0">{
+        if sw.SelectionMode == NotSelectable </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if sw.CurSel == nd </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if sw.CurrentSelected == nd </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">xy := sw.XYZ
@@ -163504,21 +163419,21 @@ func (sw *Scene) SetSel(nd xyz.Node) <span class="cov0" title="0">{
                 // if sv.CurSel != nil {
                 //         sv.CurSel.AsNode().SetSelected(false)
                 // }
-                sw.CurManipPt = nil
-                sw.CurSel = nil
-                xy.DeleteChildByName(SelBoxName)
+                sw.CurrentManipPoint = nil
+                sw.CurrentSelected = nil
+                xy.DeleteChildByName(SelectedBoxName)
                 xy.DeleteChildByName(ManipBoxName)
                 xy.NeedsRender()
                 return
         }</span>
         <span class="cov0" title="0">manip, ok := nd.(*ManipPt)
         if ok </span><span class="cov0" title="0">{
-                sw.CurManipPt = manip
+                sw.CurrentManipPoint = manip
                 return
         }</span>
-        <span class="cov0" title="0">sw.CurSel = nd
+        <span class="cov0" title="0">sw.CurrentSelected = nd
         // nd.AsNode().SetSelected()
-        switch sw.SelMode </span>{
+        switch sw.SelectionMode </span>{
         case Selectable:<span class="cov0" title="0">
                 return</span>
         case SelectionBox:<span class="cov0" title="0">
@@ -163530,15 +163445,15 @@ func (sw *Scene) SetSel(nd xyz.Node) <span class="cov0" title="0">{
 
 // SelectBox draws a selection box around selected node
 func (sw *Scene) SelectBox() <span class="cov0" title="0">{
-        if sw.CurSel == nil </span><span class="cov0" title="0">{
+        if sw.CurrentSelected == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">xy := sw.XYZ
 
-        nb := sw.CurSel.AsNode()
-        xy.DeleteChildByName(SelBoxName) // get rid of existing
-        clr := sw.SelParams.Color
-        xyz.NewLineBox(xy, xy, SelBoxName, SelBoxName, nb.WorldBBox.BBox, sw.SelParams.Width, clr, xyz.Inactive)
+        nb := sw.CurrentSelected.AsNode()
+        xy.DeleteChildByName(SelectedBoxName) // get rid of existing
+        clr := sw.SelectionParams.Color
+        xyz.NewLineBox(xy, xy, SelectedBoxName, SelectedBoxName, nb.WorldBBox.BBox, sw.SelectionParams.Width, clr, xyz.Inactive)
 
         xy.NeedsUpdate()
         sw.NeedsRender()</span>
@@ -163546,24 +163461,24 @@ func (sw *Scene) SelectBox() <span class="cov0" title="0">{
 
 // ManipBox draws a manipulation box around selected node
 func (sw *Scene) ManipBox() <span class="cov0" title="0">{
-        sw.CurManipPt = nil
-        if sw.CurSel == nil </span><span class="cov0" title="0">{
+        sw.CurrentManipPoint = nil
+        if sw.CurrentSelected == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">xy := sw.XYZ
 
         nm := ManipBoxName
 
-        nb := sw.CurSel.AsNode()
+        nb := sw.CurrentSelected.AsNode()
         xy.DeleteChildByName(nm) // get rid of existing
-        clr := sw.SelParams.Color
+        clr := sw.SelectionParams.Color
 
         cdist := mat32.Max(xy.Camera.DistTo(xy.Camera.Target), 1.0)
 
         bbox := nb.WorldBBox.BBox
-        mb := xyz.NewLineBox(xy, xy, nm, nm, bbox, sw.SelParams.Width*cdist, clr, xyz.Inactive)
+        mb := xyz.NewLineBox(xy, xy, nm, nm, bbox, sw.SelectionParams.Width*cdist, clr, xyz.Inactive)
 
-        mbspm := xyz.NewSphere(xy, nm+"-pt", sw.SelParams.Radius*cdist, 16)
+        mbspm := xyz.NewSphere(xy, nm+"-pt", sw.SelectionParams.Radius*cdist, 16)
 
         bbox.Min.SetSub(mb.Pose.Pos)
         bbox.Max.SetSub(mb.Pose.Pos)
@@ -163582,7 +163497,7 @@ func (sw *Scene) ManipBox() <span class="cov0" title="0">{
 
 // SetManipPt sets the CurManipPt
 func (sw *Scene) SetManipPt(pt *ManipPt) <span class="cov0" title="0">{
-        sw.CurManipPt = pt
+        sw.CurrentManipPoint = pt
 }</span>
 
 ///////////////////////////////////////////////////////////////////////////
@@ -163622,33 +163537,33 @@ func (sw *Scene) HandleSelectEventsImpl(e events.Event) <span class="cov0" title
         nsel := len(ns)
         switch </span>{
         case nsel == 0:<span class="cov0" title="0">
-                sw.SetSel(nil)</span>
+                sw.SetSelected(nil)</span>
         case nsel == 1:<span class="cov0" title="0">
-                sw.SetSel(ns[0])</span>
+                sw.SetSelected(ns[0])</span>
         default:<span class="cov0" title="0">
                 for _, n := range ns </span><span class="cov0" title="0">{
                         if _, ok := n.(*ManipPt); ok </span><span class="cov0" title="0">{
-                                sw.SetSel(n)
+                                sw.SetSelected(n)
                                 return
                         }</span>
                 }
-                <span class="cov0" title="0">if sw.CurSel == nil </span><span class="cov0" title="0">{
-                        sw.SetSel(ns[0])
+                <span class="cov0" title="0">if sw.CurrentSelected == nil </span><span class="cov0" title="0">{
+                        sw.SetSelected(ns[0])
                 }</span> else<span class="cov0" title="0"> {
                         got := false
                         for i, n := range ns </span><span class="cov0" title="0">{
-                                if sw.CurSel == n </span><span class="cov0" title="0">{
+                                if sw.CurrentSelected == n </span><span class="cov0" title="0">{
                                         if i &lt; nsel-1 </span><span class="cov0" title="0">{
-                                                sw.SetSel(ns[i+1])
+                                                sw.SetSelected(ns[i+1])
                                         }</span> else<span class="cov0" title="0"> {
-                                                sw.SetSel(ns[0])
+                                                sw.SetSelected(ns[0])
                                         }</span>
                                         <span class="cov0" title="0">got = true
                                         break</span>
                                 }
                         }
                         <span class="cov0" title="0">if !got </span><span class="cov0" title="0">{
-                                sw.SetSel(ns[0])
+                                sw.SetSelected(ns[0])
                         }</span>
                 }
         }
@@ -163659,13 +163574,13 @@ func (sw *Scene) HandleSlideEvents() <span class="cov0" title="0">{
                 pos := sw.Geom.ContentBBox.Min
                 e.SetLocalOff(e.LocalOff().Add(pos))
                 xy := sw.XYZ
-                if sw.CurManipPt == nil || sw.CurSel == nil </span><span class="cov0" title="0">{
+                if sw.CurrentManipPoint == nil || sw.CurrentSelected == nil </span><span class="cov0" title="0">{
                         xy.SlideMoveEvent(e)
                         sw.NeedsRender()
                         return
                 }</span>
-                <span class="cov0" title="0">sn := sw.CurSel.AsNode()
-                mpt := sw.CurManipPt
+                <span class="cov0" title="0">sn := sw.CurrentSelected.AsNode()
+                mpt := sw.CurrentManipPoint
                 mb := mpt.Par.(*xyz.Group)
                 del := e.PrevDelta()
                 dx := float32(del.X)
@@ -163769,22 +163684,22 @@ type Scene struct {
         XYZ *xyz.Scene `set:"-"`
 
         // how to deal with selection / manipulation events
-        SelMode SelModes
+        SelectionMode SelectionModes
 
         // currently selected node
-        CurSel xyz.Node `copier:"-" json:"-" xml:"-" view:"-"`
+        CurrentSelected xyz.Node `copier:"-" json:"-" xml:"-" view:"-"`
 
         // currently selected manipulation control point
-        CurManipPt *ManipPt `copier:"-" json:"-" xml:"-" view:"-"`
+        CurrentManipPoint *ManipPt `copier:"-" json:"-" xml:"-" view:"-"`
 
         // parameters for selection / manipulation box
-        SelParams SelParams `view:"inline"`
+        SelectionParams SelectionParams `view:"inline"`
 }
 
 func (sw *Scene) OnInit() <span class="cov0" title="0">{
         sw.XYZ = xyz.NewScene("Scene")
         sw.XYZ.Defaults()
-        sw.SelParams.Defaults()
+        sw.SelectionParams.Defaults()
         sw.WidgetBase.OnInit()
         sw.HandleEvents()
         sw.SetStyles()
@@ -163975,7 +163890,7 @@ func (sv *SceneView) UpdateToolbar() <span class="cov0" title="0">{
         smi := tb.ChildByName("selmode", 10)
         if smi != nil </span><span class="cov0" title="0">{
                 sm := smi.(*gi.Chooser)
-                sm.SetCurrentValue(sw.SelMode)
+                sm.SetCurrentValue(sw.SelectionMode)
         }</span>
 }
 
@@ -164107,20 +164022,20 @@ func (sv *SceneView) ConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0">
         }
         <span class="cov0" title="0">gi.NewSeparator(tb)
 
-        sm := gi.NewChooser(tb, "selmode").SetEnum(sw.SelMode)
+        sm := gi.NewChooser(tb, "selmode").SetEnum(sw.SelectionMode)
         sm.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                sw.SelMode = sm.CurrentItem.Value.(SelModes)
+                sw.SelectionMode = sm.CurrentItem.Value.(SelectionModes)
         }</span>)
-        <span class="cov0" title="0">sm.SetCurrentValue(sw.SelMode)
+        <span class="cov0" title="0">sm.SetCurrentValue(sw.SelectionMode)
 
         gi.NewButton(tb).SetText("Edit").SetIcon(icons.Edit).
                 SetTooltip("edit the currently-selected object").
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        if sw.CurSel == nil </span><span class="cov0" title="0">{
+                        if sw.CurrentSelected == nil </span><span class="cov0" title="0">{
                                 return
                         }</span>
                         <span class="cov0" title="0">d := gi.NewBody().AddTitle("Selected Node")
-                        giv.NewStructView(d).SetStruct(sw.CurSel)
+                        giv.NewStructView(d).SetStruct(sw.CurrentSelected)
                         d.NewFullDialog(sv).SetNewWindow(true).Run()</span>
                 })
 
