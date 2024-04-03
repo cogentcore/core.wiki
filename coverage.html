@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -4180,8 +4180,8 @@ func (cm *Map) MapIndex(val int) color.RGBA <span class="cov8" title="1">{
 // see https://matplotlib.org/tutorials/colors/colormap-manipulation.html
 // for how to read out matplotlib scales -- still don't understand segmented ones!
 
-// StdMaps is a list of standard color maps
-var StdMaps = map[string]*Map{
+// StandardMaps is a list of standard color maps
+var StandardMaps = map[string]*Map{
         "ColdHot": {
                 Name:    "ColdHot",
                 NoColor: colors.FromRGB(200, 200, 200),
@@ -4372,7 +4372,7 @@ var StdMaps = map[string]*Map{
 var AvailMaps = map[string]*Map{}
 
 func init() <span class="cov8" title="1">{
-        maps.Copy(AvailMaps, StdMaps)
+        maps.Copy(AvailMaps, StandardMaps)
 }</span>
 
 // AvailMapsList returns a sorted list of color map names, e.g., for choosers
@@ -20059,7 +20059,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20387,13 +20387,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -23021,7 +23021,7 @@ func (fb *FileBrowse) OpenPath(path gi.Filename) <span class="cov0" title="0">{ 
 
 // UpdateProj does full update to current proj
 func (fb *FileBrowse) UpdateProj() <span class="cov0" title="0">{
-        fb.StdConfig()
+        fb.StandardConfig()
         fb.SetTitle(fmt.Sprintf("FileBrowse of: %v", fb.ProjRoot)) // todo: get rid of title
         fb.UpdateFiles()
         fb.ConfigSplits()
@@ -23138,19 +23138,19 @@ func (fb *FileBrowse) ViewFile(fnm string) bool <span class="cov0" title="0">{
 //////////////////////////////////////////////////////////////////////////////////////
 //   GUI configs
 
-// StdFrameConfig returns a Config for configuring a standard Frame
+// StandardFrameConfig returns a Config for configuring a standard Frame
 // -- can modify as desired before calling ConfigChildren on Frame using this
-func (fb *FileBrowse) StdFrameConfig() ki.Config <span class="cov0" title="0">{
+func (fb *FileBrowse) StandardFrameConfig() ki.Config <span class="cov0" title="0">{
         config := ki.Config{}
         config.Add(gi.LabelType, "title")
         config.Add(gi.SplitsType, "splits")
         return config
 }</span>
 
-// StdConfig configures a standard setup of the overall Frame.
+// StandardConfig configures a standard setup of the overall Frame.
 // It returns whether any modifications were made.
-func (fb *FileBrowse) StdConfig() bool <span class="cov0" title="0">{
-        config := fb.StdFrameConfig()
+func (fb *FileBrowse) StandardConfig() bool <span class="cov0" title="0">{
+        config := fb.StandardFrameConfig()
         return fb.ConfigChildren(config)
 }</span>
 
@@ -25173,8 +25173,8 @@ func KnownFromFile(fname string) Known <span class="cov0" title="0">{
 // and KnownMimes map of known file types onto their full
 // mime type entry
 func MergeAvailMimes() <span class="cov8" title="1">{
-        AvailMimes = make(map[string]MimeType, len(StdMimes)+len(CustomMimes))
-        for _, mt := range StdMimes </span><span class="cov8" title="1">{
+        AvailMimes = make(map[string]MimeType, len(StandardMimes)+len(CustomMimes))
+        for _, mt := range StandardMimes </span><span class="cov8" title="1">{
                 AvailMimes[mt.Mime] = mt
         }</span>
         <span class="cov8" title="1">for _, mt := range CustomMimes </span><span class="cov0" title="0">{
@@ -25223,11 +25223,11 @@ func init() <span class="cov8" title="1">{
 // https://developer.apple.com/library/archive/documentation/Miscellaneous/Reference/UTIRef/Articles/System-DeclaredUniformTypeIdentifiers.html
 // https://developer.mozilla.org/en-US/docs/Web/HTTP/Basics_of_HTTP/MIME_types/Complete_list_of_MIME_types
 
-// StdMimes is the full list of standard mime types compiled into our code
+// StandardMimes is the full list of standard mime types compiled into our code
 // various other maps etc are constructed from it.
 // When there are multiple types associated with the same real type, pick one
 // to be the canonical one and give it, and *only* it, the extensions!
-var StdMimes = []MimeType{
+var StandardMimes = []MimeType{
         // Folder
         {"text/directory", nil, Folder, Unknown},
 
@@ -29793,13 +29793,13 @@ func Quit() <span class="cov0" title="0">{
 // StandardAppBarConfig is the standard impl for a [App.AppBarConfig].
 // It adds a Back navigation buttons and the AppChooser,
 // followed by the [Widget.ConfigToolbar] for the current FullWindow
-// Scene being viewed, along with [StdOverflowMenu] items.
+// Scene being viewed, along with [StandardOverflowMenu] items.
 // and calls AddDefaultOverflowMenu to provide default menu items,
 // which will appear below any other OverflowMenu items added.
 func StandardAppBarConfig(pw Widget) <span class="cov8" title="1">{
         tb := RecycleToolbar(pw)
         StandardAppBarStart(tb) // adds back nav and AppChooser
-        StdOverflowMenu(tb)
+        StandardOverflowMenu(tb)
         CurrentWindowAppBar(tb)
         // apps should add their own app-general functions here
 }</span>
@@ -29852,15 +29852,15 @@ func CurrentWindowAppBar(tb *Toolbar) <span class="cov8" title="1">{
         tb.Scene.AppBars.Call(tb)
 }</span>
 
-// StdOverflowMenu adds the standard overflow menu function.
-func StdOverflowMenu(tb *Toolbar) <span class="cov8" title="1">{
-        tb.OverflowMenus = append(tb.OverflowMenus, tb.StdOverflowMenu)
+// StandardOverflowMenu adds the standard overflow menu function.
+func StandardOverflowMenu(tb *Toolbar) <span class="cov8" title="1">{
+        tb.OverflowMenus = append(tb.OverflowMenus, tb.StandardOverflowMenu)
 }</span>
 
 // note: must be a method on toolbar to get scene
 
-// StdOverflowMenu adds standard overflow menu items.
-func (tb *Toolbar) StdOverflowMenu(m *Scene) <span class="cov8" title="1">{ //gti:add
+// StandardOverflowMenu adds standard overflow menu items.
+func (tb *Toolbar) StandardOverflowMenu(m *Scene) <span class="cov8" title="1">{ //gti:add
         if SettingsWindow != nil </span><span class="cov0" title="0">{
                 NewButton(m).SetText("Settings").SetIcon(icons.Settings).SetKey(keyfun.Settings).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -55863,15 +55863,15 @@ func KeyMapsView(km *keyfun.Maps) <span class="cov0" title="0">{
         <span class="cov0" title="0">d := gi.NewBody("Key maps").SetData(km)
         d.AddTitle("Available key maps: duplicate an existing map (using context menu) as starting point for creating a custom map")
         tv := NewTableView(d).SetSlice(km)
-        keyfun.AvailMapsChanged = false
+        keyfun.AvailableMapsChanged = false
         tv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                keyfun.AvailMapsChanged = true
+                keyfun.AvailableMapsChanged = true
         }</span>)
 
         <span class="cov0" title="0">d.Scene.Data = km // todo: needed?
         d.AddAppBar(func(tb *gi.Toolbar) </span><span class="cov0" title="0">{
                 NewFuncButton(tb, km.SavePrefs).SetText("Save to preferences").SetIcon(icons.Save).SetKey(keyfun.Save).
-                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(keyfun.AvailMapsChanged &amp;&amp; km == &amp;keyfun.AvailMaps) }</span>)
+                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(keyfun.AvailableMapsChanged &amp;&amp; km == &amp;keyfun.AvailMaps) }</span>)
                 <span class="cov0" title="0">oj := NewFuncButton(tb, km.Open).SetText("Open from file").SetIcon(icons.Open).SetKey(keyfun.Open)
                 oj.Args[0].SetTag("ext", ".json")
                 sj := NewFuncButton(tb, km.Save).SetText("Save to file").SetIcon(icons.SaveAs).SetKey(keyfun.SaveAs)
@@ -55879,11 +55879,11 @@ func KeyMapsView(km *keyfun.Maps) <span class="cov0" title="0">{
                 gi.NewSeparator(tb)
                 NewFuncButton(tb, ViewStdKeyMaps).SetConfirm(true).
                         SetText("View standard").SetIcon(icons.Visibility).
-                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(km != &amp;keyfun.StdMaps) }</span>)
+                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(km != &amp;keyfun.StandardMaps) }</span>)
 
-                <span class="cov0" title="0">NewFuncButton(tb, km.RevertToStd).SetConfirm(true).
+                <span class="cov0" title="0">NewFuncButton(tb, km.RevertToStandard).SetConfirm(true).
                         SetText("Revert to standard").SetIcon(icons.DeviceReset).
-                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(km != &amp;keyfun.StdMaps) }</span>)
+                        StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(km != &amp;keyfun.StandardMaps) }</span>)
                 <span class="cov0" title="0">NewFuncButton(tb, km.MarkdownDoc).SetIcon(icons.Document).
                         SetShowReturn(true).SetShowReturnAsDialog(true)
                 tb.AddOverflowMenu(func(m *gi.Scene) </span><span class="cov0" title="0">{
@@ -55898,7 +55898,7 @@ func KeyMapsView(km *keyfun.Maps) <span class="cov0" title="0">{
 // all the lastest key functions bound to standard values.  Useful for
 // comparing against custom maps.
 func ViewStdKeyMaps() <span class="cov0" title="0">{ //gti:add
-        KeyMapsView(&amp;keyfun.StdMaps)
+        KeyMapsView(&amp;keyfun.StandardMaps)
 }</span>
 
 // KeyMapValue represents a [keyfun.MapName] value with a button.
@@ -76099,7 +76099,7 @@ package keyfun
 import "cogentcore.org/core/goosi"
 
 func init() <span class="cov8" title="1">{
-        AvailMaps.CopyFrom(StdMaps)
+        AvailMaps.CopyFrom(StandardMaps)
         switch goosi.TheApp.SystemPlatform() </span>{
         case goosi.MacOS:<span class="cov0" title="0">
                 DefaultMap = "MacStandard"</span>
@@ -76427,7 +76427,7 @@ func (km *Maps) Save(filename string) error <span class="cov0" title="0">{ //gti
 func (km *Maps) OpenSettings() error <span class="cov0" title="0">{ //gti:add
         pdir := goosi.TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, PrefsMapsFilename)
-        AvailMapsChanged = false
+        AvailableMapsChanged = false
         return km.Open(pnm)
 }</span>
 
@@ -76437,7 +76437,7 @@ func (km *Maps) OpenSettings() error <span class="cov0" title="0">{ //gti:add
 func (km *Maps) SavePrefs() error <span class="cov0" title="0">{ //gti:add
         pdir := goosi.TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, PrefsMapsFilename)
-        AvailMapsChanged = false
+        AvailableMapsChanged = false
         return km.Save(pnm)
 }</span>
 
@@ -76448,19 +76448,19 @@ func (km *Maps) CopyFrom(cp Maps) <span class="cov8" title="1">{
         json.Unmarshal(b, km)
 }</span>
 
-// RevertToStd reverts the keymaps to using the StdKeyMaps that are compiled into the program
+// RevertToStandard reverts the keymaps to using the StdKeyMaps that are compiled into the program
 // and have all the lastest key functions defined.  If you have edited your maps, and are finding
 // things not working, it is a good idea to save your current maps and try this, or at least do
 // ViewStdMaps to see the current standards. Your current map edits will be lost if you proceed!
-func (km *Maps) RevertToStd() <span class="cov0" title="0">{ //gti:add
-        km.CopyFrom(StdMaps)
-        AvailMapsChanged = true
+func (km *Maps) RevertToStandard() <span class="cov0" title="0">{ //gti:add
+        km.CopyFrom(StandardMaps)
+        AvailableMapsChanged = true
 }</span>
 
-// AvailMapsChanged is used to update giv.KeyMapsView toolbars via
+// AvailableMapsChanged is used to update giv.KeyMapsView toolbars via
 // following menu, toolbar props update methods -- not accurate if editing any
 // other map but works for now..
-var AvailMapsChanged = false
+var AvailableMapsChanged = false
 
 // order is: Shift, Control, Alt, Meta
 // note: shift and meta modifiers for navigation keys do select + move
@@ -94888,7 +94888,7 @@ func main() <span class="cov0" title="0">{
         var recurse bool
         var excl string
 
-        pi.LangSupport.OpenStd()
+        pi.LangSupport.OpenStandard()
 
         flag.Usage = func() </span><span class="cov0" title="0">{
                 fmt.Fprintf(flag.CommandLine.Output(), "Usage of %s:\n", os.Args[0])
@@ -98542,7 +98542,7 @@ type GoLang struct {
 var TheGoLang = GoLang{}
 
 func init() <span class="cov8" title="1">{
-        pi.StdLangProps[fi.Go].Lang = &amp;TheGoLang
+        pi.StandardLangProps[fi.Go].Lang = &amp;TheGoLang
         langs.ParserBytes[fi.Go] = parserBytes
 }</span>
 
@@ -98552,7 +98552,7 @@ func (gl *GoLang) Parser() *pi.Parser <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">lp, _ := pi.LangSupport.Props(fi.Go)
         if lp.Parser == nil </span><span class="cov0" title="0">{
-                pi.LangSupport.OpenStd()
+                pi.LangSupport.OpenStandard()
         }</span>
         <span class="cov8" title="1">gl.Pr = lp.Parser
         if gl.Pr == nil </span><span class="cov0" title="0">{
@@ -100230,7 +100230,7 @@ type MarkdownLang struct {
 var TheMarkdownLang = MarkdownLang{}
 
 func init() <span class="cov8" title="1">{
-        pi.StdLangProps[fi.Markdown].Lang = &amp;TheMarkdownLang
+        pi.StandardLangProps[fi.Markdown].Lang = &amp;TheMarkdownLang
         langs.ParserBytes[fi.Markdown] = parserBytes
 }</span>
 
@@ -100240,7 +100240,7 @@ func (ml *MarkdownLang) Parser() *pi.Parser <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">lp, _ := pi.LangSupport.Props(fi.Markdown)
         if lp.Parser == nil </span><span class="cov0" title="0">{
-                pi.LangSupport.OpenStd()
+                pi.LangSupport.OpenStandard()
         }</span>
         <span class="cov0" title="0">ml.Pr = lp.Parser
         if ml.Pr == nil </span><span class="cov0" title="0">{
@@ -100686,7 +100686,7 @@ type TexLang struct {
 var TheTexLang = TexLang{}
 
 func init() <span class="cov8" title="1">{
-        pi.StdLangProps[fi.TeX].Lang = &amp;TheTexLang
+        pi.StandardLangProps[fi.TeX].Lang = &amp;TheTexLang
         langs.ParserBytes[fi.TeX] = parserBytes
 }</span>
 
@@ -100696,7 +100696,7 @@ func (tl *TexLang) Parser() *pi.Parser <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">lp, _ := pi.LangSupport.Props(fi.TeX)
         if lp.Parser == nil </span><span class="cov0" title="0">{
-                pi.LangSupport.OpenStd()
+                pi.LangSupport.OpenStandard()
         }</span>
         <span class="cov0" title="0">tl.Pr = lp.Parser
         if tl.Pr == nil </span><span class="cov0" title="0">{
@@ -100881,8 +100881,8 @@ func (lp *LangProps) HasFlag(flg LangFlags) bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return false</span>
 }
 
-// StdLangProps is the standard compiled-in set of language properties
-var StdLangProps = map[fi.Known]*LangProps{
+// StandardLangProps is the standard compiled-in set of language properties
+var StandardLangProps = map[fi.Known]*LangProps{
         fi.Ada:        {fi.Ada, "--", "", "", nil, nil, nil},
         fi.Bash:       {fi.Bash, "# ", "", "", nil, nil, nil},
         fi.Csh:        {fi.Csh, "# ", "", "", nil, nil, nil},
@@ -100925,11 +100925,11 @@ type LangSupporter struct {
 // support interfaces for each supported language
 var LangSupport = LangSupporter{}
 
-// OpenStd opens all the standard parsers for languages, from the langs/ directory
-func (ll *LangSupporter) OpenStd() error <span class="cov8" title="1">{
+// OpenStandard opens all the standard parsers for languages, from the langs/ directory
+func (ll *LangSupporter) OpenStandard() error <span class="cov8" title="1">{
         lex.TheLangLexer = &amp;LangSupport
 
-        for sl, lp := range StdLangProps </span><span class="cov8" title="1">{
+        for sl, lp := range StandardLangProps </span><span class="cov8" title="1">{
                 pib, err := langs.OpenParser(sl)
                 if err != nil </span><span class="cov8" title="1">{
                         continue</span>
@@ -100949,7 +100949,7 @@ func (ll *LangSupporter) OpenStd() error <span class="cov8" title="1">{
 
 // Props looks up language properties by fi.Known const int type
 func (ll *LangSupporter) Props(sup fi.Known) (*LangProps, error) <span class="cov8" title="1">{
-        lp, has := StdLangProps[sup]
+        lp, has := StandardLangProps[sup]
         if !has </span><span class="cov0" title="0">{
                 err := fmt.Errorf("pi.LangSupport.Props: no specific support for language: %v", sup)
                 //                log.Println(err.Error()) // don't want output
@@ -107048,7 +107048,7 @@ type State struct {
         Src *lex.File `view:"no-inline"`
 
         // tracing for this parser
-        Trace TraceOpts
+        Trace TraceOptions
 
         // root of the Ast abstract syntax tree we're updating
         Ast *Ast
@@ -107492,8 +107492,8 @@ import (
         "cogentcore.org/core/pi/lex"
 )
 
-// TraceOpts provides options for debugging / monitoring the rule matching and execution process
-type TraceOpts struct {
+// TraceOptions provides options for debugging / monitoring the rule matching and execution process
+type TraceOptions struct {
 
         // perform tracing
         On bool
@@ -107533,7 +107533,7 @@ type TraceOpts struct {
 }
 
 // Init intializes tracer after any changes -- opens pipe if not already open
-func (pt *TraceOpts) Init() <span class="cov8" title="1">{
+func (pt *TraceOptions) Init() <span class="cov8" title="1">{
         if pt.Rules == "" </span><span class="cov8" title="1">{
                 pt.RulesList = nil
         }</span> else<span class="cov0" title="0"> {
@@ -107542,7 +107542,7 @@ func (pt *TraceOpts) Init() <span class="cov8" title="1">{
 }
 
 // FullOn sets all options on
-func (pt *TraceOpts) FullOn() <span class="cov0" title="0">{
+func (pt *TraceOptions) FullOn() <span class="cov0" title="0">{
         pt.On = true
         pt.Match = true
         pt.SubMatch = true
@@ -107553,19 +107553,19 @@ func (pt *TraceOpts) FullOn() <span class="cov0" title="0">{
 }</span>
 
 // PipeOut sets output to a pipe for monitoring (OutWrite -&gt; OutRead)
-func (pt *TraceOpts) PipeOut() <span class="cov0" title="0">{
+func (pt *TraceOptions) PipeOut() <span class="cov0" title="0">{
         if pt.OutWrite == nil </span><span class="cov0" title="0">{
                 pt.OutRead, pt.OutWrite, _ = os.Pipe() // seriously, does this ever fail?
         }</span>
 }
 
-// StdOut sets OutWrite to os.Stdout
-func (pt *TraceOpts) StdOut() <span class="cov0" title="0">{
+// Stdout sets [TraceOptions.OutWrite] to [os.Stdout]
+func (pt *TraceOptions) Stdout() <span class="cov0" title="0">{
         pt.OutWrite = os.Stdout
 }</span>
 
 // CheckRule checks if given rule should be traced
-func (pt *TraceOpts) CheckRule(rule string) bool <span class="cov0" title="0">{
+func (pt *TraceOptions) CheckRule(rule string) bool <span class="cov0" title="0">{
         if len(pt.RulesList) == 0 </span><span class="cov0" title="0">{
                 if pt.Rules != "" </span><span class="cov0" title="0">{
                         pt.Init()
@@ -107585,7 +107585,7 @@ func (pt *TraceOpts) CheckRule(rule string) bool <span class="cov0" title="0">{
 }
 
 // Out outputs a trace message -- returns true if actually output
-func (pt *TraceOpts) Out(ps *State, pr *Rule, step Steps, pos lex.Pos, scope lex.Reg, ast *Ast, msg string) bool <span class="cov8" title="1">{
+func (pt *TraceOptions) Out(ps *State, pr *Rule, step Steps, pos lex.Pos, scope lex.Reg, ast *Ast, msg string) bool <span class="cov8" title="1">{
         if !pt.On </span><span class="cov8" title="1">{
                 return false
         }</span>
@@ -107629,7 +107629,7 @@ func (pt *TraceOpts) Out(ps *State, pr *Rule, step Steps, pos lex.Pos, scope lex
 }
 
 // CopyOpts copies just the options
-func (pt *TraceOpts) CopyOpts(ot *TraceOpts) <span class="cov0" title="0">{
+func (pt *TraceOptions) CopyOpts(ot *TraceOptions) <span class="cov0" title="0">{
         pt.On = ot.On
         pt.Rules = ot.Rules
         pt.Match = ot.Match
@@ -133849,14 +133849,14 @@ var defaults []byte
 // Styles is a collection of styles
 type Styles map[string]*Style
 
-// StdStyles are the styles from chroma package
-var StdStyles Styles
+// StandardStyles are the styles from chroma package
+var StandardStyles Styles
 
 // CustomStyles are user's special styles
 var CustomStyles = Styles{}
 
-// AvailStyles are all highlighting styles
-var AvailStyles Styles
+// AvailableStyles are all highlighting styles
+var AvailableStyles Styles
 
 // StyleDefault is the default highlighting style name -- can set this to whatever you want
 var StyleDefault = gi.HiStyleName("emacs")
@@ -133867,13 +133867,13 @@ var StyleNames []string
 // AvailStyle returns a style by name from the AvailStyles list -- if not found
 // default is used as a fallback
 func AvailStyle(nm gi.HiStyleName) *Style <span class="cov0" title="0">{
-        if AvailStyles == nil </span><span class="cov0" title="0">{
+        if AvailableStyles == nil </span><span class="cov0" title="0">{
                 Init()
         }</span>
-        <span class="cov0" title="0">if st, ok := AvailStyles[string(nm)]; ok </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if st, ok := AvailableStyles[string(nm)]; ok </span><span class="cov0" title="0">{
                 return st
         }</span>
-        <span class="cov0" title="0">return AvailStyles[string(StyleDefault)]</span>
+        <span class="cov0" title="0">return AvailableStyles[string(StyleDefault)]</span>
 }
 
 // Add adds a new style to the list
@@ -133896,10 +133896,10 @@ func (hs *Styles) CopyFrom(os Styles) <span class="cov0" title="0">{
 
 // MergeAvailStyles updates AvailStyles as combination of std and custom styles
 func MergeAvailStyles() <span class="cov0" title="0">{
-        AvailStyles = make(Styles, len(CustomStyles)+len(StdStyles))
-        AvailStyles.CopyFrom(StdStyles)
-        AvailStyles.CopyFrom(CustomStyles)
-        StyleNames = AvailStyles.Names()
+        AvailableStyles = make(Styles, len(CustomStyles)+len(StandardStyles))
+        AvailableStyles.CopyFrom(StandardStyles)
+        AvailableStyles.CopyFrom(CustomStyles)
+        StyleNames = AvailableStyles.Names()
 }</span>
 
 // Open hi styles from a JSON-formatted file. You can save and open
@@ -133985,26 +133985,26 @@ func (hs *Styles) Names() []string <span class="cov0" title="0">{
         return nms</span>
 }
 
-// ViewStd shows the standard styles that are compiled into the program via
+// ViewStandard shows the standard styles that are compiled into the program via
 // chroma package
-func (hs *Styles) ViewStd() <span class="cov0" title="0">{
-        View(&amp;StdStyles)
+func (hs *Styles) ViewStandard() <span class="cov0" title="0">{
+        View(&amp;StandardStyles)
 }</span>
 
 // Init must be called to initialize the hi styles -- post startup
 // so chroma stuff is all in place, and loads custom styles
 func Init() <span class="cov0" title="0">{
-        pi.LangSupport.OpenStd()
-        StdStyles.OpenDefaults()
+        pi.LangSupport.OpenStandard()
+        StandardStyles.OpenDefaults()
         CustomStyles.OpenPrefs()
         if len(CustomStyles) == 0 </span><span class="cov0" title="0">{
                 cs := &amp;Style{}
-                cs.CopyFrom(StdStyles[string(StyleDefault)])
+                cs.CopyFrom(StandardStyles[string(StyleDefault)])
                 CustomStyles["custom-sample"] = cs
         }</span>
         <span class="cov0" title="0">MergeAvailStyles()
 
-        for _, s := range AvailStyles </span><span class="cov0" title="0">{
+        for _, s := range AvailableStyles </span><span class="cov0" title="0">{
                 for _, se := range *s </span><span class="cov0" title="0">{
                         se.Norm()
                 }</span>
@@ -137553,7 +137553,7 @@ func (tb *Opts) ConfigKnown(sup fi.Known) bool <span class="cov0" title="0">{
         if sup == fi.Unknown </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">lp, ok := pi.StdLangProps[sup]
+        <span class="cov0" title="0">lp, ok := pi.StandardLangProps[sup]
         if !ok </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -137585,7 +137585,7 @@ func KnownComments(fpath string) (comLn, comSt, comEd string) <span class="cov0"
         if sup == fi.Unknown </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">lp, ok := pi.StdLangProps[sup]
+        <span class="cov0" title="0">lp, ok := pi.StandardLangProps[sup]
         if !ok </span><span class="cov0" title="0">{
                 return
         }</span>
