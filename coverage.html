@@ -44037,12 +44037,12 @@ type DeviceSettingsData struct { //gti:add
 
 func (ds *DeviceSettingsData) Defaults() <span class="cov8" title="1">{
         ds.KeyMap = keyfun.DefaultMap
-        ds.KeyMaps.Value = keyfun.AvailMaps
+        ds.KeyMaps.Value = keyfun.AvailableMaps
 }</span>
 
 func (ds *DeviceSettingsData) Apply() <span class="cov8" title="1">{
         if ds.KeyMaps.Valid </span><span class="cov0" title="0">{
-                keyfun.AvailMaps = ds.KeyMaps.Value
+                keyfun.AvailableMaps = ds.KeyMaps.Value
         }</span>
         <span class="cov8" title="1">if ds.KeyMap != "" </span><span class="cov8" title="1">{
                 keyfun.SetActiveMapName(ds.KeyMap)
@@ -55871,11 +55871,11 @@ func (v *KeyMapValue) ConfigDialog(d *gi.Body) (bool, func()) <span class="cov0"
         d.SetTitle("Select a key map")
         si := 0
         cur := laser.ToString(v.Value.Interface())
-        _, curRow, _ := keyfun.AvailMaps.MapByName(keyfun.MapName(cur))
-        NewTableView(d).SetSlice(&amp;keyfun.AvailMaps).SetSelectedIndex(curRow).BindSelect(&amp;si)
+        _, curRow, _ := keyfun.AvailableMaps.MapByName(keyfun.MapName(cur))
+        NewTableView(d).SetSlice(&amp;keyfun.AvailableMaps).SetSelectedIndex(curRow).BindSelect(&amp;si)
         return true, func() </span><span class="cov0" title="0">{
                 if si &gt;= 0 </span><span class="cov0" title="0">{
-                        km := keyfun.AvailMaps[si]
+                        km := keyfun.AvailableMaps[si]
                         v.SetValue(keyfun.MapName(km.Name))
                         v.Update()
                 }</span>
@@ -76050,7 +76050,7 @@ package keyfun
 import "cogentcore.org/core/goosi"
 
 func init() <span class="cov8" title="1">{
-        AvailMaps.CopyFrom(StandardMaps)
+        AvailableMaps.CopyFrom(StandardMaps)
         switch goosi.TheApp.SystemPlatform() </span>{
         case goosi.MacOS:<span class="cov0" title="0">
                 DefaultMap = "MacStandard"</span>
@@ -76192,22 +76192,22 @@ func SetActiveMap(km *Map, kmName MapName) <span class="cov8" title="1">{
 // defined in AvailKeyMaps, calling Update on the map prior to setting it to
 // ensure that it is a valid, complete map
 func SetActiveMapName(mapnm MapName) <span class="cov8" title="1">{
-        km, _, ok := AvailMaps.MapByName(mapnm)
+        km, _, ok := AvailableMaps.MapByName(mapnm)
         if ok </span><span class="cov8" title="1">{
                 SetActiveMap(km, mapnm)
         }</span> else<span class="cov0" title="0"> {
                 slog.Error("keyfun.SetActiveKeyMapName: key map named not found, using default", "requested", mapnm, "default", DefaultMap)
-                km, _, ok = AvailMaps.MapByName(DefaultMap)
+                km, _, ok = AvailableMaps.MapByName(DefaultMap)
                 if ok </span><span class="cov0" title="0">{
                         SetActiveMap(km, DefaultMap)
                 }</span> else<span class="cov0" title="0"> {
-                        avail := make([]string, len(AvailMaps))
-                        for i, km := range AvailMaps </span><span class="cov0" title="0">{
+                        avail := make([]string, len(AvailableMaps))
+                        for i, km := range AvailableMaps </span><span class="cov0" title="0">{
                                 avail[i] = km.Name
                         }</span>
                         <span class="cov0" title="0">slog.Error("keyfun.SetActiveKeyMapName: DefaultKeyMap not found either; trying first one", "default", DefaultMap, "available", avail)
-                        if len(AvailMaps) &gt; 0 </span><span class="cov0" title="0">{
-                                nkm := AvailMaps[0]
+                        if len(AvailableMaps) &gt; 0 </span><span class="cov0" title="0">{
+                                nkm := AvailableMaps[0]
                                 SetActiveMap(&amp;nkm.Map, MapName(nkm.Name))
                         }</span>
                 }
@@ -76332,10 +76332,10 @@ func (km MapsItem) Label() string <span class="cov0" title="0">{
 // a custom one, just duplicate an existing map, rename, and customize
 type Maps []MapsItem //gti:add
 
-// AvailMaps is the current list of available keymaps for use -- can be
+// AvailableMaps is the current list of available keymaps for use -- can be
 // loaded / saved / edited with preferences.  This is set to StdKeyMaps at
 // startup.
-var AvailMaps Maps
+var AvailableMaps Maps
 
 // MapByName returns a keymap and index by name -- returns false and emits a
 // message to stdout if not found
