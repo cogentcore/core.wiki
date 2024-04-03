@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -60635,8 +60635,11 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                 hour.SetMax(24).SetMin(0)
         }</span> else<span class="cov0" title="0"> {
                 tv.Hour = tv.Time.Hour() % 12
-                hour.SetMax(12).SetMin(1)
-        }</span>
+                if tv.Hour == 0 </span><span class="cov0" title="0">{
+                        tv.Hour = 12
+                }</span>
+                <span class="cov0" title="0">hour.SetMax(12).SetMin(1)</span>
+        }
         <span class="cov0" title="0">hour.SetValue(float32(tv.Hour))
         hour.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Font.Size.Dp(57)
@@ -60644,7 +60647,10 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
         }</span>)
         <span class="cov0" title="0">hour.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 hr := int(hour.Value)
-                tv.Hour = hr
+                if hr == 12 &amp;&amp; !gi.SystemSettings.Clock24 </span><span class="cov0" title="0">{
+                        hr = 0
+                }</span>
+                <span class="cov0" title="0">tv.Hour = hr
                 if tv.PM </span><span class="cov0" title="0">{
                         // only add to local variable
                         hr += 12
@@ -60694,7 +60700,10 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                 <span class="cov0" title="0">sw.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         si := sw.SelectedItem()
                         tt := tv.Time
-                        switch si </span>{
+                        if tv.Hour == 12 </span><span class="cov0" title="0">{
+                                tv.Hour = 0
+                        }</span>
+                        <span class="cov0" title="0">switch si </span>{
                         case "AM":<span class="cov0" title="0">
                                 tv.PM = false
                                 tv.Time = time.Date(tt.Year(), tt.Month(), tt.Day(), tv.Hour, tt.Minute(), tt.Second(), tt.Nanosecond(), tt.Location())</span>
@@ -149362,7 +149371,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
