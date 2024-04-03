@@ -60591,7 +60591,6 @@ func (tv *TableView) SizeFinal() <span class="cov8" title="1">{
 package giv
 
 import (
-        "log/slog"
         "strconv"
         "time"
 
@@ -60632,27 +60631,23 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">hour := gi.NewTextField(tv, "hour")
+        <span class="cov0" title="0">hour := gi.NewSpinner(tv, "hour")
+        hour.SetStep(1).SetEnforceStep(true)
         if gi.SystemSettings.Clock24 </span><span class="cov0" title="0">{
                 tv.Hour = tv.Time.Hour()
-                hour.SetText(strconv.Itoa(tv.Hour))
         }</span> else<span class="cov0" title="0"> {
                 tv.Hour = tv.Time.Hour() % 12
-                hour.SetText(strconv.Itoa(tv.Hour))
         }</span>
-        <span class="cov0" title="0">hour.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">hour.SetValue(float32(tv.Hour))
+        hour.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Font.Size.Dp(57)
                 s.Min.X.Dp(96)
         }</span>)
         <span class="cov0" title="0">hour.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                hr, err := strconv.Atoi(hour.Text())
-                // TODO(kai/snack)
-                if err != nil </span><span class="cov0" title="0">{
-                        slog.Error(err.Error())
-                }</span>
-                <span class="cov0" title="0">tv.Hour = hr
+                hr := int(hour.Value)
+                tv.Hour = hr
                 if tv.PM </span><span class="cov0" title="0">{
-                        // only add to local
+                        // only add to local variable
                         hr += 12
                 }</span>
                 // we set our hour and keep everything else
@@ -60667,23 +60662,19 @@ func (tv *TimeView) Config() <span class="cov0" title="0">{
                         s.Min.X.Ch(1)
                 }</span>)
 
-        <span class="cov0" title="0">minute := gi.NewTextField(tv, "minute").
-                SetText(strconv.Itoa(tv.Time.Minute()))
+        <span class="cov0" title="0">minute := gi.NewSpinner(tv, "minute").
+                SetStep(1).SetEnforceStep(true).
+                SetValue(float32(tv.Time.Minute()))
         minute.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Font.Size.Dp(57)
                 s.Min.X.Dp(96)
         }</span>)
         <span class="cov0" title="0">minute.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                minute, err := strconv.Atoi(minute.Text())
-                // TODO(kai/snack)
-                if err != nil </span><span class="cov0" title="0">{
-                        slog.Error(err.Error())
-                }</span>
                 // we set our minute and keep everything else
-                <span class="cov0" title="0">tt := tv.Time
-                tv.Time = time.Date(tt.Year(), tt.Month(), tt.Day(), tt.Hour(), minute, tt.Second(), tt.Nanosecond(), tt.Location())
-                tv.SendChange()</span>
-        })
+                tt := tv.Time
+                tv.Time = time.Date(tt.Year(), tt.Month(), tt.Day(), tt.Hour(), int(minute.Value), tt.Second(), tt.Nanosecond(), tt.Location())
+                tv.SendChange()
+        }</span>)
 
         <span class="cov0" title="0">if !gi.SystemSettings.Clock24 </span><span class="cov0" title="0">{
                 sw := gi.NewSwitches(tv, "am-pm").SetMutex(true).SetType(gi.SwitchSegmentedButton).SetItems(gi.SwitchItem{Label: "AM"}, gi.SwitchItem{Label: "PM"})
