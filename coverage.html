@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1225,7 +1225,7 @@
 				
 				<option value="file584">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file585">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file585">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file586">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18381,6 +18381,9 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
         "widgets/text-editors-1": func(parent gi.Widget) <span class="cov0" title="0">{
                 texteditor.NewSoloEditor(parent).Buffer.SetTextString("Hello, world!")
         }</span>,
+        "widgets/text-editors-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                texteditor.NewSoloEditor(parent).Buffer.SetLang("go").SetTextString("package main")
+        }</span>,
         "widgets/text-fields-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewTextField(parent)
         }</span>,
@@ -20114,7 +20117,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20442,13 +20445,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -22542,7 +22545,7 @@ func editors(ts *gi.Tabs) <span class="cov0" title="0">{
 
         sp := gi.NewSplits(tab)
 
-        texteditor.NewSoloEditor(sp).Buffer.SetTextString("Enter\n\ttext\n\t\there")
+        texteditor.NewSoloEditor(sp).Buffer.SetLang("md").SetTextString("# Enter\n\t**markdown**\n\t\t*here*")
         grr.Log(texteditor.NewSoloEditor(sp).Buffer.OpenFS(demoFile, "demo.go"))
 }</span>
 
@@ -126954,13 +126957,15 @@ import (
 // and loading can deal with Windows/DOS CRLF format.
 type Buffer struct {
 
-        // filename of file last loaded or saved
+        // Filename is the filename of file last loaded or saved,
+        // which is used when highlighting code.
         Filename gi.Filename `json:"-" xml:"-"`
 
         // Flags are key state flags
         Flags BufferFlags
 
-        // the current value of the entire text being edited -- using byte slice for greater efficiency
+        // Txt is the current value of the entire text being edited,
+        // as a byte slice for greater efficiency.
         Txt []byte `json:"-" xml:"text"`
 
         // if true, auto-save file after changes (in a separate routine)
@@ -127092,9 +127097,9 @@ const (
         BufferClosed
 )
 
-// SignalViews sends the given signal and optional edit info
-// to all the Views for this Buf
-func (tb *Buffer) SignalViews(sig BufferSignals, edit *textbuf.Edit) <span class="cov0" title="0">{
+// SignalEditors sends the given signal and optional edit info
+// to all the [Editor]s for this [Buffer]
+func (tb *Buffer) SignalEditors(sig BufferSignals, edit *textbuf.Edit) <span class="cov0" title="0">{
         for _, vw := range tb.Editors </span><span class="cov0" title="0">{
                 vw.BufferSignal(sig, edit)
         }</span>
@@ -127186,7 +127191,7 @@ func (tb *Buffer) SetText(txt []byte) *Buffer <span class="cov0" title="0">{
         tb.Txt = txt
         tb.BytesToLines()
         tb.InitialMarkup()
-        tb.SignalViews(BufferNew, nil)
+        tb.SignalEditors(BufferNew, nil)
         tb.ReMarkup()
         return tb
 }</span>
@@ -127225,7 +127230,7 @@ func (tb *Buffer) SetTextLines(lns [][]byte, cpy bool) <span class="cov0" title=
         tb.LinesMu.Unlock()
         tb.LinesToBytes()
         tb.InitialMarkup()
-        tb.SignalViews(BufferNew, nil)
+        tb.SignalEditors(BufferNew, nil)
         tb.ReMarkup()</span>
 }
 
@@ -127234,7 +127239,7 @@ func (tb *Buffer) EditDone() <span class="cov0" title="0">{
         tb.AutoSaveDelete()
         tb.ClearChanged()
         tb.LinesToBytes()
-        tb.SignalViews(BufferDone, nil)
+        tb.SignalEditors(BufferDone, nil)
 }</span>
 
 // Text returns the current text as a []byte array, applying all current
@@ -127294,6 +127299,14 @@ func (tb *Buffer) BytesLine(ln int) []byte <span class="cov0" title="0">{
         <span class="cov0" title="0">return tb.LineBytes[ln]</span>
 }
 
+// SetLang sets the language for highlighting and updates
+// the highlighting style and buffer accordingly.
+func (tb *Buffer) SetLang(lang string) *Buffer <span class="cov0" title="0">{
+        tb.SetFilename("_placeholder." + lang)
+        tb.SetText(tb.Txt) // to update it
+        return tb
+}</span>
+
 // SetHiStyle sets the highlighting style -- needs to be protected by mutex
 func (tb *Buffer) SetHiStyle(style gi.HiStyleName) *Buffer <span class="cov0" title="0">{
         tb.MarkupMu.Lock()
@@ -127305,7 +127318,7 @@ func (tb *Buffer) SetHiStyle(style gi.HiStyleName) *Buffer <span class="cov0" ti
 // SignalMods sends the BufMods signal for misc, potentially
 // widespread modifications to buffer.
 func (tb *Buffer) SignalMods() <span class="cov0" title="0">{
-        tb.SignalViews(BufferMods, nil)
+        tb.SignalEditors(BufferMods, nil)
 }</span>
 
 // SetReadOnly sets the buffer in a ReadOnly state if readonly = true
@@ -127315,6 +127328,8 @@ func (tb *Buffer) SetReadOnly(readonly bool) *Buffer <span class="cov0" title="0
         return tb
 }</span>
 
+// SetFilename sets the filename associated with the buffer and updates
+// the code highlighting information accordingly.
 func (tb *Buffer) SetFilename(fn string) *Buffer <span class="cov0" title="0">{
         tb.Filename = gi.Filename(fn)
         tb.Stat()
@@ -127357,7 +127372,7 @@ func (tb *Buffer) NewBuffer(nlines int) <span class="cov0" title="0">{
 
         tb.MarkupMu.Unlock()
         tb.LinesMu.Unlock()
-        tb.SignalViews(BufferNew, nil)</span>
+        tb.SignalEditors(BufferNew, nil)</span>
 }
 
 // Stat gets info about the file, including highlighting language
@@ -127428,7 +127443,7 @@ func (tb *Buffer) Open(filename gi.Filename) error <span class="cov0" title="0">
                 return err
         }</span>
         <span class="cov0" title="0">tb.InitialMarkup()
-        tb.SignalViews(BufferNew, nil)
+        tb.SignalEditors(BufferNew, nil)
         tb.ReMarkup()
         return nil</span>
 }
@@ -127443,7 +127458,7 @@ func (tb *Buffer) OpenFS(fsys fs.FS, filename string) error <span class="cov0" t
         tb.SetFilename(filename)
         tb.BytesToLines()
         tb.InitialMarkup()
-        tb.SignalViews(BufferNew, nil)
+        tb.SignalEditors(BufferNew, nil)
         tb.ReMarkup()
         return nil</span>
 }
@@ -127497,7 +127512,7 @@ func (tb *Buffer) Revert() bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">tb.ClearNotSaved()
         tb.AutoSaveDelete()
-        tb.SignalViews(BufferNew, nil)
+        tb.SignalEditors(BufferNew, nil)
         tb.ReMarkup()
         return true</span>
 }
@@ -127633,7 +127648,7 @@ func (tb *Buffer) Close(afterFun func(canceled bool)) bool <span class="cov0" ti
                 }
                 <span class="cov0" title="0">return false</span> // awaiting decisions..
         }
-        <span class="cov0" title="0">tb.SignalViews(BufferClosed, nil)
+        <span class="cov0" title="0">tb.SignalEditors(BufferClosed, nil)
         tb.NewBuffer(1)
         tb.Filename = ""
         tb.ClearNotSaved()
@@ -127774,7 +127789,7 @@ func (tb *Buffer) AppendTextMarkup(text []byte, markup []byte, signal bool) *tex
                 tb.Markup[ln] = msplt[ln-st]
         }</span>
         <span class="cov0" title="0">if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufferInsert, tbe)
+                tb.SignalEditors(BufferInsert, tbe)
         }</span>
         <span class="cov0" title="0">return tbe</span>
 }
@@ -127803,7 +127818,7 @@ func (tb *Buffer) AppendTextLineMarkup(text []byte, markup []byte, signal bool) 
         <span class="cov0" title="0">tbe := tb.InsertText(ed, efft, false)
         tb.Markup[tbe.Reg.Start.Ln] = markup
         if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufferInsert, tbe)
+                tb.SignalEditors(BufferInsert, tbe)
         }</span>
         <span class="cov0" title="0">return tbe</span>
 }
@@ -128054,7 +128069,7 @@ func (tb *Buffer) DeleteText(st, ed lex.Pos, signal bool) *textbuf.Edit <span cl
         tb.SaveUndo(tbe)
         tb.LinesMu.Unlock()
         if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufferDelete, tbe)
+                tb.SignalEditors(BufferDelete, tbe)
         }</span>
         <span class="cov0" title="0">if tb.Autosave </span><span class="cov0" title="0">{
                 go tb.AutoSave()
@@ -128167,7 +128182,7 @@ func (tb *Buffer) InsertText(st lex.Pos, text []byte, signal bool) *textbuf.Edit
         tb.SaveUndo(tbe)
         tb.LinesMu.Unlock()
         if signal </span><span class="cov0" title="0">{
-                tb.SignalViews(BufferInsert, tbe)
+                tb.SignalEditors(BufferInsert, tbe)
         }</span>
         <span class="cov0" title="0">if tb.Autosave </span><span class="cov0" title="0">{
                 go tb.AutoSave()
@@ -128247,7 +128262,7 @@ func (tb *Buffer) InsertTextRect(tbe *textbuf.Edit, signal bool) *textbuf.Edit <
                         ie := &amp;textbuf.Edit{}
                         ie.Reg.Start.Ln = nln - 1
                         ie.Reg.End.Ln = re.Reg.End.Ln
-                        tb.SignalViews(BufferInsert, ie)
+                        tb.SignalEditors(BufferInsert, ie)
                 }</span> else<span class="cov0" title="0"> {
                         tb.SignalMods()
                 }</span>
@@ -128767,7 +128782,7 @@ func (tb *Buffer) MarkupAllLines(maxLines int) <span class="cov0" title="0">{
         <span class="cov0" title="0">tb.MarkupMu.Unlock()
         tb.LinesMu.Unlock()
         tb.SetFlag(false, BufferMarkingUp)
-        tb.SignalViews(BufferMarkupUpdated, nil)</span>
+        tb.SignalEditors(BufferMarkupUpdated, nil)</span>
 }
 
 // MarkupFromTags does syntax highlighting markup using existing HiTags without
@@ -128784,7 +128799,7 @@ func (tb *Buffer) MarkupFromTags() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">tb.MarkupMu.Unlock()
         tb.SetFlag(false, BufferMarkingUp)
-        tb.SignalViews(BufferMarkupUpdated, nil)</span>
+        tb.SignalEditors(BufferMarkupUpdated, nil)</span>
 }
 
 // MarkupLines generates markup of given range of lines. end is *inclusive*
@@ -128871,7 +128886,7 @@ func (tb *Buffer) Undo() *textbuf.Edit <span class="cov0" title="0">{
                                         tb.Undos.SaveUndo(utbe)
                                 }</span>
                                 <span class="cov0" title="0">tb.LinesMu.Unlock()
-                                tb.SignalViews(BufferInsert, utbe)</span>
+                                tb.SignalEditors(BufferInsert, utbe)</span>
                         } else<span class="cov0" title="0"> {
                                 utbe := tb.DeleteTextImpl(tbe.Reg.Start, tbe.Reg.End)
                                 utbe.Group = stgp + tbe.Group
@@ -128879,7 +128894,7 @@ func (tb *Buffer) Undo() *textbuf.Edit <span class="cov0" title="0">{
                                         tb.Undos.SaveUndo(utbe)
                                 }</span>
                                 <span class="cov0" title="0">tb.LinesMu.Unlock()
-                                tb.SignalViews(BufferDelete, utbe)</span>
+                                tb.SignalEditors(BufferDelete, utbe)</span>
                         }
                 }
                 <span class="cov0" title="0">tb.LinesMu.Lock()
@@ -128935,11 +128950,11 @@ func (tb *Buffer) Redo() *textbuf.Edit <span class="cov0" title="0">{
                         if tbe.Delete </span><span class="cov0" title="0">{
                                 tb.DeleteTextImpl(tbe.Reg.Start, tbe.Reg.End)
                                 tb.LinesMu.Unlock()
-                                tb.SignalViews(BufferDelete, tbe)
+                                tb.SignalEditors(BufferDelete, tbe)
                         }</span> else<span class="cov0" title="0"> {
                                 tb.InsertTextImpl(tbe.Reg.Start, tbe.ToBytes())
                                 tb.LinesMu.Unlock()
-                                tb.SignalViews(BufferInsert, tbe)
+                                tb.SignalEditors(BufferInsert, tbe)
                         }</span>
                 }
                 <span class="cov0" title="0">tb.LinesMu.Lock()
@@ -132888,7 +132903,7 @@ func (hm *HiMarkup) HasHi() bool <span class="cov0" title="0">{
         return hm.Has
 }</span>
 
-// UsingPi returns true if markup is using GoPi lexer / parser -- affects
+// UsingPi returns true if markup is using pi lexer / parser, which affects
 // use of results
 func (hm *HiMarkup) UsingPi() bool <span class="cov0" title="0">{
         return hm.PiLang != nil
@@ -149348,7 +149363,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
