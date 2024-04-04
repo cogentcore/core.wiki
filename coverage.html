@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -831,7 +831,7 @@
 				
 				<option value="file387">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file388">cogentcore.org/core/pi/filestate.go (16.8%)</option>
+				<option value="file388">cogentcore.org/core/pi/filestate.go (12.6%)</option>
 				
 				<option value="file389">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -857,9 +857,9 @@
 				
 				<option value="file400">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
+				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file403">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -14553,15 +14553,15 @@ func (c *Context) Parent() gi.Widget <span class="cov8" title="1">{
                         }</span>
                 }
         }
-        <span class="cov8" title="1">var par gi.Widget
+        <span class="cov8" title="1">var parent gi.Widget
         switch display </span>{
         case "inline", "inline-block", "":<span class="cov8" title="1">
-                par = c.InlineParent()</span>
+                parent = c.InlineParent()</span>
         default:<span class="cov8" title="1">
-                par = c.BlockParent
+                parent = c.BlockParent
                 c.InlinePw = nil</span>
         }
-        <span class="cov8" title="1">return par</span>
+        <span class="cov8" title="1">return parent</span>
 }
 
 // Config configures the given widget. It needs to be called
@@ -14734,8 +14734,8 @@ var ElementHandlers = map[string]func(ctx *Context) bool{}
 // New adds a new widget of the given type to the context parent.
 // It automatically calls [Context.Config] on the resulting widget.
 func New[T gi.Widget](ctx *Context) T <span class="cov8" title="1">{
-        par := ctx.Parent()
-        w := ki.New[T](par)
+        parent := ctx.Parent()
+        w := ki.New[T](parent)
         ctx.Config(w)
         return w
 }</span>
@@ -14744,8 +14744,8 @@ func New[T gi.Widget](ctx *Context) T <span class="cov8" title="1">{
 // context parent. It automatically calls [Context.Config] on
 // the resulting value widget.
 func NewValue(ctx *Context, val any) giv.Value <span class="cov0" title="0">{
-        par := ctx.Parent()
-        v := giv.NewValue(par, val)
+        parent := ctx.Parent()
+        v := giv.NewValue(parent, val)
         ctx.Config(v.AsWidget())
         return v
 }</span>
@@ -14992,24 +14992,24 @@ import (
 
 // ReadHTML reads HTML from the given [io.Reader] and adds corresponding
 // Cogent Core widgets to the given [gi.Widget], using the given context.
-func ReadHTML(ctx *Context, par gi.Widget, r io.Reader) error <span class="cov8" title="1">{
+func ReadHTML(ctx *Context, parent gi.Widget, r io.Reader) error <span class="cov8" title="1">{
         n, err := html.Parse(r)
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error parsing HTML: %w", err)
         }</span>
-        <span class="cov8" title="1">return ReadHTMLNode(ctx, par, n)</span>
+        <span class="cov8" title="1">return ReadHTMLNode(ctx, parent, n)</span>
 }
 
 // ReadHTMLString reads HTML from the given string and adds corresponding
 // Cogent Core widgets to the given [gi.Widget], using the given context.
-func ReadHTMLString(ctx *Context, par gi.Widget, s string) error <span class="cov8" title="1">{
+func ReadHTMLString(ctx *Context, parent gi.Widget, s string) error <span class="cov8" title="1">{
         b := bytes.NewBufferString(s)
-        return ReadHTML(ctx, par, b)
+        return ReadHTML(ctx, parent, b)
 }</span>
 
 // ReadHTMLNode reads HTML from the given [*html.Node] and adds corresponding
 // Cogent Core widgets to the given [gi.Widget], using the given context.
-func ReadHTMLNode(ctx *Context, par gi.Widget, n *html.Node) error <span class="cov8" title="1">{
+func ReadHTMLNode(ctx *Context, parent gi.Widget, n *html.Node) error <span class="cov8" title="1">{
         // nil parent means we are root, so we add user agent styles here
         if n.Parent == nil </span><span class="cov8" title="1">{
                 ctx.Node = n
@@ -15024,12 +15024,12 @@ func ReadHTMLNode(ctx *Context, par gi.Widget, n *html.Node) error <span class="
                 }</span>
         case html.ElementNode:<span class="cov8" title="1">
                 ctx.Node = n
-                ctx.BlockParent = par
+                ctx.BlockParent = parent
                 ctx.NewParent = nil
 
                 HandleElement(ctx)</span>
         default:<span class="cov8" title="1">
-                ctx.NewParent = par</span>
+                ctx.NewParent = parent</span>
         }
 
         <span class="cov8" title="1">if ctx.NewParent != nil &amp;&amp; n.FirstChild != nil </span><span class="cov8" title="1">{
@@ -15037,7 +15037,7 @@ func ReadHTMLNode(ctx *Context, par gi.Widget, n *html.Node) error <span class="
         }</span>
 
         <span class="cov8" title="1">if n.NextSibling != nil </span><span class="cov8" title="1">{
-                ReadHTMLNode(ctx, par, n.NextSibling)
+                ReadHTMLNode(ctx, parent, n.NextSibling)
         }</span>
         <span class="cov8" title="1">return nil</span>
 }
@@ -15072,7 +15072,7 @@ import (
 
 // ReadMD reads MD (markdown) from the given bytes and adds corresponding
 // Cogent Core widgets to the given [gi.Widget], using the given context.
-func ReadMD(ctx *Context, par gi.Widget, b []byte) error <span class="cov0" title="0">{
+func ReadMD(ctx *Context, parent gi.Widget, b []byte) error <span class="cov0" title="0">{
         md := goldmark.New(
                 goldmark.WithExtensions(
                         extension.GFM,
@@ -15091,13 +15091,13 @@ func ReadMD(ctx *Context, par gi.Widget, b []byte) error <span class="cov0" titl
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("error parsing MD (markdown): %w", err)
         }</span>
-        <span class="cov0" title="0">return ReadHTML(ctx, par, &amp;buf)</span>
+        <span class="cov0" title="0">return ReadHTML(ctx, parent, &amp;buf)</span>
 }
 
 // ReadMDString reads MD (markdown) from the given string and adds
 // corresponding Cogent Core widgets to the given [gi.Widget], using the given context.
-func ReadMDString(ctx *Context, par gi.Widget, s string) error <span class="cov0" title="0">{
-        return ReadMD(ctx, par, []byte(s))
+func ReadMDString(ctx *Context, parent gi.Widget, s string) error <span class="cov0" title="0">{
+        return ReadMD(ctx, parent, []byte(s))
 }</span>
 
 // HighlightingWrapperRenderer is the [highlighting.WrapperRenderer] for markdown rendering
@@ -20119,7 +20119,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
+func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20447,13 +20447,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -27257,9 +27257,9 @@ func (fn *Node) DeleteFile() error <span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">pari := fn.Par
-        var par *Node
+        var parent *Node
         if pari != nil </span><span class="cov0" title="0">{
-                par = AsNode(pari)
+                parent = AsNode(pari)
         }</span>
         <span class="cov0" title="0">fn.CloseBuf()
         repo, _ := fn.Repo()
@@ -27274,8 +27274,8 @@ func (fn *Node) DeleteFile() error <span class="cov0" title="0">{
         <span class="cov0" title="0">if err == nil </span><span class="cov0" title="0">{
                 fn.Delete()
         }</span>
-        <span class="cov0" title="0">if par != nil </span><span class="cov0" title="0">{
-                par.UpdateNode()
+        <span class="cov0" title="0">if parent != nil </span><span class="cov0" title="0">{
+                parent.UpdateNode()
         }</span>
         <span class="cov0" title="0">return err</span>
 }
@@ -39002,13 +39002,13 @@ func (ly *Layout) SizeFinalChildren() <span class="cov8" title="1">{
 // which should be called after these are updated.  Returns true if any changed.
 func (wb *WidgetBase) StyleSizeUpdate() bool <span class="cov8" title="1">{
         el := wb.Geom.Size.Actual.Content
-        var par mat32.Vec2
+        var parent mat32.Vec2
         pwb := wb.ParentWidget()
         if pwb != nil </span><span class="cov8" title="1">{
-                par = pwb.Geom.Size.Actual.Content
+                parent = pwb.Geom.Size.Actual.Content
         }</span>
         <span class="cov8" title="1">sz := wb.Scene.SceneGeom.Size
-        chg := wb.Styles.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
+        chg := wb.Styles.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, parent.X, parent.Y)
         if chg </span><span class="cov8" title="1">{
                 wb.Styles.ToDots()
         }</span>
@@ -47097,7 +47097,7 @@ func (wb *WidgetBase) ApplyStyle() <span class="cov8" title="1">{
 // element (from bbox) and then caches everything out in terms of raw pixel
 // dots for rendering.
 // Zero values for element and parent size are ignored.
-func SetUnitContext(st *styles.Style, sc *Scene, el, par mat32.Vec2) <span class="cov8" title="1">{
+func SetUnitContext(st *styles.Style, sc *Scene, el, parent mat32.Vec2) <span class="cov8" title="1">{
         rebuild := false
         var rc *RenderContext
         sz := image.Point{1920, 1280}
@@ -47111,7 +47111,7 @@ func SetUnitContext(st *styles.Style, sc *Scene, el, par mat32.Vec2) <span class
         }</span> else<span class="cov8" title="1"> {
                 st.UnitContext.DPI = 160
         }</span>
-        <span class="cov8" title="1">st.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
+        <span class="cov8" title="1">st.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, parent.X, parent.Y)
         if st.Font.Face == nil || rebuild </span><span class="cov8" title="1">{
                 st.Font = paint.OpenFont(st.FontRender(), &amp;st.UnitContext) // calls SetUnContext after updating metrics
         }</span>
@@ -51603,11 +51603,11 @@ func (wb *WidgetBase) ParentWidget() *WidgetBase <span class="cov8" title="1">{
 func (wb *WidgetBase) ParentWidgetIf(fun func(p *WidgetBase) bool) *WidgetBase <span class="cov8" title="1">{
         cur := wb
         for </span><span class="cov8" title="1">{
-                par := cur.Par
-                if par == nil </span><span class="cov8" title="1">{
+                parent := cur.Par
+                if parent == nil </span><span class="cov8" title="1">{
                         return nil
                 }</span>
-                <span class="cov8" title="1">pwi, ok := par.(Widget)
+                <span class="cov8" title="1">pwi, ok := parent.(Widget)
                 if !ok </span><span class="cov0" title="0">{
                         return nil
                 }</span>
@@ -51729,15 +51729,15 @@ func WidgetNextSibling(wi Widget) Widget <span class="cov8" title="1">{
         if wi.Parent() == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">par := wi.Parent().(Widget)
+        <span class="cov8" title="1">parent := wi.Parent().(Widget)
         myidx := wi.IndexInParent()
         if myidx &gt;= 0 &amp;&amp; myidx &lt; wi.Parent().NumChildren()-1 </span><span class="cov8" title="1">{
-                return par.Child(myidx + 1).(Widget)
+                return parent.Child(myidx + 1).(Widget)
         }</span>
-        <span class="cov8" title="1">if par.Is(ki.Field) </span><span class="cov8" title="1">{ // we are parts, go up
-                return WidgetNextSibling(par.Parent().(Widget))
+        <span class="cov8" title="1">if parent.Is(ki.Field) </span><span class="cov8" title="1">{ // we are parts, go up
+                return WidgetNextSibling(parent.Parent().(Widget))
         }</span>
-        <span class="cov8" title="1">return WidgetNextSibling(par)</span>
+        <span class="cov8" title="1">return WidgetNextSibling(parent)</span>
 }
 
 // WidgetPrev returns the previous widget in the tree,
@@ -51747,18 +51747,18 @@ func WidgetPrev(wi Widget) Widget <span class="cov8" title="1">{
         if wi.Parent() == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">par := wi.Parent().(Widget)
+        <span class="cov8" title="1">parent := wi.Parent().(Widget)
         myidx := wi.IndexInParent()
         if myidx &gt; 0 </span><span class="cov8" title="1">{
-                nn := par.Child(myidx - 1).(Widget)
+                nn := parent.Child(myidx - 1).(Widget)
                 return WidgetLastChildParts(nn) // go to parts
         }</span>
-        <span class="cov8" title="1">if par.Is(ki.Field) </span><span class="cov8" title="1">{ // we are parts, go into children
-                par = par.Parent().(Widget)
-                return WidgetLastChild(par) // go to children
+        <span class="cov8" title="1">if parent.Is(ki.Field) </span><span class="cov8" title="1">{ // we are parts, go into children
+                parent = parent.Parent().(Widget)
+                return WidgetLastChild(parent) // go to children
         }</span>
         // we were children, done
-        <span class="cov8" title="1">return par</span>
+        <span class="cov8" title="1">return parent</span>
 }
 
 // WidgetLastChildParts returns the last child under given node,
@@ -61348,11 +61348,11 @@ func (tv *TreeView) AddTreeNodes(rel, myidx int, typ *gti.Type, n int) <span cla
 }
 
 func (tv *TreeView) AddSyncNodes(rel, myidx int, typ *gti.Type, n int) <span class="cov0" title="0">{
-        par := tv.SyncNode
+        parent := tv.SyncNode
         var ski ki.Ki
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
                 nm := fmt.Sprintf("new-%v-%v", typ.IDName, myidx+rel+i)
-                nki := par.InsertNewChild(typ, myidx+i, nm)
+                nki := parent.InsertNewChild(typ, myidx+i, nm)
                 if i == n-1 </span><span class="cov0" title="0">{
                         ski = nki
                 }</span>
@@ -61391,11 +61391,11 @@ func (tv *TreeView) InsertAt(rel int, actNm string) <span class="cov0" title="0"
         d.AddBottomBar(func(pw gi.Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(pw)
                 d.AddOk(pw).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        par := AsTreeView(tv.Par)
+                        parent := AsTreeView(tv.Par)
                         if tv.SyncNode != nil </span><span class="cov0" title="0">{
-                                par.AddSyncNodes(rel, myidx, nd.Type, nd.Number)
+                                parent.AddSyncNodes(rel, myidx, nd.Type, nd.Number)
                         }</span> else<span class="cov0" title="0"> {
-                                par.AddTreeNodes(rel, myidx, nd.Type, nd.Number)
+                                parent.AddTreeNodes(rel, myidx, nd.Type, nd.Number)
                         }</span>
                 })
         })
@@ -61444,10 +61444,10 @@ func (tv *TreeView) DeleteNode() <span class="cov0" title="0">{ //gti:add
                 tv.SyncNode.Delete()
                 tv.SendChangeEventReSync(nil)
         }</span> else<span class="cov0" title="0"> {
-                par := AsTreeView(tv.Par)
+                parent := AsTreeView(tv.Par)
                 tv.Delete()
-                par.Update()
-                par.TreeViewChanged(nil)
+                parent.Update()
+                parent.TreeViewChanged(nil)
         }</span>
 }
 
@@ -61466,7 +61466,7 @@ func (tv *TreeView) Duplicate() <span class="cov0" title="0">{ //gti:add
                 tv.DuplicateSync()
                 return
         }</span>
-        <span class="cov0" title="0">par := AsTreeView(tv.Par)
+        <span class="cov0" title="0">parent := AsTreeView(tv.Par)
         myidx := tv.IndexInParent()
         if myidx &lt; 0 </span><span class="cov0" title="0">{
                 return
@@ -61476,19 +61476,19 @@ func (tv *TreeView) Duplicate() <span class="cov0" title="0">{ //gti:add
         nwkid := tv.Clone()
         nwkid.SetName(nm)
         ntv := AsTreeView(nwkid)
-        par.InsertChild(nwkid, myidx+1)
+        parent.InsertChild(nwkid, myidx+1)
         ntv.Update()
-        par.Update()
-        par.TreeViewChanged(nil)</span>
+        parent.Update()
+        parent.TreeViewChanged(nil)</span>
         // ntv.SelectAction(events.SelectOne)
 }
 
 func (tv *TreeView) DuplicateSync() <span class="cov0" title="0">{
         sk := tv.SyncNode
-        tvpar := AsTreeView(tv.Par)
-        par := tvpar.SyncNode
-        if par == nil </span><span class="cov0" title="0">{
-                log.Printf("TreeView %v nil SyncNode in: %v\n", tv, tvpar.Path())
+        tvparent := AsTreeView(tv.Par)
+        parent := tvparent.SyncNode
+        if parent == nil </span><span class="cov0" title="0">{
+                log.Printf("TreeView %v nil SyncNode in: %v\n", tv, tvparent.Path())
                 return
         }</span>
         <span class="cov0" title="0">myidx := sk.IndexInParent()
@@ -61498,9 +61498,9 @@ func (tv *TreeView) DuplicateSync() <span class="cov0" title="0">{
         <span class="cov0" title="0">nm := fmt.Sprintf("%v_Copy", sk.Name())
         nwkid := sk.Clone()
         nwkid.SetName(nm)
-        par.InsertChild(nwkid, myidx+1)
-        tvpar.SendChangeEventReSync(nil)
-        if tvk := tvpar.ChildByName("tv_"+nm, 0); tvk != nil </span><span class="cov0" title="0">{
+        parent.InsertChild(nwkid, myidx+1)
+        tvparent.SendChangeEventReSync(nil)
+        if tvk := tvparent.ChildByName("tv_"+nm, 0); tvk != nil </span><span class="cov0" title="0">{
                 stv := AsTreeView(tvk)
                 stv.SelectAction(events.SelectOne)
         }</span>
@@ -61586,8 +61586,8 @@ func (tv *TreeView) PasteAssignSync(md mimedata.Mimes) <span class="cov0" title=
 func (tv *TreeView) PasteAtSync(md mimedata.Mimes, mod events.DropMods, rel int, actNm string) <span class="cov0" title="0">{
         sk := tv.SyncNode
         sl, pl := tv.NodesFromMimeData(md)
-        tvpar := AsTreeView(tv.Par)
-        par := sk.Parent()
+        tvparent := AsTreeView(tv.Par)
+        parent := sk.Parent()
         myidx := sk.IndexInParent()
         if myidx &lt; 0 </span><span class="cov0" title="0">{
                 return
@@ -61599,11 +61599,11 @@ func (tv *TreeView) PasteAtSync(md mimedata.Mimes, mod events.DropMods, rel int,
         for i, ns := range sl </span><span class="cov0" title="0">{
                 orgpath := pl[i]
                 if mod != events.DropMove </span><span class="cov0" title="0">{
-                        if cn := par.ChildByName(ns.Name(), 0); cn != nil </span><span class="cov0" title="0">{
+                        if cn := parent.ChildByName(ns.Name(), 0); cn != nil </span><span class="cov0" title="0">{
                                 ns.SetName(ns.Name() + "_Copy")
                         }</span>
                 }
-                <span class="cov0" title="0">par.InsertChild(ns, myidx+i)
+                <span class="cov0" title="0">parent.InsertChild(ns, myidx+i)
                 npath := ns.PathFrom(sroot)
                 if mod == events.DropMove &amp;&amp; npath == orgpath </span><span class="cov0" title="0">{ // we will be nuked immediately after drag
                         ns.SetName(ns.Name() + TreeViewTempMovedTag) // special keyword :)
@@ -61612,9 +61612,9 @@ func (tv *TreeView) PasteAtSync(md mimedata.Mimes, mod events.DropMods, rel int,
                         selKi = ns
                 }</span>
         }
-        <span class="cov0" title="0">tvpar.SendChangeEventReSync(nil)
+        <span class="cov0" title="0">tvparent.SendChangeEventReSync(nil)
         if selKi != nil </span><span class="cov0" title="0">{
-                if tvk := tvpar.ChildByName("tv_"+selKi.Name(), myidx); tvk != nil </span><span class="cov0" title="0">{
+                if tvk := tvparent.ChildByName("tv_"+selKi.Name(), myidx); tvk != nil </span><span class="cov0" title="0">{
                         stv := AsTreeView(tvk)
                         stv.SelectAction(events.SelectOne)
                 }</span>
@@ -63235,8 +63235,8 @@ func (tv *TreeView) PasteAt(md mimedata.Mimes, mod events.DropMods, rel int, act
         if tv.Par == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">par := AsTreeView(tv.Par)
-        if par == nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">parent := AsTreeView(tv.Par)
+        if parent == nil </span><span class="cov0" title="0">{
                 gi.MessageSnackbar(tv, "Error: cannot insert after the root of the tree")
                 return
         }</span>
@@ -63256,11 +63256,11 @@ func (tv *TreeView) PasteAt(md mimedata.Mimes, mod events.DropMods, rel int, act
         for i, ns := range sl </span><span class="cov0" title="0">{
                 orgpath := pl[i]
                 if mod != events.DropMove </span><span class="cov0" title="0">{
-                        if cn := par.ChildByName(ns.Name(), 0); cn != nil </span><span class="cov0" title="0">{
+                        if cn := parent.ChildByName(ns.Name(), 0); cn != nil </span><span class="cov0" title="0">{
                                 ns.SetName(ns.Name() + "_Copy")
                         }</span>
                 }
-                <span class="cov0" title="0">par.InsertChild(ns, myidx+i)
+                <span class="cov0" title="0">parent.InsertChild(ns, myidx+i)
                 _, nwb := gi.AsWidget(ns.This())
                 ntv := AsTreeView(ns.This())
                 ntv.RootView = tv.RootView
@@ -63275,7 +63275,7 @@ func (tv *TreeView) PasteAt(md mimedata.Mimes, mod events.DropMods, rel int, act
                 }</span>
         }
         <span class="cov0" title="0">tv.TreeViewChanged(nil)
-        par.NeedsLayout()
+        parent.NeedsLayout()
         if selTv != nil </span><span class="cov0" title="0">{
                 selTv.SelectAction(events.SelectOne)
         }</span>
@@ -76518,9 +76518,9 @@ func MoveToParent(kid Ki, parent Ki) {<span class="cov8" title="1">
 // ID (kebab-case) name of the type, plus the
 // [Ki.NumLifetimeChildren] of its parent.
 // It is a helper function that calls [Ki.NewChild].
-func New[T Ki](par Ki, name ...string) T <span class="cov0" title="0">{
+func New[T Ki](parent Ki, name ...string) T <span class="cov0" title="0">{
         var n T
-        return par.NewChild(n.KiType(), name...).(T)
+        return parent.NewChild(n.KiType(), name...).(T)
 }</span>
 
 // NewRoot returns a new root node of the given the type
@@ -76535,9 +76535,9 @@ func NewRoot[T Ki](name ...string) T <span class="cov8" title="1">{
 }</span>
 
 // InsertNewChild is a generic helper function for [Ki.InsertNewChild]
-func InsertNewChild[T Ki](par Ki, at int, name ...string) T <span class="cov0" title="0">{
+func InsertNewChild[T Ki](parent Ki, at int, name ...string) T <span class="cov0" title="0">{
         var n T
-        return par.InsertNewChild(n.KiType(), at, name...).(T)
+        return parent.InsertNewChild(n.KiType(), at, name...).(T)
 }</span>
 
 // ParentByType is a generic helper function for [Ki.ParentByType]
@@ -77219,7 +77219,7 @@ type Ki interface {
         // ParentLevel finds a given potential parent node recursively up the
         // hierarchy, returning level above current node that the parent was
         // found, and -1 if not found.
-        ParentLevel(par Ki) int
+        ParentLevel(parent Ki) int
 
         // ParentByName finds first parent recursively up hierarchy that matches
         // given name.  Returns nil if not found.
@@ -77288,7 +77288,7 @@ type Ki interface {
         // a/b/c/d/e, the result of d.PathFrom(b) would be c/d. PathFrom
         // automatically gets the [Ki.This] version of the given parent,
         // so a base type can be passed in without manually calling [Ki.This].
-        PathFrom(par Ki) string
+        PathFrom(parent Ki) string
 
         // FindPath returns Ki object at given path, starting from this node
         // (e.g., the root).  If this node is not the root, then the path
@@ -77755,11 +77755,11 @@ func (n *Node) IndexInParent() int <span class="cov8" title="1">{
 // ParentLevel finds a given potential parent node recursively up the
 // hierarchy, returning level above current node that the parent was
 // found, and -1 if not found.
-func (n *Node) ParentLevel(par Ki) int <span class="cov0" title="0">{
+func (n *Node) ParentLevel(parent Ki) int <span class="cov0" title="0">{
         parLev := -1
         level := 0
         n.WalkUpParent(func(k Ki) bool </span><span class="cov0" title="0">{
-                if k == par </span><span class="cov0" title="0">{
+                if k == parent </span><span class="cov0" title="0">{
                         parLev = level
                         return Break
                 }</span>
@@ -77894,18 +77894,18 @@ func (n *Node) Path() string <span class="cov8" title="1">{
 // a/b/c/d/e, the result of d.PathFrom(b) would be c/d. PathFrom
 // automatically gets the [Ki.This] version of the given parent,
 // so a base type can be passed in without manually calling [Ki.This].
-func (n *Node) PathFrom(par Ki) string <span class="cov8" title="1">{
+func (n *Node) PathFrom(parent Ki) string <span class="cov8" title="1">{
         // critical to get "This"
-        par = par.This()
+        parent = parent.This()
         // we bail a level below the parent so it isn't in the path
-        if n.Par == nil || n.Par == par </span><span class="cov8" title="1">{
+        if n.Par == nil || n.Par == parent </span><span class="cov8" title="1">{
                 return n.Nm
         }</span>
         <span class="cov8" title="1">ppath := ""
-        if n.Par == par </span><span class="cov0" title="0">{
-                ppath = "/" + EscapePathName(par.Name())
+        if n.Par == parent </span><span class="cov0" title="0">{
+                ppath = "/" + EscapePathName(parent.Name())
         }</span> else<span class="cov8" title="1"> {
-                ppath = n.Par.PathFrom(par)
+                ppath = n.Par.PathFrom(parent)
         }</span>
         <span class="cov8" title="1">if n.Is(Field) </span><span class="cov0" title="0">{
                 return ppath + "." + EscapePathName(n.Nm)
@@ -78291,11 +78291,11 @@ func (n *Node) WalkUp(fun func(k Ki) bool) bool <span class="cov8" title="1">{
                 if !fun(cur) </span><span class="cov0" title="0">{ // false return means stop
                         return false
                 }</span>
-                <span class="cov8" title="1">par := cur.Parent()
-                if par == nil || par == cur </span><span class="cov8" title="1">{ // prevent loops
+                <span class="cov8" title="1">parent := cur.Parent()
+                if parent == nil || parent == cur </span><span class="cov8" title="1">{ // prevent loops
                         return true
                 }</span>
-                <span class="cov8" title="1">cur = par</span>
+                <span class="cov8" title="1">cur = parent</span>
         }
 }
 
@@ -78313,11 +78313,11 @@ func (n *Node) WalkUpParent(fun func(k Ki) bool) bool <span class="cov8" title="
                 if !fun(cur) </span><span class="cov0" title="0">{ // false return means stop
                         return false
                 }</span>
-                <span class="cov8" title="1">par := cur.Parent()
-                if par == nil || par == cur </span><span class="cov8" title="1">{ // prevent loops
+                <span class="cov8" title="1">parent := cur.Parent()
+                if parent == nil || parent == cur </span><span class="cov8" title="1">{ // prevent loops
                         return true
                 }</span>
-                <span class="cov8" title="1">cur = par</span>
+                <span class="cov8" title="1">cur = parent</span>
         }
 }
 
@@ -78403,12 +78403,12 @@ outer:
                         if cur == start </span><span class="cov8" title="1">{
                                 break outer</span> // done!
                         }
-                        <span class="cov8" title="1">par := cur.Parent()
-                        if par == nil || par == cur </span><span class="cov0" title="0">{ // shouldn't happen, but does..
+                        <span class="cov8" title="1">parent := cur.Parent()
+                        if parent == nil || parent == cur </span><span class="cov0" title="0">{ // shouldn't happen, but does..
                                 // fmt.Printf("nil / cur parent %v\n", par)
                                 break outer</span>
                         }
-                        <span class="cov8" title="1">cur = par</span>
+                        <span class="cov8" title="1">cur = parent</span>
                 }
         }
 }
@@ -78472,12 +78472,12 @@ outer:
                                 break outer</span> // done!
                         }
                         <span class="cov8" title="1">level--
-                        par := cur.Parent()
-                        if par == nil || par == cur </span><span class="cov0" title="0">{ // shouldn't happen, but does..
+                        parent := cur.Parent()
+                        if parent == nil || parent == cur </span><span class="cov0" title="0">{ // shouldn't happen, but does..
                                 // fmt.Printf("nil / cur parent %v\n", par)
                                 break outer</span>
                         }
-                        <span class="cov8" title="1">cur = par</span>
+                        <span class="cov8" title="1">cur = parent</span>
                 }
         }
 }
@@ -78534,11 +78534,11 @@ outer:
                         if cur == start </span><span class="cov8" title="1">{
                                 break outer</span> // done!
                         }
-                        <span class="cov8" title="1">par := cur.Parent()
-                        if par == nil || par == cur </span><span class="cov0" title="0">{ // shouldn't happen
+                        <span class="cov8" title="1">parent := cur.Parent()
+                        if parent == nil || parent == cur </span><span class="cov0" title="0">{ // shouldn't happen
                                 break outer</span>
                         }
-                        <span class="cov8" title="1">cur = par</span>
+                        <span class="cov8" title="1">cur = parent</span>
                 }
         }
 }
@@ -95382,13 +95382,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -97641,9 +97641,9 @@ func (gl *GoLang) CompleteAstStart(ast *parse.Ast, scope token.Tokens) (start, l
         start = cur
         prv := cur
         for </span><span class="cov0" title="0">{
-                var par *parse.Ast
+                var parent *parse.Ast
                 if cur.Par != nil </span><span class="cov0" title="0">{
-                        par = cur.Par.(*parse.Ast)
+                        parent = cur.Par.(*parse.Ast)
                 }</span>
                 <span class="cov0" title="0">switch </span>{
                 case cur.Nm == "TypeNm":<span class="cov0" title="0">
@@ -97654,11 +97654,11 @@ func (gl *GoLang) CompleteAstStart(ast *parse.Ast, scope token.Tokens) (start, l
                         }</span>
                         <span class="cov0" title="0">return prv, last</span>
                 case cur.Nm == "Selector":<span class="cov0" title="0">
-                        if par != nil </span><span class="cov0" title="0">{
-                                if par.Nm[:4] == "Asgn" </span><span class="cov0" title="0">{
+                        if parent != nil </span><span class="cov0" title="0">{
+                                if parent.Nm[:4] == "Asgn" </span><span class="cov0" title="0">{
                                         return cur, last
                                 }</span>
-                                <span class="cov0" title="0">if strings.HasSuffix(par.Nm, "Expr") </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">if strings.HasSuffix(parent.Nm, "Expr") </span><span class="cov0" title="0">{
                                         return cur, last
                                 }</span>
                         } else<span class="cov0" title="0"> {
@@ -97673,11 +97673,11 @@ func (gl *GoLang) CompleteAstStart(ast *parse.Ast, scope token.Tokens) (start, l
                                 }</span>
                                 <span class="cov0" title="0">return prv, last</span>
                         }
-                        <span class="cov0" title="0">if par != nil </span><span class="cov0" title="0">{
-                                if par.Nm[:4] == "Asgn" </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">if parent != nil </span><span class="cov0" title="0">{
+                                if parent.Nm[:4] == "Asgn" </span><span class="cov0" title="0">{
                                         return prv, last
                                 }</span>
-                                <span class="cov0" title="0">if strings.HasSuffix(par.Nm, "Expr") </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">if strings.HasSuffix(parent.Nm, "Expr") </span><span class="cov0" title="0">{
                                         return cur, last
                                 }</span>
                         }
@@ -98444,7 +98444,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -98636,21 +98636,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -98674,22 +98674,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -98707,12 +98707,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -98977,7 +98977,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -99154,9 +99154,9 @@ func (gl *GoLang) InferSymbolType(sy *syms.Symbol, fs *pi.FileState, pkg *syms.S
                                 }</span>
                                 <span class="cov0" title="0">return</span>
                         }
-                        <span class="cov0" title="0">par := ast.ParAst()
-                        if par != nil &amp;&amp; par.HasChildren() </span><span class="cov0" title="0">{
-                                fc := par.ChildAst(0)
+                        <span class="cov0" title="0">parent := ast.ParentAst()
+                        if parent != nil &amp;&amp; parent.HasChildren() </span><span class="cov0" title="0">{
+                                fc := parent.ChildAst(0)
                                 if fc.HasChildren() </span><span class="cov0" title="0">{
                                         ffc := fc.ChildAst(0)
                                         if ffc.Nm == "Name" </span><span class="cov0" title="0">{
@@ -104686,8 +104686,8 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
         return ast.Child(idx).(*Ast)
 }</span>
 
-// ParAst returns the Parent as an Ast.
-func (ast *Ast) ParAst() *Ast <span class="cov0" title="0">{
+// ParentAst returns the Parent as an Ast.
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Par == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -105235,9 +105235,9 @@ type Parser interface {
         Validate(ps *State) bool
 
         // Parse tries to apply rule to given input state, returns rule that matched or nil
-        // par is the parent rule that we're being called from
+        // parent is the parent rule that we're being called from
         // ast is the current ast node that we add to
-        Parse(ps *State, par *Rule, ast *Ast, scope lex.Reg, optMap lex.TokenMap, depth int) *Rule
+        Parse(ps *State, parent *Rule, ast *Ast, scope lex.Reg, optMap lex.TokenMap, depth int) *Rule
 
         // AsParseRule returns object as a parse.Rule
         AsParseRule() *Rule
@@ -105752,11 +105752,11 @@ func (pr *Rule) StartParse(ps *State) *Rule <span class="cov8" title="1">{
 }
 
 // Parse tries to apply rule to given input state, returns rule that matched or nil
-// par is the parent rule that we're being called from.
+// parent is the parent rule that we're being called from.
 // parAst is the current ast node that we add to.
 // scope is the region to search within, defined by parent or EOS if we have a terminal
 // one
-func (pr *Rule) Parse(ps *State, par *Rule, parAst *Ast, scope lex.Reg, optMap lex.TokenMap, depth int) *Rule <span class="cov8" title="1">{
+func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lex.Reg, optMap lex.TokenMap, depth int) *Rule <span class="cov8" title="1">{
         if pr.Off </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -105768,7 +105768,7 @@ func (pr *Rule) Parse(ps *State, par *Rule, parAst *Ast, scope lex.Reg, optMap l
 
         <span class="cov8" title="1">nr := len(pr.Rules)
         if !pr.Is(TokMatchGroup) &amp;&amp; nr &gt; 0 </span><span class="cov8" title="1">{
-                return pr.ParseRules(ps, par, parAst, scope, optMap, depth)
+                return pr.ParseRules(ps, parent, parAst, scope, optMap, depth)
         }</span>
 
         <span class="cov8" title="1">if optMap == nil &amp;&amp; pr.OptTokMap </span><span class="cov8" title="1">{
@@ -105789,7 +105789,7 @@ func (pr *Rule) Parse(ps *State, par *Rule, parAst *Ast, scope lex.Reg, optMap l
 }
 
 // ParseRules parses rules and returns this rule if it matches, nil if not
-func (pr *Rule) ParseRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, optMap lex.TokenMap, depth int) *Rule <span class="cov8" title="1">{
+func (pr *Rule) ParseRules(ps *State, parent *Rule, parAst *Ast, scope lex.Reg, optMap lex.TokenMap, depth int) *Rule <span class="cov8" title="1">{
         ok := false
         if pr.Is(SetsScope) </span><span class="cov8" title="1">{
                 scope, ok = pr.Scope(ps, parAst, scope)
@@ -105807,26 +105807,26 @@ func (pr *Rule) ParseRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">ppar := par.Par.(*Rule)
+        <span class="cov8" title="1">rparent := parent.Par.(*Rule)
 
-        if par.Ast != NoAst &amp;&amp; par.IsGroup() </span><span class="cov8" title="1">{
-                if parAst.Nm != par.Nm </span><span class="cov8" title="1">{
+        if parent.Ast != NoAst &amp;&amp; parent.IsGroup() </span><span class="cov8" title="1">{
+                if parAst.Nm != parent.Nm </span><span class="cov8" title="1">{
                         mreg := mpos.StartEndExcl(ps)
-                        newAst := ps.AddAst(parAst, par.Name(), mreg)
-                        if par.Ast == AnchorAst </span><span class="cov8" title="1">{
+                        newAst := ps.AddAst(parAst, parent.Name(), mreg)
+                        if parent.Ast == AnchorAst </span><span class="cov8" title="1">{
                                 parAst = newAst
                         }</span>
                 }
-        } else<span class="cov8" title="1"> if par.IsGroup() &amp;&amp; ppar.Ast != NoAst &amp;&amp; ppar.IsGroup() </span><span class="cov8" title="1">{ // two-level group...
-                if parAst.Nm != ppar.Nm </span><span class="cov8" title="1">{
+        } else<span class="cov8" title="1"> if parent.IsGroup() &amp;&amp; rparent.Ast != NoAst &amp;&amp; rparent.IsGroup() </span><span class="cov8" title="1">{ // two-level group...
+                if parAst.Nm != rparent.Nm </span><span class="cov8" title="1">{
                         mreg := mpos.StartEndExcl(ps)
-                        newAst := ps.AddAst(parAst, ppar.Name(), mreg)
-                        if ppar.Ast == AnchorAst </span><span class="cov8" title="1">{
+                        newAst := ps.AddAst(parAst, rparent.Name(), mreg)
+                        if rparent.Ast == AnchorAst </span><span class="cov8" title="1">{
                                 parAst = newAst
                         }</span>
                 }
         }
-        <span class="cov8" title="1">valid := pr.DoRules(ps, par, parAst, nscope, mpos, optMap, depth) // returns validity but we don't care once matched..
+        <span class="cov8" title="1">valid := pr.DoRules(ps, parent, parAst, nscope, mpos, optMap, depth) // returns validity but we don't care once matched..
         if !valid </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -106349,14 +106349,14 @@ func (pr *Rule) MatchExclude(ps *State, scope lex.Reg, ktpos lex.Reg, depth int,
 
 // DoRules after we have matched, goes through rest of the rules -- returns false if
 // there were any issues encountered
-func (pr *Rule) DoRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos Matches, optMap lex.TokenMap, depth int) bool <span class="cov8" title="1">{
-        trcAst := parAst
+func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lex.Reg, mpos Matches, optMap lex.TokenMap, depth int) bool <span class="cov8" title="1">{
+        trcAst := parentAst
         var ourAst *Ast
-        anchorFirst := (pr.Ast == AnchorFirstAst &amp;&amp; parAst.Nm != pr.Nm)
+        anchorFirst := (pr.Ast == AnchorFirstAst &amp;&amp; parentAst.Nm != pr.Nm)
 
         if pr.Ast != NoAst </span><span class="cov8" title="1">{
                 // prf := prof.Start("AddAst")
-                ourAst = ps.AddAst(parAst, pr.Name(), scope)
+                ourAst = ps.AddAst(parentAst, pr.Name(), scope)
                 // prf.End()
                 trcAst = ourAst
                 if ps.Trace.On </span><span class="cov0" title="0">{
@@ -106364,19 +106364,19 @@ func (pr *Rule) DoRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos M
                 }</span>
         } else<span class="cov8" title="1"> {
                 if ps.Trace.On </span><span class="cov0" title="0">{
-                        ps.Trace.Out(ps, pr, Run, scope.St, scope, trcAst, fmt.Sprintf("running with par ast: %v", trcAst.Path()))
+                        ps.Trace.Out(ps, pr, Run, scope.St, scope, trcAst, fmt.Sprintf("running with parent ast: %v", trcAst.Path()))
                 }</span>
         }
 
         <span class="cov8" title="1">if pr.Is(Reverse) </span><span class="cov8" title="1">{
-                return pr.DoRulesRevBinExp(ps, par, parAst, scope, mpos, ourAst, optMap, depth)
+                return pr.DoRulesRevBinExp(ps, parent, parentAst, scope, mpos, ourAst, optMap, depth)
         }</span>
 
         <span class="cov8" title="1">nr := len(pr.Rules)
         valid := true
         creg := scope
         for ri := 0; ri &lt; nr; ri++ </span><span class="cov8" title="1">{
-                pr.DoActs(ps, ri, par, ourAst, parAst)
+                pr.DoActs(ps, ri, parent, ourAst, parentAst)
                 rr := &amp;pr.Rules[ri]
                 if rr.IsToken() &amp;&amp; !rr.Opt </span><span class="cov8" title="1">{
                         mp := mpos[ri].St
@@ -106428,12 +106428,12 @@ func (pr *Rule) DoRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos M
                         pos, ok := ps.FindToken(kt, creg)
                         if !ok </span><span class="cov0" title="0">{
                                 if ps.Trace.On </span><span class="cov0" title="0">{
-                                        ps.Trace.Out(ps, pr, NoMatch, creg.St, creg, parAst, fmt.Sprintf("%v token: %v", ri, kt.String()))
+                                        ps.Trace.Out(ps, pr, NoMatch, creg.St, creg, parentAst, fmt.Sprintf("%v token: %v", ri, kt.String()))
                                 }</span>
                                 <span class="cov0" title="0">continue</span>
                         }
                         <span class="cov8" title="1">if ps.Trace.On </span><span class="cov0" title="0">{
-                                ps.Trace.Out(ps, pr, Match, pos, creg, parAst, fmt.Sprintf("%v token: %v", ri, kt))
+                                ps.Trace.Out(ps, pr, Match, pos, creg, parentAst, fmt.Sprintf("%v token: %v", ri, kt))
                         }</span>
                         <span class="cov8" title="1">ps.Pos, _ = ps.Src.NextTokenPos(pos)
                         continue</span>
@@ -106453,7 +106453,7 @@ func (pr *Rule) DoRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos M
                         valid = false
                         break</span> // no point in continuing
                 }
-                <span class="cov8" title="1">useAst := parAst
+                <span class="cov8" title="1">useAst := parentAst
                 if pr.Ast == AnchorAst || anchorFirst || (pr.Ast == SubAst &amp;&amp; ri &lt; nr-1) </span><span class="cov8" title="1">{
                         useAst = ourAst
                 }</span>
@@ -106480,7 +106480,7 @@ func (pr *Rule) DoRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos M
                 }</span>
         }
         <span class="cov8" title="1">if valid </span><span class="cov8" title="1">{
-                pr.DoActs(ps, -1, par, ourAst, parAst)
+                pr.DoActs(ps, -1, parent, ourAst, parentAst)
         }</span>
         <span class="cov8" title="1">return valid</span>
 }
@@ -106490,12 +106490,12 @@ func (pr *Rule) DoRules(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos M
 // relative to that, and don't otherwise adjust scope or position.  In particular all
 // the position updating taking place in sup-rules is then just ignored and we set the
 // position to the end position matched by the "last" rule (which was the first processed)
-func (pr *Rule) DoRulesRevBinExp(ps *State, par *Rule, parAst *Ast, scope lex.Reg, mpos Matches, ourAst *Ast, optMap lex.TokenMap, depth int) bool <span class="cov8" title="1">{
+func (pr *Rule) DoRulesRevBinExp(ps *State, parent *Rule, parentAst *Ast, scope lex.Reg, mpos Matches, ourAst *Ast, optMap lex.TokenMap, depth int) bool <span class="cov8" title="1">{
         nr := len(pr.Rules)
         valid := true
         creg := scope
 
-        trcAst := parAst
+        trcAst := parentAst
         if ourAst != nil </span><span class="cov8" title="1">{
                 trcAst = ourAst
         }</span>
@@ -106529,7 +106529,7 @@ func (pr *Rule) DoRulesRevBinExp(ps *State, par *Rule, parAst *Ast, scope lex.Re
                                 valid = false
                                 continue</span>
                         }
-                        <span class="cov8" title="1">useAst := parAst
+                        <span class="cov8" title="1">useAst := parentAst
                         if pr.Ast == AnchorAst </span><span class="cov8" title="1">{
                                 useAst = ourAst
                         }</span>
@@ -106564,7 +106564,7 @@ func (pr *Rule) DoRulesRevBinExp(ps *State, par *Rule, parAst *Ast, scope lex.Re
 }
 
 // DoActs performs actions at given point in rule execution (ri = rule index, is -1 at end)
-func (pr *Rule) DoActs(ps *State, ri int, par *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
+func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) bool <span class="cov8" title="1">{
         if len(pr.Acts) == 0 </span><span class="cov8" title="1">{
                 return false
         }</span>
@@ -106576,7 +106576,7 @@ func (pr *Rule) DoActs(ps *State, ri int, par *Rule, ourAst, parAst *Ast) bool <
                 if act.RunIndex != ri </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if !pr.DoAct(ps, act, par, ourAst, parAst) </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if !pr.DoAct(ps, act, parent, ourAst, parentAst) </span><span class="cov8" title="1">{
                         valid = false
                 }</span>
         }
@@ -106584,7 +106584,7 @@ func (pr *Rule) DoActs(ps *State, ri int, par *Rule, ourAst, parAst *Ast) bool <
 }
 
 // DoAct performs one action after a rule executes
-func (pr *Rule) DoAct(ps *State, act *Act, par *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
+func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
         if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
@@ -116802,18 +116802,17 @@ func (fs *Font) Defaults() <span class="cov0" title="0">{
         fs.Size = units.Dp(16)
 }</span>
 
-// InheritFields from parent: Manual inheriting of values is much faster than
-// automatic version!
-func (fs *Font) InheritFields(par *Font) <span class="cov0" title="0">{
+// InheritFields from parent
+func (fs *Font) InheritFields(parent *Font) <span class="cov0" title="0">{
         // fs.Color = par.Color
-        fs.Family = par.Family
-        fs.Style = par.Style
-        if par.Size.Value != 0 </span><span class="cov0" title="0">{
-                fs.Size = par.Size
+        fs.Family = parent.Family
+        fs.Style = parent.Style
+        if parent.Size.Value != 0 </span><span class="cov0" title="0">{
+                fs.Size = parent.Size
         }</span>
-        <span class="cov0" title="0">fs.Weight = par.Weight
-        fs.Stretch = par.Stretch
-        fs.Variant = par.Variant</span>
+        <span class="cov0" title="0">fs.Weight = parent.Weight
+        fs.Stretch = parent.Stretch
+        fs.Variant = parent.Variant</span>
 }
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
@@ -116841,7 +116840,7 @@ func (fs *Font) SetUnitContext(uc *units.Context) <span class="cov0" title="0">{
         }</span>
 }
 
-func (fs *Font) StyleFromProps(par *Font, props map[string]any, ctxt colors.Context) <span class="cov0" title="0">{
+func (fs *Font) StyleFromProps(parent *Font, props map[string]any, ctxt colors.Context) <span class="cov0" title="0">{
         for key, val := range props </span><span class="cov0" title="0">{
                 if len(key) == 0 </span><span class="cov0" title="0">{
                         continue</span>
@@ -116850,7 +116849,7 @@ func (fs *Font) StyleFromProps(par *Font, props map[string]any, ctxt colors.Cont
                         continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleFontFuncs[key]; ok </span><span class="cov0" title="0">{
-                        sfunc(fs, key, val, par, ctxt)
+                        sfunc(fs, key, val, parent, ctxt)
                 }</span>
         }
 }
@@ -117214,10 +117213,10 @@ func (fr *FontRender) Defaults() <span class="cov0" title="0">{
 }</span>
 
 // InheritFields from parent
-func (fr *FontRender) InheritFields(par *FontRender) <span class="cov0" title="0">{
-        fr.Color = par.Color
-        fr.Opacity = par.Opacity
-        fr.Font.InheritFields(&amp;par.Font)
+func (fr *FontRender) InheritFields(parent *FontRender) <span class="cov0" title="0">{
+        fr.Color = parent.Color
+        fr.Opacity = parent.Opacity
+        fr.Font.InheritFields(&amp;parent.Font)
 }</span>
 
 // SetStyleProps sets font style values based on given property map (name:
@@ -117232,7 +117231,7 @@ func (fr *FontRender) SetStyleProps(parent *FontRender, props map[string]any, ct
         fr.StyleRenderFromProps(parent, props, ctxt)</span>
 }
 
-func (fs *FontRender) StyleRenderFromProps(par *FontRender, props map[string]any, ctxt colors.Context) <span class="cov0" title="0">{
+func (fs *FontRender) StyleRenderFromProps(parent *FontRender, props map[string]any, ctxt colors.Context) <span class="cov0" title="0">{
         for key, val := range props </span><span class="cov0" title="0">{
                 if len(key) == 0 </span><span class="cov0" title="0">{
                         continue</span>
@@ -117241,7 +117240,7 @@ func (fs *FontRender) StyleRenderFromProps(par *FontRender, props map[string]any
                         continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleFontRenderFuncs[key]; ok </span><span class="cov0" title="0">{
-                        sfunc(fs, key, val, par, ctxt)
+                        sfunc(fs, key, val, parent, ctxt)
                 }</span>
         }
 }
@@ -117740,21 +117739,20 @@ func (pc *Paint) CopyStyleFrom(cp *Paint) <span class="cov0" title="0">{
         pc.VectorEffect = cp.VectorEffect
 }</span>
 
-// InheritFields from parent: Manual inheriting of values is much faster than
-// automatic version!
-func (pc *Paint) InheritFields(par *Paint) <span class="cov0" title="0">{
-        pc.FontStyle.InheritFields(&amp;par.FontStyle)
-        pc.TextStyle.InheritFields(&amp;par.TextStyle)
+// InheritFields from parent
+func (pc *Paint) InheritFields(parent *Paint) <span class="cov0" title="0">{
+        pc.FontStyle.InheritFields(&amp;parent.FontStyle)
+        pc.TextStyle.InheritFields(&amp;parent.TextStyle)
 }</span>
 
 // SetStyleProps sets paint values based on given property map (name: value
 // pairs), inheriting elements as appropriate from parent, and also having a
 // default style for the "initial" setting
-func (pc *Paint) SetStyleProps(par *Paint, props map[string]any, ctxt colors.Context) <span class="cov0" title="0">{
-        if !pc.StyleSet &amp;&amp; par != nil </span><span class="cov0" title="0">{ // first time
-                pc.InheritFields(par)
+func (pc *Paint) SetStyleProps(parent *Paint, props map[string]any, ctxt colors.Context) <span class="cov0" title="0">{
+        if !pc.StyleSet &amp;&amp; parent != nil </span><span class="cov0" title="0">{ // first time
+                pc.InheritFields(parent)
         }</span>
-        <span class="cov0" title="0">pc.StyleFromProps(par, props, ctxt)
+        <span class="cov0" title="0">pc.StyleFromProps(parent, props, ctxt)
 
         pc.PropsNil = (len(props) == 0)
         pc.StyleSet = true</span>
@@ -117969,7 +117967,7 @@ import (
 //     see style_props.go for master version
 
 // StyleFromProps sets style field values based on map[string]any properties
-func (pc *Paint) StyleFromProps(par *Paint, props map[string]any, cc colors.Context) <span class="cov0" title="0">{
+func (pc *Paint) StyleFromProps(parent *Paint, props map[string]any, cc colors.Context) <span class="cov0" title="0">{
         for key, val := range props </span><span class="cov0" title="0">{
                 if len(key) == 0 </span><span class="cov0" title="0">{
                         continue</span>
@@ -117978,9 +117976,9 @@ func (pc *Paint) StyleFromProps(par *Paint, props map[string]any, cc colors.Cont
                         continue</span>
                 }
                 <span class="cov0" title="0">if key == "display" </span><span class="cov0" title="0">{
-                        if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                        if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                                 if inh </span><span class="cov0" title="0">{
-                                        pc.Display = par.Display
+                                        pc.Display = parent.Display
                                 }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                         pc.Display = true
                                 }</span>
@@ -117998,47 +117996,47 @@ func (pc *Paint) StyleFromProps(par *Paint, props map[string]any, cc colors.Cont
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleStrokeFuncs[key]; ok </span><span class="cov0" title="0">{
-                        if par != nil </span><span class="cov0" title="0">{
-                                sfunc(&amp;pc.StrokeStyle, key, val, &amp;par.StrokeStyle, cc)
+                        if parent != nil </span><span class="cov0" title="0">{
+                                sfunc(&amp;pc.StrokeStyle, key, val, &amp;parent.StrokeStyle, cc)
                         }</span> else<span class="cov0" title="0"> {
                                 sfunc(&amp;pc.StrokeStyle, key, val, nil, cc)
                         }</span>
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleFillFuncs[key]; ok </span><span class="cov0" title="0">{
-                        if par != nil </span><span class="cov0" title="0">{
-                                sfunc(&amp;pc.FillStyle, key, val, &amp;par.FillStyle, cc)
+                        if parent != nil </span><span class="cov0" title="0">{
+                                sfunc(&amp;pc.FillStyle, key, val, &amp;parent.FillStyle, cc)
                         }</span> else<span class="cov0" title="0"> {
                                 sfunc(&amp;pc.FillStyle, key, val, nil, cc)
                         }</span>
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleFontFuncs[key]; ok </span><span class="cov0" title="0">{
-                        if par != nil </span><span class="cov0" title="0">{
-                                sfunc(&amp;pc.FontStyle.Font, key, val, &amp;par.FontStyle.Font, cc)
+                        if parent != nil </span><span class="cov0" title="0">{
+                                sfunc(&amp;pc.FontStyle.Font, key, val, &amp;parent.FontStyle.Font, cc)
                         }</span> else<span class="cov0" title="0"> {
                                 sfunc(&amp;pc.FontStyle.Font, key, val, nil, cc)
                         }</span>
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleFontRenderFuncs[key]; ok </span><span class="cov0" title="0">{
-                        if par != nil </span><span class="cov0" title="0">{
-                                sfunc(&amp;pc.FontStyle, key, val, &amp;par.FontStyle, cc)
+                        if parent != nil </span><span class="cov0" title="0">{
+                                sfunc(&amp;pc.FontStyle, key, val, &amp;parent.FontStyle, cc)
                         }</span> else<span class="cov0" title="0"> {
                                 sfunc(&amp;pc.FontStyle, key, val, nil, cc)
                         }</span>
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StyleTextFuncs[key]; ok </span><span class="cov0" title="0">{
-                        if par != nil </span><span class="cov0" title="0">{
-                                sfunc(&amp;pc.TextStyle, key, val, &amp;par.TextStyle, cc)
+                        if parent != nil </span><span class="cov0" title="0">{
+                                sfunc(&amp;pc.TextStyle, key, val, &amp;parent.TextStyle, cc)
                         }</span> else<span class="cov0" title="0"> {
                                 sfunc(&amp;pc.TextStyle, key, val, nil, cc)
                         }</span>
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov0" title="0">if sfunc, ok := StylePaintFuncs[key]; ok </span><span class="cov0" title="0">{
-                        sfunc(pc, key, val, par, cc)
+                        sfunc(pc, key, val, parent, cc)
                         continue</span>
                 }
         }
@@ -118049,11 +118047,11 @@ func (pc *Paint) StyleFromProps(par *Paint, props map[string]any, cc colors.Cont
 
 // StyleStrokeFuncs are functions for styling the Stroke object
 var StyleStrokeFuncs = map[string]StyleFunc{
-        "stroke": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "stroke": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Stroke)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Color = par.(*Stroke).Color
+                                fs.Color = parent.(*Stroke).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Color = colors.C(colors.Black)
                         }</span>
@@ -118067,11 +118065,11 @@ var StyleStrokeFuncs = map[string]StyleFunc{
                 func(obj *Stroke) *units.Value <span class="cov0" title="0">{ return &amp;(obj.Width) }</span>),
         "stroke-min-width": StyleFuncUnits(units.Dp(1),
                 func(obj *Stroke) *units.Value <span class="cov0" title="0">{ return &amp;(obj.MinWidth) }</span>),
-        "stroke-dasharray": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "stroke-dasharray": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Stroke)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Dashes = par.(*Stroke).Dashes
+                                fs.Dashes = parent.(*Stroke).Dashes
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Dashes = nil
                         }</span>
@@ -118099,11 +118097,11 @@ var StyleStrokeFuncs = map[string]StyleFunc{
 
 // StyleFillFuncs are functions for styling the Fill object
 var StyleFillFuncs = map[string]StyleFunc{
-        "fill": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "fill": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Fill)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Color = par.(*Fill).Color
+                                fs.Color = parent.(*Fill).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Color = colors.C(colors.Black)
                         }</span>
@@ -118124,11 +118122,11 @@ var StyleFillFuncs = map[string]StyleFunc{
 var StylePaintFuncs = map[string]StyleFunc{
         "vector-effect": StyleFuncEnum(VectorEffectNone,
                 func(obj *Paint) enums.EnumSetter <span class="cov0" title="0">{ return &amp;(obj.VectorEffect) }</span>),
-        "transform": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "transform": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 pc := obj.(*Paint)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                pc.Transform = par.(*Paint).Transform
+                                pc.Transform = parent.(*Paint).Transform
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 pc.Transform = mat32.Identity2()
                         }</span>
@@ -118911,13 +118909,12 @@ func (s *Style) SetAbilities(on bool, able ...abilities.Abilities) <span class="
         <span class="cov0" title="0">s.Abilities.SetFlag(on, bfs...)</span>
 }
 
-// InheritFields from parent: Manual inheriting of values is much faster than
-// automatic version!
-func (s *Style) InheritFields(par *Style) <span class="cov0" title="0">{
-        s.Color = par.Color
-        s.Opacity = par.Opacity
-        s.Font.InheritFields(&amp;par.Font)
-        s.Text.InheritFields(&amp;par.Text)
+// InheritFields from parent
+func (s *Style) InheritFields(parent *Style) <span class="cov0" title="0">{
+        s.Color = parent.Color
+        s.Opacity = parent.Opacity
+        s.Font.InheritFields(&amp;parent.Font)
+        s.Text.InheritFields(&amp;parent.Text)
 }</span>
 
 // ToDotsImpl runs ToDots on unit values, to compile down to raw pixels
@@ -119094,11 +119091,11 @@ import (
 
 // StyleInhInit detects the style values of "inherit" and "initial",
 // setting the corresponding bool return values
-func StyleInhInit(val, par any) (inh, init bool) <span class="cov0" title="0">{
+func StyleInhInit(val, parent any) (inh, init bool) <span class="cov0" title="0">{
         if str, ok := val.(string); ok </span><span class="cov0" title="0">{
                 switch str </span>{
                 case "inherit":<span class="cov0" title="0">
-                        return !laser.AnyIsNil(par), false</span>
+                        return !laser.AnyIsNil(parent), false</span>
                 case "initial":<span class="cov0" title="0">
                         return false, true</span>
                 default:<span class="cov0" title="0">
@@ -119110,11 +119107,11 @@ func StyleInhInit(val, par any) (inh, init bool) <span class="cov0" title="0">{
 
 // StyleFuncInt returns a style function for any numerical value
 func StyleFuncInt[T any, F num.Integer](initVal F, getField func(obj *T) *F) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, parent any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                *fp = *getField(par.(*T))
+                                *fp = *getField(parent.(*T))
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 *fp = initVal
                         }</span>
@@ -119127,11 +119124,11 @@ func StyleFuncInt[T any, F num.Integer](initVal F, getField func(obj *T) *F) Sty
 
 // StyleFuncFloat returns a style function for any numerical value
 func StyleFuncFloat[T any, F num.Float](initVal F, getField func(obj *T) *F) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, parent any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                *fp = *getField(par.(*T))
+                                *fp = *getField(parent.(*T))
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 *fp = initVal
                         }</span>
@@ -119144,11 +119141,11 @@ func StyleFuncFloat[T any, F num.Float](initVal F, getField func(obj *T) *F) Sty
 
 // StyleFuncBool returns a style function for a bool value
 func StyleFuncBool[T any](initVal bool, getField func(obj *T) *bool) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, parent any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                *fp = *getField(par.(*T))
+                                *fp = *getField(parent.(*T))
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 *fp = initVal
                         }</span>
@@ -119161,11 +119158,11 @@ func StyleFuncBool[T any](initVal bool, getField func(obj *T) *bool) StyleFunc <
 
 // StyleFuncUnits returns a style function for units.Value
 func StyleFuncUnits[T any](initVal units.Value, getField func(obj *T) *units.Value) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, parent any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                *fp = *getField(par.(*T))
+                                *fp = *getField(parent.(*T))
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 *fp = initVal
                         }</span>
@@ -119177,11 +119174,11 @@ func StyleFuncUnits[T any](initVal units.Value, getField func(obj *T) *units.Val
 
 // StyleFuncEnum returns a style function for any enum value
 func StyleFuncEnum[T any](initVal enums.Enum, getField func(obj *T) enums.EnumSetter) StyleFunc <span class="cov8" title="1">{
-        return func(obj any, key string, val any, par any, cc colors.Context) </span><span class="cov0" title="0">{
+        return func(obj any, key string, val any, parent any, cc colors.Context) </span><span class="cov0" title="0">{
                 fp := getField(obj.(*T))
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fp.SetInt64(getField(par.(*T)).Int64())
+                                fp.SetInt64(getField(parent.(*T)).Int64())
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fp.SetInt64(initVal.Int64())
                         }</span>
@@ -119200,15 +119197,6 @@ func StyleFuncEnum[T any](initVal enums.Enum, getField func(obj *T) enums.EnumSe
         }
 }
 
-// is:
-// label.SetProp("background-color", "blue")
-//
-// should be:
-// label.Style.Background.Color = colors.Blue
-// label.ActStyle contains the actual style values, which reflects any properties that
-// have been set via CSS or SetProp, and those set in Style which serves as the starting
-// point for styling.
-
 // These functions set styles from map[string]any which are used for styling
 
 // StyleSetError reports that cannot set property of given key with given value due to given error
@@ -119216,49 +119204,49 @@ func StyleSetError(key string, val any, err error) <span class="cov0" title="0">
         slog.Error("styles.Style: error setting value", "key", key, "value", val, "err", err)
 }</span>
 
-type StyleFunc func(obj any, key string, val any, par any, cc colors.Context)
+type StyleFunc func(obj any, key string, val any, parent any, cc colors.Context)
 
 // StyleFromProp sets style field values based on the given property key and value
-func (s *Style) StyleFromProp(par *Style, key string, val any, cc colors.Context) <span class="cov0" title="0">{
+func (s *Style) StyleFromProp(parent *Style, key string, val any, cc colors.Context) <span class="cov0" title="0">{
         if sfunc, ok := StyleLayoutFuncs[key]; ok </span><span class="cov0" title="0">{
-                if par != nil </span><span class="cov0" title="0">{
-                        sfunc(s, key, val, par, cc)
+                if parent != nil </span><span class="cov0" title="0">{
+                        sfunc(s, key, val, parent, cc)
                 }</span> else<span class="cov0" title="0"> {
                         sfunc(s, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleFontFuncs[key]; ok </span><span class="cov0" title="0">{
-                if par != nil </span><span class="cov0" title="0">{
-                        sfunc(&amp;s.Font, key, val, &amp;par.Font, cc)
+                if parent != nil </span><span class="cov0" title="0">{
+                        sfunc(&amp;s.Font, key, val, &amp;parent.Font, cc)
                 }</span> else<span class="cov0" title="0"> {
                         sfunc(&amp;s.Font, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleTextFuncs[key]; ok </span><span class="cov0" title="0">{
-                if par != nil </span><span class="cov0" title="0">{
-                        sfunc(&amp;s.Text, key, val, &amp;par.Text, cc)
+                if parent != nil </span><span class="cov0" title="0">{
+                        sfunc(&amp;s.Text, key, val, &amp;parent.Text, cc)
                 }</span> else<span class="cov0" title="0"> {
                         sfunc(&amp;s.Text, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleBorderFuncs[key]; ok </span><span class="cov0" title="0">{
-                if par != nil </span><span class="cov0" title="0">{
-                        sfunc(&amp;s.Border, key, val, &amp;par.Border, cc)
+                if parent != nil </span><span class="cov0" title="0">{
+                        sfunc(&amp;s.Border, key, val, &amp;parent.Border, cc)
                 }</span> else<span class="cov0" title="0"> {
                         sfunc(&amp;s.Border, key, val, nil, cc)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">if sfunc, ok := StyleStyleFuncs[key]; ok </span><span class="cov0" title="0">{
-                sfunc(s, key, val, par, cc)
+                sfunc(s, key, val, parent, cc)
                 return
         }</span>
         // doesn't work with multiple shadows
         // if sfunc, ok := StyleShadowFuncs[key]; ok {
-        //         if par != nil {
+        //         if parent != nil {
         //                 sfunc(&amp;s.BoxShadow, key, val, &amp;par.BoxShadow, cc)
         //         } else {
         //                 sfunc(&amp;s.BoxShadow, key, val, nil, cc)
@@ -119272,11 +119260,11 @@ func (s *Style) StyleFromProp(par *Style, key string, val any, cc colors.Context
 
 // StyleStyleFuncs are functions for styling the Style object itself
 var StyleStyleFuncs = map[string]StyleFunc{
-        "color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Style)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Color = par.(*Style).Color
+                                fs.Color = parent.(*Style).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Color = colors.C(colors.Scheme.OnSurface)
                         }</span>
@@ -119284,11 +119272,11 @@ var StyleStyleFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">fs.Color = grr.Log1(gradient.FromAny(val, cc))</span>
         },
-        "background-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "background-color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Style)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Background = par.(*Style).Background
+                                fs.Background = parent.(*Style).Background
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Background = nil
                         }</span>
@@ -119309,11 +119297,11 @@ var StyleStyleFuncs = map[string]StyleFunc{
 var StyleLayoutFuncs = map[string]StyleFunc{
         "display": StyleFuncEnum(Flex,
                 func(obj *Style) enums.EnumSetter <span class="cov0" title="0">{ return &amp;obj.Display }</span>),
-        "flex-direction": func(obj any, key string, val, par any, cc colors.Context) <span class="cov0" title="0">{
+        "flex-direction": func(obj any, key string, val, parent any, cc colors.Context) <span class="cov0" title="0">{
                 s := obj.(*Style)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                s.Direction = par.(*Style).Direction
+                                s.Direction = parent.(*Style).Direction
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 s.Direction = Row
                         }</span>
@@ -119358,11 +119346,11 @@ var StyleLayoutFuncs = map[string]StyleFunc{
                 func(obj *Style) *units.Value <span class="cov0" title="0">{ return &amp;obj.Min.X }</span>),
         "min-height": StyleFuncUnits(units.Dp(2),
                 func(obj *Style) *units.Value <span class="cov0" title="0">{ return &amp;obj.Min.Y }</span>),
-        "margin": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "margin": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 s := obj.(*Style)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                s.Margin = par.(*Style).Margin
+                                s.Margin = parent.(*Style).Margin
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 s.Margin.Zero()
                         }</span>
@@ -119370,11 +119358,11 @@ var StyleLayoutFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">s.Margin.SetAny(val)</span>
         },
-        "padding": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "padding": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 s := obj.(*Style)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                s.Padding = par.(*Style).Padding
+                                s.Padding = parent.(*Style).Padding
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 s.Padding.Zero()
                         }</span>
@@ -119406,11 +119394,11 @@ var StyleLayoutFuncs = map[string]StyleFunc{
 
 // StyleFontFuncs are functions for styling the Font object
 var StyleFontFuncs = map[string]StyleFunc{
-        "font-size": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "font-size": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Font)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Size = par.(*Font).Size
+                                fs.Size = parent.(*Font).Size
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Size.Set(12, units.UnitPt)
                         }</span>
@@ -119427,11 +119415,11 @@ var StyleFontFuncs = map[string]StyleFunc{
                         fs.Size.SetAny(val, key)</span>
                 }
         },
-        "font-family": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "font-family": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Font)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Family = par.(*Font).Family
+                                fs.Family = parent.(*Font).Family
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Family = "" // font has defaults
                         }</span>
@@ -119449,11 +119437,11 @@ var StyleFontFuncs = map[string]StyleFunc{
                 func(obj *Font) enums.EnumSetter <span class="cov0" title="0">{ return &amp;obj.Variant }</span>),
         "baseline-shift": StyleFuncEnum(ShiftBaseline,
                 func(obj *Font) enums.EnumSetter <span class="cov0" title="0">{ return &amp;obj.Shift }</span>),
-        "text-decoration": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "text-decoration": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*Font)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Decoration = par.(*Font).Decoration
+                                fs.Decoration = parent.(*Font).Decoration
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Decoration = DecoNone
                         }</span>
@@ -119482,11 +119470,11 @@ var StyleFontFuncs = map[string]StyleFunc{
 // StyleFontRenderFuncs are _extra_ functions for styling
 // the FontRender object in addition to base Font
 var StyleFontRenderFuncs = map[string]StyleFunc{
-        "color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*FontRender)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Color = par.(*FontRender).Color
+                                fs.Color = parent.(*FontRender).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Color = colors.C(colors.Scheme.OnSurface)
                         }</span>
@@ -119494,11 +119482,11 @@ var StyleFontRenderFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">fs.Color = grr.Log1(gradient.FromAny(val, cc))</span>
         },
-        "background-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "background-color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 fs := obj.(*FontRender)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                fs.Background = par.(*FontRender).Background
+                                fs.Background = parent.(*FontRender).Background
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 fs.Background = nil
                         }</span>
@@ -119554,11 +119542,11 @@ var StyleTextFuncs = map[string]StyleFunc{
 var StyleBorderFuncs = map[string]StyleFunc{
         // SidesTODO: need to figure out how to get key and context information for side SetAny calls
         // with padding, margin, border, etc
-        "border-style": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "border-style": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Style = par.(*Border).Style
+                                bs.Style = parent.(*Border).Style
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Style.Set(BorderSolid)
                         }</span>
@@ -119580,11 +119568,11 @@ var StyleBorderFuncs = map[string]StyleFunc{
                         }</span>
                 }
         },
-        "border-width": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "border-width": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Width = par.(*Border).Width
+                                bs.Width = parent.(*Border).Width
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Width.Zero()
                         }</span>
@@ -119592,11 +119580,11 @@ var StyleBorderFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Width.SetAny(val)</span>
         },
-        "border-radius": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "border-radius": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Radius = par.(*Border).Radius
+                                bs.Radius = parent.(*Border).Radius
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Radius.Zero()
                         }</span>
@@ -119604,11 +119592,11 @@ var StyleBorderFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Radius.SetAny(val)</span>
         },
-        "border-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "border-color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Color = par.(*Border).Color
+                                bs.Color = parent.(*Border).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Color.Set(colors.C(colors.Scheme.Outline))
                         }</span>
@@ -119624,11 +119612,11 @@ var StyleBorderFuncs = map[string]StyleFunc{
 
 // StyleOutlineFuncs are functions for styling the OutlineStyle object
 var StyleOutlineFuncs = map[string]StyleFunc{
-        "outline-style": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "outline-style": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Style = par.(*Border).Style
+                                bs.Style = parent.(*Border).Style
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Style.Set(BorderSolid)
                         }</span>
@@ -119650,11 +119638,11 @@ var StyleOutlineFuncs = map[string]StyleFunc{
                         }</span>
                 }
         },
-        "outline-width": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "outline-width": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Width = par.(*Border).Width
+                                bs.Width = parent.(*Border).Width
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Width.Zero()
                         }</span>
@@ -119662,11 +119650,11 @@ var StyleOutlineFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Width.SetAny(val)</span>
         },
-        "outline-radius": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "outline-radius": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Radius = par.(*Border).Radius
+                                bs.Radius = parent.(*Border).Radius
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Radius.Zero()
                         }</span>
@@ -119674,11 +119662,11 @@ var StyleOutlineFuncs = map[string]StyleFunc{
                 }
                 <span class="cov0" title="0">bs.Radius.SetAny(val)</span>
         },
-        "outline-color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "outline-color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 bs := obj.(*Border)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                bs.Color = par.(*Border).Color
+                                bs.Color = parent.(*Border).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 bs.Color.Set(colors.C(colors.Scheme.Outline))
                         }</span>
@@ -119702,11 +119690,11 @@ var StyleShadowFuncs = map[string]StyleFunc{
                 func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.Blur }</span>),
         "box-shadow.spread": StyleFuncUnits(units.Value{},
                 func(obj *Shadow) *units.Value <span class="cov0" title="0">{ return &amp;obj.Spread }</span>),
-        "box-shadow.color": func(obj any, key string, val any, par any, cc colors.Context) <span class="cov0" title="0">{
+        "box-shadow.color": func(obj any, key string, val any, parent any, cc colors.Context) <span class="cov0" title="0">{
                 ss := obj.(*Shadow)
-                if inh, init := StyleInhInit(val, par); inh || init </span><span class="cov0" title="0">{
+                if inh, init := StyleInhInit(val, parent); inh || init </span><span class="cov0" title="0">{
                         if inh </span><span class="cov0" title="0">{
-                                ss.Color = par.(*Shadow).Color
+                                ss.Color = parent.(*Shadow).Color
                         }</span> else<span class="cov0" title="0"> if init </span><span class="cov0" title="0">{
                                 ss.Color = colors.C(colors.Scheme.Shadow)
                         }</span>
@@ -119820,23 +119808,22 @@ func (ts *Text) ToDots(uc *units.Context) <span class="cov0" title="0">{
         ts.ParaSpacing.ToDots(uc)
 }</span>
 
-// InheritFields from parent: Manual inheriting of values is much faster than
-// automatic version!
-func (ts *Text) InheritFields(par *Text) <span class="cov0" title="0">{
-        ts.Align = par.Align
-        ts.AlignV = par.AlignV
-        ts.Anchor = par.Anchor
-        ts.WordSpacing = par.WordSpacing
-        ts.LineHeight = par.LineHeight
+// InheritFields from parent
+func (ts *Text) InheritFields(parent *Text) <span class="cov0" title="0">{
+        ts.Align = parent.Align
+        ts.AlignV = parent.AlignV
+        ts.Anchor = parent.Anchor
+        ts.WordSpacing = parent.WordSpacing
+        ts.LineHeight = parent.LineHeight
         // ts.WhiteSpace = par.WhiteSpace // todo: we can't inherit this b/c label base default then gets overwritten
-        ts.UnicodeBidi = par.UnicodeBidi
-        ts.Direction = par.Direction
-        ts.WritingMode = par.WritingMode
-        ts.OrientationVert = par.OrientationVert
-        ts.OrientationHoriz = par.OrientationHoriz
-        ts.Indent = par.Indent
-        ts.ParaSpacing = par.ParaSpacing
-        ts.TabSize = par.TabSize
+        ts.UnicodeBidi = parent.UnicodeBidi
+        ts.Direction = parent.Direction
+        ts.WritingMode = parent.WritingMode
+        ts.OrientationVert = parent.OrientationVert
+        ts.OrientationHoriz = parent.OrientationHoriz
+        ts.Indent = parent.Indent
+        ts.ParaSpacing = parent.ParaSpacing
+        ts.TabSize = parent.TabSize
 }</span>
 
 // EffLineHeight returns the effective line height for the given
@@ -125481,14 +125468,14 @@ func (g *SVGNode) NodeBBox(sv *SVG) image.Rectangle <span class="cov8" title="1"
 // SetUnitContext sets the unit context based on size of viewport, element,
 // and parent element (from bbox) and then caches everything out in terms of raw pixel
 // dots for rendering -- call at start of render
-func (sv *SVG) SetUnitContext(pc *styles.Paint, el, par mat32.Vec2) <span class="cov8" title="1">{
+func (sv *SVG) SetUnitContext(pc *styles.Paint, el, parent mat32.Vec2) <span class="cov8" title="1">{
         pc.UnitContext.Defaults()
         pc.UnitContext.DPI = 96 // paint (SVG) context is always 96 = 1to1
         if sv.RenderState.Image != nil </span><span class="cov8" title="1">{
                 sz := sv.RenderState.Image.Bounds().Size()
-                pc.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, par.X, par.Y)
+                pc.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, parent.X, parent.Y)
         }</span> else<span class="cov0" title="0"> {
-                pc.UnitContext.SetSizes(0, 0, el.X, el.Y, par.X, par.Y)
+                pc.UnitContext.SetSizes(0, 0, el.X, el.Y, parent.X, parent.Y)
         }</span>
         <span class="cov8" title="1">pc.FontStyle.SetUnitContext(&amp;pc.UnitContext)
         pc.ToDots()</span>
@@ -156268,14 +156255,14 @@ func (pg *Page) Config() <span class="cov0" title="0">{
                         return nil
                 }</span>
 
-                <span class="cov0" title="0">par := nav
+                <span class="cov0" title="0">parent := nav
                 if pdir != "" &amp;&amp; pdir != "." </span><span class="cov0" title="0">{
-                        par = nav.FindPath(pdir).(*giv.TreeView)
+                        parent = nav.FindPath(pdir).(*giv.TreeView)
                 }</span>
 
                 <span class="cov0" title="0">nm := strings.TrimSuffix(base, ext)
                 txt := strcase.ToSentence(nm)
-                tv := giv.NewTreeView(par, nm).SetText(txt)
+                tv := giv.NewTreeView(parent, nm).SetText(txt)
 
                 // need index.md for page path
                 if d.IsDir() </span><span class="cov0" title="0">{
