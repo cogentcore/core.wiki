@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -831,7 +831,7 @@
 				
 				<option value="file387">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file388">cogentcore.org/core/pi/filestate.go (16.8%)</option>
+				<option value="file388">cogentcore.org/core/pi/filestate.go (12.6%)</option>
 				
 				<option value="file389">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -857,9 +857,9 @@
 				
 				<option value="file400">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
+				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file403">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -1111,7 +1111,7 @@
 				
 				<option value="file527">cogentcore.org/core/texteditor/nav.go (0.0%)</option>
 				
-				<option value="file528">cogentcore.org/core/texteditor/outbuf.go (0.0%)</option>
+				<option value="file528">cogentcore.org/core/texteditor/outputbuffer.go (0.0%)</option>
 				
 				<option value="file529">cogentcore.org/core/texteditor/render.go (0.0%)</option>
 				
@@ -20119,7 +20119,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20447,13 +20447,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -95382,13 +95382,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -98444,7 +98444,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -98636,21 +98636,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -98674,22 +98674,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -98707,12 +98707,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -98977,7 +98977,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -107383,7 +107383,7 @@ type TraceOptions struct {
         // trace output is written here, connected via os.Pipe to OutRead
         OutWrite *os.File `view:"-" json:"-" xml:"-"`
 
-        // trace output is read here -- can connect this to a TextBuf via giv.OutBuf to monitor tracing output
+        // trace output is read here; can connect this using [texteditor.OutputBuffer] to monitor tracing output
         OutRead *os.File `view:"-" json:"-" xml:"-"`
 }
 
@@ -127147,7 +127147,7 @@ const (
 // to all the Views for this Buf
 func (tb *Buffer) SignalViews(sig BufferSignals, edit *textbuf.Edit) <span class="cov0" title="0">{
         for _, vw := range tb.Editors </span><span class="cov0" title="0">{
-                vw.BufSignal(sig, edit)
+                vw.BufferSignal(sig, edit)
         }</span>
         <span class="cov0" title="0">if sig == BufferDone </span><span class="cov0" title="0">{
                 e := &amp;events.Base{Typ: events.Change}
@@ -131127,9 +131127,9 @@ func (ed *Editor) LinesDeleted(tbe *textbuf.Edit) <span class="cov0" title="0">{
         ed.NeedsLayout()
 }</span>
 
-// BufSignal receives a signal from the Buf when underlying text
+// BufferSignal receives a signal from the Buffer when the underlying text
 // is changed.
-func (ed *Editor) BufSignal(sig BufferSignals, tbe *textbuf.Edit) <span class="cov0" title="0">{
+func (ed *Editor) BufferSignal(sig BufferSignals, tbe *textbuf.Edit) <span class="cov0" title="0">{
         switch sig </span>{
         case BufferDone:<span class="cov0" title="0"></span>
         case BufferNew:<span class="cov0" title="0">
@@ -135275,36 +135275,36 @@ import (
         "time"
 )
 
-// OutBufMarkupFunc is a function that returns a marked-up version of a given line of
+// OutputBufferMarkupFunc is a function that returns a marked-up version of a given line of
 // output text by adding html tags.  It is essential that it ONLY adds tags,
 // and otherwise has the exact same visible bytes as the input
-type OutBufMarkupFunc func(line []byte) []byte
+type OutputBufferMarkupFunc func(line []byte) []byte
 
-// OutBuf is a Buf that records the output from an io.Reader using
+// OutputBuffer is a [Buffer] that records the output from an io.Reader using
 // bufio.Scanner -- optimized to combine fast chunks of output into
 // large blocks of updating.  Also supports arbitrary markup function
 // that operates on each line of output bytes.
-type OutBuf struct {
+type OutputBuffer struct {
 
         // the output that we are reading from, as an io.Reader
-        Out io.Reader
+        Output io.Reader
 
-        // the Buf that we output to
-        Buf *Buffer
+        // the [Buffer] that we output to
+        Buffer *Buffer
 
         // how much time to wait while batching output (default: 200ms)
         Batch time.Duration
 
         // optional markup function that adds html tags to given line of output -- essential that it ONLY adds tags, and otherwise has the exact same visible bytes as the input
-        MarkupFun OutBufMarkupFunc
+        MarkupFun OutputBufferMarkupFunc
 
-        // current buffered output raw lines -- not yet sent to Buf
-        CurOutLns [][]byte
+        // current buffered output raw lines, which are not yet sent to the Buffer
+        CurrentOutputLines [][]byte
 
-        // current buffered output markup lines -- not yet sent to Buf
-        CurOutMus [][]byte
+        // current buffered output markup lines, which are not yet sent to the Buffer
+        CurrentOutputMarkupLines [][]byte
 
-        // mutex protecting updating of CurOutLns and Buf, and timer
+        // mutex protecting updating of CurrentOutputLines and Buffer, and timer
         Mu sync.Mutex
 
         // time when last output was sent to buffer
@@ -135314,10 +135314,10 @@ type OutBuf struct {
         AfterTimer *time.Timer
 }
 
-// Init sets the various params and prepares for running
-func (ob *OutBuf) Init(out io.Reader, buf *Buffer, batch time.Duration, markup OutBufMarkupFunc) <span class="cov0" title="0">{
-        ob.Out = out
-        ob.Buf = buf
+// Init sets the various params and prepares for running.
+func (ob *OutputBuffer) Init(out io.Reader, buf *Buffer, batch time.Duration, markup OutputBufferMarkupFunc) <span class="cov0" title="0">{
+        ob.Output = out
+        ob.Buffer = buf
         ob.MarkupFun = markup
         if batch == 0 </span><span class="cov0" title="0">{
                 ob.Batch = 200 * time.Millisecond
@@ -135326,11 +135326,11 @@ func (ob *OutBuf) Init(out io.Reader, buf *Buffer, batch time.Duration, markup O
         }</span>
 }
 
-// MonOut monitors the output and updates the Buf
-func (ob *OutBuf) MonOut() <span class="cov0" title="0">{
-        outscan := bufio.NewScanner(ob.Out) // line at a time
-        ob.CurOutLns = make([][]byte, 0, 100)
-        ob.CurOutMus = make([][]byte, 0, 100)
+// MonitorOutput monitors the output and updates the [Buffer].
+func (ob *OutputBuffer) MonitorOutput() <span class="cov0" title="0">{
+        outscan := bufio.NewScanner(ob.Output) // line at a time
+        ob.CurrentOutputLines = make([][]byte, 0, 100)
+        ob.CurrentOutputMarkupLines = make([][]byte, 0, 100)
         for outscan.Scan() </span><span class="cov0" title="0">{
                 b := outscan.Bytes()
                 bc := slices.Clone(b) // outscan bytes are temp
@@ -135341,47 +135341,47 @@ func (ob *OutBuf) MonOut() <span class="cov0" title="0">{
                         ob.AfterTimer.Stop()
                         ob.AfterTimer = nil
                 }</span>
-                <span class="cov0" title="0">ob.CurOutLns = append(ob.CurOutLns, bc)
+                <span class="cov0" title="0">ob.CurrentOutputLines = append(ob.CurrentOutputLines, bc)
                 mup := bec
                 if ob.MarkupFun != nil </span><span class="cov0" title="0">{
                         mup = ob.MarkupFun(bec)
                 }</span>
-                <span class="cov0" title="0">ob.CurOutMus = append(ob.CurOutMus, mup)
+                <span class="cov0" title="0">ob.CurrentOutputMarkupLines = append(ob.CurrentOutputMarkupLines, mup)
                 lag := time.Since(ob.LastOut)
                 if lag &gt; ob.Batch </span><span class="cov0" title="0">{
                         ob.LastOut = time.Now()
-                        ob.OutToBuf()
+                        ob.OutputToBuffer()
                 }</span> else<span class="cov0" title="0"> {
                         ob.AfterTimer = time.AfterFunc(ob.Batch*2, func() </span><span class="cov0" title="0">{
                                 ob.Mu.Lock()
                                 ob.LastOut = time.Now()
-                                ob.OutToBuf()
+                                ob.OutputToBuffer()
                                 ob.AfterTimer = nil
                                 ob.Mu.Unlock()
                         }</span>)
                 }
                 <span class="cov0" title="0">ob.Mu.Unlock()</span>
         }
-        <span class="cov0" title="0">ob.OutToBuf()</span>
+        <span class="cov0" title="0">ob.OutputToBuffer()</span>
 }
 
-// OutToBuf sends the current output to Buf
+// OutputToBuffer sends the current output to Buf.
 // MUST be called under mutex protection
-func (ob *OutBuf) OutToBuf() <span class="cov0" title="0">{
+func (ob *OutputBuffer) OutputToBuffer() <span class="cov0" title="0">{
         lfb := []byte("\n")
-        if len(ob.CurOutLns) == 0 </span><span class="cov0" title="0">{
+        if len(ob.CurrentOutputLines) == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">tlns := bytes.Join(ob.CurOutLns, lfb)
-        mlns := bytes.Join(ob.CurOutMus, lfb)
+        <span class="cov0" title="0">tlns := bytes.Join(ob.CurrentOutputLines, lfb)
+        mlns := bytes.Join(ob.CurrentOutputMarkupLines, lfb)
         tlns = append(tlns, lfb...)
         mlns = append(mlns, lfb...)
-        ob.Buf.Undos.Off = true
-        ob.Buf.AppendTextMarkup(tlns, mlns, EditSignal)
+        ob.Buffer.Undos.Off = true
+        ob.Buffer.AppendTextMarkup(tlns, mlns, EditSignal)
         // ob.Buf.AppendText(mlns, EditSignal) // todo: trying to allow markup according to styles
-        ob.Buf.AutoScrollViews()
-        ob.CurOutLns = make([][]byte, 0, 100)
-        ob.CurOutMus = make([][]byte, 0, 100)</span>
+        ob.Buffer.AutoScrollViews()
+        ob.CurrentOutputLines = make([][]byte, 0, 100)
+        ob.CurrentOutputMarkupLines = make([][]byte, 0, 100)</span>
 }
 </pre>
 		
