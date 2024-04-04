@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -563,7 +563,7 @@
 				
 				<option value="file253">cogentcore.org/core/goosi/cursor.go (28.6%)</option>
 				
-				<option value="file254">cogentcore.org/core/goosi/drawer.go (57.9%)</option>
+				<option value="file254">cogentcore.org/core/goosi/drawer.go (63.2%)</option>
 				
 				<option value="file255">cogentcore.org/core/goosi/driver/base/app.go (19.6%)</option>
 				
@@ -575,7 +575,7 @@
 				
 				<option value="file259">cogentcore.org/core/goosi/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (42.3%)</option>
+				<option value="file260">cogentcore.org/core/goosi/driver/base/window_single.go (57.7%)</option>
 				
 				<option value="file261">cogentcore.org/core/goosi/driver/desktop/app.go (0.0%)</option>
 				
@@ -831,7 +831,7 @@
 				
 				<option value="file387">cogentcore.org/core/pi/enumgen.go (0.0%)</option>
 				
-				<option value="file388">cogentcore.org/core/pi/filestate.go (16.8%)</option>
+				<option value="file388">cogentcore.org/core/pi/filestate.go (12.6%)</option>
 				
 				<option value="file389">cogentcore.org/core/pi/filestates.go (53.2%)</option>
 				
@@ -857,9 +857,9 @@
 				
 				<option value="file400">cogentcore.org/core/pi/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (26.0%)</option>
+				<option value="file401">cogentcore.org/core/pi/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file402">cogentcore.org/core/pi/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file403">cogentcore.org/core/pi/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -20116,7 +20116,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20444,13 +20444,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -67082,7 +67082,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
         return dw.MaxTxts
 }</span>
 
@@ -68125,7 +68125,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -68137,7 +68137,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
@@ -95376,13 +95376,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -98438,7 +98438,7 @@ func (gl *GoLang) ParseFile(fss *pi.FileStates, txt []byte) <span class="cov8" t
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -98630,21 +98630,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -98668,22 +98668,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -98701,12 +98701,12 @@ func (gl *GoLang) ParseDirImpl(fs *pi.FileState, path string, opts pi.LangDirOpt
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -98971,7 +98971,7 @@ func (gl *GoLang) AddImportToExts(fs *pi.FileState, im string, lock bool) <span 
 
 // AddPathToSyms adds given path into pi.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *pi.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, pi.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -130818,10 +130818,10 @@ type Editor struct { //core:embedder
         SelectStart lex.Pos `set:"-" edit:"-" json:"-" xml:"-"`
 
         // current selection region
-        SelectReg textbuf.Region `set:"-" edit:"-" json:"-" xml:"-"`
+        SelectRegion textbuf.Region `set:"-" edit:"-" json:"-" xml:"-"`
 
         // previous selection region, that was actually rendered -- needed to update render
-        PrevSelectReg textbuf.Region `set:"-" edit:"-" json:"-" xml:"-"`
+        PreviousSelectRegion textbuf.Region `set:"-" edit:"-" json:"-" xml:"-"`
 
         // highlighted regions, e.g., for search results
         Highlights []textbuf.Region `set:"-" edit:"-" json:"-" xml:"-"`
@@ -131520,11 +131520,11 @@ func (ed *Editor) HandleKeyChord() <span class="cov0" title="0">{
 func (ed *Editor) ShiftSelect(kt events.Event) <span class="cov0" title="0">{
         hasShift := kt.HasAnyModifier(key.Shift)
         if hasShift </span><span class="cov0" title="0">{
-                if ed.SelectReg == textbuf.RegionNil </span><span class="cov0" title="0">{
+                if ed.SelectRegion == textbuf.RegionNil </span><span class="cov0" title="0">{
                         ed.SelectStart = ed.CursorPos
                 }</span>
         } else<span class="cov0" title="0"> {
-                ed.SelectReg = textbuf.RegionNil
+                ed.SelectRegion = textbuf.RegionNil
         }</span>
 }
 
@@ -132045,7 +132045,7 @@ func (ed *Editor) HandleMouse() <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
                 if ed.SelectWord() </span><span class="cov0" title="0">{
-                        ed.CursorPos = ed.SelectReg.Start
+                        ed.CursorPos = ed.SelectRegion.Start
                 }</span>
                 <span class="cov0" title="0">ed.NeedsRender()</span>
         })
@@ -132057,10 +132057,10 @@ func (ed *Editor) HandleMouse() <span class="cov0" title="0">{
                 <span class="cov0" title="0">e.SetHandled()
                 sz := ed.Buffer.LineLen(ed.CursorPos.Ln)
                 if sz &gt; 0 </span><span class="cov0" title="0">{
-                        ed.SelectReg.Start.Ln = ed.CursorPos.Ln
-                        ed.SelectReg.Start.Ch = 0
-                        ed.SelectReg.End.Ln = ed.CursorPos.Ln
-                        ed.SelectReg.End.Ch = sz
+                        ed.SelectRegion.Start.Ln = ed.CursorPos.Ln
+                        ed.SelectRegion.Start.Ch = 0
+                        ed.SelectRegion.End.Ln = ed.CursorPos.Ln
+                        ed.SelectRegion.End.Ch = sz
                 }</span>
                 <span class="cov0" title="0">ed.NeedsRender()</span>
         })
@@ -132116,7 +132116,7 @@ func (ed *Editor) SetCursorFromMouse(pt image.Point, newPos lex.Pos, selMode eve
         <span class="cov0" title="0">defer ed.NeedsRender()
 
         if !ed.SelectMode &amp;&amp; selMode == events.ExtendContinuous </span><span class="cov0" title="0">{
-                if ed.SelectReg == textbuf.RegionNil </span><span class="cov0" title="0">{
+                if ed.SelectRegion == textbuf.RegionNil </span><span class="cov0" title="0">{
                         ed.SelectStart = ed.CursorPos
                 }</span>
                 <span class="cov0" title="0">ed.SetCursor(newPos)
@@ -132135,7 +132135,7 @@ func (ed *Editor) SetCursorFromMouse(pt image.Point, newPos lex.Pos, selMode eve
                 <span class="cov0" title="0">if !ed.StateIs(states.Sliding) &amp;&amp; selMode == events.SelectOne </span><span class="cov0" title="0">{
                         ln := ed.CursorPos.Ln
                         ch := ed.CursorPos.Ch
-                        if ln != ed.SelectReg.Start.Ln || ch &lt; ed.SelectReg.Start.Ch || ch &gt; ed.SelectReg.End.Ch </span><span class="cov0" title="0">{
+                        if ln != ed.SelectRegion.Start.Ln || ch &lt; ed.SelectRegion.Start.Ch || ch &gt; ed.SelectRegion.End.Ch </span><span class="cov0" title="0">{
                                 ed.SelectReset()
                         }</span>
                 } else<span class="cov0" title="0"> {
@@ -132149,7 +132149,7 @@ func (ed *Editor) SetCursorFromMouse(pt image.Point, newPos lex.Pos, selMode eve
         } else<span class="cov0" title="0"> if ed.HasSelection() </span><span class="cov0" title="0">{
                 ln := ed.CursorPos.Ln
                 ch := ed.CursorPos.Ch
-                if ln != ed.SelectReg.Start.Ln || ch &lt; ed.SelectReg.Start.Ch || ch &gt; ed.SelectReg.End.Ch </span><span class="cov0" title="0">{
+                if ln != ed.SelectRegion.Start.Ln || ch &lt; ed.SelectRegion.Start.Ch || ch &gt; ed.SelectRegion.End.Ch </span><span class="cov0" title="0">{
                         ed.SelectReset()
                 }</span>
         }
@@ -132271,7 +132271,7 @@ func (ed *Editor) ISearchSelectMatch(midx int) <span class="cov0" title="0">{
         <span class="cov0" title="0">m := ed.ISearch.Matches[midx]
         reg := ed.Buffer.AdjustReg(m.Reg)
         pos := reg.Start
-        ed.SelectReg = reg
+        ed.SelectRegion = reg
         ed.SetCursor(pos)
         ed.SavePosHistory(ed.CursorPos)
         ed.ScrollCursorToCenterIfHidden()
@@ -132537,7 +132537,7 @@ func (ed *Editor) QReplaceSelectMatch(midx int) <span class="cov0" title="0">{
         <span class="cov0" title="0">m := ed.QReplace.Matches[midx]
         reg := ed.Buffer.AdjustReg(m.Reg)
         pos := reg.Start
-        ed.SelectReg = reg
+        ed.SelectRegion = reg
         ed.SetCursor(pos)
         ed.SavePosHistory(ed.CursorPos)
         ed.ScrollCursorToCenterIfHidden()
@@ -134417,11 +134417,11 @@ func (ed *Editor) CursorToHistNext() bool <span class="cov0" title="0">{
 // relative to SelectStart position
 func (ed *Editor) SelectRegUpdate(pos lex.Pos) <span class="cov0" title="0">{
         if pos.IsLess(ed.SelectStart) </span><span class="cov0" title="0">{
-                ed.SelectReg.Start = pos
-                ed.SelectReg.End = ed.SelectStart
+                ed.SelectRegion.Start = pos
+                ed.SelectRegion.End = ed.SelectStart
         }</span> else<span class="cov0" title="0"> {
-                ed.SelectReg.Start = ed.SelectStart
-                ed.SelectReg.End = pos
+                ed.SelectRegion.Start = ed.SelectStart
+                ed.SelectRegion.End = pos
         }</span>
 }
 
@@ -134828,7 +134828,7 @@ func (ed *Editor) CursorBackspace(steps int) <span class="cov0" title="0">{
         ed.ValidateCursor()
         org := ed.CursorPos
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                org = ed.SelectReg.Start
+                org = ed.SelectRegion.Start
                 ed.DeleteSelection()
                 ed.SetCursorShow(org)
                 return
@@ -135581,7 +135581,7 @@ func (ed *Editor) RenderSelect() <span class="cov0" title="0">{
         if !ed.HasSelection() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.RenderRegionBox(ed.SelectReg, ed.SelectColor)</span>
+        <span class="cov0" title="0">ed.RenderRegionBox(ed.SelectRegion, ed.SelectColor)</span>
 }
 
 // RenderHighlights renders the highlight regions as a
@@ -136030,14 +136030,14 @@ func (ed *Editor) ClearSelected() <span class="cov0" title="0">{
 
 // HasSelection returns whether there is a selected region of text
 func (ed *Editor) HasSelection() bool <span class="cov0" title="0">{
-        return ed.SelectReg.Start.IsLess(ed.SelectReg.End)
+        return ed.SelectRegion.Start.IsLess(ed.SelectRegion.End)
 }</span>
 
 // Selection returns the currently selected text as a textbuf.Edit, which
 // captures start, end, and full lines in between -- nil if no selection
 func (ed *Editor) Selection() *textbuf.Edit <span class="cov0" title="0">{
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                return ed.Buffer.Region(ed.SelectReg.Start, ed.SelectReg.End)
+                return ed.Buffer.Region(ed.SelectRegion.Start, ed.SelectRegion.End)
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
@@ -136056,8 +136056,8 @@ func (ed *Editor) SelectModeToggle() <span class="cov0" title="0">{
 
 // SelectAll selects all the text
 func (ed *Editor) SelectAll() <span class="cov0" title="0">{
-        ed.SelectReg.Start = lex.PosZero
-        ed.SelectReg.End = ed.Buffer.EndPos()
+        ed.SelectRegion.Start = lex.PosZero
+        ed.SelectRegion.End = ed.Buffer.EndPos()
         ed.NeedsRender()
 }</span>
 
@@ -136168,8 +136168,8 @@ func (ed *Editor) SelectWord() bool <span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">reg := ed.WordAt()
-        ed.SelectReg = reg
-        ed.SelectStart = ed.SelectReg.Start
+        ed.SelectRegion = reg
+        ed.SelectStart = ed.SelectRegion.Start
         return true</span>
 }
 
@@ -136236,13 +136236,13 @@ func (ed *Editor) SelectReset() <span class="cov0" title="0">{
         if !ed.HasSelection() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ed.SelectReg = textbuf.RegionNil
-        ed.PrevSelectReg = textbuf.RegionNil</span>
+        <span class="cov0" title="0">ed.SelectRegion = textbuf.RegionNil
+        ed.PreviousSelectRegion = textbuf.RegionNil</span>
 }
 
 // RenderSelectLines renders the lines within the current selection region
 func (ed *Editor) RenderSelectLines() <span class="cov0" title="0">{
-        ed.PrevSelectReg = ed.SelectReg
+        ed.PreviousSelectRegion = ed.SelectRegion
 }</span>
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -136316,7 +136316,7 @@ func (ed *Editor) Cut() *textbuf.Edit <span class="cov0" title="0">{
         if !ed.HasSelection() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">org := ed.SelectReg.Start
+        <span class="cov0" title="0">org := ed.SelectRegion.Start
         cut := ed.DeleteSelection()
         if cut != nil </span><span class="cov0" title="0">{
                 cb := cut.ToBytes()
@@ -136332,7 +136332,7 @@ func (ed *Editor) Cut() *textbuf.Edit <span class="cov0" title="0">{
 // DeleteSelection deletes any selected text, without adding to clipboard --
 // returns text deleted as textbuf.Edit (nil if none)
 func (ed *Editor) DeleteSelection() *textbuf.Edit <span class="cov0" title="0">{
-        tbe := ed.Buffer.DeleteText(ed.SelectReg.Start, ed.SelectReg.End, EditSignal)
+        tbe := ed.Buffer.DeleteText(ed.SelectRegion.Start, ed.SelectRegion.End, EditSignal)
         ed.SelectReset()
         return tbe
 }</span>
@@ -136398,8 +136398,8 @@ func (ed *Editor) CutRect() *textbuf.Edit <span class="cov0" title="0">{
         if !ed.HasSelection() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">npos := lex.Pos{Ln: ed.SelectReg.End.Ln, Ch: ed.SelectReg.Start.Ch}
-        cut := ed.Buffer.DeleteTextRect(ed.SelectReg.Start, ed.SelectReg.End, EditSignal)
+        <span class="cov0" title="0">npos := lex.Pos{Ln: ed.SelectRegion.End.Ln, Ch: ed.SelectRegion.Start.Ch}
+        cut := ed.Buffer.DeleteTextRect(ed.SelectRegion.Start, ed.SelectRegion.End, EditSignal)
         if cut != nil </span><span class="cov0" title="0">{
                 cb := cut.ToBytes()
                 ed.Clipboard().Write(mimedata.NewTextBytes(cb))
@@ -136414,7 +136414,7 @@ func (ed *Editor) CutRect() *textbuf.Edit <span class="cov0" title="0">{
 // CopyRect copies any selected text to the clipboard, and returns that text,
 // optionally resetting the current selection
 func (ed *Editor) CopyRect(reset bool) *textbuf.Edit <span class="cov0" title="0">{
-        tbe := ed.Buffer.RegionRect(ed.SelectReg.Start, ed.SelectReg.End)
+        tbe := ed.Buffer.RegionRect(ed.SelectRegion.Start, ed.SelectRegion.End)
         if tbe == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -136585,11 +136585,11 @@ func (ed *Editor) Lookup() <span class="cov0" title="0">{ //gti:add
         <span class="cov0" title="0">var ln int
         var ch int
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                ln = ed.SelectReg.Start.Ln
-                if ed.SelectReg.End.Ln != ln </span><span class="cov0" title="0">{
+                ln = ed.SelectRegion.Start.Ln
+                if ed.SelectRegion.End.Ln != ln </span><span class="cov0" title="0">{
                         return // no multiline selections for lookup
                 }</span>
-                <span class="cov0" title="0">ch = ed.SelectReg.End.Ch</span>
+                <span class="cov0" title="0">ch = ed.SelectRegion.End.Ch</span>
         } else<span class="cov0" title="0"> {
                 ln = ed.CursorPos.Ln
                 if ed.IsWordEnd(ed.CursorPos) </span><span class="cov0" title="0">{
@@ -136738,17 +136738,17 @@ func (ed *Editor) OfferCorrect() bool <span class="cov0" title="0">{
         if ed.Buffer.Spell == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">sel := ed.SelectReg
+        <span class="cov0" title="0">sel := ed.SelectRegion
         if !ed.SelectWord() </span><span class="cov0" title="0">{
-                ed.SelectReg = sel
+                ed.SelectRegion = sel
                 return false
         }</span>
         <span class="cov0" title="0">tbe := ed.Selection()
         if tbe == nil </span><span class="cov0" title="0">{
-                ed.SelectReg = sel
+                ed.SelectRegion = sel
                 return false
         }</span>
-        <span class="cov0" title="0">ed.SelectReg = sel
+        <span class="cov0" title="0">ed.SelectRegion = sel
         wb := string(tbe.ToBytes())
         wbn := strings.TrimLeft(wb, " \t")
         if len(wb) != len(wbn) </span><span class="cov0" title="0">{
