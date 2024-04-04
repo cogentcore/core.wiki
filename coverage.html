@@ -269,11 +269,11 @@
 				
 				<option value="file106">cogentcore.org/core/enums/methods.go (96.0%)</option>
 				
-				<option value="file107">cogentcore.org/core/events/base.go (51.0%)</option>
+				<option value="file107">cogentcore.org/core/events/base.go (49.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file109">cogentcore.org/core/events/deque.go (54.7%)</option>
+				<option value="file109">cogentcore.org/core/events/deque.go (45.3%)</option>
 				
 				<option value="file110">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1225,7 +1225,7 @@
 				
 				<option value="file584">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file585">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file585">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file586">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -20122,7 +20122,7 @@ func (ev *Base) AsBase() *Base <span class="cov8" title="1">{
         return ev
 }</span>
 
-func (ev Base) IsSame(oth Event) bool <span class="cov8" title="1">{
+func (ev Base) IsSame(oth Event) bool <span class="cov0" title="0">{
         return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }</span>
 
@@ -20450,13 +20450,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -98485,7 +98485,7 @@ func (gl *GoLang) IndentLine(fs *pi.FileStates, src [][]rune, tags []lex.Line, l
         if len(tags[pLn]) &gt;= 2 </span><span class="cov0" title="0">{ // allow for comments
                 pl := tags[pLn][0]
                 ll := tags[pLn][1]
-                if ll.Tok.Tok == token.PunctGpRParen &amp;&amp; pl.Tok.Tok == token.PunctGpRBrace </span><span class="cov0" title="0">{
+                if ll.Token.Tok == token.PunctGpRParen &amp;&amp; pl.Token.Tok == token.PunctGpRBrace </span><span class="cov0" title="0">{
                         brackParen = true
                 }</span>
         }
@@ -100184,7 +100184,7 @@ func (ml *MarkdownLang) IndentLine(fs *pi.FileStates, src [][]rune, tags []lex.L
         }</span>
         <span class="cov0" title="0">fpt := ptg[0]
         fct := ctg[0]
-        if fpt.Tok.Tok != token.Keyword || fct.Tok.Tok != token.Keyword </span><span class="cov0" title="0">{
+        if fpt.Token.Tok != token.Keyword || fct.Token.Tok != token.Keyword </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">pk := strings.TrimSpace(string(fpt.Src(src[pLn])))
@@ -100866,14 +100866,14 @@ func BraceMatch(src [][]rune, tags []Line, r rune, st Pos, maxLns int) (en Pos, 
                         for i := ch + 1; i &lt; len(txt); i++ </span><span class="cov0" title="0">{
                                 if txt[i] == r </span><span class="cov0" title="0">{
                                         lx, _ := tln.AtPos(i)
-                                        if lx == nil || lx.Tok.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
+                                        if lx == nil || lx.Token.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
                                                 left++
                                                 continue</span>
                                         }
                                 }
                                 <span class="cov0" title="0">if txt[i] == match </span><span class="cov0" title="0">{
                                         lx, _ := tln.AtPos(i)
-                                        if lx == nil || lx.Tok.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
+                                        if lx == nil || lx.Token.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
                                                 right++
                                                 if left == right </span><span class="cov0" title="0">{
                                                         en.Ln = l - 1
@@ -100897,14 +100897,14 @@ func BraceMatch(src [][]rune, tags []Line, r rune, st Pos, maxLns int) (en Pos, 
                         for i := ch - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                                 if txt[i] == r </span><span class="cov0" title="0">{
                                         lx, _ := tln.AtPos(i)
-                                        if lx == nil || lx.Tok.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
+                                        if lx == nil || lx.Token.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
                                                 right++
                                                 continue</span>
                                         }
                                 }
                                 <span class="cov0" title="0">if txt[i] == match </span><span class="cov0" title="0">{
                                         lx, _ := tln.AtPos(i)
-                                        if lx == nil || lx.Tok.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
+                                        if lx == nil || lx.Token.Tok.Cat() != token.Comment </span><span class="cov0" title="0">{
                                                 left++
                                                 if left == right </span><span class="cov0" title="0">{
                                                         en.Ln = l + 1
@@ -101623,7 +101623,7 @@ func (fl *File) PrevTokenPos(pos Pos) (Pos, bool) <span class="cov0" title="0">{
 
 // Token gets lex token at given Pos (Ch = token index)
 func (fl *File) Token(pos Pos) token.KeyToken <span class="cov0" title="0">{
-        return fl.Lexs[pos.Ln][pos.Ch].Tok
+        return fl.Lexs[pos.Ln][pos.Ch].Token
 }</span>
 
 // PrevDepth returns the depth of the token immediately prior to given line
@@ -101634,8 +101634,8 @@ func (fl *File) PrevDepth(ln int) int <span class="cov0" title="0">{
                 return 0
         }</span>
         <span class="cov0" title="0">lx := fl.LexAt(pos)
-        depth := lx.Tok.Depth
-        if lx.Tok.Tok.IsPunctGpLeft() </span><span class="cov0" title="0">{
+        depth := lx.Token.Depth
+        if lx.Token.Tok.IsPunctGpLeft() </span><span class="cov0" title="0">{
                 depth++
         }</span>
         <span class="cov0" title="0">return depth</span>
@@ -101761,8 +101761,8 @@ func (fl *File) LexTagSrc() string <span class="cov0" title="0">{
 func (fl *File) InsertEos(cp Pos) Pos <span class="cov0" title="0">{
         np := Pos{cp.Ln, cp.Ch + 1}
         elx := fl.LexAt(cp)
-        depth := elx.Tok.Depth
-        fl.Lexs[cp.Ln].Insert(np.Ch, Lex{Tok: token.KeyToken{Tok: token.EOS, Depth: depth}, St: elx.Ed, Ed: elx.Ed})
+        depth := elx.Token.Depth
+        fl.Lexs[cp.Ln].Insert(np.Ch, Lex{Token: token.KeyToken{Tok: token.EOS, Depth: depth}, St: elx.Ed, Ed: elx.Ed})
         fl.EosPos[np.Ln] = append(fl.EosPos[np.Ln], np.Ch)
         return np
 }</span>
@@ -101770,7 +101770,7 @@ func (fl *File) InsertEos(cp Pos) Pos <span class="cov0" title="0">{
 // ReplaceEos replaces given token with an EOS
 func (fl *File) ReplaceEos(cp Pos) <span class="cov0" title="0">{
         clex := fl.LexAt(cp)
-        clex.Tok.Tok = token.EOS
+        clex.Token.Tok = token.EOS
         fl.EosPos[cp.Ln] = append(fl.EosPos[cp.Ln], cp.Ch)
 }</span>
 
@@ -101788,7 +101788,7 @@ func (fl *File) EnsureFinalEos(ln int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">ep := Pos{ln, sz - 1}
         elx := fl.LexAt(ep)
-        if elx.Tok.Tok == token.EOS </span><span class="cov0" title="0">{
+        if elx.Token.Tok == token.EOS </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">fl.InsertEos(ep)</span>
@@ -101811,7 +101811,7 @@ func (fl *File) NextEos(stpos Pos, depth int) (Pos, bool) <span class="cov0" tit
                 }
                 <span class="cov0" title="0">ep.Ch = eps[i]
                 lx := fl.LexAt(ep)
-                if lx.Tok.Depth == depth </span><span class="cov0" title="0">{
+                if lx.Token.Depth == depth </span><span class="cov0" title="0">{
                         return ep, true
                 }</span>
         }
@@ -101824,7 +101824,7 @@ func (fl *File) NextEos(stpos Pos, depth int) (Pos, bool) <span class="cov0" tit
                 <span class="cov0" title="0">for i := 0; i &lt; sz; i++ </span><span class="cov0" title="0">{
                         ep.Ch = eps[i]
                         lx := fl.LexAt(ep)
-                        if lx.Tok.Depth == depth </span><span class="cov0" title="0">{
+                        if lx.Token.Depth == depth </span><span class="cov0" title="0">{
                                 return ep, true
                         }</span>
                 }
@@ -102057,7 +102057,7 @@ func LastLexIgnoreComment(tags Line) (*Lex, int) <span class="cov0" title="0">{
         nt := len(tags)
         for i := nt - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 l := &amp;tags[i]
-                if l.Tok.Tok.Cat() == token.Comment || l.Tok.Tok &lt; token.Keyword </span><span class="cov0" title="0">{
+                if l.Token.Tok.Cat() == token.Comment || l.Token.Tok &lt; token.Keyword </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">ll = l
@@ -102076,7 +102076,7 @@ func LineStartEndBracket(src []rune, tags Line) (start, end bool) <span class="c
         }</span>
         <span class="cov0" title="0">nt := len(tags)
         if nt &gt; 0 </span><span class="cov0" title="0">{
-                ftok := tags[0].Tok.Tok
+                ftok := tags[0].Token.Tok
                 if ftok.InSubCat(token.PunctGp) </span><span class="cov0" title="0">{
                         if ftok.IsPunctGpRight() </span><span class="cov0" title="0">{
                                 start = true
@@ -102084,7 +102084,7 @@ func LineStartEndBracket(src []rune, tags Line) (start, end bool) <span class="c
                 }
                 <span class="cov0" title="0">ll, _ := LastLexIgnoreComment(tags)
                 if ll != nil </span><span class="cov0" title="0">{
-                        ltok := ll.Tok.Tok
+                        ltok := ll.Token.Tok
                         if ltok.InSubCat(token.PunctGp) </span><span class="cov0" title="0">{
                                 if ltok.IsPunctGpLeft() </span><span class="cov0" title="0">{
                                         end = true
@@ -102132,8 +102132,8 @@ import (
 // all the parens, brackets, braces.  Todo: also support XML &lt; &gt; &lt;/ &gt; tag depth.
 type Lex struct {
 
-        // token, includes cache of keyword for keyword types, and also has nesting depth: starting at 0 at start of file and going up for every increment in bracket / paren / start tag and down for every decrement. Is computed once and used extensively in parsing.
-        Tok token.KeyToken
+        // Token includes cache of keyword for keyword types, and also has nesting depth: starting at 0 at start of file and going up for every increment in bracket / paren / start tag and down for every decrement. Is computed once and used extensively in parsing.
+        Token token.KeyToken
 
         // start rune index within original source line for this token
         St int
@@ -102146,7 +102146,7 @@ type Lex struct {
 }
 
 func NewLex(tok token.KeyToken, st, ed int) Lex <span class="cov0" title="0">{
-        lx := Lex{Tok: tok, St: st, Ed: ed}
+        lx := Lex{Token: tok, St: st, Ed: ed}
         return lx
 }</span>
 
@@ -102162,7 +102162,7 @@ func (lx *Lex) Now() <span class="cov0" title="0">{
 
 // String satisfies the fmt.Stringer interface
 func (lx *Lex) String() string <span class="cov0" title="0">{
-        return fmt.Sprintf("[+%d:%v:%v:%v]", lx.Tok.Depth, lx.St, lx.Ed, lx.Tok.String())
+        return fmt.Sprintf("[+%d:%v:%v:%v]", lx.Token.Depth, lx.St, lx.Ed, lx.Token.String())
 }</span>
 
 // ContainsPos returns true if the Lex element contains given character position
@@ -102286,7 +102286,7 @@ func (ll *Line) DeleteToken(tok token.Tokens) <span class="cov0" title="0">{
         nt := len(*ll)
         for i := nt - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{ // remove
                 t := (*ll)[i]
-                if t.Tok.Tok == tok </span><span class="cov0" title="0">{
+                if t.Token.Tok == tok </span><span class="cov0" title="0">{
                         ll.DeleteIndex(i)
                 }</span>
         }
@@ -102362,7 +102362,7 @@ func (ll *Line) Strings(src []rune) []string <span class="cov0" title="0">{
 func (ll *Line) NonCodeWords(src []rune) Line <span class="cov0" title="0">{
         wsrc := slices.Clone(src)
         for _, t := range *ll </span><span class="cov0" title="0">{ // blank out code parts first
-                if t.Tok.Tok.IsCode() </span><span class="cov0" title="0">{
+                if t.Token.Tok.IsCode() </span><span class="cov0" title="0">{
                         for i := t.St; i &lt; t.Ed; i++ </span><span class="cov0" title="0">{
                                 wsrc[i] = ' '
                         }</span>
@@ -102561,7 +102561,7 @@ func ObjPathAt(line Line, lx *Lex) *Lex <span class="cov0" title="0">{
                 _, lxidx := line.AtPos(lx.St - 1)
                 for i := lxidx; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                         clx := &amp;line[i]
-                        if clx.Tok.Tok == token.PunctSepPeriod || clx.Tok.Tok.InCat(token.Name) </span><span class="cov0" title="0">{
+                        if clx.Token.Tok == token.PunctSepPeriod || clx.Token.Tok.InCat(token.Name) </span><span class="cov0" title="0">{
                                 stlx = clx
                         }</span> else<span class="cov0" title="0"> {
                                 break</span>
@@ -102914,15 +102914,15 @@ func (pt *PassTwo) NestDepth(ts *TwoState) <span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">lx := ts.Src.LexAt(ts.Pos)
-                tok := lx.Tok.Tok
+                tok := lx.Token.Tok
                 if tok.IsPunctGpLeft() </span><span class="cov0" title="0">{
-                        lx.Tok.Depth = len(ts.NestStack) // depth increments AFTER -- this turns out to be ESSENTIAL!
+                        lx.Token.Depth = len(ts.NestStack) // depth increments AFTER -- this turns out to be ESSENTIAL!
                         pt.PushNest(ts, tok)
                 }</span> else<span class="cov0" title="0"> if tok.IsPunctGpRight() </span><span class="cov0" title="0">{
                         pt.PopNest(ts, tok)
-                        lx.Tok.Depth = len(ts.NestStack) // end has same depth as start, which is same as SURROUND
+                        lx.Token.Depth = len(ts.NestStack) // end has same depth as start, which is same as SURROUND
                 }</span> else<span class="cov0" title="0"> {
-                        lx.Tok.Depth = len(ts.NestStack)
+                        lx.Token.Depth = len(ts.NestStack)
                 }</span>
                 <span class="cov0" title="0">ts.Pos.Ch++
                 if ts.Pos.Ch &gt;= sz </span><span class="cov0" title="0">{
@@ -102945,15 +102945,15 @@ func (pt *PassTwo) NestDepthLine(line Line, initDepth int) <span class="cov0" ti
         <span class="cov0" title="0">depth := initDepth
         for i := 0; i &lt; sz; i++ </span><span class="cov0" title="0">{
                 lx := &amp;line[i]
-                tok := lx.Tok.Tok
+                tok := lx.Token.Tok
                 if tok.IsPunctGpLeft() </span><span class="cov0" title="0">{
-                        lx.Tok.Depth = depth
+                        lx.Token.Depth = depth
                         depth++
                 }</span> else<span class="cov0" title="0"> if tok.IsPunctGpRight() </span><span class="cov0" title="0">{
                         depth--
-                        lx.Tok.Depth = depth
+                        lx.Token.Depth = depth
                 }</span> else<span class="cov0" title="0"> {
-                        lx.Tok.Depth = depth
+                        lx.Token.Depth = depth
                 }</span>
         }
 }
@@ -102978,7 +102978,7 @@ func (pt *PassTwo) EosDetectPos(ts *TwoState, pos Pos, nln int) <span class="cov
                 <span class="cov0" title="0">if pt.Semi </span><span class="cov0" title="0">{
                         for ts.Pos.Ch = 0; ts.Pos.Ch &lt; sz; ts.Pos.Ch++ </span><span class="cov0" title="0">{
                                 lx := ts.Src.LexAt(ts.Pos)
-                                if lx.Tok.Tok == token.PunctSepSemicolon </span><span class="cov0" title="0">{
+                                if lx.Token.Tok == token.PunctSepSemicolon </span><span class="cov0" title="0">{
                                         ts.Src.ReplaceEos(ts.Pos)
                                 }</span>
                         }
@@ -102987,20 +102987,20 @@ func (pt *PassTwo) EosDetectPos(ts *TwoState, pos Pos, nln int) <span class="cov
                         skip := false
                         for ci := 0; ci &lt; sz; ci++ </span><span class="cov0" title="0">{
                                 lx := ts.Src.LexAt(Pos{ts.Pos.Ln, ci})
-                                if lx.Tok.Tok == token.PunctGpRBrace </span><span class="cov0" title="0">{
+                                if lx.Token.Tok == token.PunctGpRBrace </span><span class="cov0" title="0">{
                                         if ci == 0 </span><span class="cov0" title="0">{
                                                 ip := Pos{ts.Pos.Ln, 0}
                                                 ip, ok = ts.Src.PrevTokenPos(ip)
                                                 if ok </span><span class="cov0" title="0">{
                                                         ilx := ts.Src.LexAt(ip)
-                                                        if ilx.Tok.Tok != token.PunctGpLBrace &amp;&amp; ilx.Tok.Tok != token.EOS </span><span class="cov0" title="0">{
+                                                        if ilx.Token.Tok != token.PunctGpLBrace &amp;&amp; ilx.Token.Tok != token.EOS </span><span class="cov0" title="0">{
                                                                 ts.Src.InsertEos(ip)
                                                         }</span>
                                                 }
                                         } else<span class="cov0" title="0"> {
                                                 ip := Pos{ts.Pos.Ln, ci - 1}
                                                 ilx := ts.Src.LexAt(ip)
-                                                if ilx.Tok.Tok != token.PunctGpLBrace </span><span class="cov0" title="0">{
+                                                if ilx.Token.Tok != token.PunctGpLBrace </span><span class="cov0" title="0">{
                                                         ts.Src.InsertEos(ip)
                                                         ci++
                                                         sz++
@@ -103024,12 +103024,12 @@ func (pt *PassTwo) EosDetectPos(ts *TwoState, pos Pos, nln int) <span class="cov
                 if pt.Eol </span><span class="cov0" title="0">{
                         sp := Pos{ts.Pos.Ln, 0} // start of line token
                         slx := ts.Src.LexAt(sp)
-                        if slx.Tok.Depth == elx.Tok.Depth </span><span class="cov0" title="0">{
+                        if slx.Token.Depth == elx.Token.Depth </span><span class="cov0" title="0">{
                                 ts.Src.InsertEos(ep)
                         }</span>
                 }
                 <span class="cov0" title="0">if len(pt.EolToks) &gt; 0 </span><span class="cov0" title="0">{ // not depth specific
-                        if pt.EolToks.Match(elx.Tok) </span><span class="cov0" title="0">{
+                        if pt.EolToks.Match(elx.Token) </span><span class="cov0" title="0">{
                                 ts.Src.InsertEos(ep)
                         }</span>
                 }
@@ -103966,7 +103966,7 @@ func (ls *State) Add(tok token.KeyToken, st, ed int) <span class="cov0" title="0
         <span class="cov0" title="0">sz := len(*lxl)
         if sz &gt; 0 &amp;&amp; tok.Tok.CombineRepeats() </span><span class="cov0" title="0">{
                 lst := &amp;(*lxl)[sz-1]
-                if lst.Tok.Tok == tok.Tok &amp;&amp; lst.Ed == st </span><span class="cov0" title="0">{
+                if lst.Token.Tok == tok.Tok &amp;&amp; lst.Ed == st </span><span class="cov0" title="0">{
                         lst.Ed = ed
                         return
                 }</span>
@@ -104541,13 +104541,13 @@ func (ac Act) String() string <span class="cov0" title="0">{
 // ChgTok changes the token type, using FromToken logic
 func (ac *Act) ChgTok(lx *lex.Lex) <span class="cov8" title="1">{
         if ac.FromToken == token.None </span><span class="cov8" title="1">{
-                lx.Tok.Tok = ac.Token
+                lx.Token.Tok = ac.Token
                 return
         }</span>
-        <span class="cov8" title="1">if lx.Tok.Tok != ac.FromToken </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if lx.Token.Tok != ac.FromToken </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">lx.Tok.Tok = ac.Token</span>
+        <span class="cov8" title="1">lx.Token.Tok = ac.Token</span>
 }
 
 // Acts are multiple actions
@@ -104832,7 +104832,7 @@ const RuleFlagsN RuleFlags = 8
 
 var _RuleFlagsValueMap = map[string]RuleFlags{`SetsScope`: 1, `Reverse`: 2, `NoToks`: 3, `OnlyToks`: 4, `MatchEOS`: 5, `MultiEOS`: 6, `TokMatchGroup`: 7}
 
-var _RuleFlagsDescMap = map[RuleFlags]string{1: `SetsScope means that this rule sets its own scope, because it ends with EOS`, 2: `Reverse means that this rule runs in reverse (starts with - sign) -- for arithmetic binary expressions only: this is needed to produce proper associativity result for mathematical expressions in the recursive descent parser. Only for rules of form: Expr &amp;#39;+&amp;#39; Expr -- two sub-rules with a token operator in the middle.`, 3: `NoToks means that this rule doesn&amp;#39;t have any explicit tokens -- only refers to other rules`, 4: `OnlyToks means that this rule only has explicit tokens for matching -- can be optimized`, 5: `MatchEOS means that the rule ends with a *matched* EOS with StInc = 1. SetsScope applies for optional and matching EOS rules alike.`, 6: `MultiEOS means that the rule has multiple EOS tokens within it -- changes some of the logic`, 7: `TokMatchGroup is a group node that also has a single token match, so it can be used in a FirstTokMap to optimize lookup of rules`}
+var _RuleFlagsDescMap = map[RuleFlags]string{1: `SetsScope means that this rule sets its own scope, because it ends with EOS`, 2: `Reverse means that this rule runs in reverse (starts with - sign) -- for arithmetic binary expressions only: this is needed to produce proper associativity result for mathematical expressions in the recursive descent parser. Only for rules of form: Expr &amp;#39;+&amp;#39; Expr -- two sub-rules with a token operator in the middle.`, 3: `NoToks means that this rule doesn&amp;#39;t have any explicit tokens -- only refers to other rules`, 4: `OnlyToks means that this rule only has explicit tokens for matching -- can be optimized`, 5: `MatchEOS means that the rule ends with a *matched* EOS with StInc = 1. SetsScope applies for optional and matching EOS rules alike.`, 6: `MultiEOS means that the rule has multiple EOS tokens within it -- changes some of the logic`, 7: `TokMatchGroup is a group node that also has a single token match, so it can be used in a FirstTokenMap to optimize lookup of rules`}
 
 var _RuleFlagsMap = map[RuleFlags]string{1: `SetsScope`, 2: `Reverse`, 3: `NoToks`, 4: `OnlyToks`, 5: `MatchEOS`, 6: `MultiEOS`, 7: `TokMatchGroup`}
 
@@ -104962,7 +104962,7 @@ func (t *Ast) KiType() *gti.Type <span class="cov0" title="0">{ return AstType }
 func (t *Ast) New() ki.Ki <span class="cov8" title="1">{ return &amp;Ast{} }</span>
 
 // RuleType is the [gti.Type] for [Rule]
-var RuleType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/pi/parse.Rule", IDName: "rule", Doc: "The first step is matching which searches in order for matches within the\nchildren of parent nodes, and for explicit rule nodes, it looks first\nthrough all the explicit tokens in the rule.  If there are no explicit tokens\nthen matching defers to ONLY the first node listed by default -- you can\nadd a @ prefix to indicate a rule that is also essential to match.\n\nAfter a rule matches, it then proceeds through the rules narrowing the scope\nand calling the sub-nodes..", Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Off", Doc: "disable this rule -- useful for testing and exploration"}, {Name: "Desc", Doc: "description / comments about this rule"}, {Name: "Rule", Doc: "the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -"}, {Name: "StackMatch", Doc: "if present, this rule only fires if stack has this on it"}, {Name: "Ast", Doc: "what action should be take for this node when it matches"}, {Name: "Acts", Doc: "actions to perform based on parsed Ast tree data, when this rule is done executing"}, {Name: "OptTokMap", Doc: "for group-level rules having lots of children and lots of recursiveness, and also of high-frequency, when we first encounter such a rule, make a map of all the tokens in the entire scope, and use that for a first-pass rejection on matching tokens"}, {Name: "FirstTokMap", Doc: "for group-level rules with a number of rules that match based on first tokens / keywords, build map to directly go to that rule -- must also organize all of these rules sequentially from the start -- if no match, goes directly to first non-lookup case"}, {Name: "Rules", Doc: "rule elements compiled from Rule string"}, {Name: "Order", Doc: "strategic matching order for matching the rules"}, {Name: "FiTokMap", Doc: "map from first tokens / keywords to rules for FirstTokMap case"}, {Name: "FiTokElseIndex", Doc: "for FirstTokMap, the start of the else cases not covered by the map"}, {Name: "ExclKeyIndex", Doc: "exclusionary key index -- this is the token in Rules that we need to exclude matches for using ExclFwd and ExclRev rules"}, {Name: "ExclFwd", Doc: "exclusionary forward-search rule elements compiled from Rule string"}, {Name: "ExclRev", Doc: "exclusionary reverse-search rule elements compiled from Rule string"}}, Instance: &amp;Rule{}})
+var RuleType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/pi/parse.Rule", IDName: "rule", Doc: "The first step is matching which searches in order for matches within the\nchildren of parent nodes, and for explicit rule nodes, it looks first\nthrough all the explicit tokens in the rule.  If there are no explicit tokens\nthen matching defers to ONLY the first node listed by default -- you can\nadd a @ prefix to indicate a rule that is also essential to match.\n\nAfter a rule matches, it then proceeds through the rules narrowing the scope\nand calling the sub-nodes..", Embeds: []gti.Field{{Name: "Node"}}, Fields: []gti.Field{{Name: "Off", Doc: "disable this rule -- useful for testing and exploration"}, {Name: "Desc", Doc: "description / comments about this rule"}, {Name: "Rule", Doc: "the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokenMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -"}, {Name: "StackMatch", Doc: "if present, this rule only fires if stack has this on it"}, {Name: "Ast", Doc: "what action should be take for this node when it matches"}, {Name: "Acts", Doc: "actions to perform based on parsed Ast tree data, when this rule is done executing"}, {Name: "OptTokenMap", Doc: "for group-level rules having lots of children and lots of recursiveness, and also of high-frequency, when we first encounter such a rule, make a map of all the tokens in the entire scope, and use that for a first-pass rejection on matching tokens"}, {Name: "FirstTokenMap", Doc: "for group-level rules with a number of rules that match based on first tokens / keywords, build map to directly go to that rule -- must also organize all of these rules sequentially from the start -- if no match, goes directly to first non-lookup case"}, {Name: "Rules", Doc: "rule elements compiled from Rule string"}, {Name: "Order", Doc: "strategic matching order for matching the rules"}, {Name: "FiTokMap", Doc: "map from first tokens / keywords to rules for FirstTokenMap case"}, {Name: "FiTokElseIndex", Doc: "for FirstTokenMap, the start of the else cases not covered by the map"}, {Name: "ExclKeyIndex", Doc: "exclusionary key index -- this is the token in Rules that we need to exclude matches for using ExclFwd and ExclRev rules"}, {Name: "ExclFwd", Doc: "exclusionary forward-search rule elements compiled from Rule string"}, {Name: "ExclRev", Doc: "exclusionary reverse-search rule elements compiled from Rule string"}}, Instance: &amp;Rule{}})
 
 // NewRule adds a new [Rule] with the given name to the given parent:
 // The first step is matching which searches in order for matches within the
@@ -104992,7 +104992,7 @@ func (t *Rule) SetOff(v bool) *Rule <span class="cov0" title="0">{ t.Off = v; re
 func (t *Rule) SetDesc(v string) *Rule <span class="cov0" title="0">{ t.Desc = v; return t }</span>
 
 // SetRule sets the [Rule.Rule]:
-// the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -
+// the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokenMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -
 func (t *Rule) SetRule(v string) *Rule <span class="cov0" title="0">{ t.Rule = v; return t }</span>
 
 // SetStackMatch sets the [Rule.StackMatch]:
@@ -105007,13 +105007,13 @@ func (t *Rule) SetAst(v AstActs) *Rule <span class="cov0" title="0">{ t.Ast = v;
 // actions to perform based on parsed Ast tree data, when this rule is done executing
 func (t *Rule) SetActs(v Acts) *Rule <span class="cov0" title="0">{ t.Acts = v; return t }</span>
 
-// SetOptTokMap sets the [Rule.OptTokMap]:
+// SetOptTokenMap sets the [Rule.OptTokenMap]:
 // for group-level rules having lots of children and lots of recursiveness, and also of high-frequency, when we first encounter such a rule, make a map of all the tokens in the entire scope, and use that for a first-pass rejection on matching tokens
-func (t *Rule) SetOptTokMap(v bool) *Rule <span class="cov0" title="0">{ t.OptTokMap = v; return t }</span>
+func (t *Rule) SetOptTokenMap(v bool) *Rule <span class="cov0" title="0">{ t.OptTokenMap = v; return t }</span>
 
-// SetFirstTokMap sets the [Rule.FirstTokMap]:
+// SetFirstTokenMap sets the [Rule.FirstTokenMap]:
 // for group-level rules with a number of rules that match based on first tokens / keywords, build map to directly go to that rule -- must also organize all of these rules sequentially from the start -- if no match, goes directly to first non-lookup case
-func (t *Rule) SetFirstTokMap(v bool) *Rule <span class="cov0" title="0">{ t.FirstTokMap = v; return t }</span>
+func (t *Rule) SetFirstTokenMap(v bool) *Rule <span class="cov0" title="0">{ t.FirstTokenMap = v; return t }</span>
 
 // SetRules sets the [Rule.Rules]:
 // rule elements compiled from Rule string
@@ -105024,12 +105024,12 @@ func (t *Rule) SetRules(v RuleList) *Rule <span class="cov0" title="0">{ t.Rules
 func (t *Rule) SetOrder(v ...int) *Rule <span class="cov0" title="0">{ t.Order = v; return t }</span>
 
 // SetFiTokMap sets the [Rule.FiTokMap]:
-// map from first tokens / keywords to rules for FirstTokMap case
-func (t *Rule) SetFiTokMap(v map[string]*Rule) *Rule <span class="cov0" title="0">{ t.FiTokMap = v; return t }</span>
+// map from first tokens / keywords to rules for FirstTokenMap case
+func (t *Rule) SetFiTokMap(v map[string]*Rule) *Rule <span class="cov0" title="0">{ t.FiTokenMap = v; return t }</span>
 
 // SetFiTokElseIndex sets the [Rule.FiTokElseIndex]:
-// for FirstTokMap, the start of the else cases not covered by the map
-func (t *Rule) SetFiTokElseIndex(v int) *Rule <span class="cov0" title="0">{ t.FiTokElseIndex = v; return t }</span>
+// for FirstTokenMap, the start of the else cases not covered by the map
+func (t *Rule) SetFiTokElseIndex(v int) *Rule <span class="cov0" title="0">{ t.FiTokenElseIndex = v; return t }</span>
 
 // SetExclKeyIndex sets the [Rule.ExclKeyIndex]:
 // exclusionary key index -- this is the token in Rules that we need to exclude matches for using ExclFwd and ExclRev rules
@@ -105113,7 +105113,7 @@ type Rule struct {
         // description / comments about this rule
         Desc string
 
-        // the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -
+        // the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokenMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -
         Rule string
 
         // if present, this rule only fires if stack has this on it
@@ -105126,10 +105126,10 @@ type Rule struct {
         Acts Acts
 
         // for group-level rules having lots of children and lots of recursiveness, and also of high-frequency, when we first encounter such a rule, make a map of all the tokens in the entire scope, and use that for a first-pass rejection on matching tokens
-        OptTokMap bool
+        OptTokenMap bool
 
         // for group-level rules with a number of rules that match based on first tokens / keywords, build map to directly go to that rule -- must also organize all of these rules sequentially from the start -- if no match, goes directly to first non-lookup case
-        FirstTokMap bool
+        FirstTokenMap bool
 
         // rule elements compiled from Rule string
         Rules RuleList `json:"-" xml:"-"`
@@ -105137,11 +105137,11 @@ type Rule struct {
         // strategic matching order for matching the rules
         Order []int `edit:"-" json:"-" xml:"-"`
 
-        // map from first tokens / keywords to rules for FirstTokMap case
-        FiTokMap map[string]*Rule `edit:"-" json:"-" xml:"-"`
+        // map from first tokens / keywords to rules for FirstTokenMap case
+        FiTokenMap map[string]*Rule `edit:"-" json:"-" xml:"-"`
 
-        // for FirstTokMap, the start of the else cases not covered by the map
-        FiTokElseIndex int `edit:"-" json:"-" xml:"-"`
+        // for FirstTokenMap, the start of the else cases not covered by the map
+        FiTokenElseIndex int `edit:"-" json:"-" xml:"-"`
 
         // exclusionary key index -- this is the token in Rules that we need to exclude matches for using ExclFwd and ExclRev rules
         ExclKeyIndex int `edit:"-" json:"-" xml:"-"`
@@ -105167,13 +105167,13 @@ const (
         // in the middle.
         Reverse
 
-        // NoToks means that this rule doesn't have any explicit tokens -- only refers to
+        // NoTokens means that this rule doesn't have any explicit tokens -- only refers to
         // other rules
-        NoToks
+        NoTokens
 
-        // OnlyToks means that this rule only has explicit tokens for matching -- can be
+        // OnlyTokens means that this rule only has explicit tokens for matching -- can be
         // optimized
-        OnlyToks
+        OnlyTokens
 
         // MatchEOS means that the rule ends with a *matched* EOS with StInc = 1.
         // SetsScope applies for optional and matching EOS rules alike.
@@ -105183,9 +105183,9 @@ const (
         // changes some of the logic
         MultiEOS
 
-        // TokMatchGroup is a group node that also has a single token match, so it can
-        // be used in a FirstTokMap to optimize lookup of rules
-        TokMatchGroup
+        // TokenMatchGroup is a group node that also has a single token match, so it can
+        // be used in a FirstTokenMap to optimize lookup of rules
+        TokenMatchGroup
 )
 
 // Parser is the interface type for parsers -- likely not necessary except is essential
@@ -105219,7 +105219,7 @@ type RuleEl struct {
         Rule *Rule
 
         // token, None if rule
-        Tok token.KeyToken
+        Token token.KeyToken
 
         // start increment for matching -- this is the number of non-optional, non-match items between (start | last match) and this item -- increments start region for matching
         StInc int
@@ -105352,12 +105352,12 @@ func (pr *Rule) Compile(ps *State) bool <span class="cov8" title="1">{
         pr.Rules = make(RuleList, nr)
         pr.ExclFwd = nil
         pr.ExclRev = nil
-        pr.SetFlag(false, NoToks)
-        pr.SetFlag(true, OnlyToks) // default is this..
+        pr.SetFlag(false, NoTokens)
+        pr.SetFlag(true, OnlyTokens) // default is this..
         pr.SetFlag(false, SetsScope)
         pr.SetFlag(false, MatchEOS)
         pr.SetFlag(false, MultiEOS)
-        pr.SetFlag(false, TokMatchGroup)
+        pr.SetFlag(false, TokenMatchGroup)
         pr.Order = nil
         nmatch := 0
         ntok := 0
@@ -105377,7 +105377,7 @@ func (pr *Rule) Compile(ps *State) bool <span class="cov8" title="1">{
                         break</span>
                 }
                 <span class="cov8" title="1">if rn[0] == ':' </span><span class="cov8" title="1">{
-                        pr.SetFlag(true, TokMatchGroup)
+                        pr.SetFlag(true, TokenMatchGroup)
                 }</span>
                 <span class="cov8" title="1">rr := &amp;pr.Rules[ri]
                 tokst := strings.Index(rn, "'")
@@ -105395,26 +105395,26 @@ func (pr *Rule) Compile(ps *State) bool <span class="cov8" title="1">{
                         <span class="cov8" title="1">sz := len(rn)
                         if rn[0] == '+' </span><span class="cov0" title="0">{
                                 td, _ := strconv.ParseInt(rn[1:tokst], 10, 64)
-                                rr.Tok.Depth = int(td)
+                                rr.Token.Depth = int(td)
                         }</span> else<span class="cov8" title="1"> if rn[0] == '-' </span><span class="cov8" title="1">{
                                 rr.FromNext = true
                         }</span>
                         <span class="cov8" title="1">tn := rn[tokst+1 : sz-1]
                         if len(tn) &gt; 4 &amp;&amp; tn[:4] == "key:" </span><span class="cov8" title="1">{
-                                rr.Tok.Tok = token.Keyword
-                                rr.Tok.Key = tn[4:]
+                                rr.Token.Tok = token.Keyword
+                                rr.Token.Key = tn[4:]
                         }</span> else<span class="cov8" title="1"> {
                                 if pmt, has := token.OpPunctMap[tn]; has </span><span class="cov8" title="1">{
-                                        rr.Tok.Tok = pmt
+                                        rr.Token.Tok = pmt
                                 }</span> else<span class="cov8" title="1"> {
-                                        err := rr.Tok.Tok.SetString(tn)
+                                        err := rr.Token.Tok.SetString(tn)
                                         if err != nil </span><span class="cov0" title="0">{
                                                 ps.Error(lex.PosZero, fmt.Sprintf("Compile: token convert error: %v", err.Error()), pr)
                                                 valid = false
                                         }</span>
                                 }
                         }
-                        <span class="cov8" title="1">if rr.Tok.Tok == token.EOS </span><span class="cov8" title="1">{
+                        <span class="cov8" title="1">if rr.Token.Tok == token.EOS </span><span class="cov8" title="1">{
                                 eoses++
                                 if eoses &gt; 1 </span><span class="cov8" title="1">{
                                         pr.SetFlag(true, MultiEOS)
@@ -105439,7 +105439,7 @@ func (pr *Rule) Compile(ps *State) bool <span class="cov8" title="1">{
                         }</span> else<span class="cov8" title="1"> if rn[0] == '@' </span><span class="cov8" title="1">{
                                 st = 1
                                 rr.Match = true
-                                pr.SetFlag(false, OnlyToks)
+                                pr.SetFlag(false, OnlyTokens)
                                 pr.Order = append(pr.Order, ri)
                                 nmatch++
                         }</span> else<span class="cov8" title="1"> {
@@ -105460,7 +105460,7 @@ func (pr *Rule) Compile(ps *State) bool <span class="cov8" title="1">{
         <span class="cov8" title="1">if ntok == 0 &amp;&amp; nmatch == 0 </span><span class="cov8" title="1">{
                 pr.Rules[0].Match = true
                 pr.Order = append(pr.Order, 0)
-                pr.SetFlag(true, NoToks)
+                pr.SetFlag(true, NoTokens)
         }</span> else<span class="cov8" title="1"> {
                 pr.OptimizeOrder(ps)
         }</span>
@@ -105514,22 +105514,22 @@ func (pr *Rule) OptimizeOrder(ps *State) <span class="cov8" title="1">{
 // CompileTokMap compiles first token map
 func (pr *Rule) CompileTokMap(ps *State) bool <span class="cov8" title="1">{
         valid := true
-        pr.FiTokMap = make(map[string]*Rule, len(pr.Kids))
-        pr.FiTokElseIndex = len(pr.Kids)
+        pr.FiTokenMap = make(map[string]*Rule, len(pr.Kids))
+        pr.FiTokenElseIndex = len(pr.Kids)
         for i, kpri := range pr.Kids </span><span class="cov8" title="1">{
                 kpr := kpri.(*Rule)
                 if len(kpr.Rules) == 0 || !kpr.Rules[0].IsToken() </span><span class="cov8" title="1">{
-                        pr.FiTokElseIndex = i
+                        pr.FiTokenElseIndex = i
                         break</span>
                 }
                 <span class="cov8" title="1">fr := kpr.Rules[0]
-                skey := fr.Tok.StringKey()
-                if _, has := pr.FiTokMap[skey]; has </span><span class="cov0" title="0">{
-                        ps.Error(lex.PosZero, fmt.Sprintf("CompileFirstTokMap: multiple rules have the same first token: %v -- must be unique -- use a :'tok' group to match that first token and put all the sub-rules as children of that node", fr.Tok), pr)
-                        pr.FiTokElseIndex = 0
+                skey := fr.Token.StringKey()
+                if _, has := pr.FiTokenMap[skey]; has </span><span class="cov0" title="0">{
+                        ps.Error(lex.PosZero, fmt.Sprintf("CompileFirstTokenMap: multiple rules have the same first token: %v -- must be unique -- use a :'tok' group to match that first token and put all the sub-rules as children of that node", fr.Token), pr)
+                        pr.FiTokenElseIndex = 0
                         valid = false
                 }</span> else<span class="cov8" title="1"> {
-                        pr.FiTokMap[skey] = kpr
+                        pr.FiTokenMap[skey] = kpr
                 }</span>
         }
         <span class="cov8" title="1">return valid</span>
@@ -105548,7 +105548,7 @@ func (pr *Rule) CompileExcl(ps *State, rs []string, rist int) bool <span class="
                 if !rr.IsToken() </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">ktok = rr.Tok
+                <span class="cov0" title="0">ktok = rr.Token
                 ktoki = ri
                 break</span>
         }
@@ -105576,24 +105576,24 @@ func (pr *Rule) CompileExcl(ps *State, rs []string, rist int) bool <span class="
                 <span class="cov0" title="0">sz := len(rn)
                 if rn[0] == '+' </span><span class="cov0" title="0">{
                         td, _ := strconv.ParseInt(rn[1:tokst], 10, 64)
-                        rr.Tok.Depth = int(td)
+                        rr.Token.Depth = int(td)
                 }</span>
                 <span class="cov0" title="0">tn := rn[tokst+1 : sz-1]
                 if len(tn) &gt; 4 &amp;&amp; tn[:4] == "key:" </span><span class="cov0" title="0">{
-                        rr.Tok.Tok = token.Keyword
-                        rr.Tok.Key = tn[4:]
+                        rr.Token.Tok = token.Keyword
+                        rr.Token.Key = tn[4:]
                 }</span> else<span class="cov0" title="0"> {
                         if pmt, has := token.OpPunctMap[tn]; has </span><span class="cov0" title="0">{
-                                rr.Tok.Tok = pmt
+                                rr.Token.Tok = pmt
                         }</span> else<span class="cov0" title="0"> {
-                                err := rr.Tok.Tok.SetString(tn)
+                                err := rr.Token.Tok.SetString(tn)
                                 if err != nil </span><span class="cov0" title="0">{
                                         ps.Error(lex.PosZero, fmt.Sprintf("CompileExcl: token convert error: %v", err.Error()), pr)
                                         valid = false
                                 }</span>
                         }
                 }
-                <span class="cov0" title="0">if rr.Tok.Equal(ktok) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if rr.Token.Equal(ktok) </span><span class="cov0" title="0">{
                         ki = ri
                 }</span>
         }
@@ -105614,7 +105614,7 @@ func (pr *Rule) Validate(ps *State) bool <span class="cov8" title="1">{
         valid := true
 
         // do this here so everything else is compiled
-        if len(pr.Rules) == 0 &amp;&amp; pr.FirstTokMap </span><span class="cov8" title="1">{
+        if len(pr.Rules) == 0 &amp;&amp; pr.FirstTokenMap </span><span class="cov8" title="1">{
                 pr.CompileTokMap(ps)
         }</span>
 
@@ -105622,7 +105622,7 @@ func (pr *Rule) Validate(ps *State) bool <span class="cov8" title="1">{
                 ps.Error(lex.PosZero, "Validate: rule has no rules and no children", pr)
                 valid = false
         }</span>
-        <span class="cov8" title="1">if !pr.Is(TokMatchGroup) &amp;&amp; len(pr.Rules) &gt; 0 &amp;&amp; pr.HasChildren() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !pr.Is(TokenMatchGroup) &amp;&amp; len(pr.Rules) &gt; 0 &amp;&amp; pr.HasChildren() </span><span class="cov0" title="0">{
                 ps.Error(lex.PosZero, "Validate: rule has both rules and children -- should be either-or", pr)
                 valid = false
         }</span>
@@ -105733,11 +105733,11 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lex.Reg, optMa
         }</span>
 
         <span class="cov8" title="1">nr := len(pr.Rules)
-        if !pr.Is(TokMatchGroup) &amp;&amp; nr &gt; 0 </span><span class="cov8" title="1">{
+        if !pr.Is(TokenMatchGroup) &amp;&amp; nr &gt; 0 </span><span class="cov8" title="1">{
                 return pr.ParseRules(ps, parent, parAst, scope, optMap, depth)
         }</span>
 
-        <span class="cov8" title="1">if optMap == nil &amp;&amp; pr.OptTokMap </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if optMap == nil &amp;&amp; pr.OptTokenMap </span><span class="cov8" title="1">{
                 optMap = ps.Src.TokenMapReg(scope)
                 if ps.Trace.On </span><span class="cov0" title="0">{
                         ps.Trace.Out(ps, pr, Run, scope.St, scope, parAst, fmt.Sprintf("made optmap of size: %d", len(optMap)))
@@ -105811,7 +105811,7 @@ func (pr *Rule) Scope(ps *State, parAst *Ast, scope lex.Reg) (lex.Reg, bool) <sp
         lr := pr.Rules.Last()
         for ei := 0; ei &lt; lr.StInc; ei++ </span><span class="cov8" title="1">{
                 stlx := ps.Src.LexAt(creg.St)
-                ep, ok := ps.Src.NextEos(creg.St, stlx.Tok.Depth)
+                ep, ok := ps.Src.NextEos(creg.St, stlx.Token.Depth)
                 if !ok </span><span class="cov0" title="0">{
                         // ps.Error(creg.St, "could not find EOS at target nesting depth -- parens / bracket / brace mismatch?", pr)
                         return nscope, false
@@ -105823,7 +105823,7 @@ func (pr *Rule) Scope(ps *State, parAst *Ast, scope lex.Reg) (lex.Reg, bool) <sp
                 <span class="cov8" title="1">if ei == lr.StInc-1 </span><span class="cov8" title="1">{
                         nscope.Ed = ep
                         if ps.Trace.On </span><span class="cov0" title="0">{
-                                ps.Trace.Out(ps, pr, SubMatch, nscope.St, nscope, parAst, fmt.Sprintf("from EOS: starting scope: %v new scope: %v end pos: %v depth: %v", scope, nscope, ep, stlx.Tok.Depth))
+                                ps.Trace.Out(ps, pr, SubMatch, nscope.St, nscope, parAst, fmt.Sprintf("from EOS: starting scope: %v new scope: %v end pos: %v depth: %v", scope, nscope, ep, stlx.Token.Depth))
                         }</span>
                 } else<span class="cov8" title="1"> {
                         creg.St, ok = ps.Src.NextTokenPos(ep) // advance
@@ -105866,7 +105866,7 @@ func (pr *Rule) Match(ps *State, parAst *Ast, scope lex.Reg, depth int, optMap l
         // defer prf.End()
 
         <span class="cov8" title="1">nr := len(pr.Rules)
-        if pr.Is(TokMatchGroup) || nr == 0 </span><span class="cov8" title="1">{ // Group
+        if pr.Is(TokenMatchGroup) || nr == 0 </span><span class="cov8" title="1">{ // Group
                 return pr.MatchGroup(ps, parAst, scope, depth, optMap)
         }</span>
 
@@ -105880,9 +105880,9 @@ func (pr *Rule) Match(ps *State, parAst *Ast, scope lex.Reg, depth int, optMap l
         <span class="cov8" title="1">var mpos Matches
         match := false
 
-        if pr.Is(NoToks) </span><span class="cov8" title="1">{
+        if pr.Is(NoTokens) </span><span class="cov8" title="1">{
                 match, mpos = pr.MatchNoToks(ps, parAst, scope, depth, optMap)
-        }</span> else<span class="cov8" title="1"> if pr.Is(OnlyToks) </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if pr.Is(OnlyTokens) </span><span class="cov8" title="1">{
                 match, mpos = pr.MatchOnlyToks(ps, parAst, scope, depth, optMap)
         }</span> else<span class="cov8" title="1"> {
                 match, mpos = pr.MatchMixed(ps, parAst, scope, depth, optMap)
@@ -105918,14 +105918,14 @@ func (pr *Rule) MatchOnlyToks(ps *State, parAst *Ast, scope lex.Reg, depth int, 
         var mpos Matches
 
         scstlx := ps.Src.LexAt(scope.St) // scope starting lex
-        scstDepth := scstlx.Tok.Depth
+        scstDepth := scstlx.Token.Depth
 
         creg := scope
         osz := len(pr.Order)
         for oi := 0; oi &lt; osz; oi++ </span><span class="cov8" title="1">{
                 ri := pr.Order[oi]
                 rr := &amp;pr.Rules[ri]
-                kt := rr.Tok
+                kt := rr.Token
                 if optMap != nil &amp;&amp; !optMap.Has(kt.Tok) </span><span class="cov8" title="1">{ // not even a possibility
                         return false, nil
                 }</span>
@@ -105985,7 +105985,7 @@ func (pr *Rule) MatchToken(ps *State, rr *RuleEl, ri int, kt token.KeyToken, cre
         <span class="cov8" title="1">for stinc := 0; stinc &lt; rr.StInc; stinc++ </span><span class="cov8" title="1">{
                 creg.St, _ = ps.Src.NextTokenPos(creg.St)
         }</span>
-        <span class="cov8" title="1">if ri == nr-1 &amp;&amp; rr.Tok.Tok == token.EOS </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if ri == nr-1 &amp;&amp; rr.Token.Tok == token.EOS </span><span class="cov8" title="1">{
                 return true, scope.Ed
         }</span>
         <span class="cov8" title="1">if creg.IsNil() &amp;&amp; !matched </span><span class="cov8" title="1">{
@@ -106024,7 +106024,7 @@ func (pr *Rule) MatchMixed(ps *State, parAst *Ast, scope lex.Reg, depth int, opt
         var mpos Matches
 
         scstlx := ps.Src.LexAt(scope.St) // scope starting lex
-        scstDepth := scstlx.Tok.Depth
+        scstDepth := scstlx.Token.Depth
 
         creg := scope
         osz := len(pr.Order)
@@ -106035,7 +106035,7 @@ func (pr *Rule) MatchMixed(ps *State, parAst *Ast, scope lex.Reg, depth int, opt
                         ri := pr.Order[oi]
                         rr := &amp;pr.Rules[ri]
                         if rr.IsToken() </span><span class="cov8" title="1">{
-                                kt := rr.Tok
+                                kt := rr.Token
                                 if !optMap.Has(kt.Tok) </span><span class="cov8" title="1">{ // not even a possibility
                                         return false, nil
                                 }</span>
@@ -106050,7 +106050,7 @@ func (pr *Rule) MatchMixed(ps *State, parAst *Ast, scope lex.Reg, depth int, opt
                 /////////////////////////////////////////////
                 // Token
                 if rr.IsToken() </span><span class="cov8" title="1">{
-                        kt := rr.Tok
+                        kt := rr.Token
                         if rr.FromNext </span><span class="cov0" title="0">{
                                 if mpos == nil </span><span class="cov0" title="0">{
                                         mpos = make(Matches, nr) // make on demand -- cuts out a lot of allocations!
@@ -106092,10 +106092,10 @@ func (pr *Rule) MatchMixed(ps *State, parAst *Ast, scope lex.Reg, depth int, opt
                 // overflow beyond natural boundaries
                 <span class="cov8" title="1">stlx := ps.Src.LexAt(creg.St) // scope starting lex
                 cp, _ := ps.Src.NextTokenPos(creg.St)
-                stdp := stlx.Tok.Depth
+                stdp := stlx.Token.Depth
                 for cp.IsLess(creg.Ed) </span><span class="cov8" title="1">{
                         lx := ps.Src.LexAt(cp)
-                        if lx.Tok.Depth &lt; stdp </span><span class="cov8" title="1">{
+                        if lx.Token.Depth &lt; stdp </span><span class="cov8" title="1">{
                                 creg.Ed = cp
                                 break</span>
                         }
@@ -106170,9 +106170,9 @@ func (pr *Rule) MatchGroup(ps *State, parAst *Ast, scope lex.Reg, depth int, opt
         // prf.End()
         <span class="cov8" title="1">sti := 0
         nk := len(pr.Kids)
-        if pr.FirstTokMap </span><span class="cov8" title="1">{
+        if pr.FirstTokenMap </span><span class="cov8" title="1">{
                 stlx := ps.Src.LexAt(scope.St)
-                if kpr, has := pr.FiTokMap[stlx.Tok.StringKey()]; has </span><span class="cov8" title="1">{
+                if kpr, has := pr.FiTokenMap[stlx.Token.StringKey()]; has </span><span class="cov8" title="1">{
                         match, nscope, mpos := kpr.Match(ps, parAst, scope, depth+1, optMap)
                         if match </span><span class="cov8" title="1">{
                                 if ps.Trace.On </span><span class="cov0" title="0">{
@@ -106182,7 +106182,7 @@ func (pr *Rule) MatchGroup(ps *State, parAst *Ast, scope lex.Reg, depth int, opt
                                 return true, nscope, mpos</span>
                         }
                 }
-                <span class="cov8" title="1">sti = pr.FiTokElseIndex</span>
+                <span class="cov8" title="1">sti = pr.FiTokenElseIndex</span>
         }
 
         <span class="cov8" title="1">for i := sti; i &lt; nk; i++ </span><span class="cov8" title="1">{
@@ -106207,7 +106207,7 @@ func (pr *Rule) MatchExclude(ps *State, scope lex.Reg, ktpos lex.Reg, depth int,
         nf := len(pr.ExclFwd)
         nr := len(pr.ExclRev)
         scstlx := ps.Src.LexAt(scope.St) // scope starting lex
-        scstDepth := scstlx.Tok.Depth
+        scstDepth := scstlx.Token.Depth
         if nf &gt; 0 </span><span class="cov0" title="0">{
                 cp, ok := ps.Src.NextTokenPos(ktpos.St)
                 if !ok </span><span class="cov0" title="0">{
@@ -106216,7 +106216,7 @@ func (pr *Rule) MatchExclude(ps *State, scope lex.Reg, ktpos lex.Reg, depth int,
                 <span class="cov0" title="0">prevAny := false
                 for ri := 0; ri &lt; nf; ri++ </span><span class="cov0" title="0">{
                         rr := pr.ExclFwd[ri]
-                        kt := rr.Tok
+                        kt := rr.Token
                         kt.Depth += scstDepth // always use starting scope depth
                         if kt.Tok == token.None </span><span class="cov0" title="0">{
                                 prevAny = true // wild card
@@ -106236,7 +106236,7 @@ func (pr *Rule) MatchExclude(ps *State, scope lex.Reg, ktpos lex.Reg, depth int,
                                                 return false
                                         }</span>
                                         <span class="cov0" title="0">lx := ps.Src.LexAt(cp)
-                                        if lx.Tok.Depth != kt.Depth </span><span class="cov0" title="0">{
+                                        if lx.Token.Depth != kt.Depth </span><span class="cov0" title="0">{
                                                 break</span>
                                         }
                                         // ok, keep going -- no info..
@@ -106267,7 +106267,7 @@ func (pr *Rule) MatchExclude(ps *State, scope lex.Reg, ktpos lex.Reg, depth int,
                 <span class="cov0" title="0">prevAny := false
                 for ri := nr - 1; ri &gt;= 0; ri-- </span><span class="cov0" title="0">{
                         rr := pr.ExclRev[ri]
-                        kt := rr.Tok
+                        kt := rr.Token
                         kt.Depth += scstDepth // always use starting scope depth
                         if kt.Tok == token.None </span><span class="cov0" title="0">{
                                 prevAny = true // wild card
@@ -106287,7 +106287,7 @@ func (pr *Rule) MatchExclude(ps *State, scope lex.Reg, ktpos lex.Reg, depth int,
                                                 return false
                                         }</span>
                                         <span class="cov0" title="0">lx := ps.Src.LexAt(cp)
-                                        if lx.Tok.Depth != kt.Depth </span><span class="cov0" title="0">{
+                                        if lx.Token.Depth != kt.Depth </span><span class="cov0" title="0">{
                                                 break</span>
                                         }
                                         // ok, keep going -- no info..
@@ -106349,21 +106349,21 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lex.Reg, 
                         if mp == ps.Pos </span><span class="cov8" title="1">{
                                 ps.Pos, _ = ps.Src.NextTokenPos(ps.Pos) // already matched -- move past
                                 if ps.Trace.On </span><span class="cov0" title="0">{
-                                        ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: token at expected pos: %v", ri, rr.Tok))
+                                        ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: token at expected pos: %v", ri, rr.Token))
                                 }</span>
                         } else<span class="cov8" title="1"> if mp.IsLess(ps.Pos) </span><span class="cov8" title="1">{
                                 // ps.Pos has moved beyond our expected token -- sub-rule has eaten more than expected!
-                                if rr.Tok.Tok == token.EOS </span><span class="cov8" title="1">{
+                                if rr.Token.Tok == token.EOS </span><span class="cov8" title="1">{
                                         if ps.Trace.On </span><span class="cov0" title="0">{
-                                                ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Tok))
+                                                ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
                                 } else<span class="cov8" title="1"> {
-                                        ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Tok, ri), pr)
+                                        ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Tok.Tok == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Tok == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
                         }</span> else<span class="cov8" title="1"> {
-                                ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Tok, ri), pr)
+                                ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
                         <span class="cov8" title="1">if ourAst != nil </span><span class="cov8" title="1">{
@@ -106373,7 +106373,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lex.Reg, 
                 }
                 <span class="cov8" title="1">creg.St = ps.Pos
                 creg.Ed = scope.Ed
-                if !pr.Is(NoToks) </span><span class="cov8" title="1">{
+                if !pr.Is(NoTokens) </span><span class="cov8" title="1">{
                         for mi := ri + 1; mi &lt; nr; mi++ </span><span class="cov8" title="1">{
                                 if mpos[mi].St != lex.PosZero </span><span class="cov8" title="1">{
                                         creg.Ed = mpos[mi].St // only look up to point of next matching token
@@ -106384,13 +106384,13 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lex.Reg, 
                 <span class="cov8" title="1">if rr.IsToken() </span><span class="cov8" title="1">{ // opt by definition here
                         if creg.IsNil() </span><span class="cov8" title="1">{ // no tokens left..
                                 if ps.Trace.On </span><span class="cov0" title="0">{
-                                        ps.Trace.Out(ps, pr, Run, creg.St, scope, trcAst, fmt.Sprintf("%v: opt token: %v no more src", ri, rr.Tok))
+                                        ps.Trace.Out(ps, pr, Run, creg.St, scope, trcAst, fmt.Sprintf("%v: opt token: %v no more src", ri, rr.Token))
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
                         <span class="cov8" title="1">stlx := ps.Src.LexAt(creg.St)
-                        kt := rr.Tok
-                        kt.Depth += stlx.Tok.Depth
+                        kt := rr.Token
+                        kt.Depth += stlx.Token.Depth
                         pos, ok := ps.FindToken(kt, creg)
                         if !ok </span><span class="cov8" title="1">{
                                 if ps.Trace.On </span><span class="cov0" title="0">{
@@ -106481,7 +106481,7 @@ func (pr *Rule) DoRulesRevBinExp(ps *State, parent *Rule, parentAst *Ast, scope 
                         creg.Ed = scope.Ed
                 }</span> else<span class="cov8" title="1"> if i == 1 </span><span class="cov8" title="1">{
                         if ps.Trace.On </span><span class="cov0" title="0">{
-                                ps.Trace.Out(ps, pr, Run, tokpos, scope, trcAst, fmt.Sprintf("%v: key token: %v", i, rr.Tok))
+                                ps.Trace.Out(ps, pr, Run, tokpos, scope, trcAst, fmt.Sprintf("%v: key token: %v", i, rr.Token))
                         }</span>
                         <span class="cov8" title="1">continue</span>
                 } else<span class="cov8" title="1"> { // start
@@ -106632,7 +106632,7 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
         }
         <span class="cov8" title="1">ast := node.(*Ast)
         lx := ps.Src.LexAt(ast.TokReg.St)
-        useTok := lx.Tok.Tok
+        useTok := lx.Token.Tok
         if act.Token != token.None </span><span class="cov8" title="1">{
                 useTok = act.Token
         }</span>
@@ -107027,16 +107027,16 @@ func (ps *State) NextSrcLine() string <span class="cov0" title="0">{
 
 // MatchLex is our optimized matcher method, matching tkey depth as well
 func (ps *State) MatchLex(lx *lex.Lex, tkey token.KeyToken, isCat, isSubCat bool, cp lex.Pos) bool <span class="cov8" title="1">{
-        if lx.Tok.Depth != tkey.Depth </span><span class="cov8" title="1">{
+        if lx.Token.Depth != tkey.Depth </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov8" title="1">if !(lx.Tok.Tok == tkey.Tok || (isCat &amp;&amp; lx.Tok.Tok.Cat() == tkey.Tok) || (isSubCat &amp;&amp; lx.Tok.Tok.SubCat() == tkey.Tok)) </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if !(lx.Token.Tok == tkey.Tok || (isCat &amp;&amp; lx.Token.Tok.Cat() == tkey.Tok) || (isSubCat &amp;&amp; lx.Token.Tok.SubCat() == tkey.Tok)) </span><span class="cov8" title="1">{
                 return false
         }</span>
         <span class="cov8" title="1">if tkey.Key == "" </span><span class="cov8" title="1">{
                 return true
         }</span>
-        <span class="cov8" title="1">return tkey.Key == lx.Tok.Key</span>
+        <span class="cov8" title="1">return tkey.Key == lx.Token.Key</span>
 }
 
 // FindToken looks for token in given region, returns position where found, false if not.
@@ -107072,7 +107072,7 @@ func (ps *State) MatchToken(tkey token.KeyToken, pos lex.Pos) bool <span class="
         isCat := tok.Cat() == tok
         isSubCat := tok.SubCat() == tok
         lx := ps.Src.LexAt(pos)
-        tkey.Depth = lx.Tok.Depth
+        tkey.Depth = lx.Token.Depth
         return ps.MatchLex(lx, tkey, isCat, isSubCat, pos)
 }</span>
 
@@ -113360,7 +113360,7 @@ func CheckLexLine(src []rune, tags lex.Line) lex.Line <span class="cov0" title="
                 }
                 <span class="cov0" title="0">_, known := CheckWord(lwrd)
                 if !known </span><span class="cov0" title="0">{
-                        t.Tok.Tok = token.TextSpellErr
+                        t.Token.Tok = token.TextSpellErr
                         widx := strings.Index(wrd, lwrd)
                         ld := len(wrd) - len(lwrd)
                         t.St += widx
@@ -128683,7 +128683,7 @@ func (tb *Buffer) AdjustedTagsImpl(tags lex.Line, ln int) lex.Line <span class="
                 reg.Time = tg.Time
                 reg = tb.Undos.AdjustReg(reg)
                 if !reg.IsNil() </span><span class="cov0" title="0">{
-                        ntr := ntags.AddLex(tg.Tok, reg.Start.Ch, reg.End.Ch)
+                        ntr := ntags.AddLex(tg.Token, reg.Start.Ch, reg.End.Ch)
                         ntr.Time.Now()
                 }</span>
         }
@@ -129041,7 +129041,7 @@ func (tb *Buffer) RemoveTag(pos lex.Pos, tag token.Tokens) (reg lex.Lex, ok bool
         tb.Tags[pos.Ln] = tb.AdjustedTags(pos.Ln) // re-adjust for current info
         for i, t := range tb.Tags[pos.Ln] </span><span class="cov0" title="0">{
                 if t.ContainsPos(pos.Ch) </span><span class="cov0" title="0">{
-                        if tag &gt; 0 &amp;&amp; t.Tok.Tok != tag </span><span class="cov0" title="0">{
+                        if tag &gt; 0 &amp;&amp; t.Token.Tok != tag </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                         <span class="cov0" title="0">tb.Tags[pos.Ln].DeleteIndex(i)
@@ -129098,7 +129098,7 @@ func (tb *Buffer) LexObjPathString(ln int, lx *lex.Lex) string <span class="cov0
 // type in given SubCat sub-category
 func (tb *Buffer) InTokenSubCat(pos lex.Pos, subCat token.Tokens) bool <span class="cov0" title="0">{
         lx, _ := tb.HiTagAtPos(pos)
-        return lx != nil &amp;&amp; lx.Tok.Tok.InSubCat(subCat)
+        return lx != nil &amp;&amp; lx.Token.Tok.InSubCat(subCat)
 }</span>
 
 // InLitString returns true if position is in a string literal
@@ -129113,7 +129113,7 @@ func (tb *Buffer) InTokenCode(pos lex.Pos) bool <span class="cov0" title="0">{
         if lx == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return lx.Tok.Tok.IsCode()</span>
+        <span class="cov0" title="0">return lx.Token.Tok.IsCode()</span>
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -129298,7 +129298,7 @@ func (tb *Buffer) LineCommented(ln int) bool <span class="cov0" title="0">{
         if len(tags) == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return tags[0].Tok.Tok.InCat(token.Comment)</span>
+        <span class="cov0" title="0">return tags[0].Token.Tok.InCat(token.Comment)</span>
 }
 
 // CommentRegion inserts comment marker on given lines -- end is *exclusive*
@@ -133122,7 +133122,7 @@ func (hm *HiMarkup) MarkupLine(txt []rune, hitags, tags lex.Line) []byte <span c
                         mu = append(mu, HTMLEscapeRunes(txt[cp:tr.St])...)
                 }</span>
                 <span class="cov0" title="0">mu = append(mu, sps...)
-                clsnm := tr.Tok.Tok.StyleName()
+                clsnm := tr.Token.Tok.StyleName()
                 mu = append(mu, []byte(clsnm)...)
                 mu = append(mu, sps2...)
                 ep := tr.Ed
@@ -135537,12 +135537,12 @@ func (ed *Editor) RenderDepthBackground(stln, edln int) <span class="cov0" title
                 lsted := 0
                 for ti := range ht </span><span class="cov0" title="0">{
                         lx := &amp;ht[ti]
-                        if lx.Tok.Depth &gt; 0 </span><span class="cov0" title="0">{
+                        if lx.Token.Depth &gt; 0 </span><span class="cov0" title="0">{
                                 var vdc color.RGBA
                                 if isDark </span><span class="cov0" title="0">{ // reverse order too
-                                        vdc = ViewDepthColors[nclrs-1-lx.Tok.Depth%nclrs]
+                                        vdc = ViewDepthColors[nclrs-1-lx.Token.Depth%nclrs]
                                 }</span> else<span class="cov0" title="0"> {
-                                        vdc = ViewDepthColors[lx.Tok.Depth%nclrs]
+                                        vdc = ViewDepthColors[lx.Token.Depth%nclrs]
                                 }</span>
                                 <span class="cov0" title="0">bg := gradient.Apply(sty.Background, func(c color.Color) color.Color </span><span class="cov0" title="0">{
                                         if isDark </span><span class="cov0" title="0">{ // reverse order too
@@ -135554,7 +135554,7 @@ func (ed *Editor) RenderDepthBackground(stln, edln int) <span class="cov0" title
                                 <span class="cov0" title="0">st := min(lsted, lx.St)
                                 reg := textbuf.Region{Start: lex.Pos{Ln: ln, Ch: st}, End: lex.Pos{Ln: ln, Ch: lx.Ed}}
                                 lsted = lx.Ed
-                                lstdp = lx.Tok.Depth
+                                lstdp = lx.Token.Depth
                                 ed.RenderRegionBoxSty(reg, sty, bg, true)</span> // full width alway
                         }
                 }
@@ -149368,7 +149368,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
