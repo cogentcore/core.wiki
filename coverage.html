@@ -449,7 +449,7 @@
 				
 				<option value="file196">cogentcore.org/core/gi/style.go (83.5%)</option>
 				
-				<option value="file197">cogentcore.org/core/gi/svg.go (44.4%)</option>
+				<option value="file197">cogentcore.org/core/gi/svg.go (41.7%)</option>
 				
 				<option value="file198">cogentcore.org/core/gi/switch.go (0.0%)</option>
 				
@@ -17672,6 +17672,9 @@ var icon []byte
 //go:embed image.png
 var myImage embed.FS
 
+//go:embed icon.svg
+var mySVG embed.FS
+
 //go:embed file.go
 var myFile embed.FS
 
@@ -18299,6 +18302,24 @@ var WebcoreExamples = map[string]func(parent gi.Widget){
                 <span class="cov0" title="0">gi.NewLabel(sp).SetText("First")
                 gi.NewLabel(sp).SetText("Second")</span>
         },
+        "widgets/svgs-0": func(parent gi.Widget) <span class="cov0" title="0">{
+                grr.Log(gi.NewSVG(parent).OpenFS(mySVG, "icon.svg"))
+        }</span>,
+        "widgets/svgs-1": func(parent gi.Widget) <span class="cov0" title="0">{
+                svg := gi.NewSVG(parent)
+                grr.Log(svg.OpenFS(mySVG, "icon.svg"))
+                svg.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Min.Set(units.Dp(128))
+                }</span>)
+        },
+        "widgets/svgs-2": func(parent gi.Widget) <span class="cov0" title="0">{
+                svg := gi.NewSVG(parent)
+                svg.SetReadOnly(false)
+                grr.Log(svg.OpenFS(mySVG, "icon.svg"))
+        }</span>,
+        "widgets/svgs-3": func(parent gi.Widget) <span class="cov0" title="0">{
+                grr.Log(gi.NewSVG(parent).ReadString(`&lt;rect width="100" height="100" fill="red"/&gt;`))
+        }</span>,
         "widgets/switches-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewSwitch(parent)
         }</span>,
@@ -47164,9 +47185,12 @@ import (
         "image"
         "io"
         "io/fs"
+        "strings"
 
         "cogentcore.org/core/abilities"
+        "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
+        "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/units"
@@ -47194,10 +47218,19 @@ func (sv *SVG) OnInit() <span class="cov8" title="1">{
 func (sv *SVG) SetStyles() <span class="cov8" title="1">{
         sv.SetReadOnly(true)
         sv.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                ro := sv.IsReadOnly()
-                s.SetAbilities(!ro, abilities.Slideable, abilities.Clickable, abilities.Scrollable)
                 s.Min.Set(units.Dp(256))
-        }</span>)
+
+                ro := sv.IsReadOnly()
+                s.SetAbilities(!ro, abilities.Slideable, abilities.Activatable, abilities.Scrollable)
+                if !ro </span><span class="cov0" title="0">{
+                        if s.Is(states.Active) </span><span class="cov0" title="0">{
+                                s.Cursor = cursors.Grabbing
+                                s.StateLayer = 0
+                        }</span> else<span class="cov0" title="0"> {
+                                s.Cursor = cursors.Grab
+                        }</span>
+                }
+        })
         <span class="cov8" title="1">sv.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
                 sv.SVG.Root.ViewBox.PreserveAspectRatio.SetFromStyle(s)
         }</span>)
@@ -47240,32 +47273,37 @@ func (sv *SVG) HandleEvents() <span class="cov8" title="1">{
         })
 }
 
-// OpenSVG opens an XML-formatted SVG file
-func (sv *SVG) OpenSVG(filename Filename) error <span class="cov0" title="0">{ //gti:add
+// Open opens an XML-formatted SVG file
+func (sv *SVG) Open(filename Filename) error <span class="cov0" title="0">{ //gti:add
         return sv.SVG.OpenXML(string(filename))
 }</span>
 
-// OpenSVG opens an XML-formatted SVG file from the given fs
-func (sv *SVG) OpenFS(fsys fs.FS, filename Filename) error <span class="cov0" title="0">{
-        return sv.SVG.OpenFS(fsys, string(filename))
+// OpenSVG opens an XML-formatted SVG file from the given fs.
+func (sv *SVG) OpenFS(fsys fs.FS, filename string) error <span class="cov0" title="0">{
+        return sv.SVG.OpenFS(fsys, filename)
 }</span>
 
-// ReadSVG reads an XML-formatted SVG file from the given reader
-func (sv *SVG) ReadSVG(r io.Reader) error <span class="cov0" title="0">{
+// Read reads an XML-formatted SVG file from the given reader.
+func (sv *SVG) Read(r io.Reader) error <span class="cov0" title="0">{
         return sv.SVG.ReadXML(r)
 }</span>
 
-// ReadBytes reads an XML-formatted SVG file from the given bytes
+// ReadBytes reads an XML-formatted SVG file from the given bytes.
 func (sv *SVG) ReadBytes(b []byte) error <span class="cov0" title="0">{
         return sv.SVG.ReadXML(bytes.NewReader(b))
 }</span>
 
-// SaveSVG saves the current SVG to an XML-encoded standard SVG file
+// ReadString reads an XML-formatted SVG file from the given string.
+func (sv *SVG) ReadString(s string) error <span class="cov0" title="0">{
+        return sv.SVG.ReadXML(strings.NewReader(s))
+}</span>
+
+// SaveSVG saves the current SVG to an XML-encoded standard SVG file.
 func (sv *SVG) SaveSVG(filename Filename) error <span class="cov0" title="0">{ //gti:add
         return sv.SVG.SaveXML(string(filename))
 }</span>
 
-// SavePNG saves the current rendered SVG image to an PNG image file
+// SavePNG saves the current rendered SVG image to an PNG image file.
 func (sv *SVG) SavePNG(filename Filename) error <span class="cov0" title="0">{ //gti:add
         return sv.SVG.SavePNG(string(filename))
 }</span>
@@ -61126,7 +61164,7 @@ func ConfigSVGToolbar(tb *gi.Toolbar, sv *gi.SVG) <span class="cov0" title="0">{
                         fmt.Println("this will select select mode")
                 }</span>)
         <span class="cov0" title="0">gi.NewSeparator(tb)
-        NewFuncButton(tb, sv.OpenSVG).SetIcon(icons.Open)
+        NewFuncButton(tb, sv.Open).SetIcon(icons.Open)
         NewFuncButton(tb, sv.SaveSVG).SetIcon(icons.Save)
         NewFuncButton(tb, sv.SavePNG).SetIcon(icons.Save)</span>
 }
@@ -126665,6 +126703,7 @@ import (
         "cogentcore.org/core/events"
         "cogentcore.org/core/gi"
         "cogentcore.org/core/glop/dirs"
+        "cogentcore.org/core/grr"
         "cogentcore.org/core/spell"
 )
 
@@ -126676,11 +126715,8 @@ func InitSpell() error <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">err := OpenSpellModel()
         if err != nil </span><span class="cov0" title="0">{
-                err = spell.OpenDefault()
-                if err != nil </span><span class="cov0" title="0">{
-                        slog.Error(err.Error())
-                }</span>
-        }
+                grr.Log(spell.OpenDefault())
+        }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
@@ -126688,12 +126724,8 @@ func InitSpell() error <span class="cov0" title="0">{
 func OpenSpellModel() error <span class="cov0" title="0">{
         pdir := gi.TheApp.CogentCoreDataDir()
         openpath := filepath.Join(pdir, "spell_en_us.json")
-        err := spell.Open(openpath)
-        if err != nil </span><span class="cov0" title="0">{
-                slog.Error("opening spelling dictionary", "path", openpath, "err", err)
-        }</span>
-        <span class="cov0" title="0">return err</span>
-}
+        return spell.Open(openpath)
+}</span>
 
 // NewSpellModelFromText builds a NEW spelling model from text
 func NewSpellModelFromText() error <span class="cov0" title="0">{
