@@ -1227,7 +1227,7 @@
 				
 				<option value="file585">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file586">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file587">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18410,6 +18410,11 @@ func main() {
         }</span>,
         "widgets/text-editors-3": func(parent gi.Widget) <span class="cov0" title="0">{
                 grr.Log(texteditor.NewSoloEditor(parent).Buffer.OpenFS(myFile, "file.go"))
+        }</span>,
+        "widgets/text-editors-4": func(parent gi.Widget) <span class="cov0" title="0">{
+                tb := texteditor.NewBuffer()
+                texteditor.NewEditor(parent).SetBuffer(tb)
+                texteditor.NewEditor(parent).SetBuffer(tb)
         }</span>,
         "widgets/text-fields-0": func(parent gi.Widget) <span class="cov0" title="0">{
                 gi.NewTextField(parent)
@@ -127081,11 +127086,13 @@ type Buffer struct {
         Listeners events.Listeners
 }
 
-// NewBuffer makes a new [Buffer] with default settings.
+// NewBuffer makes a new [Buffer] with default settings
+// and initializes it.
 func NewBuffer() *Buffer <span class="cov0" title="0">{
         tb := &amp;Buffer{}
         tb.SetHiStyle(histyle.StyleDefault)
         tb.Opts.EditorSettings = gi.SystemSettings.Editor
+        tb.SetText([]byte{}) // to initialize
         return tb
 }</span>
 
@@ -130899,8 +130906,7 @@ type Editor struct { //core:embedder
 // This is appropriate for making a standalone editor in which there
 // is there is one editor per buffer.
 func NewSoloEditor(parent ki.Ki, name ...string) *Editor <span class="cov0" title="0">{
-        tb := NewBuffer().SetText([]byte{})
-        return NewEditor(parent, name...).SetBuffer(tb)
+        return NewEditor(parent, name...).SetBuffer(NewBuffer())
 }</span>
 
 func (ed *Editor) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
@@ -149390,7 +149396,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
