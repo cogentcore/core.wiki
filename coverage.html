@@ -32607,11 +32607,11 @@ var _WinFlagsValues = []WinFlags{0, 1, 2, 3, 4, 5, 6, 7}
 // WinFlagsN is the highest valid value for type WinFlags, plus one.
 const WinFlagsN WinFlags = 8
 
-var _WinFlagsValueMap = map[string]WinFlags{`HasGeomPrefs`: 0, `Closing`: 1, `Resizing`: 2, `GotFocus`: 3, `SentShow`: 4, `GoLoop`: 5, `StopEventLoop`: 6, `SelectionMode`: 7}
+var _WinFlagsValueMap = map[string]WinFlags{`HasSavedGeom`: 0, `Closing`: 1, `Resizing`: 2, `GotFocus`: 3, `SentShow`: 4, `GoLoop`: 5, `StopEventLoop`: 6, `SelectionMode`: 7}
 
-var _WinFlagsDescMap = map[WinFlags]string{0: `WinHasGeomPrefs indicates if this window has WinGeomPrefs setting that sized it -- affects whether other default geom should be applied.`, 1: `WinClosing is atomic flag indicating window is closing`, 2: `WinResizing is atomic flag indicating window is resizing`, 3: `WinGotFocus indicates that have we received RenderWin focus`, 4: `WinSentShow have we sent the show event yet? Only ever sent ONCE`, 5: `WinGoLoop true if we are running from GoStartEventLoop -- requires a WinWait.Done at end`, 6: `WinStopEventLoop is set when event loop stop is requested`, 7: `WinSelectionMode indicates that the window is in Cogent Core inspect editor edit mode`}
+var _WinFlagsDescMap = map[WinFlags]string{0: `WinHasSavedGeom indicates if this window has WinGeoms setting that sized it -- affects whether other default geom should be applied.`, 1: `WinClosing is atomic flag indicating window is closing`, 2: `WinResizing is atomic flag indicating window is resizing`, 3: `WinGotFocus indicates that have we received RenderWin focus`, 4: `WinSentShow have we sent the show event yet? Only ever sent ONCE`, 5: `WinGoLoop true if we are running from GoStartEventLoop -- requires a WinWait.Done at end`, 6: `WinStopEventLoop is set when event loop stop is requested`, 7: `WinSelectionMode indicates that the window is in Cogent Core inspect editor edit mode`}
 
-var _WinFlagsMap = map[WinFlags]string{0: `HasGeomPrefs`, 1: `Closing`, 2: `Resizing`, 3: `GotFocus`, 4: `SentShow`, 5: `GoLoop`, 6: `StopEventLoop`, 7: `SelectionMode`}
+var _WinFlagsMap = map[WinFlags]string{0: `HasSavedGeom`, 1: `Closing`, 2: `Resizing`, 3: `GotFocus`, 4: `SentShow`, 5: `GoLoop`, 6: `StopEventLoop`, 7: `SelectionMode`}
 
 // String returns the string representation of this WinFlags value.
 func (i WinFlags) String() string <span class="cov0" title="0">{ return enums.BitFlagString(i, _WinFlagsValues) }</span>
@@ -34219,7 +34219,7 @@ func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" tit
                 e.SetHandled()
                 goosi.TheApp.GetScreens()
                 UpdateAll()
-                WinGeomMgr.RestoreAll()</span>
+                TheWinGeomSaver.RestoreAll()</span>
                 // w.FocusInactivate()
                 // w.FullReRender()
                 // sz := w.GoosiWin.Size()
@@ -35176,8 +35176,8 @@ var BoxType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Box", IDNa
 
 // NewBox adds a new [Box] with the given name to the given parent:
 // Box is a simple base [Widget] that renders the standard box model.
-func NewBox(parent ki.Ki, name ...string) *Box <span class="cov8" title="1">{
-        return parent.NewChild(BoxType, name...).(*Box)
+func NewBox(par ki.Ki, name ...string) *Box <span class="cov8" title="1">{
+        return par.NewChild(BoxType, name...).(*Box)
 }</span>
 
 // KiType returns the [*gti.Type] of [Box]
@@ -35196,8 +35196,8 @@ var ButtonType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Button"
 // Button is an interactive button with text, an icon, an indicator, a shortcut,
 // and/or a menu. The standard behavior is to register a click event handler with
 // OnClick.
-func NewButton(parent ki.Ki, name ...string) *Button <span class="cov8" title="1">{
-        return parent.NewChild(ButtonType, name...).(*Button)
+func NewButton(par ki.Ki, name ...string) *Button <span class="cov8" title="1">{
+        return par.NewChild(ButtonType, name...).(*Button)
 }</span>
 
 // KiType returns the [*gti.Type] of [Button]
@@ -35267,8 +35267,8 @@ var CanvasType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Canvas"
 // NewCanvas adds a new [Canvas] with the given name to the given parent:
 // Canvas is a widget that can be arbitrarily drawn to by setting
 // its Draw function using [Canvas.SetDraw].
-func NewCanvas(parent ki.Ki, name ...string) *Canvas <span class="cov8" title="1">{
-        return parent.NewChild(CanvasType, name...).(*Canvas)
+func NewCanvas(par ki.Ki, name ...string) *Canvas <span class="cov8" title="1">{
+        return par.NewChild(CanvasType, name...).(*Canvas)
 }</span>
 
 // KiType returns the [*gti.Type] of [Canvas]
@@ -35296,8 +35296,8 @@ var ChooserType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Choose
 // The items can be of any type, including enum values -- they are converted
 // to strings for the display.  If the items are of type [icons.Icon], then they
 // are displayed using icons instead.
-func NewChooser(parent ki.Ki, name ...string) *Chooser <span class="cov8" title="1">{
-        return parent.NewChild(ChooserType, name...).(*Chooser)
+func NewChooser(par ki.Ki, name ...string) *Chooser <span class="cov8" title="1">{
+        return par.NewChild(ChooserType, name...).(*Chooser)
 }</span>
 
 // KiType returns the [*gti.Type] of [Chooser]
@@ -35395,8 +35395,8 @@ var FrameType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Frame", 
 // NewFrame adds a new [Frame] with the given name to the given parent:
 // Frame is a Layout that renders a background according to the
 // background-color style setting, and optional striping for grid layouts
-func NewFrame(parent ki.Ki, name ...string) *Frame <span class="cov8" title="1">{
-        return parent.NewChild(FrameType, name...).(*Frame)
+func NewFrame(par ki.Ki, name ...string) *Frame <span class="cov8" title="1">{
+        return par.NewChild(FrameType, name...).(*Frame)
 }</span>
 
 // KiType returns the [*gti.Type] of [Frame]
@@ -35415,8 +35415,8 @@ var HandleType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Handle"
 // Handle represents a draggable handle that can be used to
 // control the size of an element. The [Handle.Styles.Direction]
 // controls the direction in which the handle moves.
-func NewHandle(parent ki.Ki, name ...string) *Handle <span class="cov0" title="0">{
-        return parent.NewChild(HandleType, name...).(*Handle)
+func NewHandle(par ki.Ki, name ...string) *Handle <span class="cov0" title="0">{
+        return par.NewChild(HandleType, name...).(*Handle)
 }</span>
 
 // KiType returns the [*gti.Type] of [Handle]
@@ -35451,8 +35451,8 @@ var IconType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Icon", ID
 // The rendered version is cached for a given size.
 // Icons do not render a background or border independent of their SVG object.
 // The size of on Icon is determined by the [styles.Font.Size] property.
-func NewIcon(parent ki.Ki, name ...string) *Icon <span class="cov8" title="1">{
-        return parent.NewChild(IconType, name...).(*Icon)
+func NewIcon(par ki.Ki, name ...string) *Icon <span class="cov8" title="1">{
+        return par.NewChild(IconType, name...).(*Icon)
 }</span>
 
 // KiType returns the [*gti.Type] of [Icon]
@@ -35473,8 +35473,8 @@ var ImageType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Image", 
 // the allocated size. The default minimum requested size is the pixel
 // size in [units.Dp] units (1/160th of an inch). See [giv.ConfigImageToolbar]
 // for a toolbar with I/O buttons.
-func NewImage(parent ki.Ki, name ...string) *Image <span class="cov8" title="1">{
-        return parent.NewChild(ImageType, name...).(*Image)
+func NewImage(par ki.Ki, name ...string) *Image <span class="cov8" title="1">{
+        return par.NewChild(ImageType, name...).(*Image)
 }</span>
 
 // KiType returns the [*gti.Type] of [Image]
@@ -35493,8 +35493,8 @@ var LabelType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Label", 
 // Label is a widget for rendering text labels. It supports full HTML styling,
 // including links. By default, labels wrap and collapse whitespace, although
 // you can change this by changing [styles.Text.WhiteSpace].
-func NewLabel(parent ki.Ki, name ...string) *Label <span class="cov8" title="1">{
-        return parent.NewChild(LabelType, name...).(*Label)
+func NewLabel(par ki.Ki, name ...string) *Label <span class="cov8" title="1">{
+        return par.NewChild(LabelType, name...).(*Label)
 }</span>
 
 // KiType returns the [*gti.Type] of [Label]
@@ -35556,8 +35556,8 @@ var LayoutType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Layout"
 // generally be set to the desired number of columns, from which the number of rows
 // is computed; otherwise, it uses the square root of number of
 // elements.
-func NewLayout(parent ki.Ki, name ...string) *Layout <span class="cov0" title="0">{
-        return parent.NewChild(LayoutType, name...).(*Layout)
+func NewLayout(par ki.Ki, name ...string) *Layout <span class="cov0" title="0">{
+        return par.NewChild(LayoutType, name...).(*Layout)
 }</span>
 
 // KiType returns the [*gti.Type] of [Layout]
@@ -35576,8 +35576,8 @@ var StretchType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Stretc
 // Stretch adds a stretchy element that grows to fill all
 // available space. You can set [styles.Style.Grow] to change
 // how much it grows relative to other growing elements.
-func NewStretch(parent ki.Ki, name ...string) *Stretch <span class="cov8" title="1">{
-        return parent.NewChild(StretchType, name...).(*Stretch)
+func NewStretch(par ki.Ki, name ...string) *Stretch <span class="cov8" title="1">{
+        return par.NewChild(StretchType, name...).(*Stretch)
 }</span>
 
 // KiType returns the [*gti.Type] of [Stretch]
@@ -35596,8 +35596,8 @@ var SpaceType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Space", 
 // Space is a fixed size blank space, with
 // a default width of 1ch and a height of 1em.
 // You can set [styles.Style.Min] to change its size.
-func NewSpace(parent ki.Ki, name ...string) *Space <span class="cov0" title="0">{
-        return parent.NewChild(SpaceType, name...).(*Space)
+func NewSpace(par ki.Ki, name ...string) *Space <span class="cov0" title="0">{
+        return par.NewChild(SpaceType, name...).(*Space)
 }</span>
 
 // KiType returns the [*gti.Type] of [Space]
@@ -35615,8 +35615,8 @@ var MeterType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Meter", 
 // NewMeter adds a new [Meter] with the given name to the given parent:
 // Meter is a widget that renders a current value on as a filled
 // bar/semicircle relative to a minimum and maximum potential value.
-func NewMeter(parent ki.Ki, name ...string) *Meter <span class="cov8" title="1">{
-        return parent.NewChild(MeterType, name...).(*Meter)
+func NewMeter(par ki.Ki, name ...string) *Meter <span class="cov8" title="1">{
+        return par.NewChild(MeterType, name...).(*Meter)
 }</span>
 
 // KiType returns the [*gti.Type] of [Meter]
@@ -35668,8 +35668,8 @@ var ScrimType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Scrim", 
 // NewScrim adds a new [Scrim] with the given name to the given parent:
 // A Scrim is just a dummy Widget used for rendering a Scrim.
 // Only used for its type. Everything else managed by RenderWin.
-func NewScrim(parent ki.Ki, name ...string) *Scrim <span class="cov0" title="0">{
-        return parent.NewChild(ScrimType, name...).(*Scrim)
+func NewScrim(par ki.Ki, name ...string) *Scrim <span class="cov0" title="0">{
+        return par.NewChild(ScrimType, name...).(*Scrim)
 }</span>
 
 // KiType returns the [*gti.Type] of [Scrim]
@@ -35770,8 +35770,8 @@ var SeparatorType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Sepa
 // NewSeparator adds a new [Separator] with the given name to the given parent:
 // Separator draws a separator line. It goes in the direction
 // specified by [style.Style.Direction].
-func NewSeparator(parent ki.Ki, name ...string) *Separator <span class="cov0" title="0">{
-        return parent.NewChild(SeparatorType, name...).(*Separator)
+func NewSeparator(par ki.Ki, name ...string) *Separator <span class="cov0" title="0">{
+        return par.NewChild(SeparatorType, name...).(*Separator)
 }</span>
 
 // KiType returns the [*gti.Type] of [Separator]
@@ -35813,8 +35813,8 @@ var SliderType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Slider"
 // The Content size (inside the margin and padding) determines the outer bounds of
 // the rendered area.
 // The [styles.Style.Direction] determines the direction in which the slider slides.
-func NewSlider(parent ki.Ki, name ...string) *Slider <span class="cov0" title="0">{
-        return parent.NewChild(SliderType, name...).(*Slider)
+func NewSlider(par ki.Ki, name ...string) *Slider <span class="cov0" title="0">{
+        return par.NewChild(SliderType, name...).(*Slider)
 }</span>
 
 // KiType returns the [*gti.Type] of [Slider]
@@ -35931,8 +35931,8 @@ var SpinnerType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Spinne
 // NewSpinner adds a new [Spinner] with the given name to the given parent:
 // Spinner combines a TextField with up / down buttons for incrementing /
 // decrementing values -- all configured within the Parts of the widget
-func NewSpinner(parent ki.Ki, name ...string) *Spinner <span class="cov8" title="1">{
-        return parent.NewChild(SpinnerType, name...).(*Spinner)
+func NewSpinner(par ki.Ki, name ...string) *Spinner <span class="cov8" title="1">{
+        return par.NewChild(SpinnerType, name...).(*Spinner)
 }</span>
 
 // KiType returns the [*gti.Type] of [Spinner]
@@ -36043,8 +36043,8 @@ var SplitsType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Splits"
 // Splits allocates a certain proportion of its space to each of its children
 // along [styles.Style.Direction]. It adds [Handle] widgets to its parts that
 // allow the user to customize the amount of space allocated to each child.
-func NewSplits(parent ki.Ki, name ...string) *Splits <span class="cov8" title="1">{
-        return parent.NewChild(SplitsType, name...).(*Splits)
+func NewSplits(par ki.Ki, name ...string) *Splits <span class="cov8" title="1">{
+        return par.NewChild(SplitsType, name...).(*Splits)
 }</span>
 
 // KiType returns the [*gti.Type] of [Splits]
@@ -36175,15 +36175,15 @@ func (t *Stage) SetSpriteDragging(v string) *Stage <span class="cov0" title="0">
 var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.StageMgr", IDName: "stage-mgr", Doc: "StageMgr manages a stack of Stage elements", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Fields: []gti.Field{{Name: "Stack", Doc: "stack of stages managed by this stage manager."}, {Name: "Modified", Doc: "Modified is set to true whenever the stack has been modified.\nThis is cleared by the RenderWin each render cycle."}, {Name: "RenderContext", Doc: "rendering context provides key rendering information and locking\nfor the RenderWin in which the stages are running.\nthe MainStageMgr within the RenderWin"}, {Name: "RenderWin", Doc: "render window to which we are rendering.\nrely on the RenderContext wherever possible."}, {Name: "History", Doc: "growing stack of viewing history of all stages."}, {Name: "Main", Doc: "Main is the Main Stage that owns this StageMgr, only set for Popup stages"}, {Name: "Mu", Doc: "mutex protecting reading / updating of the Stack.\nDestructive stack updating gets a Write lock, else Read."}}})
 
 // SVGType is the [gti.Type] for [SVG]
-var SVGType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.SVG", IDName: "svg", Doc: "SVG is a Widget that renders an [svg.SVG] object.\nIf it is not [states.ReadOnly], the user can pan and zoom the display.\nBy default, it is [states.ReadOnly]. See [giv.ConfigSVGToolbar] for a\ntoolbar with panning, selecting, and I/O buttons.", Methods: []gti.Method{{Name: "OpenSVG", Doc: "OpenSVG opens an XML-formatted SVG file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SaveSVG", Doc: "SaveSVG saves the current SVG to an XML-encoded standard SVG file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SavePNG", Doc: "SavePNG saves the current rendered SVG image to an PNG image file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "SVG", Doc: "SVG is the SVG object associated with the element."}}, Instance: &amp;SVG{}})
+var SVGType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.SVG", IDName: "svg", Doc: "SVG is a Widget that renders an [svg.SVG] object.\nIf it is not [states.ReadOnly], the user can pan and zoom the display.\nBy default, it is [states.ReadOnly]. See [giv.ConfigSVGToolbar] for a\ntoolbar with panning, selecting, and I/O buttons.", Methods: []gti.Method{{Name: "Open", Doc: "Open opens an XML-formatted SVG file", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SaveSVG", Doc: "SaveSVG saves the current SVG to an XML-encoded standard SVG file.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SavePNG", Doc: "SavePNG saves the current rendered SVG image to an PNG image file.", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []gti.Field{{Name: "Box"}}, Fields: []gti.Field{{Name: "SVG", Doc: "SVG is the SVG object associated with the element."}}, Instance: &amp;SVG{}})
 
 // NewSVG adds a new [SVG] with the given name to the given parent:
 // SVG is a Widget that renders an [svg.SVG] object.
 // If it is not [states.ReadOnly], the user can pan and zoom the display.
 // By default, it is [states.ReadOnly]. See [giv.ConfigSVGToolbar] for a
 // toolbar with panning, selecting, and I/O buttons.
-func NewSVG(parent ki.Ki, name ...string) *SVG <span class="cov8" title="1">{
-        return parent.NewChild(SVGType, name...).(*SVG)
+func NewSVG(par ki.Ki, name ...string) *SVG <span class="cov8" title="1">{
+        return par.NewChild(SVGType, name...).(*SVG)
 }</span>
 
 // KiType returns the [*gti.Type] of [SVG]
@@ -36201,8 +36201,8 @@ var SwitchType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Switch"
 // NewSwitch adds a new [Switch] with the given name to the given parent:
 // Switch is a widget that can toggle between an on and off state.
 // It can be displayed as a switch, checkbox, or radio button.
-func NewSwitch(parent ki.Ki, name ...string) *Switch <span class="cov0" title="0">{
-        return parent.NewChild(SwitchType, name...).(*Switch)
+func NewSwitch(par ki.Ki, name ...string) *Switch <span class="cov0" title="0">{
+        return par.NewChild(SwitchType, name...).(*Switch)
 }</span>
 
 // KiType returns the [*gti.Type] of [Switch]
@@ -36238,8 +36238,8 @@ var SwitchesType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Switc
 // It can optionally enforce mutual exclusivity (i.e., Radio Buttons).
 // The buttons are all in the Parts of the widget and the Parts layout
 // determines how they are displayed.
-func NewSwitches(parent ki.Ki, name ...string) *Switches <span class="cov0" title="0">{
-        return parent.NewChild(SwitchesType, name...).(*Switches)
+func NewSwitches(par ki.Ki, name ...string) *Switches <span class="cov0" title="0">{
+        return par.NewChild(SwitchesType, name...).(*Switches)
 }</span>
 
 // KiType returns the [*gti.Type] of [Switches]
@@ -36294,8 +36294,8 @@ var TabsType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Tabs", ID
 // needed) and a Stacked Frame that actually contains all the children, and
 // provides scrollbars as needed to any content within.  Typically should have
 // max stretch and a set preferred size, so it expands.
-func NewTabs(parent ki.Ki, name ...string) *Tabs <span class="cov8" title="1">{
-        return parent.NewChild(TabsType, name...).(*Tabs)
+func NewTabs(par ki.Ki, name ...string) *Tabs <span class="cov8" title="1">{
+        return par.NewChild(TabsType, name...).(*Tabs)
 }</span>
 
 // KiType returns the [*gti.Type] of [Tabs]
@@ -36402,8 +36402,8 @@ var TextFieldType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Text
 // force everything to be on a single line.
 // With multi-line wrapped text, the text is still treated as a contiguous
 // wrapped text.
-func NewTextField(parent ki.Ki, name ...string) *TextField <span class="cov8" title="1">{
-        return parent.NewChild(TextFieldType, name...).(*TextField)
+func NewTextField(par ki.Ki, name ...string) *TextField <span class="cov8" title="1">{
+        return par.NewChild(TextFieldType, name...).(*TextField)
 }</span>
 
 // KiType returns the [*gti.Type] of [TextField]
@@ -36518,8 +36518,8 @@ var ToolbarType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Toolba
 // See [Widget.ConfigToolbar] for the standard toolbar config method for
 // any given widget, and [Scene.AppBars] for [ToolbarFuncs] for [Scene]
 // elements who should be represented in the main AppBar (e.g., TopAppBar).
-func NewToolbar(parent ki.Ki, name ...string) *Toolbar <span class="cov8" title="1">{
-        return parent.NewChild(ToolbarType, name...).(*Toolbar)
+func NewToolbar(par ki.Ki, name ...string) *Toolbar <span class="cov8" title="1">{
+        return par.NewChild(ToolbarType, name...).(*Toolbar)
 }</span>
 
 // KiType returns the [*gti.Type] of [Toolbar]
@@ -36567,8 +36567,8 @@ var BasicBarType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/core/gi.Basic
 // BasicBar is just a styled Frame layout for holding buttons
 // and other widgets.  Use this when the more advanced features
 // of the Toolbar are not needed.
-func NewBasicBar(parent ki.Ki, name ...string) *BasicBar <span class="cov0" title="0">{
-        return parent.NewChild(BasicBarType, name...).(*BasicBar)
+func NewBasicBar(par ki.Ki, name ...string) *BasicBar <span class="cov0" title="0">{
+        return par.NewChild(BasicBarType, name...).(*BasicBar)
 }</span>
 
 // KiType returns the [*gti.Type] of [BasicBar]
@@ -36931,9 +36931,9 @@ func init() <span class="cov8" title="1">{
         goosi.HandleRecover = HandleRecover
         goosi.InitScreenLogicalDPIFunc = AppearanceSettings.ApplyDPI // called when screens are initialized
         TheApp.AppBarConfig = StandardAppBarConfig
-        TheApp.CogentCoreDataDir() // ensure it exists
-        WinGeomMgr.NeedToReload()  // gets time stamp associated with open, so it doesn't re-open
-        WinGeomMgr.Open()
+        TheApp.CogentCoreDataDir()     // ensure it exists
+        TheWinGeomSaver.NeedToReload() // gets time stamp associated with open, so it doesn't re-open
+        TheWinGeomSaver.Open()
 
         if testing.Testing() </span><span class="cov8" title="1">{
                 TheApp.AppBarConfig = nil
@@ -40106,9 +40106,9 @@ func (st *Stage) NewRenderWin() *RenderWin <span class="cov8" title="1">{
                 Size:      st.Scene.SceneGeom.Size,
                 StdPixels: false,
         }
-        wgp := WinGeomMgr.Pref(title, nil)
+        wgp := TheWinGeomSaver.Pref(title, nil)
         if TheApp.Platform() != goosi.Offscreen &amp;&amp; wgp != nil </span><span class="cov0" title="0">{
-                WinGeomMgr.SettingStart()
+                TheWinGeomSaver.SettingStart()
                 opts.Size = wgp.Size()
                 opts.Pos = wgp.Pos()
                 opts.StdPixels = false
@@ -40121,12 +40121,12 @@ func (st *Stage) NewRenderWin() *RenderWin <span class="cov8" title="1">{
                 }</span>
         }
         <span class="cov8" title="1">win := NewRenderWin(name, title, opts)
-        WinGeomMgr.SettingEnd()
+        TheWinGeomSaver.SettingEnd()
         if win == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov8" title="1">if wgp != nil </span><span class="cov0" title="0">{
-                win.SetFlag(true, WinHasGeomPrefs)
+                win.SetFlag(true, WinHasSavedGeom)
         }</span>
         <span class="cov8" title="1">AllRenderWins.Add(win)
         WinNewCloseStamp()
@@ -41689,9 +41689,9 @@ type RenderWin struct {
 type WinFlags int64 //enums:bitflag -trim-prefix Win
 
 const (
-        // WinHasGeomPrefs indicates if this window has WinGeomPrefs setting that
+        // WinHasSavedGeom indicates if this window has WinGeoms setting that
         // sized it -- affects whether other default geom should be applied.
-        WinHasGeomPrefs WinFlags = iota
+        WinHasSavedGeom WinFlags = iota
 
         // WinClosing is atomic flag indicating window is closing
         WinClosing
@@ -41835,17 +41835,17 @@ func (w *RenderWin) SetName(name string) <span class="cov0" title="0">{
                 w.GoosiWin.SetName(name)
         }</span>
         <span class="cov0" title="0">if isdif &amp;&amp; w.GoosiWin != nil </span><span class="cov0" title="0">{
-                wgp := WinGeomMgr.Pref(w.Title, w.GoosiWin.Screen())
+                wgp := TheWinGeomSaver.Pref(w.Title, w.GoosiWin.Screen())
                 if wgp != nil </span><span class="cov0" title="0">{
-                        WinGeomMgr.SettingStart()
+                        TheWinGeomSaver.SettingStart()
                         if w.GoosiWin.Size() != wgp.Size() || w.GoosiWin.Position() != wgp.Pos() </span><span class="cov0" title="0">{
                                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                        log.Printf("WinGeomPrefs: SetName setting geom for window: %v pos: %v size: %v\n", w.Name, wgp.Pos(), wgp.Size())
+                                        log.Printf("WinGeoms: SetName setting geom for window: %v pos: %v size: %v\n", w.Name, wgp.Pos(), wgp.Size())
                                 }</span>
                                 <span class="cov0" title="0">w.GoosiWin.SetGeom(wgp.Pos(), wgp.Size())
                                 goosi.TheApp.SendEmptyEvent()</span>
                         }
-                        <span class="cov0" title="0">WinGeomMgr.SettingEnd()</span>
+                        <span class="cov0" title="0">TheWinGeomSaver.SettingEnd()</span>
                 }
         }
 }
@@ -41973,9 +41973,9 @@ func (w *RenderWin) Resized() <span class="cov8" title="1">{
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
         w.MainStageMgr.Resize(rg)
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                log.Printf("WinGeomPrefs: recording from Resize\n")
+                log.Printf("WinGeoms: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
+        <span class="cov0" title="0">TheWinGeomSaver.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -42203,9 +42203,9 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
                         e.SetHandled()
                         // fmt.Printf("win move: %v\n", w.GoosiWin.Position())
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                log.Printf("WinGeomPrefs: recording from Move\n")
+                                log.Printf("WinGeoms: recording from Move\n")
                         }</span>
-                        <span class="cov0" title="0">WinGeomMgr.RecordPref(w)</span>
+                        <span class="cov0" title="0">TheWinGeomSaver.RecordPref(w)</span>
                 case events.WinFocus:<span class="cov8" title="1">
                         // if we are not already the last in AllRenderWins, we go there,
                         // as this allows focus to be restored to us in the future
@@ -42235,10 +42235,10 @@ func (w *RenderWin) HandleWindowEvents(e events.Event) <span class="cov8" title=
                         w.Resized()</span>
                         // TODO: figure out how to restore this stuff without breaking window size on mobile
 
-                        // WinGeomMgr.AbortSave() // anything just prior to this is sus
+                        // TheWinGeomSaver.AbortSave() // anything just prior to this is sus
                         // if !goosi.TheApp.NoScreens() {
-                        //         Prefs.UpdateAll()
-                        //         WinGeomMgr.RestoreAll()
+                        //         Settings.UpdateAll()
+                        //         WinGeomsSave.RestoreAll()
                         // }
                 }
         }
@@ -43985,7 +43985,7 @@ func (as *AppearanceSettingsData) ApplyDPI() <span class="cov8" title="1">{
 // need to do this, but sometimes it is useful for testing or windows that are
 // showing up in bad places that you can't recover from.
 func (as *AppearanceSettingsData) DeleteSavedWindowGeoms() <span class="cov0" title="0">{ //gti:add
-        WinGeomMgr.DeleteAll()
+        TheWinGeomSaver.DeleteAll()
 }</span>
 
 // ZebraStripesWeight returns a 0 to 0.2 alpha opacity factor to use in computing
@@ -51895,25 +51895,25 @@ import (
 )
 
 var (
-        // WinGeomMgr is the manager of window geometry settings
-        WinGeomMgr = WinGeomPrefsMgr{}
+        // TheWinGeomSaver is the manager of window geometry settings
+        TheWinGeomSaver = WinGeomsSaver{}
 
         ErrWinGeomNoLock = errors.New("WinGeom could not lock lock file")
 )
 
-// WinGeomPrefs is the data structure for recording the window geometry
+// WinGeoms is the data structure for recording the window geometry
 // by window name, screen name.
-type WinGeomPrefs map[string]map[string]RenderWinGeom
+type WinGeoms map[string]map[string]RenderWinGeom
 
-// WinGeomPrefsMgr is the manager of window geometry settings.
-// Records window geometry in a persistent file, used when opening new windows.
-type WinGeomPrefsMgr struct {
+// WinGeomsSaver records window geometry in a persistent file,
+// which is then used when opening new windows to restore.
+type WinGeomsSaver struct {
 
         // the full set of window geometries
-        Geoms WinGeomPrefs
+        Geoms WinGeoms
 
         // temporary cached geometries -- saved to Geoms after SaveDelay
-        Cache WinGeomPrefs
+        Cache WinGeoms
 
         // base name of the settings file in Cogent Core prefs directory
         Filename string
@@ -51924,7 +51924,7 @@ type WinGeomPrefsMgr struct {
         // if true, we are setting geometry so don't save -- caller must call SettingStart() SettingEnd() to block
         SettingNoSave bool
 
-        // read-write mutex that protects updating of WinGeomPrefs
+        // read-write mutex that protects updating of WinGeoms
         Mu sync.RWMutex
 
         // wait time before trying to lock file again
@@ -51938,9 +51938,9 @@ type WinGeomPrefsMgr struct {
 }
 
 // Init does initialization if not yet initialized
-func (mgr *WinGeomPrefsMgr) Init() <span class="cov8" title="1">{
+func (mgr *WinGeomsSaver) Init() <span class="cov8" title="1">{
         if mgr.Geoms == nil </span><span class="cov8" title="1">{
-                mgr.Geoms = make(WinGeomPrefs, 1000)
+                mgr.Geoms = make(WinGeoms, 1000)
                 mgr.ResetCache()
                 mgr.Filename = "win-geom-prefs"
                 mgr.LockSleep = 100 * time.Millisecond
@@ -51949,12 +51949,12 @@ func (mgr *WinGeomPrefsMgr) Init() <span class="cov8" title="1">{
 }
 
 // ResetCache resets the cache -- call under mutex
-func (mgr *WinGeomPrefsMgr) ResetCache() <span class="cov8" title="1">{
-        mgr.Cache = make(WinGeomPrefs)
+func (mgr *WinGeomsSaver) ResetCache() <span class="cov8" title="1">{
+        mgr.Cache = make(WinGeoms)
 }</span>
 
 // LockFile attempts to create the win_geom_prefs lock file
-func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) LockFile() error <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
@@ -51977,19 +51977,19 @@ func (mgr *WinGeomPrefsMgr) LockFile() error <span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">if time.Since(lts) &gt; 1*time.Second </span><span class="cov0" title="0">{
-                        // log.Printf("WinGeomPrefs: lock file stale: %v\n", lts.String())
+                        // log.Printf("WinGeoms: lock file stale: %v\n", lts.String())
                         os.Remove(pnm)
                         continue</span>
                 }
-                // log.Printf("WinGeomPrefs: waiting for lock file: %v\n", lts.String())
+                // log.Printf("WinGeoms: waiting for lock file: %v\n", lts.String())
                 <span class="cov0" title="0">time.Sleep(mgr.LockSleep)</span>
         }
-        // log.Printf("WinGeomPrefs: failed to lock file: %v\n", pnm)
+        // log.Printf("WinGeoms: failed to lock file: %v\n", pnm)
         <span class="cov0" title="0">return ErrWinGeomNoLock</span>
 }
 
 // UnLockFile unlocks the win_geom_prefs lock file (just removes it)
-func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) UnlockFile() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
@@ -51997,7 +51997,7 @@ func (mgr *WinGeomPrefsMgr) UnlockFile() <span class="cov0" title="0">{
 
 // NeedToReload returns true if the last save time of prefs file is more recent than
 // when we last saved.  Called under mutex.
-func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
+func (mgr *WinGeomsSaver) NeedToReload() bool <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
@@ -52022,7 +52022,7 @@ func (mgr *WinGeomPrefsMgr) NeedToReload() bool <span class="cov8" title="1">{
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) SaveLastSave() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
@@ -52032,7 +52032,7 @@ func (mgr *WinGeomPrefsMgr) SaveLastSave() <span class="cov0" title="0">{
 
 // Open RenderWin Geom settings from Cogent Core standard prefs directory
 // called under mutex or at start
-func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
+func (mgr *WinGeomsSaver) Open() error <span class="cov8" title="1">{
         mgr.Init()
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
@@ -52056,8 +52056,8 @@ func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
                 <span class="cov0" title="0">break</span>
         }
         <span class="cov0" title="0">if oldFmt </span><span class="cov0" title="0">{
-                log.Printf("WinGeomPrefs: resetting prefs for new format\n")
-                mgr.Geoms = make(WinGeomPrefs, 1000)
+                log.Printf("WinGeoms: resetting prefs for new format\n")
+                mgr.Geoms = make(WinGeoms, 1000)
                 mgr.Save() // overwrite
         }</span>
         <span class="cov0" title="0">return err</span>
@@ -52065,7 +52065,7 @@ func (mgr *WinGeomPrefsMgr) Open() error <span class="cov8" title="1">{
 
 // Save RenderWin Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WinGeomPrefsMgr) Save() error <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) Save() error <span class="cov0" title="0">{
         if mgr.Geoms == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -52087,7 +52087,7 @@ func (mgr *WinGeomPrefsMgr) Save() error <span class="cov0" title="0">{
 
 // WinName returns window name before first colon, if exists.
 // This is the part of the name used to record settings
-func (mgr *WinGeomPrefsMgr) WinName(winName string) string <span class="cov8" title="1">{
+func (mgr *WinGeomsSaver) WinName(winName string) string <span class="cov8" title="1">{
         if ci := strings.Index(winName, ":"); ci &gt; 0 </span><span class="cov0" title="0">{
                 return winName[:ci]
         }</span>
@@ -52097,42 +52097,42 @@ func (mgr *WinGeomPrefsMgr) WinName(winName string) string <span class="cov8" ti
 // SettingStart turns on SettingNoSave to prevent subsequent redundant calls to
 // save a geometry that was being set from already-saved settings.
 // Must call SettingEnd to turn off (safe to call even if Start not called).
-func (mgr *WinGeomPrefsMgr) SettingStart() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) SettingStart() <span class="cov0" title="0">{
         mgr.Mu.Lock()
         mgr.SettingNoSave = true
         mgr.Mu.Unlock()
 }</span>
 
 // SettingEnd turns off SettingNoSave -- safe to call even if Start not called.
-func (mgr *WinGeomPrefsMgr) SettingEnd() <span class="cov8" title="1">{
+func (mgr *WinGeomsSaver) SettingEnd() <span class="cov8" title="1">{
         mgr.Mu.Lock()
         mgr.SettingNoSave = false
         mgr.Mu.Unlock()
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) RecordPref(win *RenderWin) <span class="cov0" title="0">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">wsz := win.GoosiWin.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WinGeomPrefs: RecordPref: NOT storing null size for win: %v\n", win.Name)
+                        log.Printf("WinGeoms: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">pos := win.GoosiWin.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WinGeomPrefs: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
+                        log.Printf("WinGeoms: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WinGeomPrefs: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
+                        log.Printf("WinGeoms: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
@@ -52162,7 +52162,7 @@ func (mgr *WinGeomPrefsMgr) RecordPref(win *RenderWin) <span class="cov0" title=
 
 // AbortSave cancels any pending saving of the currently-cached info.
 // this is called if a screen event occured
-func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) AbortSave() <span class="cov0" title="0">{
         mgr.Mu.Lock()
         defer mgr.Mu.Unlock()
         if mgr.saveTimer != nil </span><span class="cov0" title="0">{
@@ -52170,14 +52170,14 @@ func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
                 mgr.saveTimer = nil
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         if len(mgr.Cache) == 0 </span><span class="cov0" title="0">{
-                                log.Printf("WinGeomPrefs: AbortSave: no cached geoms but timer was != nil -- probably already saved\n")
+                                log.Printf("WinGeoms: AbortSave: no cached geoms but timer was != nil -- probably already saved\n")
                         }</span> else<span class="cov0" title="0"> {
-                                log.Printf("WinGeomPrefs: AbortSave: there are cached geoms -- aborted in time!\n")
+                                log.Printf("WinGeoms: AbortSave: there are cached geoms -- aborted in time!\n")
                         }</span>
                 }
         } else<span class="cov0" title="0"> {
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WinGeomPrefs: AbortSave: no saveTimer -- already happened or nothing to save\n")
+                        log.Printf("WinGeoms: AbortSave: no saveTimer -- already happened or nothing to save\n")
                 }</span>
         }
         <span class="cov0" title="0">mgr.ResetCache()</span>
@@ -52185,7 +52185,7 @@ func (mgr *WinGeomPrefsMgr) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) SaveCached() <span class="cov0" title="0">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
@@ -52201,7 +52201,7 @@ func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
                         }</span>
                         <span class="cov0" title="0">mgr.Geoms[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                log.Printf("WinGeomPrefs: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
+                                log.Printf("WinGeoms: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
@@ -52213,7 +52213,7 @@ func (mgr *WinGeomPrefsMgr) SaveCached() <span class="cov0" title="0">{
 // Pref returns an existing preference for given window name, for given screen.
 // if the window name has a colon, only the part prior to the colon is used.
 // if no saved pref is available for that screen, nil is returned.
-func (mgr *WinGeomPrefsMgr) Pref(winName string, scrn *goosi.Screen) *RenderWinGeom <span class="cov8" title="1">{
+func (mgr *WinGeomsSaver) Pref(winName string, scrn *goosi.Screen) *RenderWinGeom <span class="cov8" title="1">{
         mgr.Mu.RLock()
         defer mgr.Mu.RUnlock()
 
@@ -52232,14 +52232,14 @@ func (mgr *WinGeomPrefsMgr) Pref(winName string, scrn *goosi.Screen) *RenderWinG
         <span class="cov0" title="0">if scrn == nil </span><span class="cov0" title="0">{
                 scrn = goosi.TheApp.Screen(0)
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WinGeomPrefs: Pref: scrn is nil, using scrn 0: %v\n", scrn.Name)
+                        log.Printf("WinGeoms: Pref: scrn is nil, using scrn 0: %v\n", scrn.Name)
                 }</span>
         }
         <span class="cov0" title="0">wp, ok := wps[scrn.Name]
         if ok </span><span class="cov0" title="0">{
                 wp.ConstrainGeom(scrn)
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WinGeomPrefs: Pref: Setting geom for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wp.Pos(), wp.Size(), scrn.Name, scrn.LogicalDPI, scrn.DevicePixelRatio)
+                        log.Printf("WinGeoms: Pref: Setting geom for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wp.Pos(), wp.Size(), scrn.Name, scrn.LogicalDPI, scrn.DevicePixelRatio)
                 }</span>
                 <span class="cov0" title="0">return &amp;wp</span>
         }
@@ -52249,37 +52249,37 @@ func (mgr *WinGeomPrefsMgr) Pref(winName string, scrn *goosi.Screen) *RenderWinG
 // DeleteAll deletes the file that saves the position and size of each window,
 // by screen, and clear current in-memory cache.  You shouldn't need to use
 // this but sometimes useful for testing.
-func (mgr *WinGeomPrefsMgr) DeleteAll() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) DeleteAll() <span class="cov0" title="0">{
         mgr.Mu.Lock()
         defer mgr.Mu.Unlock()
 
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         os.Remove(pnm)
-        mgr.Geoms = make(WinGeomPrefs, 1000)
+        mgr.Geoms = make(WinGeoms, 1000)
 }</span>
 
 // RestoreAll restores size and position of all windows, for current screen.
 // Called when screen changes.
-func (mgr *WinGeomPrefsMgr) RestoreAll() <span class="cov0" title="0">{
+func (mgr *WinGeomsSaver) RestoreAll() <span class="cov0" title="0">{
         RenderWinGlobalMu.Lock()
         defer RenderWinGlobalMu.Unlock()
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                log.Printf("WinGeomPrefs: RestoreAll: starting\n")
+                log.Printf("WinGeoms: RestoreAll: starting\n")
         }</span>
         <span class="cov0" title="0">mgr.SettingStart()
         for _, w := range AllRenderWins </span><span class="cov0" title="0">{
                 wgp := mgr.Pref(w.Title, w.GoosiWin.Screen())
                 if wgp != nil </span><span class="cov0" title="0">{
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                log.Printf("WinGeomPrefs: RestoreAll: restoring geom for window: %v pos: %v size: %v\n", w.Name, wgp.Pos(), wgp.Size())
+                                log.Printf("WinGeoms: RestoreAll: restoring geom for window: %v pos: %v size: %v\n", w.Name, wgp.Pos(), wgp.Size())
                         }</span>
                         <span class="cov0" title="0">w.GoosiWin.SetGeom(wgp.Pos(), wgp.Size())</span>
                 }
         }
         <span class="cov0" title="0">mgr.SettingEnd()
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                log.Printf("WinGeomPrefs: RestoreAll: done\n")
+                log.Printf("WinGeoms: RestoreAll: done\n")
         }</span>
 }
 
