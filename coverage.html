@@ -269,7 +269,7 @@
 				
 				<option value="file106">cogentcore.org/core/core/eventmgr.go (14.2%)</option>
 				
-				<option value="file107">cogentcore.org/core/core/events.go (31.1%)</option>
+				<option value="file107">cogentcore.org/core/core/events.go (36.0%)</option>
 				
 				<option value="file108">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -293,7 +293,7 @@
 				
 				<option value="file118">cogentcore.org/core/core/mainstage.go (45.1%)</option>
 				
-				<option value="file119">cogentcore.org/core/core/menu.go (6.3%)</option>
+				<option value="file119">cogentcore.org/core/core/menu.go (34.2%)</option>
 				
 				<option value="file120">cogentcore.org/core/core/meter.go (98.7%)</option>
 				
@@ -397,7 +397,7 @@
 				
 				<option value="file170">cogentcore.org/core/errors/stdlib.go (40.0%)</option>
 				
-				<option value="file171">cogentcore.org/core/events/base.go (49.0%)</option>
+				<option value="file171">cogentcore.org/core/events/base.go (51.0%)</option>
 				
 				<option value="file172">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
@@ -841,7 +841,7 @@
 				
 				<option value="file392">cogentcore.org/core/states/enumgen.go (35.7%)</option>
 				
-				<option value="file393">cogentcore.org/core/states/states.go (85.7%)</option>
+				<option value="file393">cogentcore.org/core/states/states.go (100.0%)</option>
 				
 				<option value="file394">cogentcore.org/core/strcase/assert.go (100.0%)</option>
 				
@@ -21147,7 +21147,7 @@ func (wb *WidgetBase) Send(typ events.Types, orig ...events.Event) <span class="
                 return
         }</span>
         <span class="cov8" title="1">var e events.Event
-        if len(orig) &gt; 0 &amp;&amp; orig[0] != nil </span><span class="cov0" title="0">{
+        if len(orig) &gt; 0 &amp;&amp; orig[0] != nil </span><span class="cov8" title="1">{
                 e = orig[0].NewFromClone(typ)
         }</span> else<span class="cov8" title="1"> {
                 e = &amp;events.Base{Typ: typ}
@@ -21314,22 +21314,21 @@ func (wb *WidgetBase) HandleSelectToggle() <span class="cov8" title="1">{
 func (wb *WidgetBase) HandleWidgetStateFromMouse() <span class="cov8" title="1">{
         wb.On(events.MouseDown, func(e events.Event) </span><span class="cov8" title="1">{
                 if wb.AbilityIs(abilities.Activatable) </span><span class="cov8" title="1">{
-                        // fmt.Println("active:", wb)
                         wb.SetState(true, states.Active)
                 }</span>
         })
-        <span class="cov8" title="1">wb.On(events.MouseUp, func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.AbilityIs(abilities.Activatable) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">wb.On(events.MouseUp, func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.Activatable) </span><span class="cov8" title="1">{
                         wb.SetState(false, states.Active)
                 }</span>
         })
-        <span class="cov8" title="1">wb.On(events.LongPressStart, func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.AbilityIs(abilities.LongPressable) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">wb.On(events.LongPressStart, func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.LongPressable) </span><span class="cov8" title="1">{
                         wb.SetState(true, states.LongPressed)
                 }</span>
         })
-        <span class="cov8" title="1">wb.On(events.LongPressEnd, func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.AbilityIs(abilities.LongPressable) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">wb.On(events.LongPressEnd, func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.LongPressable) </span><span class="cov8" title="1">{
                         wb.SetState(false, states.LongPressed)
                 }</span>
         })
@@ -21355,14 +21354,12 @@ func (wb *WidgetBase) HandleWidgetStateFromMouse() <span class="cov8" title="1">
         })
         <span class="cov8" title="1">wb.On(events.SlideStart, func(e events.Event) </span><span class="cov0" title="0">{
                 if wb.AbilityIs(abilities.Slideable) </span><span class="cov0" title="0">{
-                        // fmt.Println("sliding:", wb)
                         wb.SetState(true, states.Sliding)
                 }</span>
         })
         <span class="cov8" title="1">wb.On(events.SlideStop, func(e events.Event) </span><span class="cov0" title="0">{
                 if wb.AbilityIs(abilities.Slideable) </span><span class="cov0" title="0">{
                         wb.SetState(false, states.Sliding, states.Active)
-                        // fmt.Println("done sliding:", wb)
                 }</span>
         })
         <span class="cov8" title="1">wb.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
@@ -21393,18 +21390,20 @@ func (wb *WidgetBase) HandleLongHoverTooltip() <span class="cov8" title="1">{
                 wb.Scene.Stage.PopupMgr.PopDeleteType(TooltipStage)
         }</span>)
 
-        <span class="cov8" title="1">wb.On(events.LongPressStart, func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">wb.On(events.LongPressStart, func(e events.Event) </span><span class="cov8" title="1">{
                 wb.Send(events.ContextMenu, e)
                 wi := wb.This().(Widget)
-                if wi.WidgetTooltip() == "" </span><span class="cov0" title="0">{
+                if wi.WidgetTooltip() == "" </span><span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
                 NewTooltip(wi).Run()</span>
         })
-        <span class="cov8" title="1">wb.On(events.LongPressEnd, func(e events.Event) </span><span class="cov0" title="0">{
-                wb.Scene.Stage.PopupMgr.PopDeleteType(TooltipStage)
-        }</span>)
+        <span class="cov8" title="1">wb.On(events.LongPressEnd, func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.Scene.Stage != nil </span><span class="cov0" title="0">{
+                        wb.Scene.Stage.PopupMgr.PopDeleteType(TooltipStage)
+                }</span>
+        })
 }
 
 // HandleWidgetStateFromFocus updates standard State flags based on Focus events
@@ -25316,7 +25315,7 @@ import (
 // MenuSceneConfigStyles configures the default styles
 // for the given pop-up menu frame with the given parent.
 // It should be called on menu frames when they are created.
-func MenuSceneConfigStyles(msc *Scene) <span class="cov0" title="0">{
+func MenuSceneConfigStyles(msc *Scene) <span class="cov8" title="1">{
         msc.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(0, 0)
                 s.Padding.Set(units.Dp(2))
@@ -25325,7 +25324,7 @@ func MenuSceneConfigStyles(msc *Scene) <span class="cov0" title="0">{
                 s.BoxShadow = styles.BoxShadow2()
                 s.Gap.Zero()
         }</span>)
-        <span class="cov0" title="0">msc.OnWidgetAdded(func(w Widget) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">msc.OnWidgetAdded(func(w Widget) </span><span class="cov0" title="0">{
                 if bt := AsButton(w); bt != nil </span><span class="cov0" title="0">{
                         bt.Type = ButtonMenu
                         bt.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
@@ -25356,15 +25355,15 @@ func MenuSceneConfigStyles(msc *Scene) <span class="cov0" title="0">{
 // NewMenuScene constructs a [Scene] for displaying a menu, using the
 // given menu constructor function. If no name is provided, it defaults
 // to "menu".  If no menu items added, returns nil.
-func NewMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov0" title="0">{
+func NewMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov8" title="1">{
         nm := "menu"
-        if len(name) &gt; 0 </span><span class="cov0" title="0">{
+        if len(name) &gt; 0 </span><span class="cov8" title="1">{
                 nm = name[0] + "-menu"
         }</span>
-        <span class="cov0" title="0">msc := NewScene(nm)
+        <span class="cov8" title="1">msc := NewScene(nm)
         MenuSceneConfigStyles(msc)
         menu(msc)
-        if !msc.HasChildren() </span><span class="cov0" title="0">{
+        if !msc.HasChildren() </span><span class="cov8" title="1">{
                 return nil
         }</span>
 
@@ -25399,8 +25398,8 @@ func NewMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov0"
 // Make further configuration choices using Set* methods, which
 // can be chained directly after the New call.
 // Use Run call at the end to start the Stage running.
-func NewMenuStage(sc *Scene, ctx Widget, pos image.Point) *Stage <span class="cov0" title="0">{
-        if sc == nil || !sc.HasChildren() </span><span class="cov0" title="0">{
+func NewMenuStage(sc *Scene, ctx Widget, pos image.Point) *Stage <span class="cov8" title="1">{
+        if sc == nil || !sc.HasChildren() </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov0" title="0">st := NewPopupStage(MenuStage, sc, ctx)
@@ -25418,7 +25417,7 @@ func NewMenuStage(sc *Scene, ctx Widget, pos image.Point) *Stage <span class="co
 // Make further configuration choices using Set* methods, which
 // can be chained directly after the New call.
 // Use Run call at the end to start the Stage running.
-func NewMenu(menu func(m *Scene), ctx Widget, pos image.Point) *Stage <span class="cov0" title="0">{
+func NewMenu(menu func(m *Scene), ctx Widget, pos image.Point) *Stage <span class="cov8" title="1">{
         return NewMenuStage(NewMenuScene(menu, ctx.Name()), ctx, pos)
 }</span>
 
@@ -25433,7 +25432,7 @@ func (wb *WidgetBase) AddContextMenu(menu func(m *Scene)) *WidgetBase <span clas
 
 // ApplyContextMenus adds the [Widget.ContextMenus] to the given menu scene
 // in reverse order. It also adds separators between each context menu function.
-func (wb *WidgetBase) ApplyContextMenus(m *Scene) <span class="cov0" title="0">{
+func (wb *WidgetBase) ApplyContextMenus(m *Scene) <span class="cov8" title="1">{
         for i := len(wb.ContextMenus) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 wb.ContextMenus[i](m)
 
@@ -25452,24 +25451,24 @@ func (wb *WidgetBase) ApplyContextMenus(m *Scene) <span class="cov0" title="0">{
 // upper left corner.  The event will be from a mouse ContextMenu
 // event if non-nil: should handle both cases.
 func (wb *WidgetBase) ContextMenuPos(e events.Event) image.Point <span class="cov8" title="1">{
-        if e != nil </span><span class="cov0" title="0">{
+        if e != nil </span><span class="cov8" title="1">{
                 return e.WindowPos()
         }</span>
         <span class="cov8" title="1">return wb.WinPos(.5, .5)</span> // center
 }
 
 func (wb *WidgetBase) HandleWidgetContextMenu() <span class="cov8" title="1">{
-        wb.On(events.ContextMenu, func(e events.Event) </span><span class="cov0" title="0">{
+        wb.On(events.ContextMenu, func(e events.Event) </span><span class="cov8" title="1">{
                 wi := wb.This().(Widget)
                 wi.ShowContextMenu(e)
         }</span>)
 }
 
-func (wb *WidgetBase) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
+func (wb *WidgetBase) ShowContextMenu(e events.Event) <span class="cov8" title="1">{
         e.SetHandled() // always
         wi := wb.This().(Widget)
         nm := NewMenu(wi.ApplyContextMenus, wi, wi.ContextMenuPos(e))
-        if nm == nil </span><span class="cov0" title="0">{ // no items
+        if nm == nil </span><span class="cov8" title="1">{ // no items
                 return
         }</span>
         <span class="cov0" title="0">nm.Run()</span>
@@ -44206,7 +44205,7 @@ func (ev Base) HasPos() bool <span class="cov0" title="0">{
         return false
 }</span>
 
-func (ev Base) WindowPos() image.Point <span class="cov0" title="0">{
+func (ev Base) WindowPos() image.Point <span class="cov8" title="1">{
         return ev.Where
 }</span>
 
@@ -93317,7 +93316,7 @@ func (st States) StateLayer() float32 <span class="cov8" title="1">{
         switch </span>{
         case st.Is(Disabled):<span class="cov8" title="1">
                 return 0</span>
-        case st.Is(Dragging), st.Is(LongPressed):<span class="cov0" title="0">
+        case st.Is(Dragging), st.Is(LongPressed):<span class="cov8" title="1">
                 return 0.12</span>
         case st.Is(Active), st.Is(Focused):<span class="cov8" title="1">
                 return 0.10</span>
