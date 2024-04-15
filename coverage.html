@@ -267,9 +267,9 @@
 				
 				<option value="file105">cogentcore.org/core/core/enumgen.go (11.2%)</option>
 				
-				<option value="file106">cogentcore.org/core/core/eventmgr.go (14.2%)</option>
+				<option value="file106">cogentcore.org/core/core/eventmgr.go (17.5%)</option>
 				
-				<option value="file107">cogentcore.org/core/core/events.go (43.5%)</option>
+				<option value="file107">cogentcore.org/core/core/events.go (51.3%)</option>
 				
 				<option value="file108">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -307,7 +307,7 @@
 				
 				<option value="file125">cogentcore.org/core/core/scene.go (63.0%)</option>
 				
-				<option value="file126">cogentcore.org/core/core/scroll.go (41.3%)</option>
+				<option value="file126">cogentcore.org/core/core/scroll.go (45.5%)</option>
 				
 				<option value="file127">cogentcore.org/core/core/separator.go (0.0%)</option>
 				
@@ -20565,21 +20565,21 @@ func (em *EventMgr) FocusClear() bool <span class="cov0" title="0">{
 // If item is nil, then nothing has focus.
 // This does NOT send the events.Focus event to the widget.
 // See [SetFocusEvent] for version that does send event.
-func (em *EventMgr) SetFocus(w Widget) bool <span class="cov0" title="0">{
+func (em *EventMgr) SetFocus(w Widget) bool <span class="cov8" title="1">{
         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                 fmt.Println(em.Scene, "SetFocus:", w)
         }</span>
-        <span class="cov0" title="0">got := em.SetFocusImpl(w, false) // no event
-        if !got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">got := em.SetFocusImpl(w, false) // no event
+        if !got </span><span class="cov8" title="1">{
                 if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                         fmt.Println(em.Scene, "SetFocus: Failed", w)
                 }</span>
-                <span class="cov0" title="0">return false</span>
+                <span class="cov8" title="1">return false</span>
         }
-        <span class="cov0" title="0">if w != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if w != nil </span><span class="cov8" title="1">{
                 w.AsWidget().ScrollToMe()
         }</span>
-        <span class="cov0" title="0">return got</span>
+        <span class="cov8" title="1">return got</span>
 }
 
 // SetFocusEvent sets focus to given item, and returns true if focus changed.
@@ -20606,33 +20606,33 @@ func (em *EventMgr) SetFocusEvent(w Widget) bool <span class="cov0" title="0">{
 // SetFocusImpl sets focus to given item -- returns true if focus changed.
 // If item is nil, then nothing has focus.
 // sendEvent determines whether the events.Focus event is sent to the focused item.
-func (em *EventMgr) SetFocusImpl(w Widget, sendEvent bool) bool <span class="cov0" title="0">{
+func (em *EventMgr) SetFocusImpl(w Widget, sendEvent bool) bool <span class="cov8" title="1">{
         cfoc := em.Focus
-        if cfoc == nil || cfoc.This() == nil </span><span class="cov0" title="0">{
+        if cfoc == nil || cfoc.This() == nil </span><span class="cov8" title="1">{
                 em.Focus = nil
                 // fmt.Println("nil foc impl")
                 cfoc = nil
         }</span>
-        <span class="cov0" title="0">if cfoc != nil &amp;&amp; w != nil &amp;&amp; cfoc.This() == w.This() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cfoc != nil &amp;&amp; w != nil &amp;&amp; cfoc.This() == w.This() </span><span class="cov8" title="1">{
                 if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                         fmt.Println(em.Scene, "Already Focus:", cfoc)
                 }</span>
                 // if sendEvent { // still send event
                 //         w.Send(events.Focus)
                 // }
-                <span class="cov0" title="0">return false</span>
+                <span class="cov8" title="1">return false</span>
         }
-        <span class="cov0" title="0">if cfoc != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if cfoc != nil </span><span class="cov0" title="0">{
                 if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                         fmt.Println(em.Scene, "Losing focus:", cfoc)
                 }</span>
                 <span class="cov0" title="0">cfoc.Send(events.FocusLost)</span>
         }
-        <span class="cov0" title="0">em.Focus = w
+        <span class="cov8" title="1">em.Focus = w
         if sendEvent &amp;&amp; w != nil </span><span class="cov0" title="0">{
                 w.Send(events.Focus)
         }</span>
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
 // FocusNext sets the focus on the next item
@@ -21276,17 +21276,17 @@ func (wb *WidgetBase) PosInScBBox(pos image.Point) bool <span class="cov8" title
 // If Checkable, toggles Checked. if Focusable, Focuses or clears,
 // If Selectable, updates state and sends Select, Deselect.
 func (wb *WidgetBase) HandleWidgetClick() <span class="cov8" title="1">{
-        wb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.AbilityIs(abilities.Checkable) </span><span class="cov0" title="0">{
+        wb.OnClick(func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.Checkable) </span><span class="cov8" title="1">{
                         wb.SetState(!wb.StateIs(states.Checked), states.Checked)
                 }</span>
-                <span class="cov0" title="0">if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if wb.AbilityIs(abilities.Focusable) </span><span class="cov8" title="1">{
                         wb.SetFocus()
                 }</span> else<span class="cov0" title="0"> {
                         wb.FocusClear()
                 }</span>
                 // note: ReadOnly items are automatically selectable, for choosers
-                <span class="cov0" title="0">if wb.AbilityIs(abilities.Selectable) || wb.IsReadOnly() </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if wb.AbilityIs(abilities.Selectable) || wb.IsReadOnly() </span><span class="cov0" title="0">{
                         wb.Send(events.Select, e)
                 }</span>
         })
@@ -21299,9 +21299,11 @@ func (wb *WidgetBase) HandleWidgetClick() <span class="cov8" title="1">{
 // Widget types.  More complex container / View widgets likely implement
 // their own more complex selection logic.
 func (wb *WidgetBase) HandleSelectToggle() <span class="cov8" title="1">{
-        wb.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
-                wb.SetState(!wb.StateIs(states.Selected), states.Selected)
-        }</span>)
+        wb.OnSelect(func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.Selectable) </span><span class="cov8" title="1">{
+                        wb.SetState(!wb.StateIs(states.Selected), states.Selected)
+                }</span>
+        })
 }
 
 // HandleWidgetStateFromMouse updates all standard
@@ -21410,8 +21412,8 @@ func (wb *WidgetBase) HandleLongHoverTooltip() <span class="cov8" title="1">{
 
 // HandleWidgetStateFromFocus updates standard State flags based on Focus events
 func (wb *WidgetBase) HandleWidgetStateFromFocus() <span class="cov8" title="1">{
-        wb.OnFocus(func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
+        wb.OnFocus(func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.Focusable) </span><span class="cov8" title="1">{
                         wb.ScrollToMe()
                         wb.SetState(true, states.Focused)
                         if wb.Styles.VirtualKeyboard != styles.KeyboardNone </span><span class="cov0" title="0">{
@@ -21419,8 +21421,8 @@ func (wb *WidgetBase) HandleWidgetStateFromFocus() <span class="cov8" title="1">
                         }</span>
                 }
         })
-        <span class="cov8" title="1">wb.OnFocusLost(func(e events.Event) </span><span class="cov0" title="0">{
-                if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">wb.OnFocusLost(func(e events.Event) </span><span class="cov8" title="1">{
+                if wb.AbilityIs(abilities.Focusable) </span><span class="cov8" title="1">{
                         wb.SetState(false, states.Focused)
                         if wb.Styles.VirtualKeyboard != styles.KeyboardNone </span><span class="cov0" title="0">{
                                 TheApp.HideVirtualKeyboard()
@@ -21462,7 +21464,7 @@ func (wb *WidgetBase) HandleClickOnEnterSpace() <span class="cov8" title="1">{
 // that can be focused (if none, then goes ahead and sets focus to this object).
 // This does NOT send an [events.Focus] event, which typically results in
 // the widget being styled as focused.  See [SetFocusEvent] for one that does.
-func (wb *WidgetBase) SetFocus() <span class="cov0" title="0">{
+func (wb *WidgetBase) SetFocus() <span class="cov8" title="1">{
         foc := wb.This().(Widget)
         if !foc.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
                 foc = wb.FocusableInMe()
@@ -21470,8 +21472,8 @@ func (wb *WidgetBase) SetFocus() <span class="cov0" title="0">{
                         foc = wb.This().(Widget)
                 }</span>
         }
-        <span class="cov0" title="0">em := wb.EventMgr()
-        if em != nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">em := wb.EventMgr()
+        if em != nil </span><span class="cov8" title="1">{
                 // fmt.Println("grab focus:", foc)
                 em.SetFocus(foc) // doesn't send event
         }</span>
@@ -28263,7 +28265,7 @@ import (
 )
 
 // HasAnyScroll returns true if layout has
-func (ly *Layout) HasAnyScroll() bool <span class="cov0" title="0">{
+func (ly *Layout) HasAnyScroll() bool <span class="cov8" title="1">{
         return ly.HasScroll[math32.X] || ly.HasScroll[math32.Y]
 }</span>
 
@@ -28502,23 +28504,23 @@ func (wb *WidgetBase) ParentLayout() *Layout <span class="cov0" title="0">{
 }
 
 // ParentScrollLayout returns the parent layout that has active scrollbars
-func (wb *WidgetBase) ParentScrollLayout() *Layout <span class="cov0" title="0">{
+func (wb *WidgetBase) ParentScrollLayout() *Layout <span class="cov8" title="1">{
         lyk := wb.ParentByType(LayoutType, tree.Embeds)
-        if lyk == nil </span><span class="cov0" title="0">{
+        if lyk == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">ly := AsLayout(lyk)
+        <span class="cov8" title="1">ly := AsLayout(lyk)
         if ly.HasAnyScroll() </span><span class="cov0" title="0">{
                 return ly
         }</span>
-        <span class="cov0" title="0">return ly.ParentScrollLayout()</span>
+        <span class="cov8" title="1">return ly.ParentScrollLayout()</span>
 }
 
 // ScrollToMe tells my parent layout (that has scroll bars) to scroll to keep
 // this widget in view -- returns true if scrolled
-func (wb *WidgetBase) ScrollToMe() bool <span class="cov0" title="0">{
+func (wb *WidgetBase) ScrollToMe() bool <span class="cov8" title="1">{
         ly := wb.ParentScrollLayout()
-        if ly == nil </span><span class="cov0" title="0">{
+        if ly == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
         <span class="cov0" title="0">return ly.ScrollToItem(wb.This().(Widget))</span>
@@ -32534,7 +32536,7 @@ func (sw *Switch) SetIconFromState() <span class="cov0" title="0">{
 }
 
 func (sw *Switch) HandleEvents() <span class="cov0" title="0">{
-        sw.HandleSelectToggle() // on widgetbase
+        sw.HandleSelectToggle()
         sw.HandleClickOnEnterSpace()
         sw.OnFinal(events.Click, func(e events.Event) </span><span class="cov0" title="0">{
                 sw.SetChecked(sw.IsChecked())
