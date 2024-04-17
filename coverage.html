@@ -106264,11 +106264,11 @@ import (
 type AppSingle[D system.Drawer, W system.Window] struct {
         App
 
-        // EvMgr is the event manager for the app
-        EvMgr events.Source `label:"Event manger"`
+        // Event is the event manager for the app.
+        Event events.Source `label:"Events"`
 
         // Draw is the single [system.Drawer] used for the app.
-        Draw D
+        Draw D `label:"Drawer"`
 
         // Win is the single [system.Window] associated with the app.
         Win W `label:"Window"`
@@ -106305,7 +106305,7 @@ func NewAppSingle[D system.Drawer, W system.Window]() AppSingle[D, W] <span clas
 }</span>
 
 func (a *AppSingle[D, W]) Events() *events.Source <span class="cov8" title="1">{
-        return &amp;a.EvMgr
+        return &amp;a.Event
 }</span>
 
 func (a *AppSingle[D, W]) Drawer() system.Drawer <span class="cov8" title="1">{
@@ -106652,8 +106652,8 @@ import (
 type WindowMulti[A system.App, D system.Drawer] struct {
         Window[A]
 
-        // EvMgr is the event manager for the window
-        EvMgr events.Source `label:"Event manger"`
+        // Event is the event manager for the window
+        Event events.Source `label:"Event manger"`
 
         // Draw is the [system.Drawer] used for this window.
         Draw D `label:"Drawer"`
@@ -106692,7 +106692,7 @@ func NewWindowMulti[A system.App, D system.Drawer](a A, opts *system.NewWindowOp
 }</span>
 
 func (w *WindowMulti[A, D]) Events() *events.Source <span class="cov0" title="0">{
-        return &amp;w.EvMgr
+        return &amp;w.Event
 }</span>
 
 func (w *WindowMulti[A, D]) Drawer() system.Drawer <span class="cov0" title="0">{
@@ -107318,7 +107318,7 @@ func (w *Window) KeyEvent(gw *glfw.Window, ky glfw.Key, scancode int, action glf
                 typ = events.KeyDown
         }</span>
         <span class="cov0" title="0">fw := w.FocusWindow()
-        fw.EvMgr.Key(typ, rn, ec, mods)
+        fw.Event.Key(typ, rn, ec, mods)
         glfw.PostEmptyEvent()</span> // todo: why??
 }
 
@@ -107326,7 +107326,7 @@ func (w *Window) KeyEvent(gw *glfw.Window, ky glfw.Key, scancode int, action glf
 func (w *Window) CharEvent(gw *glfw.Window, char rune, mod glfw.ModifierKey) <span class="cov0" title="0">{
         mods := GlfwMods(mod)
         fw := w.FocusWindow()
-        fw.EvMgr.KeyChord(char, key.CodeUnknown, mods)
+        fw.Event.KeyChord(char, key.CodeUnknown, mods)
         glfw.PostEmptyEvent() // todo: why?
 }</span>
 
@@ -107362,7 +107362,7 @@ func (w *Window) MouseButtonEvent(gw *glfw.Window, button glfw.MouseButton, acti
                 but = events.Right
         }</span>
         <span class="cov0" title="0">where := w.CurMousePosPoint(gw)
-        w.EvMgr.MouseButton(typ, but, where, mods)
+        w.Event.MouseButton(typ, but, where, mods)
         glfw.PostEmptyEvent()</span> // why?
 }
 
@@ -107376,25 +107376,25 @@ func (w *Window) ScrollEvent(gw *glfw.Window, xoff, yoff float64) <span class="c
         }</span>
         <span class="cov0" title="0">delta := math32.Vec2(float32(-xoff), float32(-yoff))
         where := w.CurMousePosPoint(gw)
-        w.EvMgr.Scroll(where, delta)
+        w.Event.Scroll(where, delta)
         glfw.PostEmptyEvent()</span>
 }
 
 func (w *Window) CursorPosEvent(gw *glfw.Window, x, y float64) <span class="cov0" title="0">{
-        if w.EvMgr.ResettingPos </span><span class="cov0" title="0">{
+        if w.Event.ResettingPos </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">where := w.MousePosToPoint(x, y)
         if !w.CursorEnabled </span><span class="cov0" title="0">{
-                w.EvMgr.ResettingPos = true
+                w.Event.ResettingPos = true
                 if TheApp.Platform() == system.MacOS </span><span class="cov0" title="0">{
-                        w.Glw.SetCursorPos(float64(w.EvMgr.Last.MousePos.X)/float64(w.DevicePixelRatio), float64(w.EvMgr.Last.MousePos.Y)/float64(w.DevicePixelRatio))
+                        w.Glw.SetCursorPos(float64(w.Event.Last.MousePos.X)/float64(w.DevicePixelRatio), float64(w.Event.Last.MousePos.Y)/float64(w.DevicePixelRatio))
                 }</span> else<span class="cov0" title="0"> {
-                        w.Glw.SetCursorPos(float64(w.EvMgr.Last.MousePos.X), float64(w.EvMgr.Last.MousePos.Y))
+                        w.Glw.SetCursorPos(float64(w.Event.Last.MousePos.X), float64(w.Event.Last.MousePos.Y))
                 }</span>
-                <span class="cov0" title="0">w.EvMgr.ResettingPos = false</span>
+                <span class="cov0" title="0">w.Event.ResettingPos = false</span>
         }
-        <span class="cov0" title="0">w.EvMgr.MouseMove(where)
+        <span class="cov0" title="0">w.Event.MouseMove(where)
         glfw.PostEmptyEvent()</span>
 }
 
@@ -107411,7 +107411,7 @@ func (w *Window) DropEvent(gw *glfw.Window, names []string) <span class="cov0" t
                 md[i] = mimedata.NewTextData(s)
         }</span>
         <span class="cov0" title="0">where := w.CurMousePosPoint(gw)
-        w.EvMgr.DropExternal(where, md)</span>
+        w.Event.DropExternal(where, md)</span>
 }
 
 // TODO: should this be a map?
@@ -107710,7 +107710,7 @@ func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) <
                 if MonitorDebug </span><span class="cov0" title="0">{
                         log.Printf("MonitorDebug: monitorChange: sending screen update\n")
                 }</span>
-                <span class="cov0" title="0">fw.EvMgr.Window(events.ScreenUpdate)</span>
+                <span class="cov0" title="0">fw.Event.Window(events.ScreenUpdate)</span>
         } else<span class="cov0" title="0"> {
                 if MonitorDebug </span><span class="cov0" title="0">{
                         log.Printf("MonitorDebug: monitorChange: no windows, NOT sending screen update\n")
@@ -108221,7 +108221,7 @@ func (w *Window) Moved(gw *glfw.Window, x, y int) <span class="cov0" title="0">{
         // w.app.GetScreens() // this can crash here on win disconnect..
         w.Screen() // gets parameters
         w.UpdateFullscreen()
-        w.EvMgr.Window(events.WinMove)
+        w.Event.Window(events.WinMove)
 }</span>
 
 func (w *Window) WinResized(gw *glfw.Window, width, height int) <span class="cov0" title="0">{
@@ -108258,7 +108258,7 @@ func (w *Window) UpdateGeom() <span class="cov0" title="0">{
                         log.Printf("vkos window: %v updtGeom() -- got new screen: %v (was: %v)\n", w.Nm, w.ScreenWindow, cursc)
                 }</span>
         }
-        <span class="cov0" title="0">w.EvMgr.WindowResize()</span>
+        <span class="cov0" title="0">w.Event.WindowResize()</span>
 }
 
 func (w *Window) FbResized(gw *glfw.Window, width, height int) <span class="cov0" title="0">{
@@ -108275,20 +108275,20 @@ func (w *Window) OnCloseReq(gw *glfw.Window) <span class="cov0" title="0">{
 func (w *Window) Focused(gw *glfw.Window, focused bool) <span class="cov0" title="0">{
         // w.Flgs.SetFlag(focused, system.Focused)
         if focused </span><span class="cov0" title="0">{
-                w.EvMgr.Window(events.WinFocus)
+                w.Event.Window(events.WinFocus)
         }</span> else<span class="cov0" title="0"> {
-                w.EvMgr.Last.MousePos = image.Point{-1, -1} // key for preventing random click to same location
-                w.EvMgr.Window(events.WinFocusLost)
+                w.Event.Last.MousePos = image.Point{-1, -1} // key for preventing random click to same location
+                w.Event.Window(events.WinFocusLost)
         }</span>
 }
 
 func (w *Window) Iconify(gw *glfw.Window, iconified bool) <span class="cov0" title="0">{
         w.Flgs.SetFlag(iconified, system.Minimized)
         if iconified </span><span class="cov0" title="0">{
-                w.EvMgr.Window(events.WinMinimize)
+                w.Event.Window(events.WinMinimize)
         }</span> else<span class="cov0" title="0"> {
                 w.Screen() // gets parameters
-                w.EvMgr.Window(events.WinMinimize)
+                w.Event.Window(events.WinMinimize)
         }</span>
 }
 </pre>
@@ -108378,10 +108378,10 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) <s
         a.Scrn.PixSize = opts.Size
         a.GetScreens()
 
-        a.EvMgr.WindowResize()
-        a.EvMgr.Window(events.WinShow)
-        a.EvMgr.Window(events.ScreenUpdate)
-        a.EvMgr.Window(events.WinFocus)
+        a.Event.WindowResize()
+        a.Event.Window(events.WinShow)
+        a.Event.Window(events.ScreenUpdate)
+        a.Event.Window(events.WinFocus)
 
         go a.Win.WinLoop()
 
@@ -109584,7 +109584,7 @@ type Window interface {
         SetTitleBarIsDark(isDark bool)
 
         // Events returns the [events.Source] for this window,
-        // which manages all of the Event sending.
+        // which manages all of the event sending.
         Events() *events.Source
 }
 
