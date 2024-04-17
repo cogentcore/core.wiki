@@ -124958,8 +124958,8 @@ func (rc *Rec) Init(action, data string) <span class="cov0" title="0">{
         rc.UndoSave = false
 }</span>
 
-// Mgr is the undo manager, managing the undo / redo process
-type Mgr struct {
+// Stack is the undo stack manager that manages the undo and redo process.
+type Stack struct {
 
         // current index in the undo records -- this is the record that will be undone if user hits undo
         Index int
@@ -124976,11 +124976,11 @@ type Mgr struct {
 
 // RecState returns the state for given index, reconstructing from diffs
 // as needed.  Must be called under lock.
-func (um *Mgr) RecState(idx int) []string <span class="cov0" title="0">{
+func (us *Stack) RecState(idx int) []string <span class="cov0" title="0">{
         stidx := 0
         var cdt []string
         for i := idx; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                r := um.Recs[i]
+                r := us.Recs[i]
                 if r.Raw != nil </span><span class="cov0" title="0">{
                         stidx = i
                         cdt = r.Raw
@@ -124988,7 +124988,7 @@ func (um *Mgr) RecState(idx int) []string <span class="cov0" title="0">{
                 }
         }
         <span class="cov0" title="0">for i := stidx + 1; i &lt;= idx; i++ </span><span class="cov0" title="0">{
-                r := um.Recs[i]
+                r := us.Recs[i]
                 if r.Patch != nil </span><span class="cov0" title="0">{
                         cdt = r.Patch.Apply(cdt)
                 }</span>
@@ -125000,58 +125000,58 @@ func (um *Mgr) RecState(idx int) []string <span class="cov0" title="0">{
 // data and current full state of the system (either of which are optional).
 // The state must be available for saving -- we do not copy in case we save the
 // full raw copy.
-func (um *Mgr) Save(action, data string, state []string) <span class="cov0" title="0">{
-        um.Mu.Lock() // we start lock
-        if um.Recs == nil </span><span class="cov0" title="0">{
-                if um.RawInterval == 0 </span><span class="cov0" title="0">{
-                        um.RawInterval = DefaultRawInterval
+func (us *Stack) Save(action, data string, state []string) <span class="cov0" title="0">{
+        us.Mu.Lock() // we start lock
+        if us.Recs == nil </span><span class="cov0" title="0">{
+                if us.RawInterval == 0 </span><span class="cov0" title="0">{
+                        us.RawInterval = DefaultRawInterval
                 }</span>
-                <span class="cov0" title="0">um.Recs = make([]*Rec, 1)
-                um.Index = 0
+                <span class="cov0" title="0">us.Recs = make([]*Rec, 1)
+                us.Index = 0
                 nr := &amp;Rec{Action: action, Data: data, Raw: state}
-                um.Recs[0] = nr
-                um.Mu.Unlock()
+                us.Recs[0] = nr
+                us.Mu.Unlock()
                 return</span>
         }
         // recs will be [old..., Index] after this
-        <span class="cov0" title="0">um.Index++
+        <span class="cov0" title="0">us.Index++
         var nr *Rec
-        if len(um.Recs) &gt; um.Index </span><span class="cov0" title="0">{
-                um.Recs = um.Recs[:um.Index+1]
-                nr = um.Recs[um.Index]
-        }</span> else<span class="cov0" title="0"> if len(um.Recs) == um.Index </span><span class="cov0" title="0">{
+        if len(us.Recs) &gt; us.Index </span><span class="cov0" title="0">{
+                us.Recs = us.Recs[:us.Index+1]
+                nr = us.Recs[us.Index]
+        }</span> else<span class="cov0" title="0"> if len(us.Recs) == us.Index </span><span class="cov0" title="0">{
                 nr = &amp;Rec{}
-                um.Recs = append(um.Recs, nr)
+                us.Recs = append(us.Recs, nr)
         }</span> else<span class="cov0" title="0"> {
-                log.Printf("undo.Mgr error: index: %d &gt; len(um.Recs): %d\n", um.Index, len(um.Recs))
-                um.Index = len(um.Recs)
+                log.Printf("undo.Stack error: index: %d &gt; len(um.Recs): %d\n", us.Index, len(us.Recs))
+                us.Index = len(us.Recs)
                 nr = &amp;Rec{}
-                um.Recs = append(um.Recs, nr)
+                us.Recs = append(us.Recs, nr)
         }</span>
         <span class="cov0" title="0">nr.Init(action, data)
         if state == nil </span><span class="cov0" title="0">{
-                um.Mu.Unlock()
+                us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">go um.SaveState(nr, um.Index, state)</span> // fork off save -- it will unlock when done
+        <span class="cov0" title="0">go us.SaveState(nr, us.Index, state)</span> // fork off save -- it will unlock when done
         // now we return straight away, with lock still held
 }
 
 // MustSaveUndoStart returns true if the current state must be saved as the start of
 // the first Undo action when at the end of the stack.  If this returns true, then
 // call SaveUndoStart.  It sets a special flag on the record.
-func (um *Mgr) MustSaveUndoStart() bool <span class="cov0" title="0">{
-        return um.Index == len(um.Recs)-1
+func (us *Stack) MustSaveUndoStart() bool <span class="cov0" title="0">{
+        return us.Index == len(us.Recs)-1
 }</span>
 
 // SaveUndoStart saves the current state -- call if MustSaveUndoStart is true.
 // Sets a special flag for this record, and action, data are empty.
 // Does NOT increment the index, so next undo is still as expected.
-func (um *Mgr) SaveUndoStart(state []string) <span class="cov0" title="0">{
-        um.Mu.Lock()
+func (us *Stack) SaveUndoStart(state []string) <span class="cov0" title="0">{
+        us.Mu.Lock()
         nr := &amp;Rec{UndoSave: true}
-        um.Recs = append(um.Recs, nr)
-        um.SaveState(nr, um.Index+1, state) // do it now because we need to immediately do Undo, does unlock
+        us.Recs = append(us.Recs, nr)
+        us.SaveState(nr, us.Index+1, state) // do it now because we need to immediately do Undo, does unlock
 }</span>
 
 // SaveReplace replaces the current Undo record with new state,
@@ -125060,37 +125060,37 @@ func (um *Mgr) SaveUndoStart(state []string) <span class="cov0" title="0">{
 // and just want to save the last (it is better to handle that case
 // up front as saving the state can be relatively expensive, but
 // in some cases it is not possible).
-func (um *Mgr) SaveReplace(action, data string, state []string) <span class="cov0" title="0">{
-        um.Mu.Lock()
-        nr := um.Recs[um.Index]
-        go um.SaveState(nr, um.Index, state)
+func (us *Stack) SaveReplace(action, data string, state []string) <span class="cov0" title="0">{
+        us.Mu.Lock()
+        nr := us.Recs[us.Index]
+        go us.SaveState(nr, us.Index, state)
 }</span>
 
 // SaveState saves given record of state at given index
-func (um *Mgr) SaveState(nr *Rec, idx int, state []string) <span class="cov0" title="0">{
-        if idx%um.RawInterval == 0 </span><span class="cov0" title="0">{
+func (us *Stack) SaveState(nr *Rec, idx int, state []string) <span class="cov0" title="0">{
+        if idx%us.RawInterval == 0 </span><span class="cov0" title="0">{
                 nr.Raw = state
-                um.Mu.Unlock()
+                us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">prv := um.RecState(idx - 1)
+        <span class="cov0" title="0">prv := us.RecState(idx - 1)
         dif := textbuf.DiffLines(prv, state)
         nr.Patch = dif.ToPatch(state)
-        um.Mu.Unlock()</span>
+        us.Mu.Unlock()</span>
 }
 
 // HasUndoAvail returns true if there is at least one undo record available.
 // This does NOT get the lock -- may rarely be inaccurate but is used for
 // gui enabling so not such a big deal.
-func (um *Mgr) HasUndoAvail() bool <span class="cov0" title="0">{
-        return um.Index &gt;= 0
+func (us *Stack) HasUndoAvail() bool <span class="cov0" title="0">{
+        return us.Index &gt;= 0
 }</span>
 
 // HasRedoAvail returns true if there is at least one redo record available.
 // This does NOT get the lock -- may rarely be inaccurate but is used for
-// gui enabling so not such a big deal.
-func (um *Mgr) HasRedoAvail() bool <span class="cov0" title="0">{
-        return um.Index &lt; len(um.Recs)-2
+// GUI enabling so not such a big deal.
+func (us *Stack) HasRedoAvail() bool <span class="cov0" title="0">{
+        return us.Index &lt; len(us.Recs)-2
 }</span>
 
 // Undo returns the action, action data, and state at the current index
@@ -125099,104 +125099,104 @@ func (um *Mgr) HasRedoAvail() bool <span class="cov0" title="0">{
 // If already at the start (Index = -1) then returns empty everything
 // Before calling, first check MustSaveUndoStart() -- if false, then you need
 // to call SaveUndoStart() so that the state just before Undoing can be redone!
-func (um *Mgr) Undo() (action, data string, state []string) <span class="cov0" title="0">{
-        um.Mu.Lock()
-        if um.Index &lt; 0 || um.Index &gt;= len(um.Recs) </span><span class="cov0" title="0">{
-                um.Mu.Unlock()
+func (us *Stack) Undo() (action, data string, state []string) <span class="cov0" title="0">{
+        us.Mu.Lock()
+        if us.Index &lt; 0 || us.Index &gt;= len(us.Recs) </span><span class="cov0" title="0">{
+                us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">rec := um.Recs[um.Index]
+        <span class="cov0" title="0">rec := us.Recs[us.Index]
         action = rec.Action
         data = rec.Data
-        state = um.RecState(um.Index)
-        um.Index--
-        um.Mu.Unlock()
+        state = us.RecState(us.Index)
+        us.Index--
+        us.Mu.Unlock()
         return</span>
 }
 
 // UndoTo returns the action, action data, and state at the given index
 // and decrements the index to the previous record.
 // If idx is out of range then returns empty everything
-func (um *Mgr) UndoTo(idx int) (action, data string, state []string) <span class="cov0" title="0">{
-        um.Mu.Lock()
-        if idx &lt; 0 || idx &gt;= len(um.Recs) </span><span class="cov0" title="0">{
-                um.Mu.Unlock()
+func (us *Stack) UndoTo(idx int) (action, data string, state []string) <span class="cov0" title="0">{
+        us.Mu.Lock()
+        if idx &lt; 0 || idx &gt;= len(us.Recs) </span><span class="cov0" title="0">{
+                us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">rec := um.Recs[idx]
+        <span class="cov0" title="0">rec := us.Recs[idx]
         action = rec.Action
         data = rec.Data
-        state = um.RecState(idx)
-        um.Index = idx - 1
-        um.Mu.Unlock()
+        state = us.RecState(idx)
+        us.Index = idx - 1
+        us.Mu.Unlock()
         return</span>
 }
 
 // Redo returns the action, data at the *next* index, and the state at the
 // index *after that*.
 // returning nil if already at end of saved records.
-func (um *Mgr) Redo() (action, data string, state []string) <span class="cov0" title="0">{
-        um.Mu.Lock()
-        if um.Index &gt;= len(um.Recs)-2 </span><span class="cov0" title="0">{
-                um.Mu.Unlock()
+func (us *Stack) Redo() (action, data string, state []string) <span class="cov0" title="0">{
+        us.Mu.Lock()
+        if us.Index &gt;= len(us.Recs)-2 </span><span class="cov0" title="0">{
+                us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">um.Index++
-        rec := um.Recs[um.Index] // action being redone is this one
+        <span class="cov0" title="0">us.Index++
+        rec := us.Recs[us.Index] // action being redone is this one
         action = rec.Action
         data = rec.Data
-        state = um.RecState(um.Index + 1) // state is the one *after* it
-        um.Mu.Unlock()
+        state = us.RecState(us.Index + 1) // state is the one *after* it
+        us.Mu.Unlock()
         return</span>
 }
 
 // RedoTo returns the action, action data, and state at the given index,
 // returning nil if already at end of saved records.
-func (um *Mgr) RedoTo(idx int) (action, data string, state []string) <span class="cov0" title="0">{
-        um.Mu.Lock()
-        if idx &gt;= len(um.Recs)-1 || idx &lt;= 0 </span><span class="cov0" title="0">{
-                um.Mu.Unlock()
+func (us *Stack) RedoTo(idx int) (action, data string, state []string) <span class="cov0" title="0">{
+        us.Mu.Lock()
+        if idx &gt;= len(us.Recs)-1 || idx &lt;= 0 </span><span class="cov0" title="0">{
+                us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">um.Index = idx
-        rec := um.Recs[idx]
+        <span class="cov0" title="0">us.Index = idx
+        rec := us.Recs[idx]
         action = rec.Action
         data = rec.Data
-        state = um.RecState(idx + 1)
-        um.Mu.Unlock()
+        state = us.RecState(idx + 1)
+        us.Mu.Unlock()
         return</span>
 }
 
 // Reset resets the undo state
-func (um *Mgr) Reset() <span class="cov0" title="0">{
-        um.Mu.Lock()
-        um.Recs = nil
-        um.Index = 0
-        um.Mu.Unlock()
+func (us *Stack) Reset() <span class="cov0" title="0">{
+        us.Mu.Lock()
+        us.Recs = nil
+        us.Index = 0
+        us.Mu.Unlock()
 }</span>
 
 // UndoList returns the list actions in order from the most recent back in time
 // suitable for a menu of actions to undo.
-func (um *Mgr) UndoList() []string <span class="cov0" title="0">{
-        al := make([]string, um.Index)
-        for i := um.Index; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                al[um.Index-i] = um.Recs[i].Action
+func (us *Stack) UndoList() []string <span class="cov0" title="0">{
+        al := make([]string, us.Index)
+        for i := us.Index; i &gt;= 0; i-- </span><span class="cov0" title="0">{
+                al[us.Index-i] = us.Recs[i].Action
         }</span>
         <span class="cov0" title="0">return al</span>
 }
 
 // RedoList returns the list actions in order from the current forward to end
 // suitable for a menu of actions to redo
-func (um *Mgr) RedoList() []string <span class="cov0" title="0">{
-        nl := len(um.Recs)
-        if um.Index &gt;= nl-2 </span><span class="cov0" title="0">{
+func (us *Stack) RedoList() []string <span class="cov0" title="0">{
+        nl := len(us.Recs)
+        if us.Index &gt;= nl-2 </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">st := um.Index + 1
+        <span class="cov0" title="0">st := us.Index + 1
         n := (nl - 1) - st
         al := make([]string, n)
         for i := st; i &lt; nl-1; i++ </span><span class="cov0" title="0">{
-                al[i-st] = um.Recs[i].Action
+                al[i-st] = us.Recs[i].Action
         }</span>
         <span class="cov0" title="0">return al</span>
 }
@@ -125220,7 +125220,7 @@ func (rc *Rec) MemUsed() int <span class="cov0" title="0">{
 
 // MemStats reports the memory usage statistics.
 // if details is true, each record is reported.
-func (um *Mgr) MemStats(details bool) string <span class="cov0" title="0">{
+func (us *Stack) MemStats(details bool) string <span class="cov0" title="0">{
         sb := strings.Builder{}
         // TODO(kai): add this back once we figure out how to do views.FileSize
         /*
