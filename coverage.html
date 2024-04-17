@@ -345,7 +345,7 @@
 				
 				<option value="file144">cogentcore.org/core/core/tooltip.go (100.0%)</option>
 				
-				<option value="file145">cogentcore.org/core/core/typegen.go (27.0%)</option>
+				<option value="file145">cogentcore.org/core/core/typegen.go (27.3%)</option>
 				
 				<option value="file146">cogentcore.org/core/core/widget.go (72.5%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -33381,8 +33381,8 @@ type TextField struct { //core:embedder
         // CursorMu is the mutex for updating the cursor between blinker and field.
         CursorMu sync.Mutex `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
 
-        // the undo manager
-        UndoMgr TextFieldUndoMgr
+        // Undos is the undo manager for the text field.
+        Undos TextFieldUndos `json:"-" xml:"-" set:"-"`
 }
 
 // TextFieldTypes is an enum containing the
@@ -34240,21 +34240,21 @@ func (tf *TextField) ContextMenu(m *Scene) <span class="cov0" title="0">{
 ///////////////////////////////////////////////////////////////////////////////
 //    Undo
 
-// TextFieldUndoRec holds one undo record
-type TextFieldUndoRec struct {
+// TextFieldUndoRecord holds one undo record
+type TextFieldUndoRecord struct {
         Text      []rune
         CursorPos int
 }
 
-func (ur *TextFieldUndoRec) Set(txt []rune, curpos int) <span class="cov0" title="0">{
+func (ur *TextFieldUndoRecord) Set(txt []rune, curpos int) <span class="cov0" title="0">{
         ur.Text = slices.Clone(txt)
         ur.CursorPos = curpos
 }</span>
 
-// TextFieldUndoMgr manages everything about the undo process
-type TextFieldUndoMgr struct {
+// TextFieldUndos manages everything about the undo process for a [TextField].
+type TextFieldUndos struct {
         // stack of undo records
-        Stack []TextFieldUndoRec
+        Stack []TextFieldUndoRecord
 
         // position within the undo stack
         Pos int
@@ -34263,45 +34263,45 @@ type TextFieldUndoMgr struct {
         LastSave time.Time
 }
 
-func (um *TextFieldUndoMgr) SaveUndo(txt []rune, curpos int) <span class="cov0" title="0">{
-        n := len(um.Stack)
+func (us *TextFieldUndos) SaveUndo(txt []rune, curpos int) <span class="cov0" title="0">{
+        n := len(us.Stack)
         now := time.Now()
-        ts := now.Sub(um.LastSave)
+        ts := now.Sub(us.LastSave)
         if n &gt; 0 &amp;&amp; ts &lt; 250*time.Millisecond </span><span class="cov0" title="0">{
-                r := um.Stack[n-1]
+                r := us.Stack[n-1]
                 r.Set(txt, curpos)
-                um.Stack[n-1] = r
+                us.Stack[n-1] = r
                 return
         }</span>
-        <span class="cov0" title="0">r := TextFieldUndoRec{}
+        <span class="cov0" title="0">r := TextFieldUndoRecord{}
         r.Set(txt, curpos)
-        um.Stack = append(um.Stack, r)
-        um.Pos = len(um.Stack)
-        um.LastSave = now</span>
+        us.Stack = append(us.Stack, r)
+        us.Pos = len(us.Stack)
+        us.LastSave = now</span>
 }
 
 func (tf *TextField) SaveUndo() <span class="cov0" title="0">{
-        tf.UndoMgr.SaveUndo(tf.EditTxt, tf.CursorPos)
+        tf.Undos.SaveUndo(tf.EditTxt, tf.CursorPos)
 }</span>
 
-func (um *TextFieldUndoMgr) Undo(txt []rune, curpos int) *TextFieldUndoRec <span class="cov0" title="0">{
-        n := len(um.Stack)
-        if um.Pos &lt;= 0 || n == 0 </span><span class="cov0" title="0">{
-                return &amp;TextFieldUndoRec{}
+func (us *TextFieldUndos) Undo(txt []rune, curpos int) *TextFieldUndoRecord <span class="cov0" title="0">{
+        n := len(us.Stack)
+        if us.Pos &lt;= 0 || n == 0 </span><span class="cov0" title="0">{
+                return &amp;TextFieldUndoRecord{}
         }</span>
-        <span class="cov0" title="0">if um.Pos == n </span><span class="cov0" title="0">{
-                um.LastSave = time.Time{}
-                um.SaveUndo(txt, curpos)
-                um.Pos--
+        <span class="cov0" title="0">if us.Pos == n </span><span class="cov0" title="0">{
+                us.LastSave = time.Time{}
+                us.SaveUndo(txt, curpos)
+                us.Pos--
         }</span>
-        <span class="cov0" title="0">um.Pos--
-        um.LastSave = time.Time{} // prevent any merging
-        r := &amp;um.Stack[um.Pos]
+        <span class="cov0" title="0">us.Pos--
+        us.LastSave = time.Time{} // prevent any merging
+        r := &amp;us.Stack[us.Pos]
         return r</span>
 }
 
 func (tf *TextField) Undo() <span class="cov0" title="0">{
-        r := tf.UndoMgr.Undo(tf.EditTxt, tf.CursorPos)
+        r := tf.Undos.Undo(tf.EditTxt, tf.CursorPos)
         if r != nil </span><span class="cov0" title="0">{
                 tf.EditTxt = r.Text
                 tf.CursorPos = r.CursorPos
@@ -34309,18 +34309,18 @@ func (tf *TextField) Undo() <span class="cov0" title="0">{
         }</span>
 }
 
-func (um *TextFieldUndoMgr) Redo() *TextFieldUndoRec <span class="cov0" title="0">{
-        n := len(um.Stack)
-        if um.Pos &gt;= n-1 </span><span class="cov0" title="0">{
+func (us *TextFieldUndos) Redo() *TextFieldUndoRecord <span class="cov0" title="0">{
+        n := len(us.Stack)
+        if us.Pos &gt;= n-1 </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">um.LastSave = time.Time{} // prevent any merging
-        um.Pos++
-        return &amp;um.Stack[um.Pos]</span>
+        <span class="cov0" title="0">us.LastSave = time.Time{} // prevent any merging
+        us.Pos++
+        return &amp;us.Stack[us.Pos]</span>
 }
 
 func (tf *TextField) Redo() <span class="cov0" title="0">{
-        r := tf.UndoMgr.Redo()
+        r := tf.Undos.Redo()
         if r != nil </span><span class="cov0" title="0">{
                 tf.EditTxt = r.Text
                 tf.CursorPos = r.CursorPos
@@ -36606,9 +36606,6 @@ func (t *Spinner) SetSelectColor(v image.Image) *Spinner <span class="cov0" titl
 // SetSelectMode sets the [Spinner.SelectMode]
 func (t *Spinner) SetSelectMode(v bool) *Spinner <span class="cov0" title="0">{ t.SelectMode = v; return t }</span>
 
-// SetUndoMgr sets the [Spinner.UndoMgr]
-func (t *Spinner) SetUndoMgr(v TextFieldUndoMgr) *Spinner <span class="cov0" title="0">{ t.UndoMgr = v; return t }</span>
-
 // SplitsType is the [types.Type] for [Splits]
 var SplitsType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Splits", IDName: "splits", Doc: "Splits allocates a certain proportion of its space to each of its children\nalong [styles.Style.Direction]. It adds [Handle] widgets to its parts that\nallow the user to customize the amount of space allocated to each child.", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Layout"}}, Fields: []types.Field{{Name: "Splits", Doc: "Splits is the proportion (0-1 normalized, enforced) of space\nallocated to each element. 0 indicates that an element should\nbe completely collapsed. By default, each element gets the\nsame amount of space."}, {Name: "SavedSplits", Doc: "SavedSplits is a saved version of the splits that can be restored\nfor dynamic collapse/expand operations."}}, Instance: &amp;Splits{}})
 
@@ -36965,7 +36962,7 @@ func (t *Tab) SetMaxChars(v int) *Tab <span class="cov0" title="0">{ t.MaxChars 
 func (t *Tab) SetTooltip(v string) *Tab <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // TextFieldType is the [types.Type] for [TextField]
-var TextFieldType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.TextField", IDName: "text-field", Doc: "TextField is a widget for editing a line of text.\nWith the default WhiteSpaceNormal style setting,\ntext will wrap onto multiple lines as needed.\nSet to WhiteSpaceNowrap (e.g., Styles.SetTextWrap(false)) to\nforce everything to be on a single line.\nWith multi-line wrapped text, the text is still treated as a contiguous\nwrapped text.", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the styling type of the text field."}, {Name: "Placeholder", Doc: "Placeholder is the text that is displayed\nwhen the text field is empty."}, {Name: "Validator", Doc: "Validator is a function used to validate the input\nof the text field. If it returns a non-nil error,\nthen an error color, icon, and tooltip will be displayed."}, {Name: "LeadingIcon", Doc: "LeadingIcon, if specified, indicates to add a button\nat the start of the text field with this icon."}, {Name: "LeadingIconOnClick", Doc: "LeadingIconOnClick, if specified, is the function to call when\nthe LeadingIcon is clicked. If this is nil, the leading icon\nwill not be interactive."}, {Name: "TrailingIcon", Doc: "TrailingIcon, if specified, indicates to add a button\nat the end of the text field with this icon."}, {Name: "TrailingIconOnClick", Doc: "TrailingIconOnClick, if specified, is the function to call when\nthe TrailingIcon is clicked. If this is nil, the trailing icon\nwill not be interactive."}, {Name: "NoEcho", Doc: "NoEcho is whether replace displayed characters with bullets to conceal text\n(for example, for a password input)."}, {Name: "CursorWidth", Doc: "CursorWidth is the width of the text field cursor.\nIt should be set in Style like all other style properties.\nBy default, it is 1dp."}, {Name: "CursorColor", Doc: "CursorColor is the color used for the text field cursor (caret).\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Primary.Base]."}, {Name: "PlaceholderColor", Doc: "PlaceholderColor is the color used for the Placeholder text.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.OnSurfaceVariant]."}, {Name: "SelectColor", Doc: "SelectColor is the color used for the text selection background color.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Select.Container]"}, {Name: "Complete", Doc: "Complete contains functions and data for text field completion.\nIt must be set using [TextField.SetCompleter]."}, {Name: "Txt", Doc: "Txt is the last saved value of the text string being edited."}, {Name: "Edited", Doc: "Edited is whether the text has been edited relative to the original."}, {Name: "EditTxt", Doc: "EditTxt is the live text string being edited, with the latest modifications."}, {Name: "Error", Doc: "Error is the current validation error of the text field."}, {Name: "EffPos", Doc: "EffPos is the effective position with any leading icon space added."}, {Name: "EffSize", Doc: "EffSize is the effective size, subtracting any leading and trailing icon space."}, {Name: "StartPos", Doc: "StartPos is the starting display position in the string."}, {Name: "EndPos", Doc: "EndPos is the ending display position in the string."}, {Name: "CursorPos", Doc: "CursorPos is the current cursor position."}, {Name: "CursorLine", Doc: "CursorLine is the current cursor line position."}, {Name: "CharWidth", Doc: "CharWidth is the approximate number of chars that can be\ndisplayed at any time, which is computed from the font size."}, {Name: "SelectStart", Doc: "SelectStart is the starting position of selection in the string."}, {Name: "SelectEnd", Doc: "SelectEnd is the ending position of selection in the string."}, {Name: "SelectInit", Doc: "SelectInit is the initial selection position (where it started)."}, {Name: "SelectMode", Doc: "SelectMode is whether to select text as the cursor moves."}, {Name: "RenderAll", Doc: "RenderAll is the render version of entire text, for sizing."}, {Name: "RenderVis", Doc: "RenderVis is the render version of just the visible text."}, {Name: "NLines", Doc: "number of lines from last render update, for word-wrap version"}, {Name: "FontHeight", Doc: "FontHeight is the font height cached during styling."}, {Name: "BlinkOn", Doc: "BlinkOn oscillates between on and off for blinking."}, {Name: "CursorMu", Doc: "CursorMu is the mutex for updating the cursor between blinker and field."}, {Name: "UndoMgr", Doc: "the undo manager"}}, Instance: &amp;TextField{}})
+var TextFieldType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.TextField", IDName: "text-field", Doc: "TextField is a widget for editing a line of text.\nWith the default WhiteSpaceNormal style setting,\ntext will wrap onto multiple lines as needed.\nSet to WhiteSpaceNowrap (e.g., Styles.SetTextWrap(false)) to\nforce everything to be on a single line.\nWith multi-line wrapped text, the text is still treated as a contiguous\nwrapped text.", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the styling type of the text field."}, {Name: "Placeholder", Doc: "Placeholder is the text that is displayed\nwhen the text field is empty."}, {Name: "Validator", Doc: "Validator is a function used to validate the input\nof the text field. If it returns a non-nil error,\nthen an error color, icon, and tooltip will be displayed."}, {Name: "LeadingIcon", Doc: "LeadingIcon, if specified, indicates to add a button\nat the start of the text field with this icon."}, {Name: "LeadingIconOnClick", Doc: "LeadingIconOnClick, if specified, is the function to call when\nthe LeadingIcon is clicked. If this is nil, the leading icon\nwill not be interactive."}, {Name: "TrailingIcon", Doc: "TrailingIcon, if specified, indicates to add a button\nat the end of the text field with this icon."}, {Name: "TrailingIconOnClick", Doc: "TrailingIconOnClick, if specified, is the function to call when\nthe TrailingIcon is clicked. If this is nil, the trailing icon\nwill not be interactive."}, {Name: "NoEcho", Doc: "NoEcho is whether replace displayed characters with bullets to conceal text\n(for example, for a password input)."}, {Name: "CursorWidth", Doc: "CursorWidth is the width of the text field cursor.\nIt should be set in Style like all other style properties.\nBy default, it is 1dp."}, {Name: "CursorColor", Doc: "CursorColor is the color used for the text field cursor (caret).\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Primary.Base]."}, {Name: "PlaceholderColor", Doc: "PlaceholderColor is the color used for the Placeholder text.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.OnSurfaceVariant]."}, {Name: "SelectColor", Doc: "SelectColor is the color used for the text selection background color.\nIt should be set in Style like all other style properties.\nBy default, it is [colors.Scheme.Select.Container]"}, {Name: "Complete", Doc: "Complete contains functions and data for text field completion.\nIt must be set using [TextField.SetCompleter]."}, {Name: "Txt", Doc: "Txt is the last saved value of the text string being edited."}, {Name: "Edited", Doc: "Edited is whether the text has been edited relative to the original."}, {Name: "EditTxt", Doc: "EditTxt is the live text string being edited, with the latest modifications."}, {Name: "Error", Doc: "Error is the current validation error of the text field."}, {Name: "EffPos", Doc: "EffPos is the effective position with any leading icon space added."}, {Name: "EffSize", Doc: "EffSize is the effective size, subtracting any leading and trailing icon space."}, {Name: "StartPos", Doc: "StartPos is the starting display position in the string."}, {Name: "EndPos", Doc: "EndPos is the ending display position in the string."}, {Name: "CursorPos", Doc: "CursorPos is the current cursor position."}, {Name: "CursorLine", Doc: "CursorLine is the current cursor line position."}, {Name: "CharWidth", Doc: "CharWidth is the approximate number of chars that can be\ndisplayed at any time, which is computed from the font size."}, {Name: "SelectStart", Doc: "SelectStart is the starting position of selection in the string."}, {Name: "SelectEnd", Doc: "SelectEnd is the ending position of selection in the string."}, {Name: "SelectInit", Doc: "SelectInit is the initial selection position (where it started)."}, {Name: "SelectMode", Doc: "SelectMode is whether to select text as the cursor moves."}, {Name: "RenderAll", Doc: "RenderAll is the render version of entire text, for sizing."}, {Name: "RenderVis", Doc: "RenderVis is the render version of just the visible text."}, {Name: "NLines", Doc: "number of lines from last render update, for word-wrap version"}, {Name: "FontHeight", Doc: "FontHeight is the font height cached during styling."}, {Name: "BlinkOn", Doc: "BlinkOn oscillates between on and off for blinking."}, {Name: "CursorMu", Doc: "CursorMu is the mutex for updating the cursor between blinker and field."}, {Name: "Undos", Doc: "Undos is the undo manager for the text field."}}, Instance: &amp;TextField{}})
 
 // NewTextField adds a new [TextField] with the given name to the given parent:
 // TextField is a widget for editing a line of text.
@@ -37070,10 +37067,6 @@ func (t *TextField) SetSelectColor(v image.Image) *TextField <span class="cov0" 
 // SetSelectMode sets the [TextField.SelectMode]:
 // SelectMode is whether to select text as the cursor moves.
 func (t *TextField) SetSelectMode(v bool) *TextField <span class="cov0" title="0">{ t.SelectMode = v; return t }</span>
-
-// SetUndoMgr sets the [TextField.UndoMgr]:
-// the undo manager
-func (t *TextField) SetUndoMgr(v TextFieldUndoMgr) *TextField <span class="cov0" title="0">{ t.UndoMgr = v; return t }</span>
 
 // SetTooltip sets the [TextField.Tooltip]
 func (t *TextField) SetTooltip(v string) *TextField <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
@@ -124928,10 +124921,10 @@ import (
 // from all the diffs.
 var DefaultRawInterval = 50
 
-// Rec is one undo record, associated with one action that changed state from one to next.
+// Record is one undo record, associated with one action that changed state from one to next.
 // The state saved in this record is the state *before* the action took place.
 // The state is either saved as a Raw value or as a diff Patch to the previous state.
-type Rec struct {
+type Record struct {
 
         // description of this action, for user to see
         Action string
@@ -124950,7 +124943,7 @@ type Rec struct {
 }
 
 // Init sets the action and data in a record -- overwriting any prior values
-func (rc *Rec) Init(action, data string) <span class="cov0" title="0">{
+func (rc *Record) Init(action, data string) <span class="cov0" title="0">{
         rc.Action = action
         rc.Data = data
         rc.Patch = nil
@@ -124965,7 +124958,7 @@ type Stack struct {
         Index int
 
         // the list of saved state / action records
-        Recs []*Rec
+        Records []*Record
 
         // interval for saving raw data -- need to do this at some interval to prevent having it take too long to compute patches from all the diffs.
         RawInterval int
@@ -124980,7 +124973,7 @@ func (us *Stack) RecState(idx int) []string <span class="cov0" title="0">{
         stidx := 0
         var cdt []string
         for i := idx; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                r := us.Recs[i]
+                r := us.Records[i]
                 if r.Raw != nil </span><span class="cov0" title="0">{
                         stidx = i
                         cdt = r.Raw
@@ -124988,7 +124981,7 @@ func (us *Stack) RecState(idx int) []string <span class="cov0" title="0">{
                 }
         }
         <span class="cov0" title="0">for i := stidx + 1; i &lt;= idx; i++ </span><span class="cov0" title="0">{
-                r := us.Recs[i]
+                r := us.Records[i]
                 if r.Patch != nil </span><span class="cov0" title="0">{
                         cdt = r.Patch.Apply(cdt)
                 }</span>
@@ -125002,31 +124995,31 @@ func (us *Stack) RecState(idx int) []string <span class="cov0" title="0">{
 // full raw copy.
 func (us *Stack) Save(action, data string, state []string) <span class="cov0" title="0">{
         us.Mu.Lock() // we start lock
-        if us.Recs == nil </span><span class="cov0" title="0">{
+        if us.Records == nil </span><span class="cov0" title="0">{
                 if us.RawInterval == 0 </span><span class="cov0" title="0">{
                         us.RawInterval = DefaultRawInterval
                 }</span>
-                <span class="cov0" title="0">us.Recs = make([]*Rec, 1)
+                <span class="cov0" title="0">us.Records = make([]*Record, 1)
                 us.Index = 0
-                nr := &amp;Rec{Action: action, Data: data, Raw: state}
-                us.Recs[0] = nr
+                nr := &amp;Record{Action: action, Data: data, Raw: state}
+                us.Records[0] = nr
                 us.Mu.Unlock()
                 return</span>
         }
         // recs will be [old..., Index] after this
         <span class="cov0" title="0">us.Index++
-        var nr *Rec
-        if len(us.Recs) &gt; us.Index </span><span class="cov0" title="0">{
-                us.Recs = us.Recs[:us.Index+1]
-                nr = us.Recs[us.Index]
-        }</span> else<span class="cov0" title="0"> if len(us.Recs) == us.Index </span><span class="cov0" title="0">{
-                nr = &amp;Rec{}
-                us.Recs = append(us.Recs, nr)
+        var nr *Record
+        if len(us.Records) &gt; us.Index </span><span class="cov0" title="0">{
+                us.Records = us.Records[:us.Index+1]
+                nr = us.Records[us.Index]
+        }</span> else<span class="cov0" title="0"> if len(us.Records) == us.Index </span><span class="cov0" title="0">{
+                nr = &amp;Record{}
+                us.Records = append(us.Records, nr)
         }</span> else<span class="cov0" title="0"> {
-                log.Printf("undo.Stack error: index: %d &gt; len(um.Recs): %d\n", us.Index, len(us.Recs))
-                us.Index = len(us.Recs)
-                nr = &amp;Rec{}
-                us.Recs = append(us.Recs, nr)
+                log.Printf("undo.Stack error: index: %d &gt; len(um.Recs): %d\n", us.Index, len(us.Records))
+                us.Index = len(us.Records)
+                nr = &amp;Record{}
+                us.Records = append(us.Records, nr)
         }</span>
         <span class="cov0" title="0">nr.Init(action, data)
         if state == nil </span><span class="cov0" title="0">{
@@ -125041,7 +125034,7 @@ func (us *Stack) Save(action, data string, state []string) <span class="cov0" ti
 // the first Undo action when at the end of the stack.  If this returns true, then
 // call SaveUndoStart.  It sets a special flag on the record.
 func (us *Stack) MustSaveUndoStart() bool <span class="cov0" title="0">{
-        return us.Index == len(us.Recs)-1
+        return us.Index == len(us.Records)-1
 }</span>
 
 // SaveUndoStart saves the current state -- call if MustSaveUndoStart is true.
@@ -125049,8 +125042,8 @@ func (us *Stack) MustSaveUndoStart() bool <span class="cov0" title="0">{
 // Does NOT increment the index, so next undo is still as expected.
 func (us *Stack) SaveUndoStart(state []string) <span class="cov0" title="0">{
         us.Mu.Lock()
-        nr := &amp;Rec{UndoSave: true}
-        us.Recs = append(us.Recs, nr)
+        nr := &amp;Record{UndoSave: true}
+        us.Records = append(us.Records, nr)
         us.SaveState(nr, us.Index+1, state) // do it now because we need to immediately do Undo, does unlock
 }</span>
 
@@ -125062,12 +125055,12 @@ func (us *Stack) SaveUndoStart(state []string) <span class="cov0" title="0">{
 // in some cases it is not possible).
 func (us *Stack) SaveReplace(action, data string, state []string) <span class="cov0" title="0">{
         us.Mu.Lock()
-        nr := us.Recs[us.Index]
+        nr := us.Records[us.Index]
         go us.SaveState(nr, us.Index, state)
 }</span>
 
 // SaveState saves given record of state at given index
-func (us *Stack) SaveState(nr *Rec, idx int, state []string) <span class="cov0" title="0">{
+func (us *Stack) SaveState(nr *Record, idx int, state []string) <span class="cov0" title="0">{
         if idx%us.RawInterval == 0 </span><span class="cov0" title="0">{
                 nr.Raw = state
                 us.Mu.Unlock()
@@ -125090,7 +125083,7 @@ func (us *Stack) HasUndoAvail() bool <span class="cov0" title="0">{
 // This does NOT get the lock -- may rarely be inaccurate but is used for
 // GUI enabling so not such a big deal.
 func (us *Stack) HasRedoAvail() bool <span class="cov0" title="0">{
-        return us.Index &lt; len(us.Recs)-2
+        return us.Index &lt; len(us.Records)-2
 }</span>
 
 // Undo returns the action, action data, and state at the current index
@@ -125101,11 +125094,11 @@ func (us *Stack) HasRedoAvail() bool <span class="cov0" title="0">{
 // to call SaveUndoStart() so that the state just before Undoing can be redone!
 func (us *Stack) Undo() (action, data string, state []string) <span class="cov0" title="0">{
         us.Mu.Lock()
-        if us.Index &lt; 0 || us.Index &gt;= len(us.Recs) </span><span class="cov0" title="0">{
+        if us.Index &lt; 0 || us.Index &gt;= len(us.Records) </span><span class="cov0" title="0">{
                 us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">rec := us.Recs[us.Index]
+        <span class="cov0" title="0">rec := us.Records[us.Index]
         action = rec.Action
         data = rec.Data
         state = us.RecState(us.Index)
@@ -125119,11 +125112,11 @@ func (us *Stack) Undo() (action, data string, state []string) <span class="cov0"
 // If idx is out of range then returns empty everything
 func (us *Stack) UndoTo(idx int) (action, data string, state []string) <span class="cov0" title="0">{
         us.Mu.Lock()
-        if idx &lt; 0 || idx &gt;= len(us.Recs) </span><span class="cov0" title="0">{
+        if idx &lt; 0 || idx &gt;= len(us.Records) </span><span class="cov0" title="0">{
                 us.Mu.Unlock()
                 return
         }</span>
-        <span class="cov0" title="0">rec := us.Recs[idx]
+        <span class="cov0" title="0">rec := us.Records[idx]
         action = rec.Action
         data = rec.Data
         state = us.RecState(idx)
@@ -125137,12 +125130,12 @@ func (us *Stack) UndoTo(idx int) (action, data string, state []string) <span cla
 // returning nil if already at end of saved records.
 func (us *Stack) Redo() (action, data string, state []string) <span class="cov0" title="0">{
         us.Mu.Lock()
-        if us.Index &gt;= len(us.Recs)-2 </span><span class="cov0" title="0">{
+        if us.Index &gt;= len(us.Records)-2 </span><span class="cov0" title="0">{
                 us.Mu.Unlock()
                 return
         }</span>
         <span class="cov0" title="0">us.Index++
-        rec := us.Recs[us.Index] // action being redone is this one
+        rec := us.Records[us.Index] // action being redone is this one
         action = rec.Action
         data = rec.Data
         state = us.RecState(us.Index + 1) // state is the one *after* it
@@ -125154,12 +125147,12 @@ func (us *Stack) Redo() (action, data string, state []string) <span class="cov0"
 // returning nil if already at end of saved records.
 func (us *Stack) RedoTo(idx int) (action, data string, state []string) <span class="cov0" title="0">{
         us.Mu.Lock()
-        if idx &gt;= len(us.Recs)-1 || idx &lt;= 0 </span><span class="cov0" title="0">{
+        if idx &gt;= len(us.Records)-1 || idx &lt;= 0 </span><span class="cov0" title="0">{
                 us.Mu.Unlock()
                 return
         }</span>
         <span class="cov0" title="0">us.Index = idx
-        rec := us.Recs[idx]
+        rec := us.Records[idx]
         action = rec.Action
         data = rec.Data
         state = us.RecState(idx + 1)
@@ -125170,7 +125163,7 @@ func (us *Stack) RedoTo(idx int) (action, data string, state []string) <span cla
 // Reset resets the undo state
 func (us *Stack) Reset() <span class="cov0" title="0">{
         us.Mu.Lock()
-        us.Recs = nil
+        us.Records = nil
         us.Index = 0
         us.Mu.Unlock()
 }</span>
@@ -125180,7 +125173,7 @@ func (us *Stack) Reset() <span class="cov0" title="0">{
 func (us *Stack) UndoList() []string <span class="cov0" title="0">{
         al := make([]string, us.Index)
         for i := us.Index; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                al[us.Index-i] = us.Recs[i].Action
+                al[us.Index-i] = us.Records[i].Action
         }</span>
         <span class="cov0" title="0">return al</span>
 }
@@ -125188,7 +125181,7 @@ func (us *Stack) UndoList() []string <span class="cov0" title="0">{
 // RedoList returns the list actions in order from the current forward to end
 // suitable for a menu of actions to redo
 func (us *Stack) RedoList() []string <span class="cov0" title="0">{
-        nl := len(us.Recs)
+        nl := len(us.Records)
         if us.Index &gt;= nl-2 </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -125196,13 +125189,13 @@ func (us *Stack) RedoList() []string <span class="cov0" title="0">{
         n := (nl - 1) - st
         al := make([]string, n)
         for i := st; i &lt; nl-1; i++ </span><span class="cov0" title="0">{
-                al[i-st] = us.Recs[i].Action
+                al[i-st] = us.Records[i].Action
         }</span>
         <span class="cov0" title="0">return al</span>
 }
 
 // MemUsed reports the amount of memory used for record
-func (rc *Rec) MemUsed() int <span class="cov0" title="0">{
+func (rc *Record) MemUsed() int <span class="cov0" title="0">{
         mem := 0
         if rc.Raw != nil </span><span class="cov0" title="0">{
                 for _, s := range rc.Raw </span><span class="cov0" title="0">{
@@ -135925,7 +135918,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
