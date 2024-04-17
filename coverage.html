@@ -415,13 +415,13 @@
 				
 				<option value="file179">cogentcore.org/core/events/listeners.go (66.7%)</option>
 				
-				<option value="file180">cogentcore.org/core/events/mgr.go (32.5%)</option>
+				<option value="file180">cogentcore.org/core/events/mouse.go (45.2%)</option>
 				
-				<option value="file181">cogentcore.org/core/events/mouse.go (45.2%)</option>
+				<option value="file181">cogentcore.org/core/events/osevent.go (0.0%)</option>
 				
-				<option value="file182">cogentcore.org/core/events/osevent.go (0.0%)</option>
+				<option value="file182">cogentcore.org/core/events/select.go (0.0%)</option>
 				
-				<option value="file183">cogentcore.org/core/events/select.go (0.0%)</option>
+				<option value="file183">cogentcore.org/core/events/source.go (32.5%)</option>
 				
 				<option value="file184">cogentcore.org/core/events/touch.go (0.0%)</option>
 				
@@ -20978,7 +20978,7 @@ func (wb *WidgetBase) EventMgr() *EventMgr <span class="cov8" title="1">{
 
 // SystemEventMgr returns the lower-level system event
 // manager for this [Widget]'s [Scene].
-func (wb *WidgetBase) SystemEventMgr() *events.Mgr <span class="cov8" title="1">{
+func (wb *WidgetBase) SystemEventMgr() *events.Source <span class="cov8" title="1">{
         return wb.Scene.RenderWindow().SystemWindow.EventMgr()
 }</span>
 
@@ -25261,7 +25261,7 @@ func (st *Stage) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">st.Popups.PopupHandleEvent(e)
-        if e.IsHandled() || st.Popups.TopIsModal() </span><span class="cov0" title="0">{
+        if e.IsHandled() || (st.Popups != nil &amp;&amp; st.Popups.TopIsModal()) </span><span class="cov0" title="0">{
                 if DebugSettings.EventTrace &amp;&amp; e.Type() != events.MouseMove </span><span class="cov0" title="0">{
                         fmt.Println("Event handled by popup:", e)
                 }</span>
@@ -45257,227 +45257,7 @@ func (ls *Listeners) CopyFromExtra(fr Listeners) <span class="cov0" title="0">{
 }
 </pre>
 		
-		<pre class="file" id="file180" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
-
-package events
-
-import (
-        "fmt"
-        "image"
-
-        "cogentcore.org/core/events/key"
-        "cogentcore.org/core/gox/nptime"
-        "cogentcore.org/core/math32"
-        "cogentcore.org/core/mimedata"
-)
-
-// TraceWindowPaint prints out a . for each WindowPaint event
-// - for other window events, * for mouse move events.
-// Makes it easier to see what is going on in the overall flow.
-var TraceWindowPaint = false
-
-// Mgr manages the event construction and sending process,
-// for its parent window.  Caches state as needed
-// to generate derived events such as MouseDrag.
-type Mgr struct {
-        // Deque is the event queue
-        Deque Deque
-
-        // flag for ignoring mouse events when disabling mouse movement
-        ResettingPos bool
-
-        // Last has the prior state for key variables
-        Last MgrState
-
-        // PaintCount is used for printing paint events as .
-        PaintCount int
-}
-
-// MgrState tracks basic event state over time
-// to enable recognition and full data for generating events.
-type MgrState struct {
-        // last mouse button event type (down or up)
-        MouseButtonType Types
-
-        // last mouse button
-        MouseButton Buttons
-
-        // time of MouseDown
-        MouseDownTime nptime.Time
-
-        // position at MouseDown
-        MouseDownPos image.Point
-
-        // position of mouse from move events
-        MousePos image.Point
-
-        // time of last move
-        MouseMoveTime nptime.Time
-
-        // keyboard modifiers (Shift, Alt, etc)
-        Mods key.Modifiers
-
-        // Key event code
-        Key key.Codes
-}
-
-///////////////////////////////////////////////////////////////
-//  New Events
-
-// SendKey processes a basic key event and sends it
-func (em *Mgr) Key(typ Types, rn rune, code key.Codes, mods key.Modifiers) <span class="cov0" title="0">{
-        ev := NewKey(typ, rn, code, mods)
-        em.Last.Mods = mods
-        em.Last.Key = code
-        ev.Init()
-        em.Deque.Send(ev)
-
-        _, mapped := key.CodeRuneMap[code]
-
-        if typ == KeyDown &amp;&amp; ev.Code &lt; key.CodeLeftControl &amp;&amp;
-                (ev.HasAnyModifier(key.Control, key.Meta) || !mapped || ev.Code == key.CodeTab) </span><span class="cov0" title="0">{
-                che := NewKey(KeyChord, rn, code, mods)
-                che.Init()
-                em.Deque.Send(che)
-        }</span>
-}
-
-// KeyChord processes a basic KeyChord event and sends it
-func (em *Mgr) KeyChord(rn rune, code key.Codes, mods key.Modifiers) <span class="cov0" title="0">{
-        ev := NewKey(KeyChord, rn, code, mods)
-        // no further processing of these
-        ev.Init()
-        em.Deque.Send(ev)
-}</span>
-
-// MouseButton creates and sends a mouse button event with given values
-func (em *Mgr) MouseButton(typ Types, but Buttons, where image.Point, mods key.Modifiers) <span class="cov8" title="1">{
-        ev := NewMouse(typ, but, where, mods)
-        em.Last.Mods = mods
-        em.Last.MouseButtonType = typ
-        em.Last.MouseButton = but
-        em.Last.MousePos = where
-        ev.Init()
-        if typ == MouseDown </span><span class="cov8" title="1">{
-                em.Last.MouseDownPos = where
-                em.Last.MouseDownTime = ev.GenTime
-                em.Last.MouseMoveTime = ev.GenTime
-        }</span>
-        <span class="cov8" title="1">em.Deque.Send(ev)</span>
-}
-
-// MouseMove creates and sends a mouse move or drag event with given values
-func (em *Mgr) MouseMove(where image.Point) <span class="cov0" title="0">{
-        lastPos := em.Last.MousePos
-        var ev *Mouse
-        if em.Last.MouseButtonType == MouseDown </span><span class="cov0" title="0">{
-                ev = NewMouseDrag(em.Last.MouseButton, where, lastPos, em.Last.MouseDownPos, em.Last.Mods)
-                ev.StTime = em.Last.MouseDownTime
-                ev.PrvTime = em.Last.MouseMoveTime
-        }</span> else<span class="cov0" title="0"> {
-                ev = NewMouseMove(em.Last.MouseButton, where, lastPos, em.Last.Mods)
-                ev.PrvTime = em.Last.MouseMoveTime
-        }</span>
-        <span class="cov0" title="0">ev.Init()
-        em.Last.MouseMoveTime = ev.GenTime
-        // if em.Win.IsCursorEnabled() {
-        em.Last.MousePos = where
-        // }
-        if TraceWindowPaint </span><span class="cov0" title="0">{
-                fmt.Printf("*")
-        }</span>
-        <span class="cov0" title="0">em.Deque.Send(ev)</span>
-}
-
-// Scroll creates and sends a scroll event with given values
-func (em *Mgr) Scroll(where image.Point, delta math32.Vector2) <span class="cov8" title="1">{
-        ev := NewScroll(where, delta, em.Last.Mods)
-        ev.Init()
-        em.Deque.Send(ev)
-}</span>
-
-// DropExternal creates and sends a Drop event with given values
-func (em *Mgr) DropExternal(where image.Point, md mimedata.Mimes) <span class="cov0" title="0">{
-        ev := NewExternalDrop(Drop, em.Last.MouseButton, where, em.Last.Mods, md)
-        em.Last.MousePos = where
-        ev.Init()
-        em.Deque.Send(ev)
-}</span>
-
-// Touch creates and sends a touch event with the given values.
-// It also creates and sends a corresponding mouse event.
-func (em *Mgr) Touch(typ Types, seq Sequence, where image.Point) <span class="cov0" title="0">{
-        ev := NewTouch(typ, seq, where)
-        ev.Init()
-        em.Deque.Send(ev)
-
-        if typ == TouchStart </span><span class="cov0" title="0">{
-                em.MouseButton(MouseDown, Left, where, 0) // TODO: modifiers
-        }</span> else<span class="cov0" title="0"> if typ == TouchEnd </span><span class="cov0" title="0">{
-                em.MouseButton(MouseUp, Left, where, 0) // TODO: modifiers
-        }</span> else<span class="cov0" title="0"> {
-                em.MouseMove(where)
-        }</span>
-}
-
-// Magnify creates and sends a [TouchMagnify] event with the given values.
-func (em *Mgr) Magnify(scaleFactor float32, where image.Point) <span class="cov0" title="0">{
-        ev := NewMagnify(scaleFactor, where)
-        ev.Init()
-        em.Deque.Send(ev)
-}</span>
-
-//        func (em *Mgr) DND(act dnd.Actions, where image.Point, data mimedata.Mimes) {
-//                ev := dnd.NewEvent(act, where, em.Last.Mods)
-//                ev.Data = data
-//                ev.Init()
-//                em.Deque.Send(ev)
-//        }
-
-func (em *Mgr) Window(act WinActions) <span class="cov8" title="1">{
-        ev := NewWindow(act)
-        ev.Init()
-        if TraceWindowPaint </span><span class="cov0" title="0">{
-                fmt.Printf("-")
-        }</span>
-        <span class="cov8" title="1">em.Deque.SendFirst(ev)</span>
-}
-
-func (em *Mgr) WindowPaint() <span class="cov8" title="1">{
-        ev := NewWindowPaint()
-        ev.Init()
-        if TraceWindowPaint </span><span class="cov0" title="0">{
-                fmt.Printf(".")
-                em.PaintCount++
-                if em.PaintCount &gt; 60 </span><span class="cov0" title="0">{
-                        fmt.Println("")
-                        em.PaintCount = 0
-                }</span>
-        }
-        <span class="cov8" title="1">em.Deque.SendFirst(ev)</span> // separate channel for window!
-}
-
-func (em *Mgr) WindowResize() <span class="cov8" title="1">{
-        ev := NewWindowResize()
-        ev.Init()
-        if TraceWindowPaint </span><span class="cov0" title="0">{
-                fmt.Printf("r")
-        }</span>
-        <span class="cov8" title="1">em.Deque.SendFirst(ev)</span>
-}
-
-func (em *Mgr) Custom(data any) <span class="cov0" title="0">{
-        ce := &amp;CustomEvent{}
-        ce.Typ = Custom
-        ce.Data = data
-        ce.Init()
-        em.Deque.Send(ce)
-}</span>
-</pre>
-		
-		<pre class="file" id="file181" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
+		<pre class="file" id="file180" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -45585,7 +45365,7 @@ func NewScroll(where image.Point, delta math32.Vector2, mods key.Modifiers) *Mou
 }</span>
 </pre>
 		
-		<pre class="file" id="file182" style="display: none">// Copyright (c) 2021 Cogent Core. All rights reserved.
+		<pre class="file" id="file181" style="display: none">// Copyright (c) 2021 Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -45626,7 +45406,7 @@ func NewOSFiles(typ Types, files []string) *OSFiles <span class="cov0" title="0"
 }</span>
 </pre>
 		
-		<pre class="file" id="file183" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+		<pre class="file" id="file182" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -45683,6 +45463,224 @@ func SelectModeBits(mods key.Modifiers) SelectModes <span class="cov0" title="0"
         }</span>
         <span class="cov0" title="0">return SelectOne</span>
 }
+</pre>
+		
+		<pre class="file" id="file183" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package events
+
+import (
+        "fmt"
+        "image"
+
+        "cogentcore.org/core/events/key"
+        "cogentcore.org/core/gox/nptime"
+        "cogentcore.org/core/math32"
+        "cogentcore.org/core/mimedata"
+)
+
+// TraceWindowPaint prints out a . for each WindowPaint event,
+// - for other window events, and * for mouse move events.
+// Makes it easier to see what is going on in the overall flow.
+var TraceWindowPaint = false
+
+// Source is a source of events that manages the event
+// construction and sending process for its parent window.
+// It caches state as needed to generate derived events such
+// as [MouseDrag].
+type Source struct {
+        // Deque is the event queue
+        Deque Deque
+
+        // flag for ignoring mouse events when disabling mouse movement
+        ResettingPos bool
+
+        // Last has the prior state for key variables
+        Last SourceState
+
+        // PaintCount is used for printing paint events as .
+        PaintCount int
+}
+
+// SourceState tracks basic event state over time
+// to enable recognition and full data for generating events.
+type SourceState struct {
+        // last mouse button event type (down or up)
+        MouseButtonType Types
+
+        // last mouse button
+        MouseButton Buttons
+
+        // time of MouseDown
+        MouseDownTime nptime.Time
+
+        // position at MouseDown
+        MouseDownPos image.Point
+
+        // position of mouse from move events
+        MousePos image.Point
+
+        // time of last move
+        MouseMoveTime nptime.Time
+
+        // keyboard modifiers (Shift, Alt, etc)
+        Mods key.Modifiers
+
+        // Key event code
+        Key key.Codes
+}
+
+// SendKey processes a basic key event and sends it
+func (es *Source) Key(typ Types, rn rune, code key.Codes, mods key.Modifiers) <span class="cov0" title="0">{
+        ev := NewKey(typ, rn, code, mods)
+        es.Last.Mods = mods
+        es.Last.Key = code
+        ev.Init()
+        es.Deque.Send(ev)
+
+        _, mapped := key.CodeRuneMap[code]
+
+        if typ == KeyDown &amp;&amp; ev.Code &lt; key.CodeLeftControl &amp;&amp;
+                (ev.HasAnyModifier(key.Control, key.Meta) || !mapped || ev.Code == key.CodeTab) </span><span class="cov0" title="0">{
+                che := NewKey(KeyChord, rn, code, mods)
+                che.Init()
+                es.Deque.Send(che)
+        }</span>
+}
+
+// KeyChord processes a basic KeyChord event and sends it
+func (es *Source) KeyChord(rn rune, code key.Codes, mods key.Modifiers) <span class="cov0" title="0">{
+        ev := NewKey(KeyChord, rn, code, mods)
+        // no further processing of these
+        ev.Init()
+        es.Deque.Send(ev)
+}</span>
+
+// MouseButton creates and sends a mouse button event with given values
+func (es *Source) MouseButton(typ Types, but Buttons, where image.Point, mods key.Modifiers) <span class="cov8" title="1">{
+        ev := NewMouse(typ, but, where, mods)
+        es.Last.Mods = mods
+        es.Last.MouseButtonType = typ
+        es.Last.MouseButton = but
+        es.Last.MousePos = where
+        ev.Init()
+        if typ == MouseDown </span><span class="cov8" title="1">{
+                es.Last.MouseDownPos = where
+                es.Last.MouseDownTime = ev.GenTime
+                es.Last.MouseMoveTime = ev.GenTime
+        }</span>
+        <span class="cov8" title="1">es.Deque.Send(ev)</span>
+}
+
+// MouseMove creates and sends a mouse move or drag event with given values
+func (es *Source) MouseMove(where image.Point) <span class="cov0" title="0">{
+        lastPos := es.Last.MousePos
+        var ev *Mouse
+        if es.Last.MouseButtonType == MouseDown </span><span class="cov0" title="0">{
+                ev = NewMouseDrag(es.Last.MouseButton, where, lastPos, es.Last.MouseDownPos, es.Last.Mods)
+                ev.StTime = es.Last.MouseDownTime
+                ev.PrvTime = es.Last.MouseMoveTime
+        }</span> else<span class="cov0" title="0"> {
+                ev = NewMouseMove(es.Last.MouseButton, where, lastPos, es.Last.Mods)
+                ev.PrvTime = es.Last.MouseMoveTime
+        }</span>
+        <span class="cov0" title="0">ev.Init()
+        es.Last.MouseMoveTime = ev.GenTime
+        // if em.Win.IsCursorEnabled() {
+        es.Last.MousePos = where
+        // }
+        if TraceWindowPaint </span><span class="cov0" title="0">{
+                fmt.Printf("*")
+        }</span>
+        <span class="cov0" title="0">es.Deque.Send(ev)</span>
+}
+
+// Scroll creates and sends a scroll event with given values
+func (es *Source) Scroll(where image.Point, delta math32.Vector2) <span class="cov8" title="1">{
+        ev := NewScroll(where, delta, es.Last.Mods)
+        ev.Init()
+        es.Deque.Send(ev)
+}</span>
+
+// DropExternal creates and sends a Drop event with given values
+func (es *Source) DropExternal(where image.Point, md mimedata.Mimes) <span class="cov0" title="0">{
+        ev := NewExternalDrop(Drop, es.Last.MouseButton, where, es.Last.Mods, md)
+        es.Last.MousePos = where
+        ev.Init()
+        es.Deque.Send(ev)
+}</span>
+
+// Touch creates and sends a touch event with the given values.
+// It also creates and sends a corresponding mouse event.
+func (es *Source) Touch(typ Types, seq Sequence, where image.Point) <span class="cov0" title="0">{
+        ev := NewTouch(typ, seq, where)
+        ev.Init()
+        es.Deque.Send(ev)
+
+        if typ == TouchStart </span><span class="cov0" title="0">{
+                es.MouseButton(MouseDown, Left, where, 0) // TODO: modifiers
+        }</span> else<span class="cov0" title="0"> if typ == TouchEnd </span><span class="cov0" title="0">{
+                es.MouseButton(MouseUp, Left, where, 0) // TODO: modifiers
+        }</span> else<span class="cov0" title="0"> {
+                es.MouseMove(where)
+        }</span>
+}
+
+// Magnify creates and sends a [TouchMagnify] event with the given values.
+func (es *Source) Magnify(scaleFactor float32, where image.Point) <span class="cov0" title="0">{
+        ev := NewMagnify(scaleFactor, where)
+        ev.Init()
+        es.Deque.Send(ev)
+}</span>
+
+//        func (em *Mgr) DND(act dnd.Actions, where image.Point, data mimedata.Mimes) {
+//                ev := dnd.NewEvent(act, where, em.Last.Mods)
+//                ev.Data = data
+//                ev.Init()
+//                em.Deque.Send(ev)
+//        }
+
+func (es *Source) Window(act WinActions) <span class="cov8" title="1">{
+        ev := NewWindow(act)
+        ev.Init()
+        if TraceWindowPaint </span><span class="cov0" title="0">{
+                fmt.Printf("-")
+        }</span>
+        <span class="cov8" title="1">es.Deque.SendFirst(ev)</span>
+}
+
+func (es *Source) WindowPaint() <span class="cov8" title="1">{
+        ev := NewWindowPaint()
+        ev.Init()
+        if TraceWindowPaint </span><span class="cov0" title="0">{
+                fmt.Printf(".")
+                es.PaintCount++
+                if es.PaintCount &gt; 60 </span><span class="cov0" title="0">{
+                        fmt.Println("")
+                        es.PaintCount = 0
+                }</span>
+        }
+        <span class="cov8" title="1">es.Deque.SendFirst(ev)</span> // separate channel for window!
+}
+
+func (es *Source) WindowResize() <span class="cov8" title="1">{
+        ev := NewWindowResize()
+        ev.Init()
+        if TraceWindowPaint </span><span class="cov0" title="0">{
+                fmt.Printf("r")
+        }</span>
+        <span class="cov8" title="1">es.Deque.SendFirst(ev)</span>
+}
+
+func (es *Source) Custom(data any) <span class="cov0" title="0">{
+        ce := &amp;CustomEvent{}
+        ce.Typ = Custom
+        ce.Data = data
+        ce.Init()
+        es.Deque.Send(ce)
+}</span>
 </pre>
 		
 		<pre class="file" id="file184" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -106268,7 +106266,7 @@ type AppSingle[D system.Drawer, W system.Window] struct {
         App
 
         // EvMgr is the event manager for the app
-        EvMgr events.Mgr `label:"Event manger"`
+        EvMgr events.Source `label:"Event manger"`
 
         // Draw is the single [system.Drawer] used for the app.
         Draw D
@@ -106289,7 +106287,7 @@ type AppSingler interface {
         system.App
 
         // EventMgr returns the single [events.Mgr] associated with this app.
-        EventMgr() *events.Mgr
+        EventMgr() *events.Source
 
         // Drawer returns the single [system.Drawer] associated with this app.
         Drawer() system.Drawer
@@ -106307,7 +106305,7 @@ func NewAppSingle[D system.Drawer, W system.Window]() AppSingle[D, W] <span clas
         }
 }</span>
 
-func (a *AppSingle[D, W]) EventMgr() *events.Mgr <span class="cov8" title="1">{
+func (a *AppSingle[D, W]) EventMgr() *events.Source <span class="cov8" title="1">{
         return &amp;a.EvMgr
 }</span>
 
@@ -106656,7 +106654,7 @@ type WindowMulti[A system.App, D system.Drawer] struct {
         Window[A]
 
         // EvMgr is the event manager for the window
-        EvMgr events.Mgr `label:"Event manger"`
+        EvMgr events.Source `label:"Event manger"`
 
         // Draw is the [system.Drawer] used for this window.
         Draw D `label:"Drawer"`
@@ -106694,7 +106692,7 @@ func NewWindowMulti[A system.App, D system.Drawer](a A, opts *system.NewWindowOp
         }
 }</span>
 
-func (w *WindowMulti[A, D]) EventMgr() *events.Mgr <span class="cov0" title="0">{
+func (w *WindowMulti[A, D]) EventMgr() *events.Source <span class="cov0" title="0">{
         return &amp;w.EvMgr
 }</span>
 
@@ -106810,7 +106808,7 @@ func NewWindowSingle[A AppSingler](a A, opts *system.NewWindowOptions) WindowSin
         }
 }</span>
 
-func (w *WindowSingle[A]) EventMgr() *events.Mgr <span class="cov8" title="1">{
+func (w *WindowSingle[A]) EventMgr() *events.Source <span class="cov8" title="1">{
         return w.App.EventMgr()
 }</span>
 
@@ -109588,7 +109586,7 @@ type Window interface {
 
         // EventMgr returns the events.Mgr for this window,
         // which manages all of the Event sending.
-        EventMgr() *events.Mgr
+        EventMgr() *events.Source
 }
 
 ////////////////////////////////////////////////////////////////////////////
