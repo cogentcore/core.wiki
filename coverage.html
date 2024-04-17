@@ -303,7 +303,7 @@
 				
 				<option value="file123">cogentcore.org/core/core/renderwindow.go (46.1%)</option>
 				
-				<option value="file124">cogentcore.org/core/core/scene.go (63.0%)</option>
+				<option value="file124">cogentcore.org/core/core/scene.go (62.7%)</option>
 				
 				<option value="file125">cogentcore.org/core/core/scroll.go (45.5%)</option>
 				
@@ -325,7 +325,7 @@
 				
 				<option value="file134">cogentcore.org/core/core/stage.go (59.8%)</option>
 				
-				<option value="file135">cogentcore.org/core/core/stagemgr.go (52.9%)</option>
+				<option value="file135">cogentcore.org/core/core/stages.go (52.9%)</option>
 				
 				<option value="file136">cogentcore.org/core/core/strings.go (0.0%)</option>
 				
@@ -16527,17 +16527,17 @@ func StandardAppBarBack(tb *Toolbar) *Button <span class="cov8" title="1">{
         bt := NewButton(tb, "back").SetIcon(icons.ArrowBack).SetTooltip("Back").SetKey(keymap.HistPrev)
         // TODO(kai/abc): app bar back button disabling
         // bt.StyleFirst(func(s *styles.Style) {
-        //         if tb.Scene.Stage.MainMgr == nil {
+        //         if tb.Scene.Stage.Mains == nil {
         //                 return
         //         }
-        //         s.SetState(tb.Scene.Stage.MainMgr.Stack.Len() &lt;= 1 &amp;&amp; len(AllRenderWins) &lt;= 1, states.Disabled)
+        //         s.SetState(tb.Scene.Stage.Mains.Stack.Len() &lt;= 1 &amp;&amp; len(AllRenderWins) &lt;= 1, states.Disabled)
         // })
         bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                if slen := tb.Scene.Stage.MainMgr.Stack.Len(); slen &gt; 1 </span><span class="cov0" title="0">{
+                if slen := tb.Scene.Stage.Mains.Stack.Len(); slen &gt; 1 </span><span class="cov0" title="0">{
                         if tb.Scene.Stage.CloseOnBack </span><span class="cov0" title="0">{
                                 tb.Scene.Close()
                         }</span> else<span class="cov0" title="0"> {
-                                tb.Scene.Stage.MainMgr.Stack.ValueByIndex(slen - 2).Raise()
+                                tb.Scene.Stage.Mains.Stack.ValueByIndex(slen - 2).Raise()
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
@@ -16603,7 +16603,7 @@ func (tb *Toolbar) StandardOverflowMenu(m *Scene) <span class="cov8" title="1">{
                 }</span>)
                 <span class="cov0" title="0">NewButton(m).SetText("Minimize").SetIcon(icons.Minimize).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                win := tb.Scene.RenderWin()
+                                win := tb.Scene.RenderWindow()
                                 if win != nil </span><span class="cov0" title="0">{
                                         win.Minimize()
                                 }</span>
@@ -16611,7 +16611,7 @@ func (tb *Toolbar) StandardOverflowMenu(m *Scene) <span class="cov8" title="1">{
                 <span class="cov0" title="0">NewSeparator(m)
                 NewButton(m).SetText("Close window").SetIcon(icons.Close).SetKey(keymap.WinClose).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                win := tb.Scene.RenderWin()
+                                win := tb.Scene.RenderWindow()
                                 if win != nil </span><span class="cov0" title="0">{
                                         win.CloseReq()
                                 }</span>
@@ -16675,7 +16675,7 @@ func ConfigAppChooser(ch *Chooser, tb *Toolbar) *Chooser <span class="cov8" titl
 
         <span class="cov8" title="1">ch.AddItemsFunc(func() </span><span class="cov0" title="0">{
                 for _, rw := range AllRenderWindows </span><span class="cov0" title="0">{
-                        for _, kv := range rw.MainStageMgr.Stack.Order </span><span class="cov0" title="0">{
+                        for _, kv := range rw.Mains.Stack.Order </span><span class="cov0" title="0">{
                                 st := kv.Value
                                 // we do not include ourself
                                 if st == tb.Scene.Stage </span><span class="cov0" title="0">{
@@ -17128,7 +17128,7 @@ func (bd *Body) SetStyles() <span class="cov8" title="1">{
         }</span>)
 }
 
-// SetTitle sets the title in the Body, Scene, and Stage, RenderWin, and title widget.
+// SetTitle sets the title in the Body, Scene, and Stage, RenderWindow, and title widget.
 // This is the one place to change the title for everything.
 func (bd *Body) SetTitle(title string) *Body <span class="cov0" title="0">{
         bd.Nm = title
@@ -17136,7 +17136,7 @@ func (bd *Body) SetTitle(title string) *Body <span class="cov0" title="0">{
         bd.Scene.Nm = title
         if bd.Scene.Stage != nil </span><span class="cov0" title="0">{
                 bd.Scene.Stage.Title = title
-                win := bd.Scene.RenderWin()
+                win := bd.Scene.RenderWindow()
                 if win != nil </span><span class="cov0" title="0">{
                         win.SetName(title)
                         win.SetTitle(title)
@@ -18644,7 +18644,7 @@ func NonNilContext(ctx Widget) Widget <span class="cov8" title="1">{
         if !reflectx.AnyIsNil(ctx) </span><span class="cov8" title="1">{
                 return ctx
         }</span>
-        <span class="cov0" title="0">return CurrentRenderWindow.MainStageMgr.Top().Scene</span>
+        <span class="cov0" title="0">return CurrentRenderWindow.Mains.Top().Scene</span>
 }
 
 // NewDialog returns a new [DialogStage] that does not take up the
@@ -19230,7 +19230,7 @@ const WindowFlagsN WindowFlags = 7
 
 var _WindowFlagsValueMap = map[string]WindowFlags{`HasSavedGeom`: 0, `Closing`: 1, `Resizing`: 2, `GotFocus`: 3, `SentShow`: 4, `StopEventLoop`: 5, `SelectionMode`: 6}
 
-var _WindowFlagsDescMap = map[WindowFlags]string{0: `WindowHasSavedGeom indicates if this window has WindowGeometry setting that sized it -- affects whether other default geom should be applied.`, 1: `WindowClosing is atomic flag indicating window is closing`, 2: `WindowResizing is atomic flag indicating window is resizing`, 3: `WindowGotFocus indicates that have we received RenderWin focus`, 4: `WindowSentShow have we sent the show event yet? Only ever sent ONCE`, 5: `WindowStopEventLoop is set when event loop stop is requested`, 6: `WindowSelectionMode indicates that the window is in Cogent Core inspect editor edit mode`}
+var _WindowFlagsDescMap = map[WindowFlags]string{0: `WindowHasSavedGeom indicates if this window has WindowGeometry setting that sized it -- affects whether other default geom should be applied.`, 1: `WindowClosing is atomic flag indicating window is closing`, 2: `WindowResizing is atomic flag indicating window is resizing`, 3: `WindowGotFocus indicates that have we received RenderWindow focus`, 4: `WindowSentShow have we sent the show event yet? Only ever sent ONCE`, 5: `WindowStopEventLoop is set when event loop stop is requested`, 6: `WindowSelectionMode indicates that the window is in Cogent Core inspect editor edit mode`}
 
 var _WindowFlagsMap = map[WindowFlags]string{0: `HasSavedGeom`, 1: `Closing`, 2: `Resizing`, 3: `GotFocus`, 4: `SentShow`, 5: `StopEventLoop`, 6: `SelectionMode`}
 
@@ -19350,7 +19350,7 @@ const ScFlagsN ScFlags = 10
 
 var _ScFlagsValueMap = map[string]ScFlags{`ScUpdating`: 2, `ScNeedsRender`: 3, `ScNeedsLayout`: 4, `ScNeedsRebuild`: 5, `ScImageUpdated`: 6, `ScPrefSizing`: 7, `ScPreserve`: 8, `ScRenderBBoxes`: 9}
 
-var _ScFlagsDescMap = map[ScFlags]string{2: `ScUpdating means scene is in the process of updating: set for any kind of tree-level update. skip any further update passes until it goes off.`, 3: `ScNeedsRender means nodes have flagged that they need a Render update.`, 4: `ScNeedsLayout means that this scene needs DoLayout stack: GetSize, DoLayout, then Render. This is true after any Config.`, 5: `ScNeedsRebuild means that this scene needs full Rebuild: Config, Layout, Render with DoRebuild flag set (e.g., after global style changes, zooming, etc)`, 6: `ScImageUpdated indicates that the Scene&amp;#39;s image has been updated e.g., due to a render or a resize. This is reset by the global RenderWin rendering pass, so it knows whether it needs to copy the image up to the GPU or not.`, 7: `ScPrefSizing means that this scene is currently doing a PrefSize computation to compute the size of the scene (for sizing window for example) -- affects layout size computation only for Over`, 8: `ScPreserve keeps this scene around instead of deleting when it is no longer needed. Set if added to SceneLibrary for example.`, 9: `ScRenderBBoxes renders the bounding boxes for all objects in scene`}
+var _ScFlagsDescMap = map[ScFlags]string{2: `ScUpdating means scene is in the process of updating: set for any kind of tree-level update. skip any further update passes until it goes off.`, 3: `ScNeedsRender means nodes have flagged that they need a Render update.`, 4: `ScNeedsLayout means that this scene needs DoLayout stack: GetSize, DoLayout, then Render. This is true after any Config.`, 5: `ScNeedsRebuild means that this scene needs full Rebuild: Config, Layout, Render with DoRebuild flag set (e.g., after global style changes, zooming, etc)`, 6: `ScImageUpdated indicates that the Scene&amp;#39;s image has been updated e.g., due to a render or a resize. This is reset by the global RenderWindow rendering pass, so it knows whether it needs to copy the image up to the GPU or not.`, 7: `ScPrefSizing means that this scene is currently doing a PrefSize computation to compute the size of the scene (for sizing window for example) -- affects layout size computation only for Over`, 8: `ScPreserve keeps this scene around instead of deleting when it is no longer needed. Set if added to SceneLibrary for example.`, 9: `ScRenderBBoxes renders the bounding boxes for all objects in scene`}
 
 var _ScFlagsMap = map[ScFlags]string{2: `ScUpdating`, 3: `ScNeedsRender`, 4: `ScNeedsLayout`, 5: `ScNeedsRebuild`, 6: `ScImageUpdated`, 7: `ScPrefSizing`, 8: `ScPreserve`, 9: `ScRenderBBoxes`}
 
@@ -19501,7 +19501,7 @@ const StageTypesN StageTypes = 6
 
 var _StageTypesValueMap = map[string]StageTypes{`WindowStage`: 0, `DialogStage`: 1, `MenuStage`: 2, `TooltipStage`: 3, `SnackbarStage`: 4, `CompleterStage`: 5}
 
-var _StageTypesDescMap = map[StageTypes]string{0: `WindowStage is a MainStage that displays a Scene in a full window. One of these must be created first, as the primary App contents, and it typically persists throughout. It fills the RenderWin window. Additional Windows can be created either within the same RenderWin (Mobile) or in separate RenderWin windows (Desktop, NewWindow).`, 1: `DialogStage is a MainStage that displays Scene in a smaller dialog window on top of a Window, or in its own RenderWin (on Desktop only). It can be Modal or not.`, 2: `MenuStage is a PopupStage that displays a Scene with Action Widgets overlaid on a MainStage. It is typically Modal and ClickOff, and closes when an Action is selected.`, 3: `TooltipStage is a PopupStage that displays a Scene with extra info overlaid on a MainStage. It is typically ClickOff and not Modal.`, 4: `SnackbarStage is a PopupStage displays a Scene with info and typically an additional optional Action, usually displayed at the bottom. It is typically not ClickOff or Modal, but has a timeout.`, 5: `CompleterStage is a PopupStage that displays a Scene with text completions, spelling corrections, or other such dynamic info. It is typically ClickOff, not Modal, dynamically updating, and closes when something is selected or typing renders it no longer relevant.`}
+var _StageTypesDescMap = map[StageTypes]string{0: `WindowStage is a MainStage that displays a Scene in a full window. One of these must be created first, as the primary App contents, and it typically persists throughout. It fills the RenderWindow window. Additional Windows can be created either within the same RenderWin (Mobile) or in separate RenderWindow windows (Desktop, NewWindow).`, 1: `DialogStage is a MainStage that displays Scene in a smaller dialog window on top of a Window, or in its own RenderWindow (on Desktop only). It can be Modal or not.`, 2: `MenuStage is a PopupStage that displays a Scene with Action Widgets overlaid on a MainStage. It is typically Modal and ClickOff, and closes when an Action is selected.`, 3: `TooltipStage is a PopupStage that displays a Scene with extra info overlaid on a MainStage. It is typically ClickOff and not Modal.`, 4: `SnackbarStage is a PopupStage displays a Scene with info and typically an additional optional Action, usually displayed at the bottom. It is typically not ClickOff or Modal, but has a timeout.`, 5: `CompleterStage is a PopupStage that displays a Scene with text completions, spelling corrections, or other such dynamic info. It is typically ClickOff, not Modal, dynamically updating, and closes when something is selected or typing renders it no longer relevant.`}
 
 var _StageTypesMap = map[StageTypes]string{0: `WindowStage`, 1: `DialogStage`, 2: `MenuStage`, 3: `TooltipStage`, 4: `SnackbarStage`, 5: `CompleterStage`}
 
@@ -19838,21 +19838,22 @@ type EventMgr struct {
         DragData any
 }
 
-// MainStageMgr returns the MainStageMgr for our Main Stage
-func (em *EventMgr) MainStageMgr() *StageMgr <span class="cov8" title="1">{
+// Mains returns the stack of main stages for our scene.
+func (em *EventMgr) Mains() *Stages <span class="cov8" title="1">{
         if em.Scene == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return em.Scene.MainStageMgr()</span>
+        <span class="cov8" title="1">return em.Scene.Stage.Mains</span>
 }
 
-// RenderWin returns the overall render window, which could be nil
-func (em *EventMgr) RenderWin() *RenderWindow <span class="cov8" title="1">{
-        mgr := em.MainStageMgr()
+// RenderWindow returns the overall render window in which we reside,
+// which could be nil.
+func (em *EventMgr) RenderWindow() *RenderWindow <span class="cov8" title="1">{
+        mgr := em.Mains()
         if mgr == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return mgr.RenderWin</span>
+        <span class="cov8" title="1">return mgr.RenderWindow</span>
 }
 
 ///////////////////////////////////////////////////////////////////////
@@ -20329,7 +20330,7 @@ func (em *EventMgr) HandleLong(e events.Event, deep Widget, w *Widget, pos *imag
         // fmt.Println("setting new:", deep)
         *pos = e.WindowPos()
         *t = time.AfterFunc(stime, func() </span><span class="cov8" title="1">{
-                win := em.RenderWin()
+                win := em.RenderWindow()
                 if win == nil </span><span class="cov8" title="1">{
                         return
                 }</span>
@@ -20512,7 +20513,7 @@ func (em *EventMgr) DropFinalize(de *events.DragDrop) <span class="cov0" title="
 // if available.
 func (em *EventMgr) Clipboard() system.Clipboard <span class="cov8" title="1">{
         var gwin system.Window
-        if win := em.RenderWin(); win != nil </span><span class="cov8" title="1">{
+        if win := em.RenderWindow(); win != nil </span><span class="cov8" title="1">{
                 gwin = win.SystemWindow
         }</span>
         <span class="cov8" title="1">return system.TheApp.Clipboard(gwin)</span>
@@ -20520,7 +20521,7 @@ func (em *EventMgr) Clipboard() system.Clipboard <span class="cov8" title="1">{
 
 // SetCursor sets window cursor to given Cursor
 func (em *EventMgr) SetCursor(cur cursors.Cursor) <span class="cov8" title="1">{
-        win := em.RenderWin()
+        win := em.RenderWindow()
         if win == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20768,7 +20769,7 @@ func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" tit
         <span class="cov0" title="0">if e.Type() != events.KeyChord </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">win := em.RenderWin()
+        <span class="cov0" title="0">win := em.RenderWindow()
         if win == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20800,7 +20801,7 @@ func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" tit
                 dstr := time.Now().Format("Mon_Jan_2_15:04:05_MST_2006")
                 fnm, _ := filepath.Abs("./GrabOf_" + sc.Name() + "_" + dstr + ".png")
                 imagex.Save(sc.Pixels, fnm)
-                fmt.Printf("Saved RenderWin Image to: %s\n", fnm)
+                fmt.Printf("Saved RenderWindow Image to: %s\n", fnm)
                 e.SetHandled()</span>
         case keymap.ZoomIn:<span class="cov0" title="0">
                 win.StepZoom(1)
@@ -20978,7 +20979,7 @@ func (wb *WidgetBase) EventMgr() *EventMgr <span class="cov8" title="1">{
 // SystemEventMgr returns the lower-level system event
 // manager for this [Widget]'s [Scene].
 func (wb *WidgetBase) SystemEventMgr() *events.Mgr <span class="cov8" title="1">{
-        return wb.Scene.RenderWin().SystemWindow.EventMgr()
+        return wb.Scene.RenderWindow().SystemWindow.EventMgr()
 }</span>
 
 // Clipboard returns the clipboard for the [Widget] to use.
@@ -21370,7 +21371,7 @@ func (wb *WidgetBase) HandleLongHoverTooltip() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">wb.On(events.LongHoverEnd, func(e events.Event) </span><span class="cov8" title="1">{
                 if wb.Scene.Stage != nil </span><span class="cov0" title="0">{
-                        wb.Scene.Stage.PopupMgr.PopDeleteType(TooltipStage)
+                        wb.Scene.Stage.Popups.PopDeleteType(TooltipStage)
                 }</span>
         })
 
@@ -21385,7 +21386,7 @@ func (wb *WidgetBase) HandleLongHoverTooltip() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">wb.On(events.LongPressEnd, func(e events.Event) </span><span class="cov8" title="1">{
                 if wb.Scene.Stage != nil </span><span class="cov0" title="0">{
-                        wb.Scene.Stage.PopupMgr.PopDeleteType(TooltipStage)
+                        wb.Scene.Stage.Popups.PopDeleteType(TooltipStage)
                 }</span>
         })
 }
@@ -21415,7 +21416,7 @@ func (wb *WidgetBase) HandleWidgetStateFromFocus() <span class="cov8" title="1">
 func (wb *WidgetBase) HandleWidgetMagnify() <span class="cov8" title="1">{
         wb.On(events.Magnify, func(e events.Event) </span><span class="cov0" title="0">{
                 ev := e.(*events.TouchMagnify)
-                wb.EventMgr().RenderWin().StepZoom(ev.ScaleFactor - 1)
+                wb.EventMgr().RenderWindow().StepZoom(ev.ScaleFactor - 1)
         }</span>)
 }
 
@@ -24944,8 +24945,8 @@ func NewMainStage(typ StageTypes, sc *Scene) *Stage <span class="cov8" title="1"
         st := &amp;Stage{}
         st.SetType(typ)
         st.SetScene(sc)
-        st.PopupMgr = &amp;StageMgr{}
-        st.PopupMgr.Main = st
+        st.Popups = &amp;Stages{}
+        st.Popups.Main = st
         st.Main = st
         return st
 }</span>
@@ -25002,7 +25003,7 @@ func (st *Stage) AddDialogDecor() *Stage <span class="cov0" title="0">{
                 np := sc.SceneGeom.Pos.Add(pd)
                 np.X = max(np.X, 0)
                 np.Y = max(np.Y, 0)
-                rw := sc.RenderWin()
+                rw := sc.RenderWindow()
                 sz := rw.SystemWindow.Size()
                 mx := sz.X - int(sc.SceneGeom.Size.X)
                 my := sz.Y - int(sc.SceneGeom.Size.Y)
@@ -25036,11 +25037,11 @@ func (st *Stage) InheritBars() <span class="cov0" title="0">{
         st.Scene.InheritBarsWidget(st.Context)
 }</span>
 
-// FirstWinManager creates a temporary Main StageMgr for the first window
-// to be able to get sizing information prior to having a RenderWin,
+// FirstWindowStages creates a temporary [Stages] for the first window
+// to be able to get sizing information prior to having a RenderWindow,
 // based on the system App Screen Size. Only adds a RenderContext.
-func (st *Stage) FirstWinManager() *StageMgr <span class="cov8" title="1">{
-        ms := &amp;StageMgr{}
+func (st *Stage) FirstWindowStages() *Stages <span class="cov8" title="1">{
+        ms := &amp;Stages{}
         ms.RenderContext = NewRenderContext()
         return ms
 }</span>
@@ -25068,10 +25069,10 @@ func (st *Stage) RunWindow() *Stage <span class="cov8" title="1">{
         sc := st.Scene
         if CurrentRenderWindow == nil </span><span class="cov8" title="1">{
                 // If we have no current render window, we need to be in a new window,
-                // and we need a *temporary* MainMgr to get initial pref size
-                st.SetMainMgr(st.FirstWinManager())
+                // and we need a *temporary* Mains to get initial pref size
+                st.SetMains(st.FirstWindowStages())
         }</span> else<span class="cov8" title="1"> {
-                st.SetMainMgr(&amp;CurrentRenderWindow.MainStageMgr)
+                st.SetMains(&amp;CurrentRenderWindow.Mains)
         }</span>
         <span class="cov8" title="1">st.ConfigMainStage()
 
@@ -25114,48 +25115,48 @@ func (st *Stage) RunWindow() *Stage <span class="cov8" title="1">{
                         }</span>
                 }
         }
-        <span class="cov8" title="1">st.MainMgr = nil // reset
+        <span class="cov8" title="1">st.Mains = nil // reset
         if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                 fmt.Println("MainStage.RunWindow: Window Size:", sz)
         }</span>
 
         <span class="cov8" title="1">if st.NewWindow || CurrentRenderWindow == nil </span><span class="cov8" title="1">{
                 sc.Resize(math32.Geom2DInt{st.RenderContext.Geom.Pos, sz})
-                win := st.NewRenderWin()
+                win := st.NewRenderWindow()
                 MainRenderWindows.Add(win)
                 CurrentRenderWindow = win
                 win.GoStartEventLoop()
                 return st
         }</span>
         <span class="cov8" title="1">if st.Context != nil </span><span class="cov0" title="0">{
-                ms := st.Context.AsWidget().Scene.MainStageMgr()
+                ms := st.Context.AsWidget().Scene.Stage.Mains
                 msc := ms.Top().Scene
                 sc.SceneGeom.Size = sz
                 sc.FitInWindow(msc.SceneGeom) // does resize
                 ms.Push(st)
-                st.SetMainMgr(ms)
+                st.SetMains(ms)
         }</span> else<span class="cov8" title="1"> {
-                ms := &amp;CurrentRenderWindow.MainStageMgr
+                ms := &amp;CurrentRenderWindow.Mains
                 msc := ms.Top().Scene
                 sc.SceneGeom.Size = sz
                 sc.FitInWindow(msc.SceneGeom) // does resize
                 ms.Push(st)
-                st.SetMainMgr(ms)
+                st.SetMains(ms)
         }</span>
         <span class="cov8" title="1">return st</span>
 }
 
 // GetValidContext ensures that the Context is non-nil and has a valid
-// Scene pointer, using CurRenderWin if the current Context is not valid.
-// If CurRenderWin is nil (should not happen), then it returns false and
+// Scene pointer, using CurrentRenderWindow if the current Context is not valid.
+// If CurrentRenderWindow is nil (should not happen), then it returns false and
 // the calling function must bail.
 func (st *Stage) GetValidContext() bool <span class="cov8" title="1">{
         if st.Context == nil || st.Context.This() == nil || st.Context.AsWidget().Scene == nil </span><span class="cov0" title="0">{
                 if CurrentRenderWindow == nil </span><span class="cov0" title="0">{
-                        slog.Error("Stage Run: Context is nil and CurRenderWin is nil, cannot Run!", "Name", st.Name, "Title", st.Title)
+                        slog.Error("Stage Run: Context is nil and CurrentRenderWindow is nil, cannot Run!", "Name", st.Name, "Title", st.Title)
                         return false
                 }</span>
-                <span class="cov0" title="0">st.Context = CurrentRenderWindow.MainStageMgr.Top().Scene</span>
+                <span class="cov0" title="0">st.Context = CurrentRenderWindow.Mains.Top().Scene</span>
         }
         <span class="cov8" title="1">return true</span>
 }
@@ -25166,7 +25167,7 @@ func (st *Stage) RunDialog() *Stage <span class="cov0" title="0">{
                 return st
         }</span>
         <span class="cov0" title="0">ctx := st.Context.AsWidget()
-        ms := ctx.Scene.MainStageMgr()
+        ms := ctx.Scene.Stage.Mains
 
         // if our main stage manager is nil, we wait until our context is shown and then try again
         if ms == nil </span><span class="cov0" title="0">{
@@ -25181,7 +25182,7 @@ func (st *Stage) RunDialog() *Stage <span class="cov0" title="0">{
         st.AddDialogDecor()
         sc.SceneGeom.Pos = st.Pos
 
-        st.SetMainMgr(ms) // temporary for prefs
+        st.SetMains(ms) // temporary for prefs
 
         sz := ms.RenderContext.Geom.Size
         if !st.FullWindow || st.NewWindow </span><span class="cov0" title="0">{
@@ -25194,11 +25195,11 @@ func (st *Stage) RunDialog() *Stage <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">if st.NewWindow </span><span class="cov0" title="0">{
-                st.MainMgr = nil
+                st.Mains = nil
                 sc.Resize(math32.Geom2DInt{st.RenderContext.Geom.Pos, sz})
                 st.Type = WindowStage            // critical: now is its own window!
                 sc.SceneGeom.Pos = image.Point{} // ignore pos
-                win := st.NewRenderWin()
+                win := st.NewRenderWindow()
                 DialogRenderWindows.Add(win)
                 CurrentRenderWindow = win
                 win.GoStartEventLoop()
@@ -25208,11 +25209,11 @@ func (st *Stage) RunDialog() *Stage <span class="cov0" title="0">{
         // fmt.Println("dlg:", sc.SceneGeom, "win:", winGeom)
         sc.FitInWindow(st.RenderContext.Geom) // does resize
         ms.Push(st)
-        // st.SetMainMgr(ms) // already set
+        // st.SetMains(ms) // already set
         return st</span>
 }
 
-func (st *Stage) NewRenderWin() *RenderWindow <span class="cov8" title="1">{
+func (st *Stage) NewRenderWindow() *RenderWindow <span class="cov8" title="1">{
         name := st.Name
         title := st.Title
         opts := &amp;system.NewWindowOptions{
@@ -25244,13 +25245,13 @@ func (st *Stage) NewRenderWin() *RenderWindow <span class="cov8" title="1">{
                 win.SetFlag(true, WindowHasSavedGeom)
         }</span>
         <span class="cov8" title="1">AllRenderWindows.Add(win)
-        // initialize MainStageMgr
-        win.MainStageMgr.RenderWin = win
-        win.MainStageMgr.RenderContext = NewRenderContext() // sets defaults according to Screen
+        // initialize Mains
+        win.Mains.RenderWindow = win
+        win.Mains.RenderContext = NewRenderContext() // sets defaults according to Screen
         // note: win is not yet created by the OS and we don't yet know its actual size
         // or dpi.
-        win.MainStageMgr.Push(st)
-        st.SetMainMgr(&amp;win.MainStageMgr)
+        win.Mains.Push(st)
+        st.SetMains(&amp;win.Mains)
         return win</span>
 }
 
@@ -25259,8 +25260,8 @@ func (st *Stage) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
         if st.Scene == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">st.PopupMgr.PopupHandleEvent(e)
-        if e.IsHandled() || st.PopupMgr.TopIsModal() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">st.Popups.PopupHandleEvent(e)
+        if e.IsHandled() || st.Popups.TopIsModal() </span><span class="cov0" title="0">{
                 if DebugSettings.EventTrace &amp;&amp; e.Type() != events.MouseMove </span><span class="cov0" title="0">{
                         fmt.Println("Event handled by popup:", e)
                 }</span>
@@ -25271,7 +25272,7 @@ func (st *Stage) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
 }
 
 // MainHandleEvent calls MainHandleEvent on relevant stages in reverse order.
-func (sm *StageMgr) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
+func (sm *Stages) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
         n := sm.Stack.Len()
         for i := n - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                 st := sm.Stack.ValueByIndex(i)
@@ -25382,7 +25383,7 @@ func NewMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov8"
 
 // NewMenuStage returns a new Menu stage with given scene contents,
 // in connection with given widget, which provides key context
-// for constructing the menu, at given RenderWin position
+// for constructing the menu, at given RenderWindow position
 // (e.g., use ContextMenuPos or WinPos method on ctx Widget).
 // Make further configuration choices using Set* methods, which
 // can be chained directly after the New call.
@@ -25401,7 +25402,7 @@ func NewMenuStage(sc *Scene, ctx Widget, pos image.Point) *Stage <span class="co
 
 // NewMenu returns a new menu stage based on the given menu constructor
 // function, in connection with given widget, which provides key context
-// for constructing the menu at given RenderWin position
+// for constructing the menu at given RenderWindow position
 // (e.g., use ContextMenuPos or WinPos method on ctx Widget).
 // Make further configuration choices using Set* methods, which
 // can be chained directly after the New call.
@@ -25733,11 +25734,11 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
 
         if st.Type == SnackbarStage </span><span class="cov8" title="1">{
                 // only one snackbar can exist
-                ms.PopupMgr.PopDeleteType(SnackbarStage)
+                ms.Popups.PopDeleteType(SnackbarStage)
         }</span>
 
-        <span class="cov8" title="1">ms.PopupMgr.Push(st)
-        st.SetPopupMgr(ms) // sets all pointers
+        <span class="cov8" title="1">ms.Popups.Push(st)
+        st.SetPopups(ms) // sets all pointers
 
         maxSz := msc.SceneGeom.Size
 
@@ -25796,7 +25797,7 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
                         if st.Main == nil </span><span class="cov8" title="1">{
                                 return
                         }</span>
-                        <span class="cov8" title="1">st.PopupMgr.DeleteStage(st)</span>
+                        <span class="cov8" title="1">st.Popups.DeleteStage(st)</span>
                 })
         }
 
@@ -25807,7 +25808,7 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
 // This version is for Asynchronous usage outside the main event loop,
 // for example in a delayed callback AfterFunc etc.
 func (st *Stage) ClosePopupAsync() <span class="cov0" title="0">{
-        rc := st.MainMgr.RenderContext
+        rc := st.Mains.RenderContext
         rc.Lock()
         defer rc.Unlock()
         st.ClosePopup()
@@ -25816,10 +25817,10 @@ func (st *Stage) ClosePopupAsync() <span class="cov0" title="0">{
 // ClosePopup closes this stage as a popup, returning whether it was closed.
 func (st *Stage) ClosePopup() bool <span class="cov0" title="0">{
         // NOTE: this is critical for Completer to not crash due to async closing
-        if st.Main == nil || st.PopupMgr == nil || st.MainMgr == nil </span><span class="cov0" title="0">{
+        if st.Main == nil || st.Popups == nil || st.Mains == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return st.PopupMgr.DeleteStage(st)</span>
+        <span class="cov0" title="0">return st.Popups.DeleteStage(st)</span>
 }
 
 // ClosePopupAndBelowAsync closes this stage as a popup,
@@ -25828,7 +25829,7 @@ func (st *Stage) ClosePopup() bool <span class="cov0" title="0">{
 // for example in a delayed callback AfterFunc etc.
 // It returns whether it successfully closed popups.
 func (st *Stage) ClosePopupAndBelowAsync() bool <span class="cov0" title="0">{
-        rc := st.MainMgr.RenderContext
+        rc := st.Mains.RenderContext
         rc.Lock()
         defer rc.Unlock()
         return st.ClosePopupAndBelow()
@@ -25839,10 +25840,10 @@ func (st *Stage) ClosePopupAndBelowAsync() bool <span class="cov0" title="0">{
 // It returns whether it successfully closed popups.
 func (st *Stage) ClosePopupAndBelow() bool <span class="cov0" title="0">{
         // NOTE: this is critical for Completer to not crash due to async closing
-        if st.Main == nil || st.PopupMgr == nil || st.MainMgr == nil </span><span class="cov0" title="0">{
+        if st.Main == nil || st.Popups == nil || st.Mains == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return st.PopupMgr.DeleteStageAndBelow(st)</span>
+        <span class="cov0" title="0">return st.Popups.DeleteStageAndBelow(st)</span>
 }
 
 func (st *Stage) PopupHandleEvent(e events.Event) <span class="cov0" title="0">{
@@ -25858,10 +25859,10 @@ func (st *Stage) PopupHandleEvent(e events.Event) <span class="cov0" title="0">{
 }
 
 //////////////////////////////////////////////////////////////////////////////
-//         StageMgr for Popup
+//         [Stages] for popups
 
 // TopIsModal returns true if there is a Top PopupStage and it is Modal.
-func (pm *StageMgr) TopIsModal() bool <span class="cov8" title="1">{
+func (pm *Stages) TopIsModal() bool <span class="cov8" title="1">{
         top := pm.Top()
         if top == nil </span><span class="cov8" title="1">{
                 return false
@@ -25871,7 +25872,7 @@ func (pm *StageMgr) TopIsModal() bool <span class="cov8" title="1">{
 
 // PopupHandleEvent processes Popup events.
 // requires outer RenderContext mutex.
-func (pm *StageMgr) PopupHandleEvent(e events.Event) <span class="cov8" title="1">{
+func (pm *Stages) PopupHandleEvent(e events.Event) <span class="cov8" title="1">{
         top := pm.Top()
         if top == nil </span><span class="cov8" title="1">{
                 return
@@ -26058,7 +26059,7 @@ import (
 // For nodes with dynamic content that doesn't require styling or config,
 // a simple NeedsRender call will drive re-rendering.
 //
-// Updating is _always_ driven top-down by RenderWin at FPS sampling rate,
+// Updating is _always_ driven top-down by RenderWindow at FPS sampling rate,
 // in the DoUpdate() call on the Scene.
 // Three types of updates can be triggered, in order of least impact
 // and highest frequency first:
@@ -26304,7 +26305,7 @@ var SceneShowIters = 2
 
 // DoUpdate checks scene Needs flags to do whatever updating is required.
 // returns false if already updating.
-// This is the main update call made by the RenderWin at FPS frequency.
+// This is the main update call made by the RenderWindow at FPS frequency.
 func (sc *Scene) DoUpdate() bool <span class="cov8" title="1">{
         if sc.Is(ScUpdating) </span><span class="cov0" title="0">{
                 // fmt.Println("scene bail on updt")
@@ -26564,7 +26565,7 @@ func (wb *WidgetBase) PointToRelPos(pt image.Point) image.Point <span class="cov
         return pt.Sub(wb.Geom.ContentBBox.Min)
 }</span>
 
-// WinBBox returns the RenderWin based bounding box for the widget
+// WinBBox returns the RenderWindow based bounding box for the widget
 // by adding the Scene position to the ScBBox
 func (wb *WidgetBase) WinBBox() image.Rectangle <span class="cov8" title="1">{
         if !wb.HasSc() </span><span class="cov0" title="0">{
@@ -26573,7 +26574,7 @@ func (wb *WidgetBase) WinBBox() image.Rectangle <span class="cov8" title="1">{
         <span class="cov8" title="1">return wb.Geom.TotalBBox.Add(wb.Scene.SceneGeom.Pos)</span>
 }
 
-// WinPos returns the RenderWin based position within the
+// WinPos returns the RenderWindow based position within the
 // bounding box of the widget, where the x, y coordinates
 // are the proportion across the bounding box to use:
 // 0 = left / top, 1 = right / bottom
@@ -26742,15 +26743,15 @@ var RenderWindowGlobalMu sync.Mutex
 // RenderWindow provides an outer "actual" window where everything is rendered,
 // and is the point of entry for all events coming in from user actions.
 //
-// RenderWindow contents are all managed by the StageMgr that
-// handles Main Stage elements such as WindowStage and DialogStage, which in
-// turn manage their own stack of Popup Stage elements such as Menu, Tooltip, etc.
+// RenderWindow contents are all managed by the [Stages] stack that
+// handles main [Stage] elements such as [WindowStage] and [DialogStage], which in
+// turn manage their own stack of popup stage elements such as menus and tooltips.
 // The contents of each Stage is provided by a Scene, containing Widgets,
 // and the Stage Pixels image is drawn to the RenderWindow in the RenderWindow method.
 //
 // Rendering is handled by the [system.Drawer]. It is akin to a window manager overlaying Go image bitmaps
-// on top of each other in the proper order, based on the StageMgr stacking order.
-// Sprites are managed by the Main Stage, as layered textures of the same size,
+// on top of each other in the proper order, based on the [Stages] stacking order.
+// Sprites are managed by the main stage, as layered textures of the same size,
 // to enable unlimited number packed into a few descriptors for standard sizes.
 type RenderWindow struct {
         // Flags are the flags associated with the window.
@@ -26767,9 +26768,9 @@ type RenderWindow struct {
         // all the os-specific functions, including delivering events etc
         SystemWindow system.Window `json:"-" xml:"-"`
 
-        // MainStageMgr controlling the Main Stage elements in this window.
-        // The Render Context in this manager is the original source for all Stages.
-        MainStageMgr StageMgr
+        // Mains is the stack of main stages in this render window.
+        // The [RenderContext] in this manager is the original source for all Stages.
+        Mains Stages
 
         // RenderScenes are the Scene elements that draw directly to the window,
         // arranged in order, and continuously updated during Render.
@@ -26805,7 +26806,7 @@ const (
         // WindowResizing is atomic flag indicating window is resizing
         WindowResizing
 
-        // WindowGotFocus indicates that have we received RenderWin focus
+        // WindowGotFocus indicates that have we received RenderWindow focus
         WindowGotFocus
 
         // WindowSentShow have we sent the show event yet?  Only ever sent ONCE
@@ -26843,7 +26844,7 @@ func NewRenderWindow(name, title string, opts *system.NewWindowOptions) *RenderW
         var err error
         w.SystemWindow, err = system.TheApp.NewWindow(opts)
         if err != nil </span><span class="cov0" title="0">{
-                fmt.Printf("Cogent Core NewRenderWin error: %v \n", err)
+                fmt.Printf("Cogent Core NewRenderWindow error: %v \n", err)
                 return nil
         }</span>
         <span class="cov8" title="1">w.SystemWindow.SetName(title)
@@ -26854,7 +26855,7 @@ func NewRenderWindow(name, title string, opts *system.NewWindowOptions) *RenderW
                 defer rc.Unlock()
                 w.SetFlag(true, WindowClosing)
                 // ensure that everyone is closed first
-                for _, kv := range w.MainStageMgr.Stack.Order </span><span class="cov0" title="0">{
+                for _, kv := range w.Mains.Stack.Order </span><span class="cov0" title="0">{
                         if kv.Value == nil || kv.Value.Scene == nil || kv.Value.Scene.This() == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
@@ -26881,10 +26882,10 @@ func NewRenderWindow(name, title string, opts *system.NewWindowOptions) *RenderW
         return w</span>
 }
 
-// MainScene returns the current MainStageMgr Top Scene,
-// which is the current Window or FullWindow Dialog occupying the RenderWin.
+// MainScene returns the current [RenderWindow.Mains] top Scene,
+// which is the current window or full window dialog occupying the RenderWindow.
 func (w *RenderWindow) MainScene() *Scene <span class="cov0" title="0">{
-        top := w.MainStageMgr.Top()
+        top := w.Mains.Top()
         if top == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -26925,7 +26926,7 @@ func ActivateExistingDialogWindow(data any) bool <span class="cov0" title="0">{
         return true</span>
 }
 
-// SetName sets name of this window and also the RenderWin, and applies any window
+// SetName sets name of this window and also the RenderWindow, and applies any window
 // geometry settings associated with the new name if it is different from before
 func (w *RenderWindow) SetName(name string) <span class="cov0" title="0">{
         curnm := w.Name
@@ -26959,7 +26960,7 @@ func (w *RenderWindow) SetTitle(title string) <span class="cov0" title="0">{
 }
 
 // SetStageTitle sets the title of the underlying SystemWin to the given stage title
-// combined with the RenderWin title.
+// combined with the RenderWindow title.
 func (w *RenderWindow) SetStageTitle(title string) <span class="cov8" title="1">{
         if title != w.Title </span><span class="cov0" title="0">{
                 title = title + " • " + w.Title
@@ -27045,7 +27046,7 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
                         fmt.Printf("Win: %v skipped same-size Resized: %v\n", w.Name, curRg)
                 }</span>
                 // still need to apply style even if size is same
-                <span class="cov8" title="1">for _, kv := range w.MainStageMgr.Stack.Order </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">for _, kv := range w.Mains.Stack.Order </span><span class="cov8" title="1">{
                         sc := kv.Value.Scene
                         sc.ApplyStyleScene()
                 }</span>
@@ -27070,7 +27071,7 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
         rc.SetFlag(true, RenderVisible)
         rc.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
-        w.MainStageMgr.Resize(rg)
+        w.Mains.Resize(rg)
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
@@ -27080,7 +27081,7 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
 // Raise requests that the window be at the top of the stack of windows,
 // and receive focus.  If it is iconified, it will be de-iconified.  This
 // is the only supported mechanism for de-iconifying. This also sets
-// CurRenderWin to the window.
+// CurrentRenderWindow to the window.
 func (w *RenderWindow) Raise() <span class="cov0" title="0">{
         w.SystemWindow.Raise()
         CurrentRenderWindow = w
@@ -27127,7 +27128,7 @@ func (w *RenderWindow) Closed() <span class="cov0" title="0">{
 
 // IsClosed reports if the window has been closed
 func (w *RenderWindow) IsClosed() bool <span class="cov8" title="1">{
-        return w.SystemWindow.IsClosed() || w.MainStageMgr.Stack.Len() == 0
+        return w.SystemWindow.IsClosed() || w.Mains.Stack.Len() == 0
 }</span>
 
 // SetCloseReqFunc sets the function that is called whenever there is a
@@ -27186,13 +27187,13 @@ func (w *RenderWindow) SendCustomEvent(data any) <span class="cov0" title="0">{
 func (w *RenderWindow) SendWinFocusEvent(act events.WinActions) {<span class="cov8" title="1">
         // se := window.NewEvent(act)
         // se.Init()
-        // w.MainStageMgr.HandleEvent(se)
+        // w.Mains.HandleEvent(se)
 }</span>
 
 /////////////////////////////////////////////////////////////////////////////
 //                   Main Method: EventLoop
 
-// EventLoop runs the event processing loop for the RenderWin -- grabs system
+// EventLoop runs the event processing loop for the RenderWindow -- grabs system
 // events for the window and dispatches them to receiving nodes, and manages
 // other state etc (popups, etc).
 func (w *RenderWindow) EventLoop() <span class="cov8" title="1">{
@@ -27220,7 +27221,7 @@ func (w *RenderWindow) EventLoop() <span class="cov8" title="1">{
         }</span>
         <span class="cov0" title="0">WindowWait.Done()
         // our last act must be self destruction!
-        w.MainStageMgr.DeleteAll()</span>
+        w.Mains.DeleteAll()</span>
 }
 
 // HandleEvent processes given events.Event.
@@ -27247,7 +27248,7 @@ func (w *RenderWindow) HandleEvent(e events.Event) <span class="cov8" title="1">
                 return
         }</span>
         // fmt.Printf("got event type: %v: %v\n", et.BitIndexString(), evi)
-        <span class="cov8" title="1">w.MainStageMgr.MainHandleEvent(e)
+        <span class="cov8" title="1">w.Mains.MainHandleEvent(e)
         rc.Unlock()</span>
 }
 
@@ -27347,7 +27348,7 @@ const (
         MaxSpritesPerTexture = 128
 )
 
-// RenderParams are the key RenderWin params that determine if
+// RenderParams are the key RenderWindow params that determine if
 // a scene needs to be restyled since last render, if these params change.
 type RenderParams struct {
         // LogicalDPI is the current logical dots-per-inch resolution of the
@@ -27397,7 +27398,7 @@ type RenderContext struct {
         Geom math32.Geom2DInt
 
         // Mu is mutex for locking out rendering and any destructive updates.
-        // It is locked at the RenderWin level during rendering and
+        // It is locked at the RenderWindow level during rendering and
         // event processing to provide exclusive blocking of external updates.
         // Use AsyncLock from any outside routine to grab the lock before
         // doing modifications.
@@ -27422,7 +27423,7 @@ func NewRenderContext() *RenderContext <span class="cov8" title="1">{
         return rc</span>
 }
 
-// Lock is called by RenderWin during RenderWindow and HandleEvent
+// Lock is called by RenderWindow during RenderWindow and HandleEvent
 // when updating all widgets and rendering the screen.
 // Any outside access to window contents / scene must acquire this
 // lock first.  In general, use AsyncLock to do this.
@@ -27455,7 +27456,7 @@ func (rc *RenderContext) String() string <span class="cov0" title="0">{
 
 // RenderScenes are a list of Scene and direct rendering widgets,
 // compiled in rendering order, whose Pixels images are composed
-// directly to the RenderWin window.
+// directly to the RenderWindow window.
 type RenderScenes struct {
 
         // starting index for this set of Scenes
@@ -27575,13 +27576,13 @@ func (sc *Scene) DirectRenderDraw(drw system.Drawer, idx int, flipY bool) <span 
 }
 
 //////////////////////////////////////////////////////////////////////
-//  RenderWin methods
+//  RenderWindow methods
 
 func (w *RenderWindow) RenderContext() *RenderContext <span class="cov8" title="1">{
-        return w.MainStageMgr.RenderContext
+        return w.Mains.RenderContext
 }</span>
 
-// RenderWindow performs all rendering based on current StageMgr config.
+// RenderWindow performs all rendering based on current Stages config.
 // It sets the Write lock on RenderContext Mutex, so nothing else can update
 // during this time.  All other updates are done with a Read lock so they
 // won't interfere with each other.
@@ -27594,8 +27595,8 @@ func (w *RenderWindow) RenderWindow() <span class="cov8" title="1">{
         }</span>()
         <span class="cov8" title="1">rebuild := rc.HasFlag(RenderRebuild)
 
-        stageMods, sceneMods := w.MainStageMgr.UpdateAll() // handles all Scene / Widget updates!
-        top := w.MainStageMgr.Top()
+        stageMods, sceneMods := w.Mains.UpdateAll() // handles all Scene / Widget updates!
+        top := w.Mains.Top()
         if top == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -27644,7 +27645,7 @@ func (w *RenderWindow) DrawScenes() <span class="cov8" title="1">{
 
         rs.SetImages(drw) // ensure all updated images copied
 
-        top := w.MainStageMgr.Top()
+        top := w.Mains.Top()
         if top.Sprites.Modified </span><span class="cov8" title="1">{
                 top.Sprites.ConfigSprites(drw)
         }</span>
@@ -27706,7 +27707,7 @@ func (w *RenderWindow) GatherScenes() bool <span class="cov8" title="1">{
         rs.Reset()
         scIndex := make(map[Widget]int)
 
-        sm := &amp;w.MainStageMgr
+        sm := &amp;w.Mains
         n := sm.Stack.Len()
         if n == 0 </span><span class="cov0" title="0">{
                 slog.Error("GatherScenes stack empty")
@@ -27748,7 +27749,7 @@ func (w *RenderWindow) GatherScenes() bool <span class="cov8" title="1">{
         top.Sprites.Modified = true // ensure configured
 
         // then add the popups for the top main stage
-        for _, kv := range top.PopupMgr.Stack.Order </span><span class="cov8" title="1">{
+        for _, kv := range top.Popups.Stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
                 rs.Add(st.Scene, scIndex)
                 if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
@@ -27760,14 +27761,14 @@ func (w *RenderWindow) GatherScenes() bool <span class="cov8" title="1">{
 }
 
 func (w *RenderWindow) SendShowEvents() <span class="cov8" title="1">{
-        w.MainStageMgr.SendShowEvents()
+        w.Mains.SendShowEvents()
 }</span>
 
 ////////////////////////////////////////////////////////////////////////////
 //  Scrim
 
 // A Scrim is just a dummy Widget used for rendering a Scrim.
-// Only used for its type. Everything else managed by RenderWin.
+// Only used for its type. Everything else managed by RenderWindow.
 type Scrim struct {
         WidgetBase
 }
@@ -27821,14 +27822,12 @@ import (
 //        - layimpl.go for layout
 //        - style.go for style
 
-// Scene contains a Widget tree, rooted in an embedded Frame layout,
-// which renders into its Pixels image.
-// The Scene is set in a Stage (pointer retained in Scene).
-// Stage has a StageMgr manager for controlling things like Popups
-// (Menus and Dialogs, etc).
+// Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,
+// which renders into its [Scene.Pixels] image. The [Scene] is set in a
+// [Stage], which the [Scene] has a pointer to.
 //
-// Each Scene and Widget tree contains state specific to its particular usage
-// within a given Stage and overall rendering context, representing the unit
+// Each [Scene] contains state specific to its particular usage
+// within a given [Stage] and overall rendering context, representing the unit
 // of rendering in the Cogent Core framework.
 //
 //core:no-new
@@ -27983,7 +27982,7 @@ func (sc *Scene) HandleEvents() <span class="cov8" title="1">{
                 CurrentRenderWindow.SetStageTitle(sc.Stage.Title)
         }</span>)
         <span class="cov8" title="1">sc.OnClose(func(e events.Event) </span><span class="cov8" title="1">{
-                sm := sc.MainStageMgr()
+                sm := sc.Stage.Mains
                 if sm == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -28005,34 +28004,26 @@ func (sc *Scene) RenderContext() *RenderContext <span class="cov8" title="1">{
         if sc.Stage == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">sm := sc.MainStageMgr()
+        <span class="cov8" title="1">sm := sc.Stage.Mains
         if sm == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return sm.RenderContext</span>
 }
 
-// RenderWin returns the current render window for this scene.
+// RenderWindow returns the current render window for this scene.
 // In general it is best to go through RenderContext instead of the window.
 // This will be nil prior to actual rendering.
-func (sc *Scene) RenderWin() *RenderWindow <span class="cov8" title="1">{
+func (sc *Scene) RenderWindow() *RenderWindow <span class="cov8" title="1">{
         if sc.Stage == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">sm := sc.MainStageMgr()
+        <span class="cov8" title="1">sm := sc.Stage.Mains
         if sm == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return sm.RenderWin</span>
+        <span class="cov8" title="1">return sm.RenderWindow</span>
 }
-
-// MainStageMgr returns the Main StageMgr that typically lives in a RenderWin
-// and manages all of the MainStage elements (Windows, Dialogs etc),
-// which in turn manage their popups.  This Scene could be in a popup
-// or in a main stage.
-func (sc *Scene) MainStageMgr() *StageMgr <span class="cov8" title="1">{
-        return sc.Stage.MainMgr
-}</span>
 
 // FitInWindow fits Scene geometry (pos, size) into given window geom.
 // Calls resize for the new size.
@@ -28098,13 +28089,13 @@ func (sc *Scene) Close() bool <span class="cov8" title="1">{
         if e.IsHandled() </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">mm := sc.Stage.MainMgr
+        <span class="cov8" title="1">mm := sc.Stage.Mains
         if mm == nil </span><span class="cov0" title="0">{
                 return false // todo: needed, but not sure why
         }</span>
         <span class="cov8" title="1">mm.DeleteStage(sc.Stage)
-        if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() &amp;&amp; !mm.RenderWin.Is(WindowClosing) &amp;&amp; !mm.RenderWin.Is(WindowStopEventLoop) &amp;&amp; !TheApp.IsQuitting() </span><span class="cov0" title="0">{
-                mm.RenderWin.CloseReq()
+        if sc.Stage.NewWindow &amp;&amp; !TheApp.Platform().IsMobile() &amp;&amp; !mm.RenderWindow.Is(WindowClosing) &amp;&amp; !mm.RenderWindow.Is(WindowStopEventLoop) &amp;&amp; !TheApp.IsQuitting() </span><span class="cov0" title="0">{
+                mm.RenderWindow.CloseReq()
         }</span>
         <span class="cov8" title="1">return true</span>
 }
@@ -28129,7 +28120,7 @@ func (sc *Scene) UpdateTitle(title string) <span class="cov0" title="0">{
         if sc.Scene != nil </span><span class="cov0" title="0">{
                 sc.Stage.Title = title
         }</span>
-        <span class="cov0" title="0">if rw := sc.RenderWin(); rw != nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if rw := sc.RenderWindow(); rw != nil </span><span class="cov0" title="0">{
                 rw.SetTitle(title)
         }</span>
         <span class="cov0" title="0">if sc.Body != nil </span><span class="cov0" title="0">{
@@ -28212,7 +28203,7 @@ const (
 
         // ScImageUpdated indicates that the Scene's image has been updated
         // e.g., due to a render or a resize.  This is reset by the
-        // global RenderWin rendering pass, so it knows whether it needs to
+        // global RenderWindow rendering pass, so it knows whether it needs to
         // copy the image up to the GPU or not.
         ScImageUpdated
 
@@ -28945,7 +28936,7 @@ func SaveAllSettings() error <span class="cov0" title="0">{
 func UpdateAll() <span class="cov0" title="0">{ //types:add
         gradient.Cache = nil // the cache is invalid now
         for _, w := range AllRenderWindows </span><span class="cov0" title="0">{
-                rctx := w.MainStageMgr.RenderContext
+                rctx := w.Mains.RenderContext
                 rctx.LogicalDPI = w.LogicalDPI()
                 rctx.SetFlag(true, RenderRebuild) // trigger full rebuild
         }</span>
@@ -31227,8 +31218,8 @@ func (ss *Sprites) DrawSprites(drw system.Drawer) <span class="cov8" title="1">{
 
 // SpriteEvent processes given event for any active sprites
 // func (ss *Sprites) SelSpriteEvent(evi events.Event) {
-//         // w.StageMgr.RenderContext.Mu.Lock()
-//         // defer w.StageMgr.RenderContext.Mu.Unlock()
+//         // w.Stages.RenderContext.Mu.Lock()
+//         // defer w.Stages.RenderContext.Mu.Unlock()
 //
 //         et := evi.Type()
 //
@@ -31278,20 +31269,20 @@ import (
 // Decor widgets that control display.
 // PopupStage are Menu, Tooltip, Snackbar, Chooser that are transitory
 // and simple, without additional decor.
-// MainStages live in a StageMgr associated with a RenderWin window,
-// and manage their own set of PopupStages via a PopupStageMgr.
+// MainStages live in a [Stages] associated with a RenderWindow window,
+// and manage their own set of PopupStages via another [Stages].
 type StageTypes int32 //enums:enum
 
 const (
         // WindowStage is a MainStage that displays a Scene in a full window.
         // One of these must be created first, as the primary App contents,
-        // and it typically persists throughout.  It fills the RenderWin window.
+        // and it typically persists throughout.  It fills the RenderWindow window.
         // Additional Windows can be created either within the same RenderWin
-        // (Mobile) or in separate RenderWin windows (Desktop, NewWindow).
+        // (Mobile) or in separate RenderWindow windows (Desktop, NewWindow).
         WindowStage StageTypes = iota
 
         // DialogStage is a MainStage that displays Scene in a smaller dialog window
-        // on top of a Window, or in its own RenderWin (on Desktop only).
+        // on top of a Window, or in its own RenderWindow (on Desktop only).
         // It can be Modal or not.
         DialogStage
 
@@ -31371,7 +31362,7 @@ type Stage struct { //types:add -setters
         IgnoreEvents bool
 
         // NewWindow, if true, opens a WindowStage or DialogStage in its own
-        // separate operating system window (RenderWin).  This is true by
+        // separate operating system window (RenderWindow).  This is true by
         // default for WindowStage on non-mobile platforms, otherwise false.
         NewWindow bool
 
@@ -31398,28 +31389,28 @@ type Stage struct { //types:add -setters
         // after a timeout duration.
         Timeout time.Duration
 
-        // Pos is the target position for Scene to be placed within RenderWin.
+        // Pos is the target position for Scene to be placed within RenderWindow.
         Pos image.Point
 
-        // Data is item represented by this main stage -- used for recycling windows
+        // Data is item represented by this main stage; used for recycling windows
         Data any
 
-        // If a Popup Stage, this is the Main Stage that owns it (via its PopupMgr)
-        // If a Main Stage, it points to itself.
+        // If a popup stage, this is the main stage that owns it (via its Popups).
+        // If a main stage, it points to itself.
         Main *Stage
 
-        // For Main stages, this is the manager for the popups within it (created
-        // specifically for the main stage).
-        // For Popups, this is the pointer to the PopupMgr within the
-        // Main Stage managing it.
-        PopupMgr *StageMgr `set:"-"`
+        // For main stages, this is the stack of the popups within it
+        // (created specifically for the main stage).
+        // For popups, this is the pointer to the Popups within the
+        // main stage managing it.
+        Popups *Stages `set:"-"`
 
-        // For all stages, this is the Main stage manager that lives in a RenderWin
-        // and manages the Main Scenes.
-        MainMgr *StageMgr `set:"-"`
+        // For all stages, this is the main [Stages] that lives in a [RenderWindow]
+        // and manages the main stages.
+        Mains *Stages `set:"-"`
 
-        // rendering context which has info about the RenderWin onto which we render.
-        // This should be used instead of the RenderWin itself for all relevant
+        // rendering context which has info about the RenderWindow onto which we render.
+        // This should be used instead of the RenderWindow itself for all relevant
         // rendering information.  This is only available once a Stage is Run,
         // and must always be checked for nil.
         RenderContext *RenderContext
@@ -31469,21 +31460,21 @@ func (st *Stage) SetScene(sc *Scene) *Stage <span class="cov8" title="1">{
         <span class="cov8" title="1">return st</span>
 }
 
-// SetMainMgr sets the MainMgr to given Main StageMgr (on RenderWin)
+// SetMains sets the [Stage.Mains] to the given stack of main stages,
 // and also sets the RenderContext from that.
-func (st *Stage) SetMainMgr(sm *StageMgr) *Stage <span class="cov8" title="1">{
-        st.MainMgr = sm
+func (st *Stage) SetMains(sm *Stages) *Stage <span class="cov8" title="1">{
+        st.Mains = sm
         st.RenderContext = sm.RenderContext
         return st
 }</span>
 
-// SetPopupMgr sets the PopupMgr and MainMgr from the given *Main* Stage
-// to which this PopupStage belongs.
-func (st *Stage) SetPopupMgr(mainSt *Stage) *Stage <span class="cov8" title="1">{
+// SetPopups sets the [Stage.Popups] and [Stage.Mains] from the given main
+// stage to which this popup stage belongs.
+func (st *Stage) SetPopups(mainSt *Stage) *Stage <span class="cov8" title="1">{
         st.Main = mainSt
-        st.MainMgr = mainSt.MainMgr
-        st.PopupMgr = mainSt.PopupMgr
-        st.RenderContext = st.MainMgr.RenderContext
+        st.Mains = mainSt.Mains
+        st.Popups = mainSt.Popups
+        st.RenderContext = st.Mains.RenderContext
         return st
 }</span>
 
@@ -31496,7 +31487,7 @@ func (st *Stage) SetType(typ StageTypes) *Stage <span class="cov8" title="1">{
                         st.NewWindow = true
                 }</span>
                 <span class="cov8" title="1">st.FullWindow = true
-                st.Modal = true</span> // note: there is no global modal option between RenderWin windows
+                st.Modal = true</span> // note: there is no global modal option between RenderWindow windows
         case DialogStage:<span class="cov0" title="0">
                 st.Modal = true
                 st.Scrim = true
@@ -31576,8 +31567,8 @@ func (st *Stage) DoUpdate() (stageMods, sceneMods bool) <span class="cov8" title
         if st.Scene == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">if st.Type.IsMain() &amp;&amp; st.PopupMgr != nil </span><span class="cov8" title="1">{
-                stageMods, sceneMods = st.PopupMgr.UpdateAll()
+        <span class="cov8" title="1">if st.Type.IsMain() &amp;&amp; st.Popups != nil </span><span class="cov8" title="1">{
+                stageMods, sceneMods = st.Popups.UpdateAll()
         }</span>
         <span class="cov8" title="1">scMods := st.Scene.DoUpdate()
         sceneMods = sceneMods || scMods
@@ -31587,19 +31578,19 @@ func (st *Stage) DoUpdate() (stageMods, sceneMods bool) <span class="cov8" title
         return</span>
 }
 
-// Raise moves the Stage to the top of its main [StageMgr]
+// Raise moves the Stage to the top of its main [Stages]
 // and raises the [RenderWindow] it is in if necessary.
 func (st *Stage) Raise() <span class="cov0" title="0">{
-        if st.MainMgr.RenderWin != CurrentRenderWindow </span><span class="cov0" title="0">{
-                st.MainMgr.RenderWin.Raise()
+        if st.Mains.RenderWindow != CurrentRenderWindow </span><span class="cov0" title="0">{
+                st.Mains.RenderWindow.Raise()
         }</span>
-        <span class="cov0" title="0">st.MainMgr.MoveToTop(st)
+        <span class="cov0" title="0">st.Mains.MoveToTop(st)
         CurrentRenderWindow.SetStageTitle(st.Title)</span>
 }
 
 func (st *Stage) Delete() <span class="cov8" title="1">{
-        if st.Type.IsMain() &amp;&amp; st.PopupMgr != nil </span><span class="cov8" title="1">{
-                st.PopupMgr.DeleteAll()
+        if st.Type.IsMain() &amp;&amp; st.Popups != nil </span><span class="cov8" title="1">{
+                st.Popups.DeleteAll()
                 st.Sprites.Reset()
         }</span>
         <span class="cov8" title="1">if st.Scene != nil </span><span class="cov8" title="1">{
@@ -31607,8 +31598,8 @@ func (st *Stage) Delete() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">st.Scene = nil
         st.Main = nil
-        st.PopupMgr = nil
-        st.MainMgr = nil
+        st.Popups = nil
+        st.Mains = nil
         st.RenderContext = nil</span>
 }
 </pre>
@@ -31628,28 +31619,28 @@ import (
         "cogentcore.org/core/ordmap"
 )
 
-// StageMgr manages a stack of Stage elements
-type StageMgr struct { //types:add
+// Stages manages a stack of [Stages].
+type Stages struct { //types:add
         // stack of stages managed by this stage manager.
         Stack ordmap.Map[string, *Stage] `set:"-"`
 
         // Modified is set to true whenever the stack has been modified.
-        // This is cleared by the RenderWin each render cycle.
+        // This is cleared by the RenderWindow each render cycle.
         Modified bool
 
         // rendering context provides key rendering information and locking
-        // for the RenderWin in which the stages are running.
-        // the MainStageMgr within the RenderWin
+        // for the RenderWindow in which the stages are running.
         RenderContext *RenderContext
 
         // render window to which we are rendering.
         // rely on the RenderContext wherever possible.
-        RenderWin *RenderWindow
+        RenderWindow *RenderWindow
 
         // growing stack of viewing history of all stages.
         History []*Stage `set:"-"`
 
-        // Main is the Main Stage that owns this StageMgr, only set for Popup stages
+        // Main is the main stage that owns this [Stages].
+        // This is only set for popup stages.
         Main *Stage
 
         // mutex protecting reading / updating of the Stack.
@@ -31658,7 +31649,7 @@ type StageMgr struct { //types:add
 }
 
 // Top returns the top-most Stage in the Stack, under Read Lock
-func (sm *StageMgr) Top() *Stage <span class="cov8" title="1">{
+func (sm *Stages) Top() *Stage <span class="cov8" title="1">{
         sm.Mu.RLock()
         defer sm.Mu.RUnlock()
 
@@ -31671,7 +31662,7 @@ func (sm *StageMgr) Top() *Stage <span class="cov8" title="1">{
 
 // TopOfType returns the top-most Stage in the Stack
 // of the given type, under Read Lock
-func (sm *StageMgr) TopOfType(typ StageTypes) *Stage <span class="cov0" title="0">{
+func (sm *Stages) TopOfType(typ StageTypes) *Stage <span class="cov0" title="0">{
         sm.Mu.RLock()
         defer sm.Mu.RUnlock()
 
@@ -31687,7 +31678,7 @@ func (sm *StageMgr) TopOfType(typ StageTypes) *Stage <span class="cov0" title="0
 
 // TopNotType returns the top-most Stage in the Stack
 // that is NOT the given type, under Read Lock
-func (sm *StageMgr) TopNotType(typ StageTypes) *Stage <span class="cov0" title="0">{
+func (sm *Stages) TopNotType(typ StageTypes) *Stage <span class="cov0" title="0">{
         sm.Mu.RLock()
         defer sm.Mu.RUnlock()
 
@@ -31702,7 +31693,7 @@ func (sm *StageMgr) TopNotType(typ StageTypes) *Stage <span class="cov0" title="
 }
 
 // UniqueName returns unique name for given item
-func (sm *StageMgr) UniqueName(nm string) string <span class="cov8" title="1">{
+func (sm *Stages) UniqueName(nm string) string <span class="cov8" title="1">{
         ctr := 0
         for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
                 if kv.Key == nm </span><span class="cov8" title="1">{
@@ -31716,7 +31707,7 @@ func (sm *StageMgr) UniqueName(nm string) string <span class="cov8" title="1">{
 }
 
 // Push pushes a new Stage to top, under Write lock
-func (sm *StageMgr) Push(st *Stage) <span class="cov8" title="1">{
+func (sm *Stages) Push(st *Stage) <span class="cov8" title="1">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31726,7 +31717,7 @@ func (sm *StageMgr) Push(st *Stage) <span class="cov8" title="1">{
 
 // Pop pops current Stage off the stack, returning it or nil if none.
 // It runs under Write lock.
-func (sm *StageMgr) Pop() *Stage <span class="cov0" title="0">{
+func (sm *Stages) Pop() *Stage <span class="cov0" title="0">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31744,7 +31735,7 @@ func (sm *StageMgr) Pop() *Stage <span class="cov0" title="0">{
 // DeleteStage deletes given stage (removing from stack, calling Delete
 // on Stage), returning true if found.
 // It runs under Write lock.
-func (sm *StageMgr) DeleteStage(st *Stage) bool <span class="cov8" title="1">{
+func (sm *Stages) DeleteStage(st *Stage) bool <span class="cov8" title="1">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31765,7 +31756,7 @@ func (sm *StageMgr) DeleteStage(st *Stage) bool <span class="cov8" title="1">{
 // calling Delete on Stage), returning true if found.
 // And also deletes all stages of the same type immediately below it.
 // It runs under Write lock.
-func (sm *StageMgr) DeleteStageAndBelow(st *Stage) bool <span class="cov0" title="0">{
+func (sm *Stages) DeleteStageAndBelow(st *Stage) bool <span class="cov0" title="0">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31794,7 +31785,7 @@ func (sm *StageMgr) DeleteStageAndBelow(st *Stage) bool <span class="cov0" title
 
 // MoveToTop moves the given stage to the top of the stack,
 // returning true if found. It runs under Write lock.
-func (sm *StageMgr) MoveToTop(st *Stage) bool <span class="cov0" title="0">{
+func (sm *Stages) MoveToTop(st *Stage) bool <span class="cov0" title="0">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31814,7 +31805,7 @@ func (sm *StageMgr) MoveToTop(st *Stage) bool <span class="cov0" title="0">{
 
 // PopType pops the top-most Stage of the given type of the stack,
 // returning it or nil if none. It runs under Write lock.
-func (sm *StageMgr) PopType(typ StageTypes) *Stage <span class="cov8" title="1">{
+func (sm *Stages) PopType(typ StageTypes) *Stage <span class="cov8" title="1">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31831,7 +31822,7 @@ func (sm *StageMgr) PopType(typ StageTypes) *Stage <span class="cov8" title="1">
 }
 
 // PopDelete pops current top--most Stage off the stack and calls Delete on it.
-func (sm *StageMgr) PopDelete() <span class="cov0" title="0">{
+func (sm *Stages) PopDelete() <span class="cov0" title="0">{
         st := sm.Pop()
         if st != nil </span><span class="cov0" title="0">{
                 st.Delete()
@@ -31840,7 +31831,7 @@ func (sm *StageMgr) PopDelete() <span class="cov0" title="0">{
 
 // PopDeleteType pops the top-most Stage of the given type off the stack
 // and calls Delete on it.
-func (sm *StageMgr) PopDeleteType(typ StageTypes) <span class="cov8" title="1">{
+func (sm *Stages) PopDeleteType(typ StageTypes) <span class="cov8" title="1">{
         st := sm.PopType(typ)
         if st != nil </span><span class="cov8" title="1">{
                 st.Delete()
@@ -31850,7 +31841,7 @@ func (sm *StageMgr) PopDeleteType(typ StageTypes) <span class="cov8" title="1">{
 // DeleteAll deletes all of the stages.
 // For when Stage with Popups is Deleted, or when a RenderWindow is closed.
 // requires outer RenderContext mutex!
-func (sm *StageMgr) DeleteAll() <span class="cov8" title="1">{
+func (sm *Stages) DeleteAll() <span class="cov8" title="1">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31868,7 +31859,7 @@ func (sm *StageMgr) DeleteAll() <span class="cov8" title="1">{
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *StageMgr) Resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
+func (sm *Stages) Resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
         for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
                 st := kv.Value
                 if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
@@ -31884,9 +31875,9 @@ func (sm *StageMgr) Resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
 // and sceneMods = true if any Scenes have been modified.
 // Stage calls DoUpdate on its Scene, ensuring everything is updated at the
 // Widget level.  If nothing is needed, nothing is done.
-// This is called only during RenderWin.RenderWindow,
+// This is called only during RenderWindow.RenderWindow,
 // under the global RenderContext.Mu Write lock so nothing else can happen.
-func (sm *StageMgr) UpdateAll() (stageMods, sceneMods bool) <span class="cov8" title="1">{
+func (sm *Stages) UpdateAll() (stageMods, sceneMods bool) <span class="cov8" title="1">{
         sm.Mu.Lock()
         defer sm.Mu.Unlock()
 
@@ -31906,7 +31897,7 @@ func (sm *StageMgr) UpdateAll() (stageMods, sceneMods bool) <span class="cov8" t
         <span class="cov8" title="1">return</span>
 }
 
-func (sm *StageMgr) SendShowEvents() <span class="cov8" title="1">{
+func (sm *Stages) SendShowEvents() <span class="cov8" title="1">{
         for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
                 if st.Scene == nil </span><span class="cov0" title="0">{
@@ -33799,7 +33790,7 @@ func (b *Body) RunAndShowNewWindow() <span class="cov8" title="1">{
 // of the body necessary. It it used internally in test infrastructure, and
 // it should typically not be used by end users.
 func (b *Body) WaitNoEvents() <span class="cov8" title="1">{
-        rw := b.Scene.RenderWin()
+        rw := b.Scene.RenderWindow()
         rw.NoEventsChan = make(chan struct{})
         &lt;-rw.NoEventsChan
         rw.NoEventsChan = nil
@@ -36745,12 +36736,13 @@ func (t *Layout) New() tree.Node <span class="cov8" title="1">{ return &amp;Layo
 func (t *Layout) SetTooltip(v string) *Layout <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // StretchType is the [types.Type] for [Stretch]
-var StretchType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stretch", IDName: "stretch", Doc: "Stretch adds a stretchy element that grows to fill all\navailable space. You can set [styles.Style.Grow] to change\nhow much it grows relative to other growing elements.", Embeds: []types.Field{{Name: "WidgetBase"}}, Instance: &amp;Stretch{}})
+var StretchType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stretch", IDName: "stretch", Doc: "Stretch adds a stretchy element that grows to fill all\navailable space. You can set [styles.Style.Grow] to change\nhow much it grows relative to other growing elements.\nIt does not render anything.", Embeds: []types.Field{{Name: "WidgetBase"}}, Instance: &amp;Stretch{}})
 
 // NewStretch adds a new [Stretch] with the given name to the given parent:
 // Stretch adds a stretchy element that grows to fill all
 // available space. You can set [styles.Style.Grow] to change
 // how much it grows relative to other growing elements.
+// It does not render anything.
 func NewStretch(parent tree.Node, name ...string) *Stretch <span class="cov8" title="1">{
         return parent.NewChild(StretchType, name...).(*Stretch)
 }</span>
@@ -36765,12 +36757,13 @@ func (t *Stretch) New() tree.Node <span class="cov8" title="1">{ return &amp;Str
 func (t *Stretch) SetTooltip(v string) *Stretch <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SpaceType is the [types.Type] for [Space]
-var SpaceType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Space", IDName: "space", Doc: "Space is a fixed size blank space, with\na default width of 1ch and a height of 1em.\nYou can set [styles.Style.Min] to change its size.", Embeds: []types.Field{{Name: "WidgetBase"}}, Instance: &amp;Space{}})
+var SpaceType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Space", IDName: "space", Doc: "Space is a fixed size blank space, with\na default width of 1ch and a height of 1em.\nYou can set [styles.Style.Min] to change its size.\nIt does not render anything.", Embeds: []types.Field{{Name: "WidgetBase"}}, Instance: &amp;Space{}})
 
 // NewSpace adds a new [Space] with the given name to the given parent:
 // Space is a fixed size blank space, with
 // a default width of 1ch and a height of 1em.
 // You can set [styles.Style.Min] to change its size.
+// It does not render anything.
 func NewSpace(parent tree.Node, name ...string) *Space <span class="cov0" title="0">{
         return parent.NewChild(SpaceType, name...).(*Space)
 }</span>
@@ -36838,11 +36831,11 @@ func (t *Meter) SetWidth(v units.Value) *Meter <span class="cov0" title="0">{ t.
 func (t *Meter) SetTooltip(v string) *Meter <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // ScrimType is the [types.Type] for [Scrim]
-var ScrimType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scrim", IDName: "scrim", Doc: "A Scrim is just a dummy Widget used for rendering a Scrim.\nOnly used for its type. Everything else managed by RenderWin.", Embeds: []types.Field{{Name: "WidgetBase"}}, Instance: &amp;Scrim{}})
+var ScrimType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scrim", IDName: "scrim", Doc: "A Scrim is just a dummy Widget used for rendering a Scrim.\nOnly used for its type. Everything else managed by RenderWindow.", Embeds: []types.Field{{Name: "WidgetBase"}}, Instance: &amp;Scrim{}})
 
 // NewScrim adds a new [Scrim] with the given name to the given parent:
 // A Scrim is just a dummy Widget used for rendering a Scrim.
-// Only used for its type. Everything else managed by RenderWin.
+// Only used for its type. Everything else managed by RenderWindow.
 func NewScrim(parent tree.Node, name ...string) *Scrim <span class="cov0" title="0">{
         return parent.NewChild(ScrimType, name...).(*Scrim)
 }</span>
@@ -36857,7 +36850,7 @@ func (t *Scrim) New() tree.Node <span class="cov0" title="0">{ return &amp;Scrim
 func (t *Scrim) SetTooltip(v string) *Scrim <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SceneType is the [types.Type] for [Scene]
-var SceneType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a Widget tree, rooted in an embedded Frame layout,\nwhich renders into its Pixels image.\nThe Scene is set in a Stage (pointer retained in Scene).\nStage has a StageMgr manager for controlling things like Popups\n(Menus and Dialogs, etc).\n\nEach Scene and Widget tree contains state specific to its particular usage\nwithin a given Stage and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected/hovered widget through the inspect editor selection mode\nthat should be highlighted with a background color"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}, {Name: "hasShown", Doc: "hasShown is whether this scene has already been shown.\nThis is used to ensure that [events.Show] is only sent once."}, {Name: "DirectRenders", Doc: "DirectRenders are widgets that render directly to the RenderWin\ninstead of rendering into the Scene Pixels image."}}, Instance: &amp;Scene{}})
+var SceneType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,\nwhich renders into its [Scene.Pixels] image. The [Scene] is set in a\n[Stage], which the [Scene] has a pointer to.\n\nEach [Scene] contains state specific to its particular usage\nwithin a given [Stage] and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected/hovered widget through the inspect editor selection mode\nthat should be highlighted with a background color"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}, {Name: "hasShown", Doc: "hasShown is whether this scene has already been shown.\nThis is used to ensure that [events.Show] is only sent once."}, {Name: "DirectRenders", Doc: "DirectRenders are widgets that render directly to the RenderWin\ninstead of rendering into the Scene Pixels image."}}, Instance: &amp;Scene{}})
 
 // NodeType returns the [*types.Type] of [Scene]
 func (t *Scene) NodeType() *types.Type <span class="cov8" title="1">{ return SceneType }</span>
@@ -37251,7 +37244,7 @@ func (t *Splits) AsSplits() *Splits <span class="cov0" title="0">{ return t }</s
 // SetTooltip sets the [Splits.Tooltip]
 func (t *Splits) SetTooltip(v string) *Splits <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stage", IDName: "stage", Doc: "Stage is a container and manager for displaying a Scene\nin different functional ways, defined by StageTypes, in two categories:\nMain types (WindowStage and DialogStage) and Popup types\n(Menu, Tooltip, Snackbar, Chooser).", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Type", Doc: "type of Stage: determines behavior and Styling"}, {Name: "Scene", Doc: "Scene contents of this Stage (what it displays)."}, {Name: "Context", Doc: "widget in another scene that requested this stage to be created\nand provides context (stage)"}, {Name: "Name", Doc: "Name is the name of the Stage, which is generally auto-set\nbased on the Scene Name."}, {Name: "Title", Doc: "Title is the title of the Stage, which is generally auto-set\nbased on the Scene Title. Used for title of WindowStage and\nDialogStage types."}, {Name: "Modal", Doc: "Modal, if true, blocks input to all other stages."}, {Name: "Scrim", Doc: "Scrim, if true, places a darkening scrim over other stages,\nif not a full window."}, {Name: "ClickOff", Doc: "ClickOff, if true, dismisses the Stage if user clicks anywhere\noff the Stage."}, {Name: "IgnoreEvents", Doc: "IgnoreEvents is whether to send no events to the stage and\njust pass them down to lower stages."}, {Name: "NewWindow", Doc: "NewWindow, if true, opens a WindowStage or DialogStage in its own\nseparate operating system window (RenderWin).  This is true by\ndefault for WindowStage on non-mobile platforms, otherwise false."}, {Name: "FullWindow", Doc: "FullWindow, if NewWindow is false, makes DialogStages and\nWindowStages take up the entire window they are created in."}, {Name: "CloseOnBack", Doc: "CloseOnBack is whether to close the stage when the back button\nis pressed in the app bar. Otherwise, it goes back to the next\nstage but keeps this one open. This is on by default for\nDialogStages and off for WindowStages."}, {Name: "Closeable", Doc: "Closeable, if true, includes a close button for closing dialogs."}, {Name: "Movable", Doc: "Movable, if true, adds a handle titlebar Decor for moving dialogs."}, {Name: "Resizable", Doc: "Resizable, if true, adds a resize handle Decor for resizing dialogs."}, {Name: "Timeout", Doc: "Timeout, if greater than 0, results in a popup stages disappearing\nafter a timeout duration."}, {Name: "Pos", Doc: "Pos is the target position for Scene to be placed within RenderWin."}, {Name: "Data", Doc: "Data is item represented by this main stage -- used for recycling windows"}, {Name: "Main", Doc: "If a Popup Stage, this is the Main Stage that owns it (via its PopupMgr)\nIf a Main Stage, it points to itself."}, {Name: "PopupMgr", Doc: "For Main stages, this is the manager for the popups within it (created\nspecifically for the main stage).\nFor Popups, this is the pointer to the PopupMgr within the\nMain Stage managing it."}, {Name: "MainMgr", Doc: "For all stages, this is the Main stage manager that lives in a RenderWin\nand manages the Main Scenes."}, {Name: "RenderContext", Doc: "rendering context which has info about the RenderWin onto which we render.\nThis should be used instead of the RenderWin itself for all relevant\nrendering information.  This is only available once a Stage is Run,\nand must always be checked for nil."}, {Name: "Sprites", Doc: "sprites are named images that are rendered last overlaying everything else."}, {Name: "SpriteDragging", Doc: "name of sprite that is being dragged -- sprite event function is responsible for setting this."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stage", IDName: "stage", Doc: "Stage is a container and manager for displaying a Scene\nin different functional ways, defined by StageTypes, in two categories:\nMain types (WindowStage and DialogStage) and Popup types\n(Menu, Tooltip, Snackbar, Chooser).", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Type", Doc: "type of Stage: determines behavior and Styling"}, {Name: "Scene", Doc: "Scene contents of this Stage (what it displays)."}, {Name: "Context", Doc: "widget in another scene that requested this stage to be created\nand provides context (stage)"}, {Name: "Name", Doc: "Name is the name of the Stage, which is generally auto-set\nbased on the Scene Name."}, {Name: "Title", Doc: "Title is the title of the Stage, which is generally auto-set\nbased on the Scene Title. Used for title of WindowStage and\nDialogStage types."}, {Name: "Modal", Doc: "Modal, if true, blocks input to all other stages."}, {Name: "Scrim", Doc: "Scrim, if true, places a darkening scrim over other stages,\nif not a full window."}, {Name: "ClickOff", Doc: "ClickOff, if true, dismisses the Stage if user clicks anywhere\noff the Stage."}, {Name: "IgnoreEvents", Doc: "IgnoreEvents is whether to send no events to the stage and\njust pass them down to lower stages."}, {Name: "NewWindow", Doc: "NewWindow, if true, opens a WindowStage or DialogStage in its own\nseparate operating system window (RenderWindow).  This is true by\ndefault for WindowStage on non-mobile platforms, otherwise false."}, {Name: "FullWindow", Doc: "FullWindow, if NewWindow is false, makes DialogStages and\nWindowStages take up the entire window they are created in."}, {Name: "CloseOnBack", Doc: "CloseOnBack is whether to close the stage when the back button\nis pressed in the app bar. Otherwise, it goes back to the next\nstage but keeps this one open. This is on by default for\nDialogStages and off for WindowStages."}, {Name: "Closeable", Doc: "Closeable, if true, includes a close button for closing dialogs."}, {Name: "Movable", Doc: "Movable, if true, adds a handle titlebar Decor for moving dialogs."}, {Name: "Resizable", Doc: "Resizable, if true, adds a resize handle Decor for resizing dialogs."}, {Name: "Timeout", Doc: "Timeout, if greater than 0, results in a popup stages disappearing\nafter a timeout duration."}, {Name: "Pos", Doc: "Pos is the target position for Scene to be placed within RenderWindow."}, {Name: "Data", Doc: "Data is item represented by this main stage; used for recycling windows"}, {Name: "Main", Doc: "If a popup stage, this is the main stage that owns it (via its Popups).\nIf a main stage, it points to itself."}, {Name: "Popups", Doc: "For main stages, this is the stack of the popups within it\n(created specifically for the main stage).\nFor popups, this is the pointer to the Popups within the\nmain stage managing it."}, {Name: "Mains", Doc: "For all stages, this is the main [Stages] that lives in a [RenderWindow]\nand manages the main stages."}, {Name: "RenderContext", Doc: "rendering context which has info about the RenderWindow onto which we render.\nThis should be used instead of the RenderWindow itself for all relevant\nrendering information.  This is only available once a Stage is Run,\nand must always be checked for nil."}, {Name: "Sprites", Doc: "sprites are named images that are rendered last overlaying everything else."}, {Name: "SpriteDragging", Doc: "name of sprite that is being dragged -- sprite event function is responsible for setting this."}}})
 
 // SetContext sets the [Stage.Context]:
 // widget in another scene that requested this stage to be created
@@ -37286,7 +37279,7 @@ func (t *Stage) SetIgnoreEvents(v bool) *Stage <span class="cov0" title="0">{ t.
 
 // SetNewWindow sets the [Stage.NewWindow]:
 // NewWindow, if true, opens a WindowStage or DialogStage in its own
-// separate operating system window (RenderWin).  This is true by
+// separate operating system window (RenderWindow).  This is true by
 // default for WindowStage on non-mobile platforms, otherwise false.
 func (t *Stage) SetNewWindow(v bool) *Stage <span class="cov8" title="1">{ t.NewWindow = v; return t }</span>
 
@@ -37320,21 +37313,21 @@ func (t *Stage) SetResizable(v bool) *Stage <span class="cov0" title="0">{ t.Res
 func (t *Stage) SetTimeout(v time.Duration) *Stage <span class="cov8" title="1">{ t.Timeout = v; return t }</span>
 
 // SetPos sets the [Stage.Pos]:
-// Pos is the target position for Scene to be placed within RenderWin.
+// Pos is the target position for Scene to be placed within RenderWindow.
 func (t *Stage) SetPos(v image.Point) *Stage <span class="cov0" title="0">{ t.Pos = v; return t }</span>
 
 // SetData sets the [Stage.Data]:
-// Data is item represented by this main stage -- used for recycling windows
+// Data is item represented by this main stage; used for recycling windows
 func (t *Stage) SetData(v any) *Stage <span class="cov0" title="0">{ t.Data = v; return t }</span>
 
 // SetMain sets the [Stage.Main]:
-// If a Popup Stage, this is the Main Stage that owns it (via its PopupMgr)
-// If a Main Stage, it points to itself.
+// If a popup stage, this is the main stage that owns it (via its Popups).
+// If a main stage, it points to itself.
 func (t *Stage) SetMain(v *Stage) *Stage <span class="cov0" title="0">{ t.Main = v; return t }</span>
 
 // SetRenderContext sets the [Stage.RenderContext]:
-// rendering context which has info about the RenderWin onto which we render.
-// This should be used instead of the RenderWin itself for all relevant
+// rendering context which has info about the RenderWindow onto which we render.
+// This should be used instead of the RenderWindow itself for all relevant
 // rendering information.  This is only available once a Stage is Run,
 // and must always be checked for nil.
 func (t *Stage) SetRenderContext(v *RenderContext) *Stage <span class="cov0" title="0">{ t.RenderContext = v; return t }</span>
@@ -37347,7 +37340,7 @@ func (t *Stage) SetSprites(v Sprites) *Stage <span class="cov0" title="0">{ t.Sp
 // name of sprite that is being dragged -- sprite event function is responsible for setting this.
 func (t *Stage) SetSpriteDragging(v string) *Stage <span class="cov0" title="0">{ t.SpriteDragging = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.StageMgr", IDName: "stage-mgr", Doc: "StageMgr manages a stack of Stage elements", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Stack", Doc: "stack of stages managed by this stage manager."}, {Name: "Modified", Doc: "Modified is set to true whenever the stack has been modified.\nThis is cleared by the RenderWin each render cycle."}, {Name: "RenderContext", Doc: "rendering context provides key rendering information and locking\nfor the RenderWin in which the stages are running.\nthe MainStageMgr within the RenderWin"}, {Name: "RenderWin", Doc: "render window to which we are rendering.\nrely on the RenderContext wherever possible."}, {Name: "History", Doc: "growing stack of viewing history of all stages."}, {Name: "Main", Doc: "Main is the Main Stage that owns this StageMgr, only set for Popup stages"}, {Name: "Mu", Doc: "mutex protecting reading / updating of the Stack.\nDestructive stack updating gets a Write lock, else Read."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stages", IDName: "stages", Doc: "Stages manages a stack of [Stages].", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Stack", Doc: "stack of stages managed by this stage manager."}, {Name: "Modified", Doc: "Modified is set to true whenever the stack has been modified.\nThis is cleared by the RenderWindow each render cycle."}, {Name: "RenderContext", Doc: "rendering context provides key rendering information and locking\nfor the RenderWindow in which the stages are running."}, {Name: "RenderWindow", Doc: "render window to which we are rendering.\nrely on the RenderContext wherever possible."}, {Name: "History", Doc: "growing stack of viewing history of all stages."}, {Name: "Main", Doc: "Main is the main stage that owns this [Stages].\nThis is only set for popup stages."}, {Name: "Mu", Doc: "mutex protecting reading / updating of the Stack.\nDestructive stack updating gets a Write lock, else Read."}}})
 
 // SVGType is the [types.Type] for [SVG]
 var SVGType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.SVG", IDName: "svg", Doc: "SVG is a Widget that renders an [svg.SVG] object.\nIf it is not [states.ReadOnly], the user can pan and zoom the display.\nBy default, it is [states.ReadOnly]. See [views.ConfigSVGToolbar] for a\ntoolbar with panning, selecting, and I/O buttons.", Methods: []types.Method{{Name: "Open", Doc: "Open opens an XML-formatted SVG file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SaveSVG", Doc: "SaveSVG saves the current SVG to an XML-encoded standard SVG file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SavePNG", Doc: "SavePNG saves the current rendered SVG image to an PNG image file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "SVG", Doc: "SVG is the SVG object associated with the element."}}, Instance: &amp;SVG{}})
@@ -37974,7 +37967,7 @@ type Widget interface {
         // drw.SetFrameImage with a [vgpu.FrameBuffer]
         DirectRenderImage(drw system.Drawer, idx int)
 
-        // DirectRenderDraw draws the current image at index onto the RenderWin window,
+        // DirectRenderDraw draws the current image at index onto the RenderWindow window,
         // typically using drw.Copy, drw.Scale, or drw.Fill.
         // flipY is the default setting for whether the Y axis needs to be flipped during drawing,
         // which is typically passed along to the Copy or Scale methods.
@@ -38247,7 +38240,7 @@ func (wb *WidgetBase) IsVisible() bool <span class="cov8" title="1">{
 func (wb *WidgetBase) DirectRenderImage(drw system.Drawer, idx int) {<span class="cov0" title="0">
 }</span>
 
-// DirectRenderDraw draws the current image at index onto the RenderWin window,
+// DirectRenderDraw draws the current image at index onto the RenderWindow window,
 // typically using drw.Copy, drw.Scale, or drw.Fill.
 // flipY is the default setting for whether the Y axis needs to be flipped during drawing,
 // which is typically passed along to the Copy or Scale methods.
@@ -38605,7 +38598,7 @@ func (mgr *WindowGeometrySaver) SaveLastSave() <span class="cov0" title="0">{
         os.WriteFile(pnm, b, 0644)
 }</span>
 
-// Open RenderWin Geom settings from Cogent Core standard settings directory
+// Open RenderWindow Geom settings from Cogent Core standard settings directory
 // called under mutex or at start
 func (mgr *WindowGeometrySaver) Open() error <span class="cov8" title="1">{
         mgr.Init()
@@ -38638,7 +38631,7 @@ func (mgr *WindowGeometrySaver) Open() error <span class="cov8" title="1">{
         <span class="cov0" title="0">return err</span>
 }
 
-// Save RenderWin Geom Settings to Cogent Core standard prefs directory
+// Save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
 func (mgr *WindowGeometrySaver) Save() error <span class="cov0" title="0">{
         if mgr.Geometries == nil </span><span class="cov0" title="0">{
@@ -38970,9 +38963,9 @@ func (wl *RenderWindowList) FindData(data any) (*RenderWindow, bool) <span class
         <span class="cov0" title="0">return nil, false</span>
 }
 
-// FindRenderWin finds window with given system.RenderWin on list -- returns
+// FindRenderWindow finds window with given system.RenderWindow on list -- returns
 // window and true if found, nil, false otherwise.
-func (wl *RenderWindowList) FindRenderWin(osw system.Window) (*RenderWindow, bool) <span class="cov0" title="0">{
+func (wl *RenderWindowList) FindRenderWindow(osw system.Window) (*RenderWindow, bool) <span class="cov0" title="0">{
         RenderWindowGlobalMu.Lock()
         defer RenderWindowGlobalMu.Unlock()
         for _, wi := range *wl </span><span class="cov0" title="0">{
@@ -47094,7 +47087,7 @@ func (fb *FileBrowse) OpenPath(path core.Filename) <span class="cov0" title="0">
         fb.SetName(pnm)
         fb.UpdateProject()
         fb.Files.OpenPath(root)
-        // win := fb.ParentRenderWin()
+        // win := fb.ParentRenderWindow()
         // if win != nil {
         //         winm := "browser-" + pnm
         //         win.SetName(winm)
@@ -47498,7 +47491,7 @@ func OpenSVG(fnm string) {
         TheSVG.SetFullReRender()
         fmt.Printf("Opening: %v\n", CurFilename)
         TheSVG.OpenXML(core.Filename(CurFilename))
-        SetZoom(TheSVG.ParentRenderWin().LogicalDPI() / 96.0)
+        SetZoom(TheSVG.ParentRenderWindow().LogicalDPI() / 96.0)
         SetTrans(0, 0)
         TheSVG.UpdateEnd(updt)
 }
@@ -47516,7 +47509,7 @@ func main() {
 
         core.SetAppName("svg")
 
-        win := core.NewMainRenderWin("core-svg-viewer", "Cogent Core SVG Viewer", width, height)
+        win := core.NewMainRenderWindow("core-svg-viewer", "Cogent Core SVG Viewer", width, height)
 
         vp := win.WinScene()
         updt := vp.UpdateStart()
@@ -47651,10 +47644,10 @@ func main() {
         fmen.Menu.AddSeparator("csep")
         fmen.Menu.AddButton(core.ActOpts{Label: "Close RenderWin", Shortcut: "Command+W"},
                 win.This(), func(recv, send tree.Node, sig int64, data any) {
-                        win.RenderWin.Close()
+                        win.RenderWindow.Close()
                 })
 
-        win.SetCloseCleanFunc(func(w *core.RenderWin) {
+        win.SetCloseCleanFunc(func(w *core.RenderWindow) {
                 go core.Quit() // once main window is closed, quit
         })
 
@@ -142175,7 +142168,7 @@ func (v *Video) DirectRenderImage(drw system.Drawer, idx int) <span class="cov0"
         drw.SetGoImage(idx, 0, frame, system.NoFlipY)</span>
 }
 
-// DirectRenderDraw draws the current image to RenderWin drawer
+// DirectRenderDraw draws the current image to RenderWindow drawer
 func (v *Video) DirectRenderDraw(drw system.Drawer, idx int, flipY bool) <span class="cov0" title="0">{
         if !v.IsVisible() </span><span class="cov0" title="0">{
                 return
@@ -161912,7 +161905,7 @@ func (sw *Scene) Config() <span class="cov0" title="0">{
 }</span>
 
 // ConfigFrame configures the framebuffer for GPU rendering,
-// using the RenderWin GPU and Device.
+// using the RenderWindow GPU and Device.
 func (sw *Scene) ConfigFrame() <span class="cov0" title="0">{
         zp := image.Point{}
         sz := sw.Geom.Size.Actual.Content.ToPointFloor()
@@ -161931,7 +161924,7 @@ func (sw *Scene) ConfigFrame() <span class="cov0" title="0">{
                 doConfig = true
         }</span>
 
-        <span class="cov0" title="0">win := sw.WidgetBase.Scene.EventMgr.RenderWin()
+        <span class="cov0" title="0">win := sw.WidgetBase.Scene.EventMgr.RenderWindow()
         if win == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -161967,7 +161960,7 @@ func (sw *Scene) DirectRenderImage(drw system.Drawer, idx int) <span class="cov0
         <span class="cov0" title="0">drw.SetFrameImage(idx, sw.XYZ.Frame.Frames[0])</span>
 }
 
-// DirectRenderDraw draws the current image to RenderWin drawer
+// DirectRenderDraw draws the current image to RenderWindow drawer
 func (sw *Scene) DirectRenderDraw(drw system.Drawer, idx int, flipY bool) <span class="cov0" title="0">{
         if !sw.IsVisible() </span><span class="cov0" title="0">{
                 return
