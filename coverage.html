@@ -679,7 +679,7 @@
 				
 				<option value="file311">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file312">cogentcore.org/core/parse/filestate.go (16.8%)</option>
+				<option value="file312">cogentcore.org/core/parse/filestate.go (12.6%)</option>
 				
 				<option value="file313">cogentcore.org/core/parse/filestates.go (53.2%)</option>
 				
@@ -705,9 +705,9 @@
 				
 				<option value="file324">cogentcore.org/core/parse/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file325">cogentcore.org/core/parse/langs/golang/golang.go (26.0%)</option>
+				<option value="file325">cogentcore.org/core/parse/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file326">cogentcore.org/core/parse/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file326">cogentcore.org/core/parse/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file327">cogentcore.org/core/parse/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -18527,7 +18527,7 @@ func (c *Complete) ShowNowImpl(ctx Widget, pos image.Point, text string) bool <s
                                 }</span>
                         })
                 <span class="cov0" title="0">if i == 0 </span><span class="cov0" title="0">{
-                        sc.EventMgr.SetStartFocus(mi)
+                        sc.Events.SetStartFocus(mi)
                 }</span>
         }
         <span class="cov0" title="0">return true</span>
@@ -19735,18 +19735,17 @@ import (
         "github.com/anthonynsimon/bild/clone"
 )
 
-const (
-        DragSpriteName = "__DragSprite__"
-)
+// DragSpriteName is the name of the sprite added when dragging an object.
+const DragSpriteName = "__DragSprite__"
 
-// note: EventMgr should be in _exclusive_ control of its own state
+// note: Events should be in exclusive control of its own state
 // and IF we end up needing a mutex, it should be global on main
 // entry points (HandleEvent, anything else?)
 
-// EventMgr is an event manager that handles incoming events for a Scene.
+// Events is an event manager that handles incoming events for a [Scene].
 // It creates all the derived event types (Hover, Sliding, Dragging)
 // and Focus management for keyboard events.
-type EventMgr struct {
+type Events struct {
 
         // Scene is the scene that we manage events for
         Scene *Scene
@@ -19839,7 +19838,7 @@ type EventMgr struct {
 }
 
 // Mains returns the stack of main stages for our scene.
-func (em *EventMgr) Mains() *Stages <span class="cov8" title="1">{
+func (em *Events) Mains() *Stages <span class="cov8" title="1">{
         if em.Scene == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -19848,7 +19847,7 @@ func (em *EventMgr) Mains() *Stages <span class="cov8" title="1">{
 
 // RenderWindow returns the overall render window in which we reside,
 // which could be nil.
-func (em *EventMgr) RenderWindow() *RenderWindow <span class="cov8" title="1">{
+func (em *Events) RenderWindow() *RenderWindow <span class="cov8" title="1">{
         mgr := em.Mains()
         if mgr == nil </span><span class="cov8" title="1">{
                 return nil
@@ -19859,7 +19858,7 @@ func (em *EventMgr) RenderWindow() *RenderWindow <span class="cov8" title="1">{
 ///////////////////////////////////////////////////////////////////////
 //         HandleEvent
 
-func (em *EventMgr) HandleEvent(e events.Event) <span class="cov8" title="1">{
+func (em *Events) HandleEvent(e events.Event) <span class="cov8" title="1">{
         // et := evi.Type()
         // fmt.Printf("got event type: %v: %v\n", et, evi)
         if e.IsHandled() </span><span class="cov0" title="0">{
@@ -19875,11 +19874,11 @@ func (em *EventMgr) HandleEvent(e events.Event) <span class="cov8" title="1">{
         }
 }
 
-func (em *EventMgr) HandleOtherEvent(e events.Event) <span class="cov0" title="0">{
+func (em *Events) HandleOtherEvent(e events.Event) <span class="cov0" title="0">{
         fmt.Println("TODO: Other event not handled", e)
 }</span>
 
-func (em *EventMgr) HandleFocusEvent(e events.Event) <span class="cov0" title="0">{
+func (em *Events) HandleFocusEvent(e events.Event) <span class="cov0" title="0">{
         // key down and key up can not give active focus, only key chord
         if em.Focus == nil &amp;&amp; e.Type() != events.KeyDown &amp;&amp; e.Type() != events.KeyUp </span><span class="cov0" title="0">{
                 switch </span>{
@@ -19922,7 +19921,7 @@ func (em *EventMgr) HandleFocusEvent(e events.Event) <span class="cov0" title="0
         <span class="cov0" title="0">em.ManagerKeyChordEvents(e)</span>
 }
 
-func (em *EventMgr) ResetOnMouseDown() <span class="cov8" title="1">{
+func (em *Events) ResetOnMouseDown() <span class="cov8" title="1">{
         em.Press = nil
         em.Drag = nil
         em.DragPress = nil
@@ -19944,7 +19943,7 @@ func (em *EventMgr) ResetOnMouseDown() <span class="cov8" title="1">{
         }</span>
 }
 
-func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">{
+func (em *Events) HandlePosEvent(e events.Event) <span class="cov8" title="1">{
         pos := e.Pos()
         et := e.Type()
         sc := em.Scene
@@ -19981,7 +19980,7 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
                 w := em.MouseInBBox[i]
                 wb := w.AsWidget()
 
-                // we need to handle this here and not in [EventMgr.GetMouseInBBox] so that
+                // we need to handle this here and not in [Events.GetMouseInBBox] so that
                 // we correctly process cursors for disabled elements.
                 // in ScRenderBBoxes, everyone is effectively enabled
                 if wb.StateIs(states.Disabled) &amp;&amp; !sc.Is(ScRenderBBoxes) </span><span class="cov0" title="0">{
@@ -20194,7 +20193,7 @@ func (em *EventMgr) HandlePosEvent(e events.Event) <span class="cov8" title="1">
 
 // UpdateHovers updates the hovered widgets based on current
 // widgets in bounding box.
-func (em *EventMgr) UpdateHovers(hov, prev []Widget, e events.Event, enter, leave events.Types) []Widget <span class="cov0" title="0">{
+func (em *Events) UpdateHovers(hov, prev []Widget, e events.Event, enter, leave events.Types) []Widget <span class="cov0" title="0">{
         for _, prv := range prev </span><span class="cov0" title="0">{
                 stillIn := false
                 for _, cur := range hov </span><span class="cov0" title="0">{
@@ -20225,7 +20224,7 @@ func (em *EventMgr) UpdateHovers(hov, prev []Widget, e events.Event, enter, leav
 }
 
 // TopLongHover returns the top-most LongHoverable widget among the Hovers
-func (em *EventMgr) TopLongHover() Widget <span class="cov0" title="0">{
+func (em *Events) TopLongHover() Widget <span class="cov0" title="0">{
         var deep Widget
         for i := len(em.Hovers) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 h := em.Hovers[i]
@@ -20238,21 +20237,21 @@ func (em *EventMgr) TopLongHover() Widget <span class="cov0" title="0">{
 }
 
 // HandleLongHover handles long hover events
-func (em *EventMgr) HandleLongHover(e events.Event) <span class="cov0" title="0">{
+func (em *Events) HandleLongHover(e events.Event) <span class="cov0" title="0">{
         em.HandleLong(e, em.TopLongHover(), &amp;em.LongHoverWidget, &amp;em.LongHoverPos, &amp;em.LongHoverTimer, events.LongHoverStart, events.LongHoverEnd, DeviceSettings.LongHoverTime, DeviceSettings.LongHoverStopDistance)
 }</span>
 
 // HandleLongPress handles long press events
-func (em *EventMgr) HandleLongPress(e events.Event) <span class="cov8" title="1">{
+func (em *Events) HandleLongPress(e events.Event) <span class="cov8" title="1">{
         em.HandleLong(e, em.Press, &amp;em.LongPressWidget, &amp;em.LongPressPos, &amp;em.LongPressTimer, events.LongPressStart, events.LongPressEnd, DeviceSettings.LongPressTime, DeviceSettings.LongPressStopDistance)
 }</span>
 
-// HandleLong is the implementation of [EventMgr.HandleLongHover] and
+// HandleLong is the implementation of [Events.HandleLongHover] and
 // [EventManger.HandleLongPress]. It handles the logic to do with tracking
 // long events using the given pointers to event manager fields and
 // constant type, time, and distance properties. It should not need to
 // be called by anything except for the aforementioned functions.
-func (em *EventMgr) HandleLong(e events.Event, deep Widget, w *Widget, pos *image.Point, t **time.Timer, styp, etyp events.Types, stime time.Duration, sdist int) <span class="cov8" title="1">{
+func (em *Events) HandleLong(e events.Event, deep Widget, w *Widget, pos *image.Point, t **time.Timer, styp, etyp events.Types, stime time.Duration, sdist int) <span class="cov8" title="1">{
         em.TimerMu.Lock()
         defer em.TimerMu.Unlock()
 
@@ -20350,7 +20349,7 @@ func (em *EventMgr) HandleLong(e events.Event, deep Widget, w *Widget, pos *imag
         })
 }
 
-func (em *EventMgr) GetMouseInBBox(w Widget, pos image.Point) <span class="cov8" title="1">{
+func (em *Events) GetMouseInBBox(w Widget, pos image.Point) <span class="cov8" title="1">{
         wb := w.AsWidget()
         wb.WidgetWalkPre(func(kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 // we do not handle disabled here so that
@@ -20378,7 +20377,7 @@ func (em *EventMgr) GetMouseInBBox(w Widget, pos image.Point) <span class="cov8"
         })
 }
 
-func (em *EventMgr) CancelLongPress() <span class="cov0" title="0">{
+func (em *Events) CancelLongPress() <span class="cov0" title="0">{
         em.LongPressWidget = nil
         em.LongPressPos = image.Point{}
         if em.LongPressTimer != nil </span><span class="cov0" title="0">{
@@ -20387,7 +20386,7 @@ func (em *EventMgr) CancelLongPress() <span class="cov0" title="0">{
         }</span>
 }
 
-func (em *EventMgr) CancelRepeatClick() <span class="cov8" title="1">{
+func (em *Events) CancelRepeatClick() <span class="cov8" title="1">{
         em.RepeatClick = nil
         if em.RepeatClickTimer != nil </span><span class="cov0" title="0">{
                 em.RepeatClickTimer.Stop()
@@ -20395,7 +20394,7 @@ func (em *EventMgr) CancelRepeatClick() <span class="cov8" title="1">{
         }</span>
 }
 
-func (em *EventMgr) StartRepeatClickTimer() <span class="cov0" title="0">{
+func (em *Events) StartRepeatClickTimer() <span class="cov0" title="0">{
         if em.RepeatClick == nil || !em.RepeatClick.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20412,7 +20411,7 @@ func (em *EventMgr) StartRepeatClickTimer() <span class="cov0" title="0">{
         })
 }
 
-func (em *EventMgr) DragStartCheck(e events.Event, dur time.Duration, dist int) bool <span class="cov0" title="0">{
+func (em *Events) DragStartCheck(e events.Event, dur time.Duration, dist int) bool <span class="cov0" title="0">{
         since := e.SinceStart()
         if since &lt; dur </span><span class="cov0" title="0">{
                 return false
@@ -20424,7 +20423,7 @@ func (em *EventMgr) DragStartCheck(e events.Event, dur time.Duration, dist int) 
 // DragStart starts a drag event, capturing a sprite image of the given widget
 // and storing the data for later use during Drop.
 // A drag does not officially start until this is called.
-func (em *EventMgr) DragStart(w Widget, data any, e events.Event) <span class="cov0" title="0">{
+func (em *Events) DragStart(w Widget, data any, e events.Event) <span class="cov0" title="0">{
         ms := em.Scene.Stage.Main
         if ms == nil </span><span class="cov0" title="0">{
                 return
@@ -20439,7 +20438,7 @@ func (em *EventMgr) DragStart(w Widget, data any, e events.Event) <span class="c
 }
 
 // DragMove is generally handled entirely by the event manager
-func (em *EventMgr) DragMove(e events.Event) <span class="cov0" title="0">{
+func (em *Events) DragMove(e events.Event) <span class="cov0" title="0">{
         ms := em.Scene.Stage.Main
         if ms == nil </span><span class="cov0" title="0">{
                 return
@@ -20453,7 +20452,7 @@ func (em *EventMgr) DragMove(e events.Event) <span class="cov0" title="0">{
         em.Scene.NeedsRender()</span>
 }
 
-func (em *EventMgr) DragClearSprite() <span class="cov0" title="0">{
+func (em *Events) DragClearSprite() <span class="cov0" title="0">{
         ms := em.Scene.Stage.Main
         if ms == nil </span><span class="cov0" title="0">{
                 return
@@ -20461,7 +20460,7 @@ func (em *EventMgr) DragClearSprite() <span class="cov0" title="0">{
         <span class="cov0" title="0">ms.Sprites.InactivateSprite(DragSpriteName)</span>
 }
 
-func (em *EventMgr) DragMenuAddModLabel(m *Scene, mod events.DropMods) <span class="cov0" title="0">{
+func (em *Events) DragMenuAddModLabel(m *Scene, mod events.DropMods) <span class="cov0" title="0">{
         switch mod </span>{
         case events.DropCopy:<span class="cov0" title="0">
                 NewLabel(m).SetText("Copy (Use Shift to Move):")</span>
@@ -20473,7 +20472,7 @@ func (em *EventMgr) DragMenuAddModLabel(m *Scene, mod events.DropMods) <span cla
 // DragDrop sends the events.Drop event to the top of the DragHovers stack.
 // clearing the current dragging sprite before doing anything.
 // It is up to the target to call
-func (em *EventMgr) DragDrop(drag Widget, e events.Event) <span class="cov0" title="0">{
+func (em *Events) DragDrop(drag Widget, e events.Event) <span class="cov0" title="0">{
         em.DragClearSprite()
         data := em.DragData
         em.Drag = nil
@@ -20500,7 +20499,7 @@ func (em *EventMgr) DragDrop(drag Widget, e events.Event) <span class="cov0" tit
 // DropFinalize should be called as the last step in the Drop event processing,
 // to send the DropDeleteSource event to the source in case of DropMod == DropMove.
 // Otherwise, nothing actually happens.
-func (em *EventMgr) DropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
+func (em *Events) DropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
         if de.DropMod != events.DropMove </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20511,7 +20510,7 @@ func (em *EventMgr) DropFinalize(de *events.DragDrop) <span class="cov0" title="
 
 // Clipboard returns the system system.Clipboard, supplying the window context
 // if available.
-func (em *EventMgr) Clipboard() system.Clipboard <span class="cov8" title="1">{
+func (em *Events) Clipboard() system.Clipboard <span class="cov8" title="1">{
         var gwin system.Window
         if win := em.RenderWindow(); win != nil </span><span class="cov8" title="1">{
                 gwin = win.SystemWindow
@@ -20520,7 +20519,7 @@ func (em *EventMgr) Clipboard() system.Clipboard <span class="cov8" title="1">{
 }
 
 // SetCursor sets window cursor to given Cursor
-func (em *EventMgr) SetCursor(cur cursors.Cursor) <span class="cov8" title="1">{
+func (em *Events) SetCursor(cur cursors.Cursor) <span class="cov8" title="1">{
         win := em.RenderWindow()
         if win == nil </span><span class="cov0" title="0">{
                 return
@@ -20532,7 +20531,7 @@ func (em *EventMgr) SetCursor(cur cursors.Cursor) <span class="cov8" title="1">{
 }
 
 // FocusClear saves current focus to FocusPrev
-func (em *EventMgr) FocusClear() bool <span class="cov0" title="0">{
+func (em *Events) FocusClear() bool <span class="cov0" title="0">{
         if em.Focus != nil </span><span class="cov0" title="0">{
                 if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                         fmt.Println(em.Scene, "FocusClear:", em.Focus)
@@ -20546,7 +20545,7 @@ func (em *EventMgr) FocusClear() bool <span class="cov0" title="0">{
 // If item is nil, then nothing has focus.
 // This does NOT send the events.Focus event to the widget.
 // See [SetFocusEvent] for version that does send event.
-func (em *EventMgr) SetFocus(w Widget) bool <span class="cov8" title="1">{
+func (em *Events) SetFocus(w Widget) bool <span class="cov8" title="1">{
         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                 fmt.Println(em.Scene, "SetFocus:", w)
         }</span>
@@ -20567,7 +20566,7 @@ func (em *EventMgr) SetFocus(w Widget) bool <span class="cov8" title="1">{
 // If item is nil, then nothing has focus.
 // This sends the [events.Focus] event to the widget.
 // See [SetFocus] for a version that does not.
-func (em *EventMgr) SetFocusEvent(w Widget) bool <span class="cov0" title="0">{
+func (em *Events) SetFocusEvent(w Widget) bool <span class="cov0" title="0">{
         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                 fmt.Println(em.Scene, "SetFocusEvent:", w)
         }</span>
@@ -20587,7 +20586,7 @@ func (em *EventMgr) SetFocusEvent(w Widget) bool <span class="cov0" title="0">{
 // SetFocusImpl sets focus to given item -- returns true if focus changed.
 // If item is nil, then nothing has focus.
 // sendEvent determines whether the events.Focus event is sent to the focused item.
-func (em *EventMgr) SetFocusImpl(w Widget, sendEvent bool) bool <span class="cov8" title="1">{
+func (em *Events) SetFocusImpl(w Widget, sendEvent bool) bool <span class="cov8" title="1">{
         cfoc := em.Focus
         if cfoc == nil || cfoc.This() == nil </span><span class="cov8" title="1">{
                 em.Focus = nil
@@ -20619,7 +20618,7 @@ func (em *EventMgr) SetFocusImpl(w Widget, sendEvent bool) bool <span class="cov
 // FocusNext sets the focus on the next item
 // that can accept focus after the current Focus item.
 // returns true if a focus item found.
-func (em *EventMgr) FocusNext() bool <span class="cov0" title="0">{
+func (em *Events) FocusNext() bool <span class="cov0" title="0">{
         if em.Focus == nil </span><span class="cov0" title="0">{
                 return em.FocusFirst()
         }</span>
@@ -20629,7 +20628,7 @@ func (em *EventMgr) FocusNext() bool <span class="cov0" title="0">{
 // FocusNextFrom sets the focus on the next item
 // that can accept focus after the given item.
 // returns true if a focus item found.
-func (em *EventMgr) FocusNextFrom(from Widget) bool <span class="cov0" title="0">{
+func (em *Events) FocusNextFrom(from Widget) bool <span class="cov0" title="0">{
         next := WidgetNextFunc(from, func(w Widget) bool </span><span class="cov0" title="0">{
                 return w.IsVisible() &amp;&amp; !w.StateIs(states.Disabled) &amp;&amp; w.AbilityIs(abilities.Focusable)
         }</span>)
@@ -20639,7 +20638,7 @@ func (em *EventMgr) FocusNextFrom(from Widget) bool <span class="cov0" title="0"
 
 // FocusOnOrNext sets the focus on the given item, or the next one that can
 // accept focus -- returns true if a new focus item found.
-func (em *EventMgr) FocusOnOrNext(foc Widget) bool <span class="cov0" title="0">{
+func (em *Events) FocusOnOrNext(foc Widget) bool <span class="cov0" title="0">{
         cfoc := em.Focus
         if cfoc == foc </span><span class="cov0" title="0">{
                 return true
@@ -20657,7 +20656,7 @@ func (em *EventMgr) FocusOnOrNext(foc Widget) bool <span class="cov0" title="0">
 
 // FocusOnOrPrev sets the focus on the given item, or the previous one that can
 // accept focus -- returns true if a new focus item found.
-func (em *EventMgr) FocusOnOrPrev(foc Widget) bool <span class="cov0" title="0">{
+func (em *Events) FocusOnOrPrev(foc Widget) bool <span class="cov0" title="0">{
         cfoc := em.Focus
         if cfoc == foc </span><span class="cov0" title="0">{
                 return true
@@ -20675,7 +20674,7 @@ func (em *EventMgr) FocusOnOrPrev(foc Widget) bool <span class="cov0" title="0">
 
 // FocusPrev sets the focus on the previous item before the
 // current focus item.
-func (em *EventMgr) FocusPrev() bool <span class="cov0" title="0">{
+func (em *Events) FocusPrev() bool <span class="cov0" title="0">{
         if em.Focus == nil </span><span class="cov0" title="0">{
                 return em.FocusLast()
         }</span>
@@ -20684,7 +20683,7 @@ func (em *EventMgr) FocusPrev() bool <span class="cov0" title="0">{
 
 // FocusPrevFrom sets the focus on the previous item before the given item
 // (can be nil).
-func (em *EventMgr) FocusPrevFrom(from Widget) bool <span class="cov0" title="0">{
+func (em *Events) FocusPrevFrom(from Widget) bool <span class="cov0" title="0">{
         prev := WidgetPrevFunc(from, func(w Widget) bool </span><span class="cov0" title="0">{
                 return w.IsVisible() &amp;&amp; !w.StateIs(states.Disabled) &amp;&amp; w.AbilityIs(abilities.Focusable)
         }</span>)
@@ -20694,26 +20693,26 @@ func (em *EventMgr) FocusPrevFrom(from Widget) bool <span class="cov0" title="0"
 
 // FocusFirst sets the focus on the first focusable item in the tree.
 // returns true if a focusable item was found.
-func (em *EventMgr) FocusFirst() bool <span class="cov0" title="0">{
+func (em *Events) FocusFirst() bool <span class="cov0" title="0">{
         return em.FocusNextFrom(em.Scene.This().(Widget))
 }</span>
 
 // FocusLast sets the focus on the last focusable item in the tree.
 // returns true if a focusable item was found.
-func (em *EventMgr) FocusLast() bool <span class="cov0" title="0">{
+func (em *Events) FocusLast() bool <span class="cov0" title="0">{
         return em.FocusLastFrom(em.Scene)
 }</span>
 
 // FocusLastFrom sets the focus on the last focusable item in the given tree.
 // returns true if a focusable item was found.
-func (em *EventMgr) FocusLastFrom(from Widget) bool <span class="cov0" title="0">{
+func (em *Events) FocusLastFrom(from Widget) bool <span class="cov0" title="0">{
         last := tree.Last(from.This()).(Widget)
         // fmt.Println("last:", last, "from:", from)
         return em.FocusOnOrPrev(last)
 }</span>
 
 // ClearNonFocus clears the focus of any non-w.Focus item.
-func (em *EventMgr) ClearNonFocus(foc Widget) <span class="cov0" title="0">{
+func (em *Events) ClearNonFocus(foc Widget) <span class="cov0" title="0">{
         focRoot := em.Scene
 
         focRoot.WidgetWalkPre(func(wi Widget, wb *WidgetBase) bool </span><span class="cov0" title="0">{
@@ -20737,13 +20736,13 @@ func (em *EventMgr) ClearNonFocus(foc Widget) <span class="cov0" title="0">{
 }
 
 // SetStartFocus sets the given item to be first focus when window opens.
-func (em *EventMgr) SetStartFocus(k Widget) <span class="cov0" title="0">{
+func (em *Events) SetStartFocus(k Widget) <span class="cov0" title="0">{
         em.StartFocus = k
 }</span>
 
 // ActivateStartFocus activates start focus if there is no current focus
 // and StartFocus is set -- returns true if activated
-func (em *EventMgr) ActivateStartFocus() bool <span class="cov8" title="1">{
+func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         if em.StartFocus == nil &amp;&amp; !em.StartFocusFirst </span><span class="cov8" title="1">{
                 // fmt.Println("no start focus")
                 return false
@@ -20762,7 +20761,7 @@ func (em *EventMgr) ActivateStartFocus() bool <span class="cov8" title="1">{
 // MangerKeyChordEvents handles lower-priority manager-level key events.
 // Mainly tab, shift-tab, and Inspector and Settings.
 // event will be marked as processed if handled here.
-func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" title="0">{
+func (em *Events) ManagerKeyChordEvents(e events.Event) <span class="cov0" title="0">{
         if e.IsHandled() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20844,14 +20843,14 @@ func (em *EventMgr) ManagerKeyChordEvents(e events.Event) <span class="cov0" tit
 
 // GetShortcuts gathers all [Button]s in the Scene with a shortcut specified.
 // It recursively navigates [Button.Menu]s.
-func (em *EventMgr) GetShortcuts() <span class="cov8" title="1">{
+func (em *Events) GetShortcuts() <span class="cov8" title="1">{
         em.Shortcuts = nil
         em.GetShortcutsIn(em.Scene)
 }</span>
 
 // GetShortcutsIn gathers all [Button]s in the given parent widget with
 // a shortcut specified. It recursively navigates [Button.Menu]s.
-func (em *EventMgr) GetShortcutsIn(parent Widget) <span class="cov8" title="1">{
+func (em *Events) GetShortcutsIn(parent Widget) <span class="cov8" title="1">{
         parent.AsWidget().WidgetWalkPre(func(wi Widget, wb *WidgetBase) bool </span><span class="cov8" title="1">{
                 bt := AsButton(wi.This())
                 if bt == nil </span><span class="cov8" title="1">{
@@ -20882,7 +20881,7 @@ func (em *EventMgr) GetShortcutsIn(parent Widget) <span class="cov8" title="1">{
 type Shortcuts map[key.Chord]*Button
 
 // AddShortcut adds given shortcut to given button.
-func (em *EventMgr) AddShortcut(chord key.Chord, bt *Button) <span class="cov8" title="1">{
+func (em *Events) AddShortcut(chord key.Chord, bt *Button) <span class="cov8" title="1">{
         if chord == "" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20895,7 +20894,7 @@ func (em *EventMgr) AddShortcut(chord key.Chord, bt *Button) <span class="cov8" 
                 if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
                         old, exists := em.Shortcuts[cc]
                         if exists &amp;&amp; old != bt </span><span class="cov0" title="0">{
-                                slog.Error("core.EventMgr.AddShortcut: overwriting duplicate shortcut", "shortcut", cc, "originalButton", old, "newButton", bt)
+                                slog.Error("core.Events.AddShortcut: overwriting duplicate shortcut", "shortcut", cc, "originalButton", old, "newButton", bt)
                         }</span>
                 }
                 <span class="cov8" title="1">em.Shortcuts[cc] = bt</span>
@@ -20903,7 +20902,7 @@ func (em *EventMgr) AddShortcut(chord key.Chord, bt *Button) <span class="cov8" 
 }
 
 // DeleteShortcut deletes given shortcut
-func (em *EventMgr) DeleteShortcut(chord key.Chord, bt *Button) <span class="cov8" title="1">{
+func (em *Events) DeleteShortcut(chord key.Chord, bt *Button) <span class="cov8" title="1">{
         if chord == "" </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -20919,7 +20918,7 @@ func (em *EventMgr) DeleteShortcut(chord key.Chord, bt *Button) <span class="cov
 // TriggerShortcut attempts to trigger a shortcut, returning true if one was
 // triggered, and false otherwise.  Also eliminates any shortcuts with deleted
 // buttons, and does not trigger for Disabled buttons.
-func (em *EventMgr) TriggerShortcut(chord key.Chord) bool <span class="cov0" title="0">{
+func (em *Events) TriggerShortcut(chord key.Chord) bool <span class="cov0" title="0">{
         if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Shortcut chord: %v -- looking for button\n", chord)
         }</span>
@@ -20970,21 +20969,21 @@ import (
         "cogentcore.org/core/tree"
 )
 
-// EventMgr returns the higher-level core event manager
+// Events returns the higher-level core event manager
 // for this [Widget]'s [Scene].
-func (wb *WidgetBase) EventMgr() *EventMgr <span class="cov8" title="1">{
-        return &amp;wb.Scene.EventMgr
+func (wb *WidgetBase) Events() *Events <span class="cov8" title="1">{
+        return &amp;wb.Scene.Events
 }</span>
 
-// SystemEventMgr returns the lower-level system event
+// SystemEvents returns the lower-level system event
 // manager for this [Widget]'s [Scene].
-func (wb *WidgetBase) SystemEventMgr() *events.Source <span class="cov8" title="1">{
-        return wb.Scene.RenderWindow().SystemWindow.EventMgr()
+func (wb *WidgetBase) SystemEvents() *events.Source <span class="cov8" title="1">{
+        return wb.Scene.RenderWindow().SystemWindow.Events()
 }</span>
 
 // Clipboard returns the clipboard for the [Widget] to use.
 func (wb *WidgetBase) Clipboard() system.Clipboard <span class="cov8" title="1">{
-        return wb.EventMgr().Clipboard()
+        return wb.Events().Clipboard()
 }</span>
 
 // On adds the given event handler to the widget's Listeners for the given event type.
@@ -21416,7 +21415,7 @@ func (wb *WidgetBase) HandleWidgetStateFromFocus() <span class="cov8" title="1">
 func (wb *WidgetBase) HandleWidgetMagnify() <span class="cov8" title="1">{
         wb.On(events.Magnify, func(e events.Event) </span><span class="cov0" title="0">{
                 ev := e.(*events.TouchMagnify)
-                wb.EventMgr().RenderWindow().StepZoom(ev.ScaleFactor - 1)
+                wb.Events().RenderWindow().StepZoom(ev.ScaleFactor - 1)
         }</span>)
 }
 
@@ -21453,7 +21452,7 @@ func (wb *WidgetBase) SetFocus() <span class="cov8" title="1">{
                         foc = wb.This().(Widget)
                 }</span>
         }
-        <span class="cov8" title="1">em := wb.EventMgr()
+        <span class="cov8" title="1">em := wb.Events()
         if em != nil </span><span class="cov8" title="1">{
                 // fmt.Println("grab focus:", foc)
                 em.SetFocus(foc) // doesn't send event
@@ -21472,7 +21471,7 @@ func (wb *WidgetBase) SetFocusEvent() <span class="cov0" title="0">{
                         foc = wb.This().(Widget)
                 }</span>
         }
-        <span class="cov0" title="0">em := wb.EventMgr()
+        <span class="cov0" title="0">em := wb.Events()
         if em != nil </span><span class="cov0" title="0">{
                 // fmt.Println("grab focus:", foc)
                 em.SetFocusEvent(foc) // doesn't send event
@@ -21494,7 +21493,7 @@ func (wb *WidgetBase) FocusableInMe() Widget <span class="cov0" title="0">{
 
 // FocusNext moves the focus onto the next item
 func (wb *WidgetBase) FocusNext() <span class="cov0" title="0">{
-        em := wb.EventMgr()
+        em := wb.Events()
         if em != nil </span><span class="cov0" title="0">{
                 em.FocusNext()
         }</span>
@@ -21502,7 +21501,7 @@ func (wb *WidgetBase) FocusNext() <span class="cov0" title="0">{
 
 // FocusPrev moves the focus onto the previous item
 func (wb *WidgetBase) FocusPrev() <span class="cov0" title="0">{
-        em := wb.EventMgr()
+        em := wb.Events()
         if em != nil </span><span class="cov0" title="0">{
                 em.FocusPrev()
         }</span>
@@ -21510,7 +21509,7 @@ func (wb *WidgetBase) FocusPrev() <span class="cov0" title="0">{
 
 // FocusClear resets focus to nil, but keeps the previous focus to pick up next time..
 func (wb *WidgetBase) FocusClear() <span class="cov0" title="0">{
-        em := wb.EventMgr()
+        em := wb.Events()
         if em != nil </span><span class="cov0" title="0">{
                 em.FocusClear()
         }</span>
@@ -21518,7 +21517,7 @@ func (wb *WidgetBase) FocusClear() <span class="cov0" title="0">{
 
 // StartFocus specifies this widget to give focus to when the window opens
 func (wb *WidgetBase) StartFocus() <span class="cov0" title="0">{
-        em := wb.EventMgr()
+        em := wb.Events()
         if em != nil </span><span class="cov0" title="0">{
                 em.SetStartFocus(wb.This().(Widget))
         }</span>
@@ -21527,7 +21526,7 @@ func (wb *WidgetBase) StartFocus() <span class="cov0" title="0">{
 // ContainsFocus returns true if this widget contains the current focus widget
 // as maintained in the RenderWin
 func (wb *WidgetBase) ContainsFocus() bool <span class="cov0" title="0">{
-        em := wb.EventMgr()
+        em := wb.Events()
         if em == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -22423,7 +22422,7 @@ func (lb *Label) HandleLabelClick(openLink func(tl *paint.TextLink)) <span class
 
 func (lb *Label) Copy(reset bool) <span class="cov0" title="0">{
         md := mimedata.NewText(lb.Text)
-        em := lb.EventMgr()
+        em := lb.Events()
         if em != nil </span><span class="cov0" title="0">{
                 em.Clipboard().Write(md)
         }</span>
@@ -24608,7 +24607,7 @@ func (ly *Layout) RenderWidget() <span class="cov8" title="1">{
 // current window focus item, or contains that focus item (along with its
 // index) -- nil, -1 if none.
 func (ly *Layout) ChildWithFocus() (Widget, int) <span class="cov0" title="0">{
-        em := ly.EventMgr()
+        em := ly.Events()
         if em == nil </span><span class="cov0" title="0">{
                 return nil, -1
         }</span>
@@ -24639,7 +24638,7 @@ func (ly *Layout) FocusNextChild(updn bool) bool <span class="cov0" title="0">{
                 fmt.Println("no child foc")
                 return false
         }</span>
-        <span class="cov0" title="0">em := ly.EventMgr()
+        <span class="cov0" title="0">em := ly.Events()
         if em == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -24675,7 +24674,7 @@ func (ly *Layout) FocusPrevChild(updn bool) bool <span class="cov0" title="0">{
         if foc == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">em := ly.EventMgr()
+        <span class="cov0" title="0">em := ly.Events()
         if em == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -24728,7 +24727,7 @@ func (ly *Layout) HandleKeys() <span class="cov8" title="1">{
                         }</span>
                         <span class="cov0" title="0">return</span>
                 }
-                <span class="cov0" title="0">em := ly.EventMgr()
+                <span class="cov0" title="0">em := ly.Events()
                 if em == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -24823,7 +24822,7 @@ func (ly *Layout) FocusOnName(e events.Event) bool <span class="cov0" title="0">
         <span class="cov0" title="0">focel := ChildByLabelCanFocus(ly, ly.FocusName, ly.FocusNameLast)
         if focel != nil </span><span class="cov0" title="0">{
                 focel = focel.This()
-                em := ly.EventMgr()
+                em := ly.Events()
                 if em != nil </span><span class="cov0" title="0">{
                         em.SetFocusEvent(focel.(Widget)) // this will also scroll by default!
                 }</span>
@@ -25188,7 +25187,7 @@ func (st *Stage) RunDialog() *Stage <span class="cov0" title="0">{
         if !st.FullWindow || st.NewWindow </span><span class="cov0" title="0">{
                 sz = sc.PrefSize(sz)
                 sz = sz.Add(image.Point{50, 50})
-                sc.EventMgr.StartFocusFirst = true // popup dialogs always need focus
+                sc.Events.StartFocusFirst = true // popup dialogs always need focus
         }</span>
         <span class="cov0" title="0">if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                 slog.Info("MainStage.RunDialog", "size", sz)
@@ -25268,7 +25267,7 @@ func (st *Stage) MainHandleEvent(e events.Event) <span class="cov8" title="1">{
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov8" title="1">e.SetLocalOff(st.Scene.SceneGeom.Pos)
-        st.Scene.EventMgr.HandleEvent(e)</span>
+        st.Scene.Events.HandleEvent(e)</span>
 }
 
 // MainHandleEvent calls MainHandleEvent on relevant stages in reverse order.
@@ -25369,14 +25368,14 @@ func NewMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov8"
                 }
                 <span class="cov0" title="0">if !hasSelected &amp;&amp; wb.StateIs(states.Selected) </span><span class="cov0" title="0">{
                         // fmt.Println("start focus sel:", wb)
-                        msc.EventMgr.SetStartFocus(wb)
+                        msc.Events.SetStartFocus(wb)
                         hasSelected = true
                 }</span>
                 <span class="cov0" title="0">return tree.Continue</span>
         })
         <span class="cov0" title="0">if !hasSelected &amp;&amp; msc.HasChildren() </span><span class="cov0" title="0">{
                 // fmt.Println("start focus first:", msc.Child(0).(Widget))
-                msc.EventMgr.SetStartFocus(msc.Child(0).(Widget))
+                msc.Events.SetStartFocus(msc.Child(0).(Widget))
         }</span>
         <span class="cov0" title="0">return msc</span>
 }
@@ -25855,7 +25854,7 @@ func (st *Stage) PopupHandleEvent(e events.Event) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">e.SetLocalOff(st.Scene.SceneGeom.Pos)
         // fmt.Println("pos:", evi.Pos(), "local:", evi.LocalPos())
-        st.Scene.EventMgr.HandleEvent(e)</span>
+        st.Scene.Events.HandleEvent(e)</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -26318,7 +26317,7 @@ func (sc *Scene) DoUpdate() bool <span class="cov8" title="1">{
 
         if sc.ShowIter &lt; SceneShowIters </span><span class="cov8" title="1">{
                 if sc.ShowIter == 0 </span><span class="cov8" title="1">{ // first time
-                        sc.EventMgr.GetShortcuts()
+                        sc.Events.GetShortcuts()
                 }</span>
                 <span class="cov8" title="1">sc.SetFlag(true, ScNeedsLayout)
                 sc.ShowIter++</span>
@@ -26363,7 +26362,7 @@ func (sc *Scene) DoUpdate() bool <span class="cov8" title="1">{
         <span class="cov8" title="1">if sc.ShowIter == SceneShowIters </span><span class="cov8" title="1">{ // end of first pass
                 sc.ShowIter++
                 if !sc.Is(ScPrefSizing) </span><span class="cov8" title="1">{
-                        sc.EventMgr.ActivateStartFocus()
+                        sc.Events.ActivateStartFocus()
                 }</span>
         }
 
@@ -27179,7 +27178,7 @@ func (w *RenderWindow) StopEventLoop() <span class="cov0" title="0">{
 // if nobody is listening (e.g., if a popup is posted without a surrounding
 // event, as in Complete.ShowCompletions
 func (w *RenderWindow) SendCustomEvent(data any) <span class="cov0" title="0">{
-        w.SystemWindow.EventMgr().Custom(data)
+        w.SystemWindow.Events().Custom(data)
 }</span>
 
 // todo: fix or remove
@@ -27199,7 +27198,7 @@ func (w *RenderWindow) SendWinFocusEvent(act events.WinActions) {<span class="co
 func (w *RenderWindow) EventLoop() <span class="cov8" title="1">{
         defer func() </span><span class="cov0" title="0">{ system.HandleRecover(recover()) }</span>()
 
-        <span class="cov8" title="1">d := &amp;w.SystemWindow.EventMgr().Deque
+        <span class="cov8" title="1">d := &amp;w.SystemWindow.Events().Deque
 
         for </span><span class="cov8" title="1">{
                 if w.HasFlag(WindowStopEventLoop) </span><span class="cov0" title="0">{
@@ -27872,7 +27871,7 @@ type Scene struct {
         Pixels *image.RGBA `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
 
         // event manager for this scene
-        EventMgr EventMgr `copier:"-" json:"-" xml:"-" set:"-"`
+        Events Events `copier:"-" json:"-" xml:"-" set:"-"`
 
         // current stage in which this Scene is set
         Stage *Stage `copier:"-" json:"-" xml:"-" set:"-"`
@@ -27926,7 +27925,7 @@ func NewBodyScene(body *Body, name ...string) *Scene <span class="cov8" title="1
                 nm = name[0]
         }</span>
         <span class="cov8" title="1">sc.InitName(sc, nm)
-        sc.EventMgr.Scene = sc
+        sc.Events.Scene = sc
         sc.Body = body
         // need to set parent immediately so that SceneConfig works,
         // but can not add it yet because it may go elsewhere due
@@ -27940,7 +27939,7 @@ func NewBodyScene(body *Body, name ...string) *Scene <span class="cov8" title="1
 func NewScene(name ...string) *Scene <span class="cov8" title="1">{
         sc := &amp;Scene{}
         sc.InitName(sc, name...)
-        sc.EventMgr.Scene = sc
+        sc.Events.Scene = sc
         return sc
 }</span>
 
@@ -34733,7 +34732,7 @@ func (tf *TextField) Cut() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">cut := tf.DeleteSelection()
         if cut != "" </span><span class="cov0" title="0">{
-                em := tf.EventMgr()
+                em := tf.Events()
                 if em != nil </span><span class="cov0" title="0">{
                         em.Clipboard().Write(mimedata.NewText(cut))
                 }</span>
@@ -34825,7 +34824,7 @@ func (tf *TextField) ContextMenu(m *Scene) <span class="cov0" title="0">{
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 tf.Paste()
                         }</span>)
-                <span class="cov0" title="0">cb := tf.Scene.EventMgr.Clipboard()
+                <span class="cov0" title="0">cb := tf.Scene.Events.Clipboard()
                 if cb != nil </span><span class="cov0" title="0">{
                         pbt.SetState(cb.IsEmpty(), states.Disabled)
                 }</span>
@@ -36077,7 +36076,7 @@ func (tb *Toolbar) AddOverflowMenu(fun func(m *Scene)) <span class="cov0" title=
 
 // SetShortcuts sets the shortcuts to window associated with Toolbar
 func (tb *Toolbar) SetShortcuts() <span class="cov0" title="0">{
-        em := tb.EventMgr()
+        em := tb.Events()
         if em == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -36096,7 +36095,7 @@ func (tb *Toolbar) Destroy() <span class="cov8" title="1">{
 
 // DeleteShortcuts deletes the shortcuts -- called when destroyed
 func (tb *Toolbar) DeleteShortcuts() <span class="cov8" title="1">{
-        em := tb.EventMgr()
+        em := tb.Events()
         if em == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -36850,7 +36849,7 @@ func (t *Scrim) New() tree.Node <span class="cov0" title="0">{ return &amp;Scrim
 func (t *Scrim) SetTooltip(v string) *Scrim <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
 
 // SceneType is the [types.Type] for [Scene]
-var SceneType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,\nwhich renders into its [Scene.Pixels] image. The [Scene] is set in a\n[Stage], which the [Scene] has a pointer to.\n\nEach [Scene] contains state specific to its particular usage\nwithin a given [Stage] and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "EventMgr", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected/hovered widget through the inspect editor selection mode\nthat should be highlighted with a background color"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}, {Name: "hasShown", Doc: "hasShown is whether this scene has already been shown.\nThis is used to ensure that [events.Show] is only sent once."}, {Name: "DirectRenders", Doc: "DirectRenders are widgets that render directly to the RenderWin\ninstead of rendering into the Scene Pixels image."}}, Instance: &amp;Scene{}})
+var SceneType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,\nwhich renders into its [Scene.Pixels] image. The [Scene] is set in a\n[Stage], which the [Scene] has a pointer to.\n\nEach [Scene] contains state specific to its particular usage\nwithin a given [Stage] and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}, {Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Bars", Doc: "Bars contains functions for constructing the control bars for this Scene,\nattached to different sides of a Scene (e.g., TopAppBar at Top,\nNavBar at Bottom, etc).  Functions are called in forward order\nso first added are called first."}, {Name: "BarsInherit", Doc: "BarsInherit determines which of the Bars side functions are inherited\nfrom the context widget, for FullWindow Dialogs"}, {Name: "AppBars", Doc: "AppBars contains functions for configuring a top-level App toolbar,\n(e.g., TopAppBar) for elements contained within this Scene,\nthat should be represented in any app-level toolbar constructed\nfor this Scene."}, {Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na Body, you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "PaintContext", Doc: "paint context for rendering"}, {Name: "Pixels", Doc: "live pixels that we render into"}, {Name: "Events", Doc: "event manager for this scene"}, {Name: "Stage", Doc: "current stage in which this Scene is set"}, {Name: "RenderBBoxHue", Doc: "RenderBBoxHue is current hue for rendering bounding box in ScRenderBBoxes mode"}, {Name: "SelectedWidget", Doc: "the currently selected/hovered widget through the inspect editor selection mode\nthat should be highlighted with a background color"}, {Name: "SelectedWidgetChan", Doc: "the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting"}, {Name: "LastRender", Doc: "LastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "StyleMu", Doc: "StyleMu is RW mutex protecting access to Style-related global vars"}, {Name: "ShowIter", Doc: "ShowIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "ReRender", Doc: "ReRender items are re-rendered after the current pass"}, {Name: "hasShown", Doc: "hasShown is whether this scene has already been shown.\nThis is used to ensure that [events.Show] is only sent once."}, {Name: "DirectRenders", Doc: "DirectRenders are widgets that render directly to the RenderWin\ninstead of rendering into the Scene Pixels image."}}, Instance: &amp;Scene{}})
 
 // NodeType returns the [*types.Type] of [Scene]
 func (t *Scene) NodeType() *types.Type <span class="cov8" title="1">{ return SceneType }</span>
@@ -51673,7 +51672,7 @@ func (fn *Node) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
                 OnClick(func(e events.Event) <span class="cov0" title="0">{
                         fn.Paste()
                 }</span>)
-        <span class="cov0" title="0">cb := fn.EventMgr().Clipboard()
+        <span class="cov0" title="0">cb := fn.Events().Clipboard()
         if cb != nil </span><span class="cov0" title="0">{
                 pbt.SetState(cb.IsEmpty(), states.Disabled)
         }</span>
@@ -71674,13 +71673,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -74736,7 +74735,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -74928,21 +74927,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -74966,22 +74965,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -74999,12 +74998,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -75269,7 +75268,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -106286,8 +106285,8 @@ type AppSingle[D system.Drawer, W system.Window] struct {
 type AppSingler interface {
         system.App
 
-        // EventMgr returns the single [events.Mgr] associated with this app.
-        EventMgr() *events.Source
+        // Events returns the single [events.Mgr] associated with this app.
+        Events() *events.Source
 
         // Drawer returns the single [system.Drawer] associated with this app.
         Drawer() system.Drawer
@@ -106305,7 +106304,7 @@ func NewAppSingle[D system.Drawer, W system.Window]() AppSingle[D, W] <span clas
         }
 }</span>
 
-func (a *AppSingle[D, W]) EventMgr() *events.Source <span class="cov8" title="1">{
+func (a *AppSingle[D, W]) Events() *events.Source <span class="cov8" title="1">{
         return &amp;a.EvMgr
 }</span>
 
@@ -106501,7 +106500,7 @@ func (w *Window[A]) WinLoop() <span class="cov8" title="1">{
                                 fmt.Println("win IsClosed in paint:", w.Name())
                                 break outer</span>
                         }
-                        <span class="cov8" title="1">w.This.EventMgr().WindowPaint()</span>
+                        <span class="cov8" title="1">w.This.Events().WindowPaint()</span>
                 }
         }
 }
@@ -106599,7 +106598,7 @@ func (w *Window[A]) CloseClean() <span class="cov0" title="0">{
 func (w *Window[A]) Close() <span class="cov0" title="0">{
         // base implementation doesn't actually close any system windows,
         // but platform-specific implementations can
-        w.This.EventMgr().Window(events.WinClose)
+        w.This.Events().Window(events.WinClose)
 
         w.WinClose &lt;- struct{}{}
 
@@ -106692,7 +106691,7 @@ func NewWindowMulti[A system.App, D system.Drawer](a A, opts *system.NewWindowOp
         }
 }</span>
 
-func (w *WindowMulti[A, D]) EventMgr() *events.Source <span class="cov0" title="0">{
+func (w *WindowMulti[A, D]) Events() *events.Source <span class="cov0" title="0">{
         return &amp;w.EvMgr
 }</span>
 
@@ -106808,8 +106807,8 @@ func NewWindowSingle[A AppSingler](a A, opts *system.NewWindowOptions) WindowSin
         }
 }</span>
 
-func (w *WindowSingle[A]) EventMgr() *events.Source <span class="cov8" title="1">{
-        return w.App.EventMgr()
+func (w *WindowSingle[A]) Events() *events.Source <span class="cov8" title="1">{
+        return w.App.Events()
 }</span>
 
 func (w *WindowSingle[A]) Drawer() system.Drawer <span class="cov8" title="1">{
@@ -108851,7 +108850,7 @@ func main() <span class="cov0" title="0">{
         <span class="cov0" title="0">haveKeyboard := false
         go func() </span><span class="cov0" title="0">{
                 for </span><span class="cov0" title="0">{
-                        evi := w.EventMgr().Deque.NextEvent()
+                        evi := w.Events().Deque.NextEvent()
                         et := evi.Type()
                         if et != events.WindowPaint &amp;&amp; et != events.MouseMove </span><span class="cov0" title="0">{
                                 fmt.Println("got event", evi)
@@ -109000,7 +108999,7 @@ func main() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
                 for </span><span class="cov0" title="0">{
-                        evi := w.EventMgr().Deque.NextEvent()
+                        evi := w.Events().Deque.NextEvent()
                         et := evi.Type()
                         if et != events.WindowPaint &amp;&amp; et != events.MouseMove </span><span class="cov0" title="0">{
                                 fmt.Println("got event", evi)
@@ -109584,9 +109583,9 @@ type Window interface {
         // title bar is dark (as opposed to light).
         SetTitleBarIsDark(isDark bool)
 
-        // EventMgr returns the events.Mgr for this window,
+        // Events returns the [events.Source] for this window,
         // which manages all of the Event sending.
-        EventMgr() *events.Source
+        Events() *events.Source
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -109965,7 +109964,7 @@ func (sp *Spell) ShowNow(word string, ctx core.Widget, pos image.Point) <span cl
                 }</span>)
         }
         <span class="cov0" title="0">if sc.NumChildren() &gt; 0 </span><span class="cov0" title="0">{
-                sc.EventMgr.SetStartFocus(sc.Child(0).(core.Widget))
+                sc.Events.SetStartFocus(sc.Child(0).(core.Widget))
         }</span>
         <span class="cov0" title="0">sp.Stage.RunPopup()</span>
 }
@@ -147559,7 +147558,7 @@ func (sv *SliceViewBase) DragStart(e events.Event) <span class="cov0" title="0">
         ixs := sv.SelectedIndexesList(false) // ascending
         w, ok := sv.This().(SliceViewer).RowFirstWidget(ixs[0] - sv.StartIndex)
         if ok </span><span class="cov0" title="0">{
-                sv.Scene.EventMgr.DragStart(w, md, e)
+                sv.Scene.Events.DragStart(w, md, e)
                 e.SetHandled()
                 // } else {
                 //         fmt.Println("SliceView DND programmer error")
@@ -147580,7 +147579,7 @@ func (sv *SliceViewBase) DragDrop(e events.Event) <span class="cov0" title="0">{
                 sv.SaveDraggedIndexes(idx)
                 md := de.Data.(mimedata.Mimes)
                 mf := func(m *core.Scene) </span><span class="cov0" title="0">{
-                        sv.Scene.EventMgr.DragMenuAddModLabel(m, de.DropMod)
+                        sv.Scene.Events.DragMenuAddModLabel(m, de.DropMod)
                         svi.MakePasteMenu(m, md, idx, de.DropMod, func() </span><span class="cov0" title="0">{
                                 svi.DropFinalize(de)
                         }</span>)
@@ -147595,7 +147594,7 @@ func (sv *SliceViewBase) DragDrop(e events.Event) <span class="cov0" title="0">{
 func (sv *SliceViewBase) DropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
         sv.NeedsLayout()
         sv.UnselectAllIndexes()
-        sv.Scene.EventMgr.DropFinalize(de) // sends DropDeleteSource to Source
+        sv.Scene.Events.DropFinalize(de) // sends DropDeleteSource to Source
 }</span>
 
 // DropDeleteSource handles delete source event for DropMove case
@@ -152319,7 +152318,7 @@ func (tv *TreeView) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         tvi.Paste()
                 }</span>)
-        <span class="cov0" title="0">cb := tv.Scene.EventMgr.Clipboard()
+        <span class="cov0" title="0">cb := tv.Scene.Events.Clipboard()
         if cb != nil </span><span class="cov0" title="0">{
                 pbt.SetState(cb.IsEmpty(), states.Disabled)
         }</span>
@@ -152606,7 +152605,7 @@ func (tv *TreeView) DragStart(e events.Event) <span class="cov0" title="0">{
                         }</span>
                 }
         }
-        <span class="cov0" title="0">tv.Scene.EventMgr.DragStart(tv.This().(core.Widget), md, e)</span>
+        <span class="cov0" title="0">tv.Scene.Events.DragStart(tv.This().(core.Widget), md, e)</span>
 }
 
 // DropExternal is not handled by base case but could be in derived
@@ -152634,7 +152633,7 @@ func (tv *TreeView) DragDrop(e events.Event) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">md := de.Data.(mimedata.Mimes)
         mf := func(m *core.Scene) </span><span class="cov0" title="0">{
-                tv.Scene.EventMgr.DragMenuAddModLabel(m, de.DropMod)
+                tv.Scene.Events.DragMenuAddModLabel(m, de.DropMod)
                 tvi.MakePasteMenu(m, md, func() </span><span class="cov0" title="0">{
                         tvi.DropFinalize(de)
                 }</span>)
@@ -152648,7 +152647,7 @@ func (tv *TreeView) DragDrop(e events.Event) <span class="cov0" title="0">{
 func (tv *TreeView) DropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
         tv.UnselectAll()
         tv.DragClearStates()
-        tv.Scene.EventMgr.DropFinalize(de) // sends DropDeleteSource to Source
+        tv.Scene.Events.DropFinalize(de) // sends DropDeleteSource to Source
 }</span>
 
 // DropDeleteSource handles delete source event for DropMove case
@@ -161922,7 +161921,7 @@ func (sw *Scene) ConfigFrame() <span class="cov0" title="0">{
                 doConfig = true
         }</span>
 
-        <span class="cov0" title="0">win := sw.WidgetBase.Scene.EventMgr.RenderWindow()
+        <span class="cov0" title="0">win := sw.WidgetBase.Scene.Events.RenderWindow()
         if win == nil </span><span class="cov0" title="0">{
                 return
         }</span>
