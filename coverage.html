@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -1275,7 +1275,7 @@
 				
 				<option value="file609">cogentcore.org/core/views/settingsview.go (0.0%)</option>
 				
-				<option value="file610">cogentcore.org/core/views/sliceview.go (26.5%)</option>
+				<option value="file610">cogentcore.org/core/views/sliceview.go (26.4%)</option>
 				
 				<option value="file611">cogentcore.org/core/views/sliceviewinline.go (56.7%)</option>
 				
@@ -51246,7 +51246,7 @@ type DirFlagMap struct {
         Map map[string]DirFlags
 
         // mutex for accessing map
-        Mu sync.Mutex `view:"-" json:"-" xml:"-"`
+        Mu sync.Mutex `view:"-" json:"-" xml:"-" toml:"-"`
 }
 
 // Init initializes the map, and sets the Mutex lock -- must unlock manually
@@ -135925,7 +135925,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
@@ -147561,8 +147561,11 @@ func (sv *SliceViewBase) DragStart(e events.Event) <span class="cov0" title="0">
         if !sv.SelectRowIfNone(e) || !sv.MousePosInGrid(e) </span><span class="cov0" title="0">{
                 return
         }</span>
+        <span class="cov0" title="0">ixs := sv.SelectedIndexesList(false) // ascending
+        if len(ixs) == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
         <span class="cov0" title="0">md := sv.This().(SliceViewer).CopySelectToMime()
-        ixs := sv.SelectedIndexesList(false) // ascending
         w, ok := sv.This().(SliceViewer).RowFirstWidget(ixs[0] - sv.StartIndex)
         if ok </span><span class="cov0" title="0">{
                 sv.Scene.Events.DragStart(w, md, e)
