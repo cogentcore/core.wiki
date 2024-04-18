@@ -915,7 +915,7 @@
 				
 				<option value="file429">cogentcore.org/core/svg/node.go (51.8%)</option>
 				
-				<option value="file430">cogentcore.org/core/svg/path.go (54.0%)</option>
+				<option value="file430">cogentcore.org/core/svg/path.go (54.3%)</option>
 				
 				<option value="file431">cogentcore.org/core/svg/polygon.go (41.4%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -68421,7 +68421,8 @@ func (pc *Context) DrawRoundedShadowBlur(blurSigma, radiusFactor, x, y, w, h flo
 }
 
 // DrawEllipticalArc draws arc between angle1 and angle2 (radians)
-// along an ellipse,
+// along an ellipse. Because the y axis points down, angles are clockwise,
+// and the rendering draws segments progressing from angle1 to angle2
 // using quadratic bezier curves -- centers of ellipse are at cx, cy with
 // radii rx, ry -- see DrawEllipticalArcPath for a version compatible with SVG
 // A/a path drawing, which uses previous position instead of two angles
@@ -68590,7 +68591,8 @@ func (pc *Context) DrawEllipse(x, y, rx, ry float32) <span class="cov0" title="0
 }</span>
 
 // DrawArc draws an arc at the given position with the given radius
-// and angles in radians.
+// and angles in radians.  Because the y axis points down, angles are clockwise,
+// and the rendering draws segments progressing from angle1 to angle2
 func (pc *Context) DrawArc(x, y, r, angle1, angle2 float32) <span class="cov8" title="1">{
         pc.DrawEllipticalArc(x, y, r, r, angle1, angle2)
 }</span>
@@ -101908,7 +101910,8 @@ func (g *Path) AddPath(cmd PathCmds, args ...float32) <span class="cov8" title="
 
 // AddPathArc adds an arc command using the simpler Paint.DrawArc parameters
 // with center at the current position, and the given radius
-// and angles in degrees
+// and angles in degrees. Because the y axis points down, angles are clockwise,
+// and the rendering draws segments progressing from angle1 to angle2.
 func (g *Path) AddPathArc(r, angle1, angle2 float32) <span class="cov8" title="1">{
         ra1 := math32.DegToRad(angle1)
         ra2 := math32.DegToRad(angle2)
@@ -101916,9 +101919,17 @@ func (g *Path) AddPathArc(r, angle1, angle2 float32) <span class="cov8" title="1
         ys := r * math32.Sin(ra1)
         xe := r * math32.Cos(ra2)
         ye := r * math32.Sin(ra2)
-        g.AddPath(Pcm, xs, ys)
-        g.AddPath(Pca, r, r, 0, 1, 1, xe-xs, ye-ys)
-}</span>
+        longArc := float32(0)
+        if math32.Abs(angle2-angle1) &gt;= 180 </span><span class="cov8" title="1">{
+                longArc = 1
+        }</span>
+        <span class="cov8" title="1">sweep := float32(1)
+        if angle2-angle1 &lt; 0 </span><span class="cov0" title="0">{
+                sweep = 0
+        }</span>
+        <span class="cov8" title="1">g.AddPath(Pcm, xs, ys)
+        g.AddPath(Pca, r, r, 0, longArc, sweep, xe-xs, ye-ys)</span>
+}
 
 // UpdatePathString sets the path string from the Data
 func (g *Path) UpdatePathString() <span class="cov8" title="1">{
@@ -135954,7 +135965,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
