@@ -253,7 +253,7 @@
 				
 				<option value="file98">cogentcore.org/core/core/body.go (39.5%)</option>
 				
-				<option value="file99">cogentcore.org/core/core/button.go (78.3%)</option>
+				<option value="file99">cogentcore.org/core/core/button.go (86.1%)</option>
 				
 				<option value="file100">cogentcore.org/core/core/canvas.go (100.0%)</option>
 				
@@ -17191,6 +17191,7 @@ import (
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/system"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/units"
 )
@@ -17391,14 +17392,14 @@ func (bt *Button) SetStyles() <span class="cov8" title="1">{
                                 s.Margin.Zero()
                                 s.Padding.Zero()
                         }</span>)
-                case "parts/shortcut":<span class="cov0" title="0">
+                case "parts/shortcut":<span class="cov8" title="1">
                         sc := w.(*Label)
-                        if bt.Type == ButtonMenu </span><span class="cov0" title="0">{
+                        if bt.Type == ButtonMenu </span><span class="cov8" title="1">{
                                 sc.Type = LabelBodyMedium
                         }</span> else<span class="cov0" title="0"> {
                                 sc.Type = LabelLabelLarge
                         }</span>
-                        <span class="cov0" title="0">w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">w.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 s.SetNonSelectable()
                                 s.SetTextWrap(false)
                         }</span>)
@@ -17484,7 +17485,7 @@ func (bt *Button) HandleClickDismissMenu() <span class="cov8" title="1">{
 
 func (bt *Button) WidgetTooltip() string <span class="cov8" title="1">{
         res := bt.Tooltip
-        if bt.Shortcut != "" </span><span class="cov8" title="1">{
+        if bt.Shortcut != "" &amp;&amp; (!TheApp.SystemPlatform().IsMobile() || TheApp.Platform() == system.Offscreen) </span><span class="cov8" title="1">{
                 res = "[" + bt.Shortcut.Label() + "]"
                 if bt.Tooltip != "" </span><span class="cov8" title="1">{
                         res += " " + bt.Tooltip
@@ -17551,12 +17552,12 @@ func (bt *Button) Config() <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">sci := -1
-        if bt.Type == ButtonMenu &amp;&amp; !TheApp.SystemPlatform().IsMobile() </span><span class="cov0" title="0">{
-                if indi &lt; 0 &amp;&amp; bt.Shortcut != "" </span><span class="cov0" title="0">{
+        if bt.Type == ButtonMenu &amp;&amp; (!TheApp.SystemPlatform().IsMobile() || TheApp.Platform() == system.Offscreen) </span><span class="cov8" title="1">{
+                if indi &lt; 0 &amp;&amp; bt.Shortcut != "" </span><span class="cov8" title="1">{
                         config.Add(StretchType, "sc-stretch")
                         sci = len(config)
                         config.Add(LabelType, "shortcut")
-                }</span> else<span class="cov0" title="0"> if bt.Shortcut != "" </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if bt.Shortcut != "" </span><span class="cov0" title="0">{
                         slog.Error("programmer error: core.Button: shortcut cannot be used on a sub-menu for", "button", bt)
                 }</span>
         }
@@ -17576,7 +17577,7 @@ func (bt *Button) Config() <span class="cov8" title="1">{
                         ic.SetIcon(bt.Indicator)
                 }</span>
 
-                <span class="cov8" title="1">if sci &gt;= 0 </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if sci &gt;= 0 </span><span class="cov8" title="1">{
                         sc := bt.Parts.Child(sci).(*Label)
                         sc.SetText(bt.Shortcut.Label())
                 }</span>
