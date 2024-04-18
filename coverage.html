@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (10.2%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (27.1%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (28.0%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -283,9 +283,9 @@
 				
 				<option value="file113">cogentcore.org/core/core/label.go (73.2%)</option>
 				
-				<option value="file114">cogentcore.org/core/core/layimpl.go (79.2%)</option>
+				<option value="file114">cogentcore.org/core/core/layout.go (25.4%)</option>
 				
-				<option value="file115">cogentcore.org/core/core/layout.go (25.4%)</option>
+				<option value="file115">cogentcore.org/core/core/layoutimpl.go (79.2%)</option>
 				
 				<option value="file116">cogentcore.org/core/core/mainstage.go (45.1%)</option>
 				
@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/core/render.go (54.8%)</option>
 				
-				<option value="file122">cogentcore.org/core/core/renderwindow.go (48.8%)</option>
+				<option value="file122">cogentcore.org/core/core/renderwindow.go (46.1%)</option>
 				
 				<option value="file123">cogentcore.org/core/core/scene.go (62.7%)</option>
 				
@@ -323,7 +323,7 @@
 				
 				<option value="file133">cogentcore.org/core/core/stage.go (66.3%)</option>
 				
-				<option value="file134">cogentcore.org/core/core/stages.go (55.9%)</option>
+				<option value="file134">cogentcore.org/core/core/stages.go (52.9%)</option>
 				
 				<option value="file135">cogentcore.org/core/core/strings.go (0.0%)</option>
 				
@@ -351,7 +351,7 @@
 				
 				<option value="file147">cogentcore.org/core/core/widgetevents.go (55.9%)</option>
 				
-				<option value="file148">cogentcore.org/core/core/windowgeometry.go (45.9%)</option>
+				<option value="file148">cogentcore.org/core/core/windowgeometry.go (14.8%)</option>
 				
 				<option value="file149">cogentcore.org/core/core/windowlists.go (4.6%)</option>
 				
@@ -943,19 +943,19 @@
 				
 				<option value="file443">cogentcore.org/core/system/cursor.go (28.6%)</option>
 				
-				<option value="file444">cogentcore.org/core/system/drawer.go (63.2%)</option>
+				<option value="file444">cogentcore.org/core/system/drawer.go (57.9%)</option>
 				
 				<option value="file445">cogentcore.org/core/system/driver/base/app.go (23.4%)</option>
 				
 				<option value="file446">cogentcore.org/core/system/driver/base/app_multi.go (2.4%)</option>
 				
-				<option value="file447">cogentcore.org/core/system/driver/base/app_single.go (34.1%)</option>
+				<option value="file447">cogentcore.org/core/system/driver/base/app_single.go (29.5%)</option>
 				
 				<option value="file448">cogentcore.org/core/system/driver/base/window.go (42.3%)</option>
 				
 				<option value="file449">cogentcore.org/core/system/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file450">cogentcore.org/core/system/driver/base/window_single.go (57.7%)</option>
+				<option value="file450">cogentcore.org/core/system/driver/base/window_single.go (42.3%)</option>
 				
 				<option value="file451">cogentcore.org/core/system/driver/desktop/app.go (0.0%)</option>
 				
@@ -20752,15 +20752,15 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
                 // fmt.Println("no start focus")
                 return false
         }</span>
-        <span class="cov0" title="0">sf := em.StartFocus
+        <span class="cov8" title="1">sf := em.StartFocus
         em.StartFocus = nil
         if sf == nil </span><span class="cov0" title="0">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
 // MangerKeyChordEvents handles lower-priority manager-level key events.
@@ -21961,7 +21961,496 @@ func (lb *Label) Render() <span class="cov8" title="1">{
 }</span>
 </pre>
 		
-		<pre class="file" id="file114" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+		<pre class="file" id="file114" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package core
+
+import (
+        "fmt"
+        "log/slog"
+        "time"
+        "unicode"
+
+        "cogentcore.org/core/abilities"
+        "cogentcore.org/core/enums"
+        "cogentcore.org/core/events"
+        "cogentcore.org/core/keymap"
+        "cogentcore.org/core/math32"
+        "cogentcore.org/core/parse/complete"
+        "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
+)
+
+var (
+        // LayoutPrefMaxRows is maximum number of rows to use in a grid layout
+        // when computing the preferred size (ScPrefSizing)
+        LayoutPrefMaxRows = 20
+
+        // LayoutPrefMaxCols is maximum number of columns to use in a grid layout
+        // when computing the preferred size (ScPrefSizing)
+        LayoutPrefMaxCols = 20
+
+        // AutoScrollRate determines the rate of auto-scrolling of layouts
+        AutoScrollRate = float32(1.0)
+)
+
+// Layoutlags has bool flags for Layout
+type LayoutFlags WidgetFlags //enums:bitflag -trim-prefix Layout
+
+const (
+        // for stacked layout, only layout the top widget.
+        // this is appropriate for e.g., tab layout, which does a full
+        // redraw on stack changes, but not for e.g., check boxes which don't
+        LayoutStackTopOnly LayoutFlags = LayoutFlags(WidgetFlagsN) + iota
+
+        // true if this layout got a redo = true on previous iteration -- otherwise it just skips any re-layout on subsequent iteration
+        LayoutNeedsRedo
+
+        // LayoutNoKeys prevents processing of keyboard events for this layout.
+        // By default, Layout handles focus navigation events, but if an
+        // outer Widget handles these instead, then this should be set.
+        LayoutNoKeys
+)
+
+///////////////////////////////////////////////////////////////////
+// Layout
+
+// Layout is the primary node type responsible for organizing the sizes
+// and positions of child widgets. It does not render, only organize,
+// so properties like background and border will have no effect.
+// All arbitrary collections of widgets should generally be contained
+// within a layout or a [Frame]; otherwise, the parent widget must take over
+// responsibility for positioning. Layouts automatically can add scrollbars
+// depending on the [styles.Style.Overflow].
+//
+// For a [styles.Grid] layout, the [styles.Style.Columns] property should
+// generally be set to the desired number of columns, from which the number of rows
+// is computed; otherwise, it uses the square root of number of
+// elements.
+type Layout struct {
+        WidgetBase
+
+        // StackTop, for a [styles.Stacked] layout, is the index of the node to use as the top of the stack.
+        // Only the node at this index is rendered; if not a valid index, nothing is rendered.
+        StackTop int `set:"-"`
+
+        // LayImpl contains implementation state info for doing layout
+        LayImpl LayImplState `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+
+        // whether scrollbar is used for given dim
+        HasScroll [2]bool `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+
+        // scroll bars -- we fully manage them as needed
+        Scrolls [2]*Slider `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+
+        // accumulated name to search for when keys are typed
+        FocusName string `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+
+        // time of last focus name event -- for timeout
+        FocusNameTime time.Time `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+
+        // last element focused on -- used as a starting point if name is the same
+        FocusNameLast tree.Node `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+}
+
+func (ly *Layout) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
+        return (*LayoutFlags)(&amp;ly.Flags)
+}</span>
+
+func (ly *Layout) OnInit() <span class="cov8" title="1">{
+        ly.WidgetBase.OnInit()
+        ly.SetStyles()
+        ly.HandleEvents()
+}</span>
+
+func (ly *Layout) Config() <span class="cov8" title="1">{
+        for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
+                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov0" title="0">{
+                        ly.Scrolls[d].ApplyStyle()
+                }</span>
+        }
+}
+
+func (ly *Layout) SetStyles() <span class="cov8" title="1">{
+        ly.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                // we never want borders on layouts
+                s.MaxBorder = styles.Border{}
+                switch </span>{
+                case s.Display == styles.Flex:<span class="cov8" title="1">
+                        if s.Wrap </span><span class="cov0" title="0">{
+                                s.Grow.Set(1, 0)
+                        }</span> else<span class="cov8" title="1"> {
+                                s.Grow.SetDim(s.Direction.Dim(), 1)
+                                s.Grow.SetDim(s.Direction.Dim().Other(), 0)
+                        }</span>
+                case s.Display == styles.Stacked:<span class="cov0" title="0">
+                        s.Grow.Set(1, 1)</span>
+                case s.Display == styles.Grid:<span class="cov0" title="0">
+                        s.Grow.Set(1, 1)</span>
+                }
+        })
+        <span class="cov8" title="1">ly.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.SetAbilities(s.Overflow.X == styles.OverflowAuto || s.Overflow.Y == styles.OverflowAuto, abilities.Scrollable, abilities.Slideable)
+        }</span>)
+}
+
+func (ly *Layout) Destroy() <span class="cov8" title="1">{
+        for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
+                ly.DeleteScroll(d)
+        }</span>
+        <span class="cov8" title="1">ly.WidgetBase.Destroy()</span>
+}
+
+// DeleteScroll deletes scrollbar along given dimesion.
+func (ly *Layout) DeleteScroll(d math32.Dims) <span class="cov8" title="1">{
+        if ly.Scrolls[d] == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">sb := ly.Scrolls[d]
+        sb.This().Destroy()
+        ly.Scrolls[d] = nil</span>
+}
+
+func (ly *Layout) RenderChildren() <span class="cov8" title="1">{
+        if ly.Styles.Display == styles.Stacked </span><span class="cov8" title="1">{
+                kwi, _ := ly.StackTopWidget()
+                if kwi != nil </span><span class="cov8" title="1">{
+                        kwi.RenderWidget()
+                }</span>
+                <span class="cov8" title="1">return</span>
+        }
+        <span class="cov8" title="1">ly.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                kwi.RenderWidget()
+                return tree.Continue
+        }</span>)
+}
+
+func (ly *Layout) RenderWidget() <span class="cov8" title="1">{
+        if ly.PushBounds() </span><span class="cov8" title="1">{
+                ly.RenderChildren()
+                ly.RenderParts()
+                ly.RenderScrolls()
+                ly.PopBounds()
+        }</span>
+}
+
+// ChildWithFocus returns a direct child of this layout that either is the
+// current window focus item, or contains that focus item (along with its
+// index) -- nil, -1 if none.
+func (ly *Layout) ChildWithFocus() (Widget, int) <span class="cov0" title="0">{
+        em := ly.Events()
+        if em == nil </span><span class="cov0" title="0">{
+                return nil, -1
+        }</span>
+        <span class="cov0" title="0">var foc Widget
+        focIndex := -1
+        ly.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov0" title="0">{
+                if kwb.ContainsFocus() </span><span class="cov0" title="0">{
+                        foc = kwi
+                        focIndex = i
+                        return tree.Break
+                }</span>
+                <span class="cov0" title="0">return tree.Continue</span>
+        })
+        <span class="cov0" title="0">return foc, focIndex</span>
+}
+
+// FocusNextChild attempts to move the focus into the next layout child
+// (with wraparound to start) -- returns true if successful.
+// if updn is true, then for Grid layouts, it moves down to next row
+// instead of just the sequentially next item.
+func (ly *Layout) FocusNextChild(updn bool) bool <span class="cov0" title="0">{
+        sz := len(ly.Kids)
+        if sz &lt;= 1 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">foc, idx := ly.ChildWithFocus()
+        if foc == nil </span><span class="cov0" title="0">{
+                fmt.Println("no child foc")
+                return false
+        }</span>
+        <span class="cov0" title="0">em := ly.Events()
+        if em == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">cur := em.Focus
+        nxti := idx + 1
+        if ly.Styles.Display == styles.Grid &amp;&amp; updn </span><span class="cov0" title="0">{
+                nxti = idx + ly.Styles.Columns
+        }</span>
+        <span class="cov0" title="0">did := false
+        if nxti &lt; sz </span><span class="cov0" title="0">{
+                nx := ly.Child(nxti).(Widget)
+                did = em.FocusOnOrNext(nx)
+        }</span> else<span class="cov0" title="0"> {
+                nx := ly.Child(0).(Widget)
+                did = em.FocusOnOrNext(nx)
+        }</span>
+        <span class="cov0" title="0">if !did || em.Focus == cur </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">return true</span>
+}
+
+// FocusPrevChild attempts to move the focus into the previous layout child
+// (with wraparound to end) -- returns true if successful.
+// If updn is true, then for Grid layouts, it moves up to next row
+// instead of just the sequentially next item.
+func (ly *Layout) FocusPrevChild(updn bool) bool <span class="cov0" title="0">{
+        sz := len(ly.Kids)
+        if sz &lt;= 1 </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">foc, idx := ly.ChildWithFocus()
+        if foc == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">em := ly.Events()
+        if em == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">cur := em.Focus
+        nxti := idx - 1
+        if ly.Styles.Display == styles.Grid &amp;&amp; updn </span><span class="cov0" title="0">{
+                nxti = idx - ly.Styles.Columns
+        }</span>
+        <span class="cov0" title="0">did := false
+        if nxti &gt;= 0 </span><span class="cov0" title="0">{
+                did = em.FocusOnOrPrev(ly.Child(nxti).(Widget))
+        }</span> else<span class="cov0" title="0"> {
+                did = em.FocusOnOrPrev(ly.Child(sz - 1).(Widget))
+        }</span>
+        <span class="cov0" title="0">if !did || em.Focus == cur </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">return true</span>
+}
+
+func (ly *Layout) HandleEvents() <span class="cov8" title="1">{
+        ly.WidgetBase.HandleEvents()
+        ly.HandleKeys()
+        ly.On(events.Scroll, func(e events.Event) </span><span class="cov8" title="1">{
+                ly.ScrollDelta(e)
+        }</span>)
+        // we treat slide events on layouts as scroll events
+        // we must reverse the delta for "natural" scrolling behavior
+        <span class="cov8" title="1">ly.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
+                del := math32.Vector2FromPoint(e.PrevDelta()).MulScalar(-0.1)
+                ly.ScrollDelta(events.NewScroll(e.WindowPos(), del, e.Modifiers()))
+        }</span>)
+}
+
+// HandleKeys handles all key events for navigating focus within a Layout.
+// Typically this is done by the parent Scene level layout, but can be
+// done by default if FocusWithinable Ability is set.
+func (ly *Layout) HandleKeys() <span class="cov8" title="1">{
+        ly.OnFinal(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
+                if ly.Is(LayoutNoKeys) </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">kf := keymap.Of(e.KeyChord())
+                if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
+                        slog.Info("Layout KeyInput", "widget", ly, "keyFunction", kf)
+                }</span>
+                <span class="cov0" title="0">if kf == keymap.Abort </span><span class="cov0" title="0">{
+                        if ly.Scene.Stage.ClosePopupAndBelow() </span><span class="cov0" title="0">{
+                                e.SetHandled()
+                        }</span>
+                        <span class="cov0" title="0">return</span>
+                }
+                <span class="cov0" title="0">em := ly.Events()
+                if em == nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">grid := ly.Styles.Display == styles.Grid
+                if ly.Styles.Direction == styles.Row || grid </span><span class="cov0" title="0">{
+                        switch kf </span>{
+                        case keymap.MoveRight:<span class="cov0" title="0">
+                                if ly.FocusNextChild(false) </span><span class="cov0" title="0">{
+                                        e.SetHandled()
+                                }</span>
+                                <span class="cov0" title="0">return</span>
+                        case keymap.MoveLeft:<span class="cov0" title="0">
+                                if ly.FocusPrevChild(false) </span><span class="cov0" title="0">{
+                                        e.SetHandled()
+                                }</span>
+                                <span class="cov0" title="0">return</span>
+                        }
+                }
+                <span class="cov0" title="0">if ly.Styles.Direction == styles.Column || grid </span><span class="cov0" title="0">{
+                        switch kf </span>{
+                        case keymap.MoveDown:<span class="cov0" title="0">
+                                if ly.FocusNextChild(true) </span><span class="cov0" title="0">{
+                                        e.SetHandled()
+                                }</span>
+                                <span class="cov0" title="0">return</span>
+                        case keymap.MoveUp:<span class="cov0" title="0">
+                                if ly.FocusPrevChild(true) </span><span class="cov0" title="0">{
+                                        e.SetHandled()
+                                }</span>
+                                <span class="cov0" title="0">return</span>
+                        case keymap.PageDown:<span class="cov0" title="0">
+                                proc := false
+                                for st := 0; st &lt; SystemSettings.LayoutPageSteps; st++ </span><span class="cov0" title="0">{
+                                        if !ly.FocusNextChild(true) </span><span class="cov0" title="0">{
+                                                break</span>
+                                        }
+                                        <span class="cov0" title="0">proc = true</span>
+                                }
+                                <span class="cov0" title="0">if proc </span><span class="cov0" title="0">{
+                                        e.SetHandled()
+                                }</span>
+                                <span class="cov0" title="0">return</span>
+                        case keymap.PageUp:<span class="cov0" title="0">
+                                proc := false
+                                for st := 0; st &lt; SystemSettings.LayoutPageSteps; st++ </span><span class="cov0" title="0">{
+                                        if !ly.FocusPrevChild(true) </span><span class="cov0" title="0">{
+                                                break</span>
+                                        }
+                                        <span class="cov0" title="0">proc = true</span>
+                                }
+                                <span class="cov0" title="0">if proc </span><span class="cov0" title="0">{
+                                        e.SetHandled()
+                                }</span>
+                                <span class="cov0" title="0">return</span>
+                        }
+                }
+                <span class="cov0" title="0">ly.FocusOnName(e)</span>
+        })
+}
+
+// FocusOnName processes key events to look for an element starting with given name
+func (ly *Layout) FocusOnName(e events.Event) bool <span class="cov0" title="0">{
+        kf := keymap.Of(e.KeyChord())
+        if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
+                slog.Info("Layout FocusOnName", "widget", ly, "keyFunction", kf)
+        }</span>
+        <span class="cov0" title="0">delay := e.Time().Sub(ly.FocusNameTime)
+        ly.FocusNameTime = e.Time()
+        if kf == keymap.FocusNext </span><span class="cov0" title="0">{ // tab means go to next match -- don't worry about time
+                if ly.FocusName == "" || delay &gt; SystemSettings.LayoutFocusNameTabTime </span><span class="cov0" title="0">{
+                        ly.FocusName = ""
+                        ly.FocusNameLast = nil
+                        return false
+                }</span>
+        } else<span class="cov0" title="0"> {
+                if delay &gt; SystemSettings.LayoutFocusNameTimeout </span><span class="cov0" title="0">{
+                        ly.FocusName = ""
+                }</span>
+                <span class="cov0" title="0">if !unicode.IsPrint(e.KeyRune()) || e.Modifiers() != 0 </span><span class="cov0" title="0">{
+                        return false
+                }</span>
+                <span class="cov0" title="0">sr := string(e.KeyRune())
+                if ly.FocusName == sr </span>{<span class="cov0" title="0">
+                        // re-search same letter
+                }</span> else<span class="cov0" title="0"> {
+                        ly.FocusName += sr
+                        ly.FocusNameLast = nil // only use last if tabbing
+                }</span>
+        }
+        // e.SetHandled()
+        // fmt.Printf("searching for: %v  last: %v\n", ly.FocusName, ly.FocusNameLast)
+        <span class="cov0" title="0">focel := ChildByLabelCanFocus(ly, ly.FocusName, ly.FocusNameLast)
+        if focel != nil </span><span class="cov0" title="0">{
+                focel = focel.This()
+                em := ly.Events()
+                if em != nil </span><span class="cov0" title="0">{
+                        em.SetFocusEvent(focel.(Widget)) // this will also scroll by default!
+                }</span>
+                <span class="cov0" title="0">ly.FocusNameLast = focel
+                return true</span>
+        } else<span class="cov0" title="0"> {
+                if ly.FocusNameLast == nil </span><span class="cov0" title="0">{
+                        ly.FocusName = "" // nothing being found
+                }</span>
+                <span class="cov0" title="0">ly.FocusNameLast = nil</span> // start over
+        }
+        <span class="cov0" title="0">return false</span>
+}
+
+// ChildByLabelCanFocus uses breadth-first search to find
+// the first focusable element within the layout whose Label (using
+// [ToLabel]) matches the given name using [complete.IsSeedMatching].
+// If after is non-nil, it only finds after that element.
+func ChildByLabelCanFocus(ly *Layout, name string, after tree.Node) tree.Node <span class="cov0" title="0">{
+        gotAfter := false
+        completions := []complete.Completion{}
+        ly.WalkDownBreadth(func(k tree.Node) bool </span><span class="cov0" title="0">{
+                if k == ly.This() </span><span class="cov0" title="0">{ // skip us
+                        return tree.Continue
+                }</span>
+                <span class="cov0" title="0">_, ni := AsWidget(k)
+                if ni == nil || !ni.CanFocus() </span><span class="cov0" title="0">{ // don't go any further
+                        return tree.Continue
+                }</span>
+                <span class="cov0" title="0">if after != nil &amp;&amp; !gotAfter </span><span class="cov0" title="0">{
+                        if k == after </span><span class="cov0" title="0">{
+                                gotAfter = true
+                        }</span>
+                        <span class="cov0" title="0">return tree.Continue</span> // skip to next
+                }
+                <span class="cov0" title="0">completions = append(completions, complete.Completion{
+                        Text: ToLabel(k),
+                        Desc: k.PathFrom(ly),
+                })
+                return tree.Continue</span>
+        })
+        <span class="cov0" title="0">matches := complete.MatchSeedCompletion(completions, name)
+        if len(matches) &gt; 0 </span><span class="cov0" title="0">{
+                return ly.FindPath(matches[0].Desc)
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
+// Stretch and Space: spacing elements for layouts
+
+// Stretch adds a stretchy element that grows to fill all
+// available space. You can set [styles.Style.Grow] to change
+// how much it grows relative to other growing elements.
+// It does not render anything.
+type Stretch struct {
+        WidgetBase
+}
+
+func (st *Stretch) OnInit() <span class="cov8" title="1">{
+        st.WidgetBase.SetStyles()
+        // note: not getting base events
+        st.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.Min.X.Ch(1)
+                s.Min.Y.Em(1)
+                s.Grow.Set(1, 1)
+        }</span>)
+}
+
+func (st *Stretch) Render() {<span class="cov8" title="1">}</span>
+
+// Space is a fixed size blank space, with
+// a default width of 1ch and a height of 1em.
+// You can set [styles.Style.Min] to change its size.
+// It does not render anything.
+type Space struct {
+        WidgetBase
+}
+
+func (sp *Space) OnInit() <span class="cov8" title="1">{
+        sp.WidgetBase.SetStyles()
+        // note: not getting base events
+        sp.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.Min.X.Ch(1)
+                s.Min.Y.Em(1)
+                s.Padding.Zero()
+                s.Margin.Zero()
+                s.MaxBorder.Width.Zero()
+                s.Border.Width.Zero()
+        }</span>)
+}
+
+func (sp *Space) Render() {<span class="cov8" title="1">}</span>
+</pre>
+		
+		<pre class="file" id="file115" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -23837,495 +24326,6 @@ func (ly *Layout) ScenePosLay() <span class="cov8" title="1">{
         ly.ScenePosParts()</span> // in case they fit inside parent
         // otherwise handle separately like scrolls on layout
 }
-</pre>
-		
-		<pre class="file" id="file115" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
-
-package core
-
-import (
-        "fmt"
-        "log/slog"
-        "time"
-        "unicode"
-
-        "cogentcore.org/core/abilities"
-        "cogentcore.org/core/enums"
-        "cogentcore.org/core/events"
-        "cogentcore.org/core/keymap"
-        "cogentcore.org/core/math32"
-        "cogentcore.org/core/parse/complete"
-        "cogentcore.org/core/styles"
-        "cogentcore.org/core/tree"
-)
-
-var (
-        // LayoutPrefMaxRows is maximum number of rows to use in a grid layout
-        // when computing the preferred size (ScPrefSizing)
-        LayoutPrefMaxRows = 20
-
-        // LayoutPrefMaxCols is maximum number of columns to use in a grid layout
-        // when computing the preferred size (ScPrefSizing)
-        LayoutPrefMaxCols = 20
-
-        // AutoScrollRate determines the rate of auto-scrolling of layouts
-        AutoScrollRate = float32(1.0)
-)
-
-// Layoutlags has bool flags for Layout
-type LayoutFlags WidgetFlags //enums:bitflag -trim-prefix Layout
-
-const (
-        // for stacked layout, only layout the top widget.
-        // this is appropriate for e.g., tab layout, which does a full
-        // redraw on stack changes, but not for e.g., check boxes which don't
-        LayoutStackTopOnly LayoutFlags = LayoutFlags(WidgetFlagsN) + iota
-
-        // true if this layout got a redo = true on previous iteration -- otherwise it just skips any re-layout on subsequent iteration
-        LayoutNeedsRedo
-
-        // LayoutNoKeys prevents processing of keyboard events for this layout.
-        // By default, Layout handles focus navigation events, but if an
-        // outer Widget handles these instead, then this should be set.
-        LayoutNoKeys
-)
-
-///////////////////////////////////////////////////////////////////
-// Layout
-
-// Layout is the primary node type responsible for organizing the sizes
-// and positions of child widgets. It does not render, only organize,
-// so properties like background and border will have no effect.
-// All arbitrary collections of widgets should generally be contained
-// within a layout or a [Frame]; otherwise, the parent widget must take over
-// responsibility for positioning. Layouts automatically can add scrollbars
-// depending on the [styles.Style.Overflow].
-//
-// For a [styles.Grid] layout, the [styles.Style.Columns] property should
-// generally be set to the desired number of columns, from which the number of rows
-// is computed; otherwise, it uses the square root of number of
-// elements.
-type Layout struct {
-        WidgetBase
-
-        // StackTop, for a [styles.Stacked] layout, is the index of the node to use as the top of the stack.
-        // Only the node at this index is rendered; if not a valid index, nothing is rendered.
-        StackTop int `set:"-"`
-
-        // LayImpl contains implementation state info for doing layout
-        LayImpl LayImplState `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
-
-        // whether scrollbar is used for given dim
-        HasScroll [2]bool `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
-
-        // scroll bars -- we fully manage them as needed
-        Scrolls [2]*Slider `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
-
-        // accumulated name to search for when keys are typed
-        FocusName string `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
-
-        // time of last focus name event -- for timeout
-        FocusNameTime time.Time `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
-
-        // last element focused on -- used as a starting point if name is the same
-        FocusNameLast tree.Node `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
-}
-
-func (ly *Layout) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return (*LayoutFlags)(&amp;ly.Flags)
-}</span>
-
-func (ly *Layout) OnInit() <span class="cov8" title="1">{
-        ly.WidgetBase.OnInit()
-        ly.SetStyles()
-        ly.HandleEvents()
-}</span>
-
-func (ly *Layout) Config() <span class="cov8" title="1">{
-        for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
-                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov0" title="0">{
-                        ly.Scrolls[d].ApplyStyle()
-                }</span>
-        }
-}
-
-func (ly *Layout) SetStyles() <span class="cov8" title="1">{
-        ly.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                // we never want borders on layouts
-                s.MaxBorder = styles.Border{}
-                switch </span>{
-                case s.Display == styles.Flex:<span class="cov8" title="1">
-                        if s.Wrap </span><span class="cov0" title="0">{
-                                s.Grow.Set(1, 0)
-                        }</span> else<span class="cov8" title="1"> {
-                                s.Grow.SetDim(s.Direction.Dim(), 1)
-                                s.Grow.SetDim(s.Direction.Dim().Other(), 0)
-                        }</span>
-                case s.Display == styles.Stacked:<span class="cov0" title="0">
-                        s.Grow.Set(1, 1)</span>
-                case s.Display == styles.Grid:<span class="cov0" title="0">
-                        s.Grow.Set(1, 1)</span>
-                }
-        })
-        <span class="cov8" title="1">ly.StyleFinal(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.SetAbilities(s.Overflow.X == styles.OverflowAuto || s.Overflow.Y == styles.OverflowAuto, abilities.Scrollable, abilities.Slideable)
-        }</span>)
-}
-
-func (ly *Layout) Destroy() <span class="cov8" title="1">{
-        for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
-                ly.DeleteScroll(d)
-        }</span>
-        <span class="cov8" title="1">ly.WidgetBase.Destroy()</span>
-}
-
-// DeleteScroll deletes scrollbar along given dimesion.
-func (ly *Layout) DeleteScroll(d math32.Dims) <span class="cov8" title="1">{
-        if ly.Scrolls[d] == nil </span><span class="cov8" title="1">{
-                return
-        }</span>
-        <span class="cov8" title="1">sb := ly.Scrolls[d]
-        sb.This().Destroy()
-        ly.Scrolls[d] = nil</span>
-}
-
-func (ly *Layout) RenderChildren() <span class="cov8" title="1">{
-        if ly.Styles.Display == styles.Stacked </span><span class="cov8" title="1">{
-                kwi, _ := ly.StackTopWidget()
-                if kwi != nil </span><span class="cov8" title="1">{
-                        kwi.RenderWidget()
-                }</span>
-                <span class="cov8" title="1">return</span>
-        }
-        <span class="cov8" title="1">ly.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
-                kwi.RenderWidget()
-                return tree.Continue
-        }</span>)
-}
-
-func (ly *Layout) RenderWidget() <span class="cov8" title="1">{
-        if ly.PushBounds() </span><span class="cov8" title="1">{
-                ly.RenderChildren()
-                ly.RenderParts()
-                ly.RenderScrolls()
-                ly.PopBounds()
-        }</span>
-}
-
-// ChildWithFocus returns a direct child of this layout that either is the
-// current window focus item, or contains that focus item (along with its
-// index) -- nil, -1 if none.
-func (ly *Layout) ChildWithFocus() (Widget, int) <span class="cov0" title="0">{
-        em := ly.Events()
-        if em == nil </span><span class="cov0" title="0">{
-                return nil, -1
-        }</span>
-        <span class="cov0" title="0">var foc Widget
-        focIndex := -1
-        ly.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov0" title="0">{
-                if kwb.ContainsFocus() </span><span class="cov0" title="0">{
-                        foc = kwi
-                        focIndex = i
-                        return tree.Break
-                }</span>
-                <span class="cov0" title="0">return tree.Continue</span>
-        })
-        <span class="cov0" title="0">return foc, focIndex</span>
-}
-
-// FocusNextChild attempts to move the focus into the next layout child
-// (with wraparound to start) -- returns true if successful.
-// if updn is true, then for Grid layouts, it moves down to next row
-// instead of just the sequentially next item.
-func (ly *Layout) FocusNextChild(updn bool) bool <span class="cov0" title="0">{
-        sz := len(ly.Kids)
-        if sz &lt;= 1 </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">foc, idx := ly.ChildWithFocus()
-        if foc == nil </span><span class="cov0" title="0">{
-                fmt.Println("no child foc")
-                return false
-        }</span>
-        <span class="cov0" title="0">em := ly.Events()
-        if em == nil </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">cur := em.Focus
-        nxti := idx + 1
-        if ly.Styles.Display == styles.Grid &amp;&amp; updn </span><span class="cov0" title="0">{
-                nxti = idx + ly.Styles.Columns
-        }</span>
-        <span class="cov0" title="0">did := false
-        if nxti &lt; sz </span><span class="cov0" title="0">{
-                nx := ly.Child(nxti).(Widget)
-                did = em.FocusOnOrNext(nx)
-        }</span> else<span class="cov0" title="0"> {
-                nx := ly.Child(0).(Widget)
-                did = em.FocusOnOrNext(nx)
-        }</span>
-        <span class="cov0" title="0">if !did || em.Focus == cur </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">return true</span>
-}
-
-// FocusPrevChild attempts to move the focus into the previous layout child
-// (with wraparound to end) -- returns true if successful.
-// If updn is true, then for Grid layouts, it moves up to next row
-// instead of just the sequentially next item.
-func (ly *Layout) FocusPrevChild(updn bool) bool <span class="cov0" title="0">{
-        sz := len(ly.Kids)
-        if sz &lt;= 1 </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">foc, idx := ly.ChildWithFocus()
-        if foc == nil </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">em := ly.Events()
-        if em == nil </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">cur := em.Focus
-        nxti := idx - 1
-        if ly.Styles.Display == styles.Grid &amp;&amp; updn </span><span class="cov0" title="0">{
-                nxti = idx - ly.Styles.Columns
-        }</span>
-        <span class="cov0" title="0">did := false
-        if nxti &gt;= 0 </span><span class="cov0" title="0">{
-                did = em.FocusOnOrPrev(ly.Child(nxti).(Widget))
-        }</span> else<span class="cov0" title="0"> {
-                did = em.FocusOnOrPrev(ly.Child(sz - 1).(Widget))
-        }</span>
-        <span class="cov0" title="0">if !did || em.Focus == cur </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">return true</span>
-}
-
-func (ly *Layout) HandleEvents() <span class="cov8" title="1">{
-        ly.WidgetBase.HandleEvents()
-        ly.HandleKeys()
-        ly.On(events.Scroll, func(e events.Event) </span><span class="cov8" title="1">{
-                ly.ScrollDelta(e)
-        }</span>)
-        // we treat slide events on layouts as scroll events
-        // we must reverse the delta for "natural" scrolling behavior
-        <span class="cov8" title="1">ly.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
-                del := math32.Vector2FromPoint(e.PrevDelta()).MulScalar(-0.1)
-                ly.ScrollDelta(events.NewScroll(e.WindowPos(), del, e.Modifiers()))
-        }</span>)
-}
-
-// HandleKeys handles all key events for navigating focus within a Layout.
-// Typically this is done by the parent Scene level layout, but can be
-// done by default if FocusWithinable Ability is set.
-func (ly *Layout) HandleKeys() <span class="cov8" title="1">{
-        ly.OnFinal(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
-                if ly.Is(LayoutNoKeys) </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">kf := keymap.Of(e.KeyChord())
-                if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
-                        slog.Info("Layout KeyInput", "widget", ly, "keyFunction", kf)
-                }</span>
-                <span class="cov0" title="0">if kf == keymap.Abort </span><span class="cov0" title="0">{
-                        if ly.Scene.Stage.ClosePopupAndBelow() </span><span class="cov0" title="0">{
-                                e.SetHandled()
-                        }</span>
-                        <span class="cov0" title="0">return</span>
-                }
-                <span class="cov0" title="0">em := ly.Events()
-                if em == nil </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">grid := ly.Styles.Display == styles.Grid
-                if ly.Styles.Direction == styles.Row || grid </span><span class="cov0" title="0">{
-                        switch kf </span>{
-                        case keymap.MoveRight:<span class="cov0" title="0">
-                                if ly.FocusNextChild(false) </span><span class="cov0" title="0">{
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">return</span>
-                        case keymap.MoveLeft:<span class="cov0" title="0">
-                                if ly.FocusPrevChild(false) </span><span class="cov0" title="0">{
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">return</span>
-                        }
-                }
-                <span class="cov0" title="0">if ly.Styles.Direction == styles.Column || grid </span><span class="cov0" title="0">{
-                        switch kf </span>{
-                        case keymap.MoveDown:<span class="cov0" title="0">
-                                if ly.FocusNextChild(true) </span><span class="cov0" title="0">{
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">return</span>
-                        case keymap.MoveUp:<span class="cov0" title="0">
-                                if ly.FocusPrevChild(true) </span><span class="cov0" title="0">{
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">return</span>
-                        case keymap.PageDown:<span class="cov0" title="0">
-                                proc := false
-                                for st := 0; st &lt; SystemSettings.LayoutPageSteps; st++ </span><span class="cov0" title="0">{
-                                        if !ly.FocusNextChild(true) </span><span class="cov0" title="0">{
-                                                break</span>
-                                        }
-                                        <span class="cov0" title="0">proc = true</span>
-                                }
-                                <span class="cov0" title="0">if proc </span><span class="cov0" title="0">{
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">return</span>
-                        case keymap.PageUp:<span class="cov0" title="0">
-                                proc := false
-                                for st := 0; st &lt; SystemSettings.LayoutPageSteps; st++ </span><span class="cov0" title="0">{
-                                        if !ly.FocusPrevChild(true) </span><span class="cov0" title="0">{
-                                                break</span>
-                                        }
-                                        <span class="cov0" title="0">proc = true</span>
-                                }
-                                <span class="cov0" title="0">if proc </span><span class="cov0" title="0">{
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">return</span>
-                        }
-                }
-                <span class="cov0" title="0">ly.FocusOnName(e)</span>
-        })
-}
-
-// FocusOnName processes key events to look for an element starting with given name
-func (ly *Layout) FocusOnName(e events.Event) bool <span class="cov0" title="0">{
-        kf := keymap.Of(e.KeyChord())
-        if DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
-                slog.Info("Layout FocusOnName", "widget", ly, "keyFunction", kf)
-        }</span>
-        <span class="cov0" title="0">delay := e.Time().Sub(ly.FocusNameTime)
-        ly.FocusNameTime = e.Time()
-        if kf == keymap.FocusNext </span><span class="cov0" title="0">{ // tab means go to next match -- don't worry about time
-                if ly.FocusName == "" || delay &gt; SystemSettings.LayoutFocusNameTabTime </span><span class="cov0" title="0">{
-                        ly.FocusName = ""
-                        ly.FocusNameLast = nil
-                        return false
-                }</span>
-        } else<span class="cov0" title="0"> {
-                if delay &gt; SystemSettings.LayoutFocusNameTimeout </span><span class="cov0" title="0">{
-                        ly.FocusName = ""
-                }</span>
-                <span class="cov0" title="0">if !unicode.IsPrint(e.KeyRune()) || e.Modifiers() != 0 </span><span class="cov0" title="0">{
-                        return false
-                }</span>
-                <span class="cov0" title="0">sr := string(e.KeyRune())
-                if ly.FocusName == sr </span>{<span class="cov0" title="0">
-                        // re-search same letter
-                }</span> else<span class="cov0" title="0"> {
-                        ly.FocusName += sr
-                        ly.FocusNameLast = nil // only use last if tabbing
-                }</span>
-        }
-        // e.SetHandled()
-        // fmt.Printf("searching for: %v  last: %v\n", ly.FocusName, ly.FocusNameLast)
-        <span class="cov0" title="0">focel := ChildByLabelCanFocus(ly, ly.FocusName, ly.FocusNameLast)
-        if focel != nil </span><span class="cov0" title="0">{
-                focel = focel.This()
-                em := ly.Events()
-                if em != nil </span><span class="cov0" title="0">{
-                        em.SetFocusEvent(focel.(Widget)) // this will also scroll by default!
-                }</span>
-                <span class="cov0" title="0">ly.FocusNameLast = focel
-                return true</span>
-        } else<span class="cov0" title="0"> {
-                if ly.FocusNameLast == nil </span><span class="cov0" title="0">{
-                        ly.FocusName = "" // nothing being found
-                }</span>
-                <span class="cov0" title="0">ly.FocusNameLast = nil</span> // start over
-        }
-        <span class="cov0" title="0">return false</span>
-}
-
-// ChildByLabelCanFocus uses breadth-first search to find
-// the first focusable element within the layout whose Label (using
-// [ToLabel]) matches the given name using [complete.IsSeedMatching].
-// If after is non-nil, it only finds after that element.
-func ChildByLabelCanFocus(ly *Layout, name string, after tree.Node) tree.Node <span class="cov0" title="0">{
-        gotAfter := false
-        completions := []complete.Completion{}
-        ly.WalkDownBreadth(func(k tree.Node) bool </span><span class="cov0" title="0">{
-                if k == ly.This() </span><span class="cov0" title="0">{ // skip us
-                        return tree.Continue
-                }</span>
-                <span class="cov0" title="0">_, ni := AsWidget(k)
-                if ni == nil || !ni.CanFocus() </span><span class="cov0" title="0">{ // don't go any further
-                        return tree.Continue
-                }</span>
-                <span class="cov0" title="0">if after != nil &amp;&amp; !gotAfter </span><span class="cov0" title="0">{
-                        if k == after </span><span class="cov0" title="0">{
-                                gotAfter = true
-                        }</span>
-                        <span class="cov0" title="0">return tree.Continue</span> // skip to next
-                }
-                <span class="cov0" title="0">completions = append(completions, complete.Completion{
-                        Text: ToLabel(k),
-                        Desc: k.PathFrom(ly),
-                })
-                return tree.Continue</span>
-        })
-        <span class="cov0" title="0">matches := complete.MatchSeedCompletion(completions, name)
-        if len(matches) &gt; 0 </span><span class="cov0" title="0">{
-                return ly.FindPath(matches[0].Desc)
-        }</span>
-        <span class="cov0" title="0">return nil</span>
-}
-
-// Stretch and Space: spacing elements for layouts
-
-// Stretch adds a stretchy element that grows to fill all
-// available space. You can set [styles.Style.Grow] to change
-// how much it grows relative to other growing elements.
-// It does not render anything.
-type Stretch struct {
-        WidgetBase
-}
-
-func (st *Stretch) OnInit() <span class="cov8" title="1">{
-        st.WidgetBase.SetStyles()
-        // note: not getting base events
-        st.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Min.X.Ch(1)
-                s.Min.Y.Em(1)
-                s.Grow.Set(1, 1)
-        }</span>)
-}
-
-func (st *Stretch) Render() {<span class="cov8" title="1">}</span>
-
-// Space is a fixed size blank space, with
-// a default width of 1ch and a height of 1em.
-// You can set [styles.Style.Min] to change its size.
-// It does not render anything.
-type Space struct {
-        WidgetBase
-}
-
-func (sp *Space) OnInit() <span class="cov8" title="1">{
-        sp.WidgetBase.SetStyles()
-        // note: not getting base events
-        sp.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Min.X.Ch(1)
-                s.Min.Y.Em(1)
-                s.Padding.Zero()
-                s.Margin.Zero()
-                s.MaxBorder.Width.Zero()
-                s.Border.Width.Zero()
-        }</span>)
-}
-
-func (sp *Space) Render() {<span class="cov8" title="1">}</span>
 </pre>
 		
 		<pre class="file" id="file116" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -26381,7 +26381,7 @@ func (w *RenderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // LogicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *RenderWindow) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *RenderWindow) LogicalDPI() float32 <span class="cov0" title="0">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -26389,7 +26389,7 @@ func (w *RenderWindow) LogicalDPI() float32 <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // StepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -26462,22 +26462,22 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov8" title="1">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov0" title="0">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(system.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov8" title="1">if !w.IsVisible() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
                 rc.SetFlag(false, RenderVisible)
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov8" title="1">rc.Geom = rg
+        <span class="cov0" title="0">rc.Geom = rg
         rc.SetFlag(true, RenderVisible)
         rc.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -26485,7 +26485,7 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov8" title="1">TheWindowGeometrySaver.RecordPref(w)</span>
+        <span class="cov0" title="0">TheWindowGeometrySaver.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -31269,10 +31269,10 @@ func (sm *Stages) DeleteAll() <span class="cov8" title="1">{
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *Stages) Resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
-        for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
+func (sm *Stages) Resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
+        for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
                         st.Scene.Resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.FitInWindow(rg)
@@ -38520,14 +38520,14 @@ func (mgr *WindowGeometrySaver) ResetCache() <span class="cov8" title="1">{
 }</span>
 
 // LockFile attempts to create the window geometry lock file
-func (mgr *WindowGeometrySaver) LockFile() error <span class="cov8" title="1">{
+func (mgr *WindowGeometrySaver) LockFile() error <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov8" title="1">{
+                        if err == nil </span><span class="cov0" title="0">{
                                 return nil
                         }</span>
                 }
@@ -38554,7 +38554,7 @@ func (mgr *WindowGeometrySaver) LockFile() error <span class="cov8" title="1">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (mgr *WindowGeometrySaver) UnlockFile() <span class="cov8" title="1">{
+func (mgr *WindowGeometrySaver) UnlockFile() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
@@ -38587,7 +38587,7 @@ func (mgr *WindowGeometrySaver) NeedToReload() bool <span class="cov8" title="1"
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WindowGeometrySaver) SaveLastSave() <span class="cov8" title="1">{
+func (mgr *WindowGeometrySaver) SaveLastSave() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
@@ -38630,24 +38630,24 @@ func (mgr *WindowGeometrySaver) Open() error <span class="cov8" title="1">{
 
 // Save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WindowGeometrySaver) Save() error <span class="cov8" title="1">{
+func (mgr *WindowGeometrySaver) Save() error <span class="cov0" title="0">{
         if mgr.Geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := json.MarshalIndent(mgr.Geometries, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 mgr.SaveLastSave()
         }</span>
-        <span class="cov8" title="1">return err</span>
+        <span class="cov0" title="0">return err</span>
 }
 
 // WinName returns window name before first colon, if exists.
@@ -38676,25 +38676,25 @@ func (mgr *WindowGeometrySaver) SettingEnd() <span class="cov8" title="1">{
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov8" title="1">{
+func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov0" title="0">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">wsz := win.SystemWindow.Size()
+        <span class="cov0" title="0">wsz := win.SystemWindow.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">pos := win.SystemWindow.Position()
+        <span class="cov0" title="0">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">mgr.Mu.Lock()
+        <span class="cov0" title="0">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
@@ -38702,7 +38702,7 @@ func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov8"
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
         }
-        <span class="cov8" title="1">mgr.Init()
+        <span class="cov0" title="0">mgr.Init()
 
         winName := mgr.WinName(win.Title)
         sc := win.SystemWindow.Screen()
@@ -38710,19 +38710,19 @@ func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov8"
         wgr.SetPos(pos)
         wgr.SetSize(wsz)
 
-        if mgr.Cache[winName] == nil </span><span class="cov8" title="1">{
+        if mgr.Cache[winName] == nil </span><span class="cov0" title="0">{
                 mgr.Cache[winName] = make(map[string]WindowGeometry)
         }</span>
-        <span class="cov8" title="1">mgr.Cache[winName][sc.Name] = wgr
-        if mgr.saveTimer == nil </span><span class="cov8" title="1">{
-                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">mgr.Cache[winName][sc.Name] = wgr
+        if mgr.saveTimer == nil </span><span class="cov0" title="0">{
+                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov0" title="0">{
                         mgr.Mu.Lock()
                         mgr.SaveCached()
                         mgr.saveTimer = nil
                         mgr.Mu.Unlock()
                 }</span>)
         }
-        <span class="cov8" title="1">mgr.Mu.Unlock()</span>
+        <span class="cov0" title="0">mgr.Mu.Unlock()</span>
 }
 
 // AbortSave cancels any pending saving of the currently-cached info.
@@ -38750,27 +38750,27 @@ func (mgr *WindowGeometrySaver) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WindowGeometrySaver) SaveCached() <span class="cov8" title="1">{
+func (mgr *WindowGeometrySaver) SaveCached() <span class="cov0" title="0">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
         }</span>
-        <span class="cov8" title="1">for winName, scmap := range mgr.Cache </span><span class="cov8" title="1">{
-                for scName, wgr := range scmap </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for winName, scmap := range mgr.Cache </span><span class="cov0" title="0">{
+                for scName, wgr := range scmap </span><span class="cov0" title="0">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov8" title="1">if mgr.Geometries[winName] == nil </span><span class="cov8" title="1">{
+                        <span class="cov0" title="0">if mgr.Geometries[winName] == nil </span><span class="cov0" title="0">{
                                 mgr.Geometries[winName] = make(map[string]WindowGeometry)
                         }</span>
-                        <span class="cov8" title="1">mgr.Geometries[winName][sc.Name] = wgr
+                        <span class="cov0" title="0">mgr.Geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov8" title="1">mgr.ResetCache()
+        <span class="cov0" title="0">mgr.ResetCache()
         mgr.Save()
         mgr.UnlockFile()</span>
 }
@@ -38863,7 +38863,7 @@ func (wg *WindowGeometry) Size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *WindowGeometry) SetSize(sz image.Point) <span class="cov8" title="1">{
+func (wg *WindowGeometry) SetSize(sz image.Point) <span class="cov0" title="0">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -38872,7 +38872,7 @@ func (wg *WindowGeometry) Pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *WindowGeometry) SetPos(ps image.Point) <span class="cov8" title="1">{
+func (wg *WindowGeometry) SetPos(ps image.Point) <span class="cov0" title="0">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -105833,7 +105833,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
         return dw.MaxTxts
 }</span>
 
@@ -106381,8 +106381,8 @@ func (a *AppSingle[D, W]) Screen(n int) *system.Screen <span class="cov8" title=
         <span class="cov0" title="0">return nil</span>
 }
 
-func (a *AppSingle[D, W]) ScreenByName(name string) *system.Screen <span class="cov8" title="1">{
-        if a.Scrn.Name == name </span><span class="cov8" title="1">{
+func (a *AppSingle[D, W]) ScreenByName(name string) *system.Screen <span class="cov0" title="0">{
+        if a.Scrn.Name == name </span><span class="cov0" title="0">{
                 return a.Scrn
         }</span>
         <span class="cov0" title="0">return nil</span>
@@ -106878,7 +106878,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -106890,7 +106890,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
