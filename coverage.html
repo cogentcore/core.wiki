@@ -100047,11 +100047,11 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error <sp
                                                 curSvg.ViewBox.Size.X = pts[2]
                                                 curSvg.ViewBox.Size.Y = pts[3]</span>
                                         case "width":<span class="cov8" title="1">
-                                                sv.PhysWidth.SetString(attr.Value)
-                                                sv.PhysWidth.ToDots(&amp;curSvg.Paint.UnitContext)</span>
+                                                sv.PhysicalWidth.SetString(attr.Value)
+                                                sv.PhysicalWidth.ToDots(&amp;curSvg.Paint.UnitContext)</span>
                                         case "height":<span class="cov8" title="1">
-                                                sv.PhysHeight.SetString(attr.Value)
-                                                sv.PhysHeight.ToDots(&amp;curSvg.Paint.UnitContext)</span>
+                                                sv.PhysicalHeight.SetString(attr.Value)
+                                                sv.PhysicalHeight.ToDots(&amp;curSvg.Paint.UnitContext)</span>
                                         case "preserveAspectRatio":<span class="cov0" title="0">
                                                 curSvg.ViewBox.PreserveAspectRatio.SetString(attr.Value)</span>
                                         default:<span class="cov8" title="1">
@@ -100966,8 +100966,8 @@ func (sv *SVG) MarshalXMLx(enc *XMLEncoder, se xml.StartElement) error <span cla
         me := xml.StartElement{}
         me.Name.Local = "svg"
         // todo: look for properties about units?
-        XMLAddAttr(&amp;me.Attr, "width", sv.PhysWidth.String())
-        XMLAddAttr(&amp;me.Attr, "height", sv.PhysHeight.String())
+        XMLAddAttr(&amp;me.Attr, "width", sv.PhysicalWidth.String())
+        XMLAddAttr(&amp;me.Attr, "height", sv.PhysicalHeight.String())
         XMLAddAttr(&amp;me.Attr, "viewBox", fmt.Sprintf("%g %g %g %g", sv.Root.ViewBox.Min.X, sv.Root.ViewBox.Min.Y, sv.Root.ViewBox.Size.X, sv.Root.ViewBox.Size.Y))
         XMLAddAttr(&amp;me.Attr, "xmlns:inkscape", "http://www.inkscape.org/namespaces/inkscape")
         XMLAddAttr(&amp;me.Attr, "xmlns:sodipodi", "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd")
@@ -103289,11 +103289,11 @@ type SVG struct {
 
         // physical width of the drawing, e.g., when printed.
         // Does not affect rendering, metadata.
-        PhysWidth units.Value
+        PhysicalWidth units.Value
 
         // physical height of the drawing, e.g., when printed.
         // Does not affect rendering, metadata.
-        PhysHeight units.Value
+        PhysicalHeight units.Value
 
         // InvertY, when applying the ViewBox transform, also flip the Y axis so that
         // the smallest Y value is at the bottom of the SVG box,
@@ -103479,10 +103479,10 @@ func (sv *SVG) SetRootTransform() <span class="cov8" title="1">{
         vb := &amp;sv.Root.ViewBox
         box := math32.Vector2FromPoint(sv.Geom.Size)
         if vb.Size.X == 0 </span><span class="cov8" title="1">{
-                vb.Size.X = sv.PhysWidth.Dots
+                vb.Size.X = sv.PhysicalWidth.Dots
         }</span>
         <span class="cov8" title="1">if vb.Size.Y == 0 </span><span class="cov8" title="1">{
-                vb.Size.Y = sv.PhysHeight.Dots
+                vb.Size.Y = sv.PhysicalHeight.Dots
         }</span>
         <span class="cov8" title="1">_, trans, scale := vb.Transform(box)
         if sv.InvertY </span><span class="cov0" title="0">{
