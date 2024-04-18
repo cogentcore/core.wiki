@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (9.1%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (28.3%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (27.4%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -319,7 +319,7 @@
 				
 				<option value="file131">cogentcore.org/core/core/splits.go (55.7%)</option>
 				
-				<option value="file132">cogentcore.org/core/core/sprite.go (57.0%)</option>
+				<option value="file132">cogentcore.org/core/core/sprite.go (55.0%)</option>
 				
 				<option value="file133">cogentcore.org/core/core/stage.go (66.3%)</option>
 				
@@ -521,7 +521,7 @@
 				
 				<option value="file232">cogentcore.org/core/gox/tolassert/tolassert.go (75.0%)</option>
 				
-				<option value="file233">cogentcore.org/core/htmlview/context.go (74.1%)</option>
+				<option value="file233">cogentcore.org/core/htmlview/context.go (74.5%)</option>
 				
 				<option value="file234">cogentcore.org/core/htmlview/examples/html/html.go (0.0%)</option>
 				
@@ -1261,7 +1261,7 @@
 				
 				<option value="file602">cogentcore.org/core/views/fileview.go (0.0%)</option>
 				
-				<option value="file603">cogentcore.org/core/views/funcbutton.go (38.0%)</option>
+				<option value="file603">cogentcore.org/core/views/funcbutton.go (38.3%)</option>
 				
 				<option value="file604">cogentcore.org/core/views/inspector.go (0.0%)</option>
 				
@@ -20752,15 +20752,15 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
                 // fmt.Println("no start focus")
                 return false
         }</span>
-        <span class="cov8" title="1">sf := em.StartFocus
+        <span class="cov0" title="0">sf := em.StartFocus
         em.StartFocus = nil
         if sf == nil </span><span class="cov0" title="0">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
-        <span class="cov8" title="1">return true</span>
+        <span class="cov0" title="0">return true</span>
 }
 
 // MangerKeyChordEvents handles lower-priority manager-level key events.
@@ -30555,7 +30555,7 @@ func (ss *Sprites) ActivateSprite(name string) <span class="cov8" title="1">{
         if !ok </span><span class="cov0" title="0">{
                 return // not worth bothering about errs -- use a consistent string var!
         }</span>
-        <span class="cov8" title="1">if !sp.On </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if !sp.On </span><span class="cov0" title="0">{
                 sp.On = true
                 ss.Modified = true
         }</span>
@@ -55494,7 +55494,6 @@ func EqualTol[T num.Float](t assert.TestingT, expected T, actual, tolerance T, m
 package htmlview
 
 import (
-        "fmt"
         "strings"
 
         "cogentcore.org/core/colors"
@@ -55502,6 +55501,7 @@ import (
         "cogentcore.org/core/errors"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/system"
+        "cogentcore.org/core/tree"
         "github.com/aymerick/douceur/css"
         "github.com/aymerick/douceur/parser"
         selcss "github.com/ericchiang/css"
@@ -55626,7 +55626,8 @@ func (c *Context) InlineParent() core.Widget <span class="cov8" title="1">{
         if c.InlinePw != nil </span><span class="cov0" title="0">{
                 return c.InlinePw
         }</span>
-        <span class="cov8" title="1">c.InlinePw = core.NewLayout(c.BlockParent, fmt.Sprintf("inline-container-%d", c.BlockParent.NumLifetimeChildren()))
+        <span class="cov8" title="1">c.InlinePw = core.NewLayout(c.BlockParent, "inline-container")
+        tree.SetUniqueName(c.InlinePw)
         c.InlinePw.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Grow.Set(1, 0)
         }</span>)
@@ -100318,13 +100319,13 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error <sp
                                         curTxt = txt
                                 }</span> else<span class="cov8" title="1"> {
                                         if (inTxt &amp;&amp; curTxt != nil) || curPar == nil </span><span class="cov8" title="1">{
-                                                txt = NewText(curTxt, fmt.Sprintf("tspan%d", curTxt.NumLifetimeChildren()))
+                                                txt = NewText(curTxt, "tspan")
+                                                tree.SetUniqueName(txt)
                                                 txt.Pos = curTxt.Pos
-                                        }</span> else<span class="cov8" title="1"> {
-                                                if curPar != nil &amp;&amp; curTxt != nil </span><span class="cov0" title="0">{
-                                                        txt = NewText(curPar, fmt.Sprintf("tspan%d", curTxt.NumLifetimeChildren()))
-                                                }</span>
-                                        }
+                                        }</span> else<span class="cov8" title="1"> if curTxt != nil </span><span class="cov0" title="0">{
+                                                txt = NewText(curPar, "tspan")
+                                                tree.SetUniqueName(txt)
+                                        }</span>
                                         <span class="cov8" title="1">inTspn = true
                                         curTspn = txt</span>
                                 }
@@ -144327,7 +144328,6 @@ package views
 import (
         "log/slog"
         "reflect"
-        "strconv"
         "strings"
         "unicode"
 
@@ -144564,8 +144564,8 @@ func (fb *FuncButton) SetFuncImpl(gfun *types.Func, rfun reflect.Value) *FuncBut
                 }</span>
                 <span class="cov8" title="1">return r</span>
         }, snm)
-        // func name is not guaranteed to make it unique so we ensure it is (-1 because [tree.New] adds 1 first)
-        <span class="cov8" title="1">fb.SetName(snm + "-" + strconv.FormatUint(fb.Parent().NumLifetimeChildren()-1, 10))
+        <span class="cov8" title="1">fb.SetName(snm)
+        tree.SetUniqueName(fb)
         txt := strcase.ToSentence(snm)
         fb.SetText(txt)
         // doc formatting interferes with anonymous functions
