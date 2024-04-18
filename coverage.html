@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (9.1%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (27.4%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (28.3%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -679,7 +679,7 @@
 				
 				<option value="file311">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file312">cogentcore.org/core/parse/filestate.go (16.8%)</option>
+				<option value="file312">cogentcore.org/core/parse/filestate.go (12.6%)</option>
 				
 				<option value="file313">cogentcore.org/core/parse/filestates.go (53.2%)</option>
 				
@@ -705,9 +705,9 @@
 				
 				<option value="file324">cogentcore.org/core/parse/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file325">cogentcore.org/core/parse/langs/golang/golang.go (26.0%)</option>
+				<option value="file325">cogentcore.org/core/parse/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file326">cogentcore.org/core/parse/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file326">cogentcore.org/core/parse/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file327">cogentcore.org/core/parse/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -20752,15 +20752,15 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
                 // fmt.Println("no start focus")
                 return false
         }</span>
-        <span class="cov0" title="0">sf := em.StartFocus
+        <span class="cov8" title="1">sf := em.StartFocus
         em.StartFocus = nil
         if sf == nil </span><span class="cov0" title="0">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
-        <span class="cov0" title="0">return true</span>
+        <span class="cov8" title="1">return true</span>
 }
 
 // MangerKeyChordEvents handles lower-priority manager-level key events.
@@ -71677,13 +71677,13 @@ func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
 // returning value and true if found
-func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" title="1">{
+func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov0" title="0">{
         fabs, ok := fs.PathMap.Load(path)
         fs.PathMap.Load(path)
         if ok </span><span class="cov0" title="0">{
                 return fabs.(string), ok
         }</span>
-        <span class="cov8" title="1">return "", ok</span>
+        <span class="cov0" title="0">return "", ok</span>
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
@@ -74739,7 +74739,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -74931,21 +74931,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -74969,22 +74969,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -75002,12 +75002,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -75272,7 +75272,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -121522,9 +121522,9 @@ import (
 // on what it does.
 func initNode(this Node) <span class="cov8" title="1">{
         n := this.AsTreeNode()
-        if n.this != this </span><span class="cov8" title="1">{
-                n.this = this
-                n.this.OnInit()
+        if n.Ths != this </span><span class="cov8" title="1">{
+                n.Ths = this
+                n.Ths.OnInit()
         }</span>
 }
 
@@ -122056,11 +122056,13 @@ type NodeBase struct {
         // They are typically accessed through [Node.Children].
         Kids Slice `tableview:"-" copier:"-" set:"-" label:"Children"`
 
-        // this is a pointer to ourselves as a [Node]. It can always be used to extract the
+        // Ths is a pointer to ourselves as a [Node]. It can always be used to extract the
         // true underlying type of an object when [NodeBase] is embedded in other structs;
         // function receivers do not have this ability, so this is necessary. This is set
         // to nil when the node is deleted. It is typically accessed through [Node.This].
-        this Node
+        // It needs to be exported so that it can be interacted with through reflection
+        // during field copying.
+        Ths Node `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
 
         // numLifetimeChildren is the number of children that have ever been added to this
         // node, which is used for automatic unique naming. It is typically accessed
@@ -122088,7 +122090,7 @@ func (n *NodeBase) This() Node <span class="cov8" title="1">{
         if n == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return n.this</span>
+        <span class="cov8" title="1">return n.Ths</span>
 }
 
 // AsTreeNode returns the [NodeBase] for this Node.
@@ -122590,7 +122592,7 @@ func (n *NodeBase) Destroy() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">n.DeleteChildren()
-        n.this = nil</span>
+        n.Ths = nil</span>
 }
 
 // Flags:
@@ -135968,7 +135970,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
