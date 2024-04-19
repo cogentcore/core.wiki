@@ -319,7 +319,7 @@
 				
 				<option value="file131">cogentcore.org/core/core/splits.go (56.8%)</option>
 				
-				<option value="file132">cogentcore.org/core/core/sprite.go (55.0%)</option>
+				<option value="file132">cogentcore.org/core/core/sprite.go (58.0%)</option>
 				
 				<option value="file133">cogentcore.org/core/core/stage.go (66.3%)</option>
 				
@@ -399,7 +399,7 @@
 				
 				<option value="file171">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file172">cogentcore.org/core/events/deque.go (57.8%)</option>
+				<option value="file172">cogentcore.org/core/events/deque.go (48.4%)</option>
 				
 				<option value="file173">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -30567,7 +30567,7 @@ func (ss *Sprites) ActivateSprite(name string) <span class="cov8" title="1">{
         if !ok </span><span class="cov0" title="0">{
                 return // not worth bothering about errs -- use a consistent string var!
         }</span>
-        <span class="cov8" title="1">if !sp.On </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !sp.On </span><span class="cov8" title="1">{
                 sp.On = true
                 ss.Modified = true
         }</span>
@@ -30624,7 +30624,7 @@ func (ss *Sprites) DrawSprites(drw system.Drawer) <span class="cov8" title="1">{
         for gpi, ga := range sa.GpAllocs </span><span class="cov8" title="1">{
                 imgidx := SpriteStart + gpi
                 for ii, spi := range ga </span><span class="cov8" title="1">{
-                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov0" title="0">{
+                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
@@ -44433,13 +44433,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -67692,9 +67692,11 @@ package paint
 import (
         "errors"
         "image"
+        "image/color"
         "math"
         "slices"
 
+        "cogentcore.org/core/colors"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/raster"
@@ -68060,7 +68062,7 @@ func (pc *Context) BlitBox(pos, size math32.Vector2, img image.Image) <span clas
 // with the given image, using the given draw operation.
 func (pc *Context) DrawBox(pos, size math32.Vector2, img image.Image, op draw.Op) <span class="cov8" title="1">{
         if img == nil </span><span class="cov0" title="0">{
-                return
+                img = colors.C(color.RGBA{})
         }</span>
         <span class="cov8" title="1">pos = pc.CurrentTransform.MulVector2AsPoint(pos)
         size = pc.CurrentTransform.MulVector2AsVector(size)
@@ -135975,7 +135977,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
