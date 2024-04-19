@@ -297,7 +297,7 @@
 				
 				<option value="file120">cogentcore.org/core/core/recover.go (7.4%)</option>
 				
-				<option value="file121">cogentcore.org/core/core/render.go (55.5%)</option>
+				<option value="file121">cogentcore.org/core/core/render.go (58.6%)</option>
 				
 				<option value="file122">cogentcore.org/core/core/renderwindow.go (46.1%)</option>
 				
@@ -337,7 +337,7 @@
 				
 				<option value="file140">cogentcore.org/core/core/tabs.go (67.3%)</option>
 				
-				<option value="file141">cogentcore.org/core/core/testing.go (96.3%)</option>
+				<option value="file141">cogentcore.org/core/core/testing.go (96.6%)</option>
 				
 				<option value="file142">cogentcore.org/core/core/textfield.go (44.9%)</option>
 				
@@ -399,7 +399,7 @@
 				
 				<option value="file171">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file172">cogentcore.org/core/events/deque.go (48.4%)</option>
+				<option value="file172">cogentcore.org/core/events/deque.go (57.8%)</option>
 				
 				<option value="file173">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -25480,30 +25480,30 @@ import (
 // AsyncLock must be called before making any updates in a separate goroutine
 // outside of the main configuration, rendering, and event handling structure.
 // It must have a matching [WidgetBase.AsyncUnlock] after it.
-func (wb *WidgetBase) AsyncLock() <span class="cov0" title="0">{
+func (wb *WidgetBase) AsyncLock() <span class="cov8" title="1">{
         rc := wb.Scene.RenderContext()
         if rc == nil </span><span class="cov0" title="0">{
                 // if there is no render context, we are probably
                 // being deleted, so we just block forever
                 select </span>{}
         }
-        <span class="cov0" title="0">rc.Lock()
+        <span class="cov8" title="1">rc.Lock()
         if wb.This() == nil </span><span class="cov0" title="0">{
                 rc.Unlock()
                 select </span>{}
         }
-        <span class="cov0" title="0">wb.Scene.SetFlag(true, ScUpdating)</span>
+        <span class="cov8" title="1">wb.Scene.SetFlag(true, ScUpdating)</span>
 }
 
 // AsyncUnlock must be called after making any updates in a separate goroutine
 // outside of the main configuration, rendering, and event handling structure.
 // It must have a matching [WidgetBase.AsyncLock] before it.
-func (wb *WidgetBase) AsyncUnlock() <span class="cov0" title="0">{
+func (wb *WidgetBase) AsyncUnlock() <span class="cov8" title="1">{
         rc := wb.Scene.RenderContext()
         if rc == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">rc.Unlock()
+        <span class="cov8" title="1">rc.Unlock()
         wb.Scene.SetFlag(false, ScUpdating)</span>
 }
 
@@ -33213,7 +33213,9 @@ func (b *Body) waitNoEvents() <span class="cov8" title="1">{
         &lt;-rw.NoEventsChan
         rw.NoEventsChan = nil
 
+        b.AsyncLock()
         b.DoNeedsRender()
+        b.AsyncUnlock()
 }</span>
 
 // AssertPixels asserts that [Scene.Pixels] is equivalent
@@ -44429,13 +44431,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -135971,7 +135973,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
+                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
