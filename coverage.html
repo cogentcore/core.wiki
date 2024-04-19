@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (38.6%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (37.7%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -339,9 +339,9 @@
 				
 				<option value="file141">cogentcore.org/core/core/testing.go (96.3%)</option>
 				
-				<option value="file142">cogentcore.org/core/core/textfield.go (44.5%)</option>
+				<option value="file142">cogentcore.org/core/core/textfield.go (44.9%)</option>
 				
-				<option value="file143">cogentcore.org/core/core/toolbar.go (66.2%)</option>
+				<option value="file143">cogentcore.org/core/core/toolbar.go (66.7%)</option>
 				
 				<option value="file144">cogentcore.org/core/core/tooltip.go (100.0%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -20752,15 +20752,15 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
                 // fmt.Println("no start focus")
                 return false
         }</span>
-        <span class="cov8" title="1">sf := em.StartFocus
+        <span class="cov0" title="0">sf := em.StartFocus
         em.StartFocus = nil
         if sf == nil </span><span class="cov0" title="0">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
-        <span class="cov8" title="1">return true</span>
+        <span class="cov0" title="0">return true</span>
 }
 
 // MangerKeyChordEvents handles lower-priority manager-level key events.
@@ -28397,6 +28397,20 @@ type AppearanceSettingsData struct { //types:add
         MonoFont FontName `default:"Roboto Mono"`
 }
 
+// Themes are the different possible themes that a user can select in their settings.
+type Themes int32 //enums:enum -trim-prefix Theme
+
+const (
+        // ThemeAuto indicates to use the theme specified by the operating system
+        ThemeAuto Themes = iota
+
+        // ThemeLight indicates to use a light theme
+        ThemeLight
+
+        // ThemeDark indicates to use a dark theme
+        ThemeDark
+)
+
 func (as *AppearanceSettingsData) ShouldShow(field string) bool <span class="cov0" title="0">{
         switch field </span>{
         case "Color":<span class="cov0" title="0">
@@ -34266,7 +34280,7 @@ func (us *TextFieldUndos) SaveUndo(txt []rune, curpos int) <span class="cov8" ti
         n := len(us.Stack)
         now := time.Now()
         ts := now.Sub(us.LastSave)
-        if n &gt; 0 &amp;&amp; ts &lt; 250*time.Millisecond </span><span class="cov0" title="0">{
+        if n &gt; 0 &amp;&amp; ts &lt; 250*time.Millisecond </span><span class="cov8" title="1">{
                 r := us.Stack[n-1]
                 r.Set(txt, curpos)
                 us.Stack[n-1] = r
@@ -35512,35 +35526,6 @@ func (tb *Toolbar) DeleteShortcuts() <span class="cov8" title="1">{
         }
 }
 
-// UpdateBar calls ApplyStyleUpdate to update to current state
-func (tb *Toolbar) UpdateBar() <span class="cov0" title="0">{
-        tb.ApplyStyleUpdate()
-}</span>
-
-// TODO(kai/menu): figure out what to do here
-/*
-// FindButtonByName finds an button on the toolbar, or any sub-menu, with
-// given name (exact match) -- this is not the Text label but the Name of the
-// element (for AddButton items, this is the same as Label or Icon (if Label
-// is empty)) -- returns false if not found
-func (tb *Toolbar) FindButtonByName(name string) (*Button, bool) {
-        for _, mi := range tb.Kids {
-                if mi.NodeType().HasEmbed(ButtonType) {
-                        ac := AsButton(mi)
-                        if ac.Name() == name {
-                                return ac, true
-                        }
-                        if ac.Menu != nil {
-                                if sac, ok := ac.Menu.FindButtonByName(name); ok {
-                                        return sac, ok
-                                }
-                        }
-                }
-        }
-        return nil, false
-}
-*/
-
 //////////////////////////////////////////////////////////////////////////////
 //         ToolbarFuncs
 
@@ -35604,8 +35589,8 @@ func ToolbarStyles(ly Layouter) <span class="cov8" title="1">{
 }
 
 // BasicBar is just a styled Frame layout for holding buttons
-// and other widgets.  Use this when the more advanced features
-// of the Toolbar are not needed.
+// and other widgets. Use this when the more advanced features
+// of the [Toolbar] are not needed.
 type BasicBar struct {
         Frame
 }
@@ -135985,7 +135970,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
@@ -145861,7 +145846,7 @@ func SettingsView(b *core.Body) <span class="cov0" title="0">{
 
                 NewStructView(fr).SetStruct(se).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         if tab := b.GetTopAppBar(); tab != nil </span><span class="cov0" title="0">{
-                                tab.UpdateBar()
+                                tab.ApplyStyleUpdate()
                         }</span>
                         <span class="cov0" title="0">se.Apply()
                         core.ErrorSnackbar(fr, core.SaveSettings(se), "Error saving "+se.Label()+" settings")
