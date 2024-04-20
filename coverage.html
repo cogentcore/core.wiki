@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (38.8%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -311,7 +311,7 @@
 				
 				<option value="file127">cogentcore.org/core/core/sizeclasses.go (71.4%)</option>
 				
-				<option value="file128">cogentcore.org/core/core/slider.go (87.2%)</option>
+				<option value="file128">cogentcore.org/core/core/slider.go (87.3%)</option>
 				
 				<option value="file129">cogentcore.org/core/core/snackbar.go (86.5%)</option>
 				
@@ -395,7 +395,7 @@
 				
 				<option value="file169">cogentcore.org/core/errors/stdlib.go (40.0%)</option>
 				
-				<option value="file170">cogentcore.org/core/events/base.go (66.7%)</option>
+				<option value="file170">cogentcore.org/core/events/base.go (68.6%)</option>
 				
 				<option value="file171">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
@@ -20104,15 +20104,15 @@ func (em *Events) HandlePosEvent(e events.Event) <span class="cov8" title="1">{
                 }</span>
                 // if we have sent a long press start event, we don't send click
                 // events (non-nil widget plus nil timer means we already sent)
-                <span class="cov8" title="1">if em.Press == up &amp;&amp; up != nil &amp;&amp; !(em.LongPressWidget != nil &amp;&amp; em.LongPressTimer == nil) </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if em.Press == up &amp;&amp; up != nil &amp;&amp; !(em.LongPressWidget != nil &amp;&amp; em.LongPressTimer == nil) </span><span class="cov8" title="1">{
                         em.CancelLongPress()
                         switch e.MouseButton() </span>{
-                        case events.Left:<span class="cov0" title="0">
+                        case events.Left:<span class="cov8" title="1">
                                 if sc.SelectedWidgetChan != nil </span><span class="cov0" title="0">{
                                         sc.SelectedWidgetChan &lt;- up
                                         return
                                 }</span>
-                                <span class="cov0" title="0">dcInTime := time.Since(em.LastClickTime) &lt; DeviceSettings.DoubleClickInterval
+                                <span class="cov8" title="1">dcInTime := time.Since(em.LastClickTime) &lt; DeviceSettings.DoubleClickInterval
                                 em.LastClickTime = time.Now()
                                 sentMulti := false
                                 switch </span>{
@@ -20140,7 +20140,7 @@ func (em *Events) HandlePosEvent(e events.Event) <span class="cov8" title="1">{
                                                 }
                                         }
                                 }
-                                <span class="cov0" title="0">if !sentMulti </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if !sentMulti </span><span class="cov8" title="1">{
                                         em.LastDoubleClickWidget = nil
                                         em.LastClickWidget = up
                                         up.Send(events.Click, e)
@@ -20756,7 +20756,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -29277,7 +29277,7 @@ func (sr *Slider) SetSliderPos(pos float32) <span class="cov8" title="1">{
 
 // SetSliderPosAction sets the position of the slider at the given position in pixels,
 // and updates the corresponding Value based on that position.
-// This version sends tracking changes
+// This version sends input events.
 func (sr *Slider) SetSliderPosAction(pos float32) <span class="cov8" title="1">{
         sr.SetSliderPos(pos)
         if math32.Abs(sr.PrevSlide-sr.Value) &gt; sr.InputThreshold </span><span class="cov8" title="1">{
@@ -29383,12 +29383,18 @@ func (sr *Slider) HandleMouse() <span class="cov8" title="1">{
                         sr.SetSliderPosAction(sr.SlideStartPos + float32(del.Y))
                 }</span>
         })
-        <span class="cov8" title="1">sr.On(events.SlideStop, func(e events.Event) </span><span class="cov8" title="1">{
+
+        // we need to send change events for both SlideStop and Click
+        // to handle the no-slide click case
+        <span class="cov8" title="1">change := func(e events.Event) </span><span class="cov8" title="1">{
                 pos := sr.PointToRelPos(e.Pos())
                 sr.SetSliderPosAction(pos)
                 sr.SendChanged()
-        }</span>)
-        <span class="cov8" title="1">sr.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
+        }</span>
+        <span class="cov8" title="1">sr.On(events.SlideStop, change)
+        sr.On(events.Click, change)
+
+        sr.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
                 se := e.(*events.MouseScroll)
                 se.SetHandled()
                 var del float32
@@ -44238,7 +44244,7 @@ func (ev Base) SelectMode() SelectModes <span class="cov0" title="0">{
 }</span>
 
 // MouseButton is the mouse button being pressed or released, for relevant events.
-func (ev Base) MouseButton() Buttons <span class="cov0" title="0">{
+func (ev Base) MouseButton() Buttons <span class="cov8" title="1">{
         return ev.Button
 }</span>
 
