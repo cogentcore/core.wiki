@@ -399,7 +399,7 @@
 				
 				<option value="file171">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file172">cogentcore.org/core/events/deque.go (48.4%)</option>
+				<option value="file172">cogentcore.org/core/events/deque.go (57.8%)</option>
 				
 				<option value="file173">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1289,11 +1289,11 @@
 				
 				<option value="file616">cogentcore.org/core/views/toolbar.go (0.0%)</option>
 				
-				<option value="file617">cogentcore.org/core/views/treesync.go (15.0%)</option>
+				<option value="file617">cogentcore.org/core/views/treesync.go (14.3%)</option>
 				
 				<option value="file618">cogentcore.org/core/views/treetableview.go (100.0%)</option>
 				
-				<option value="file619">cogentcore.org/core/views/treeview.go (25.0%)</option>
+				<option value="file619">cogentcore.org/core/views/treeview.go (24.3%)</option>
 				
 				<option value="file620">cogentcore.org/core/views/typegen.go (19.3%)</option>
 				
@@ -44443,13 +44443,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov0" title="0">{
+                if ev.IsSame(lev) </span><span class="cov8" title="1">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
+                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -150577,11 +150577,9 @@ func (tv *TreeView) SyncToSrc(tvIndex *int, init bool, depth int) <span class="c
         tv.SetName(nm)
         tv.ViewIndex = *tvIndex
         *tvIndex++
-        if tvp := tv.TreeViewParent(); tvp != nil </span><span class="cov8" title="1">{
-                if init &amp;&amp; depth &gt;= tv.RootView.OpenDepth </span><span class="cov8" title="1">{
-                        tv.SetClosed(true)
-                }</span>
-        }
+        if init &amp;&amp; depth &gt;= tv.RootView.OpenDepth </span><span class="cov0" title="0">{
+                tv.SetClosed(true)
+        }</span>
         <span class="cov8" title="1">skids := *sk.Children()
         tnl := make(tree.Config, 0, len(skids))
         typ := tv.This().NodeType()
@@ -151303,13 +151301,13 @@ func (tv *TreeView) SetStyles() <span class="cov8" title="1">{
         tv.IconOpen = icons.KeyboardArrowDown
         tv.IconClosed = icons.KeyboardArrowRight
         tv.IconLeaf = icons.Blank
+        tv.OpenDepth = 4
 
         tvi := tv.This().(TreeViewer)
         tv.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                 // our parts are draggable and droppable, not us ourself
                 s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Selectable, abilities.Hoverable)
                 tv.Indent.Em(1)
-                tv.OpenDepth = 4
                 s.Border.Style.Set(styles.BorderNone)
                 s.MaxBorder = s.Border
                 // s.Border.Width.Left.SetDp(1)
@@ -151611,7 +151609,7 @@ func (tv *TreeView) SetBranchState() <span class="cov8" title="1">{
         <span class="cov8" title="1">switch </span>{
         case !tv.This().(TreeViewer).CanOpen():<span class="cov8" title="1">
                 br.SetState(true, states.Indeterminate)</span>
-        case tv.IsClosed():<span class="cov8" title="1">
+        case tv.IsClosed():<span class="cov0" title="0">
                 br.SetState(false, states.Indeterminate)
                 br.SetState(false, states.Checked)
                 br.NeedsRender()</span>
@@ -151688,7 +151686,7 @@ func (tv *TreeView) Position() <span class="cov8" title="1">{
 
 func (tv *TreeView) ScenePos() <span class="cov8" title="1">{
         sz := &amp;tv.Geom.Size
-        if sz.Actual.Total == tv.WidgetSize </span><span class="cov8" title="1">{
+        if sz.Actual.Total == tv.WidgetSize </span><span class="cov0" title="0">{
                 sz.SetTotalFromContent(&amp;sz.Actual) // restore after scrolling
         }</span>
         <span class="cov8" title="1">tv.WidgetBase.ScenePos()
@@ -152754,11 +152752,11 @@ func (tv *TreeView) DropDeleteSource(e events.Event) <span class="cov0" title="0
 ////////////////////////////////////////////////////
 //         Event Handlers
 
-func (tv *TreeView) TreeViewParent() *TreeView <span class="cov8" title="1">{
+func (tv *TreeView) TreeViewParent() *TreeView <span class="cov0" title="0">{
         if tv.Par == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return AsTreeView(tv.Par)</span>
+        <span class="cov0" title="0">return AsTreeView(tv.Par)</span>
 }
 
 func (tv *TreeView) HandleEvents() <span class="cov8" title="1">{
