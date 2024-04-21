@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (40.7%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -20755,7 +20755,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -41447,8 +41447,13 @@ func main() <span class="cov0" title="0">{
                 img := core.NewImage(ly)
                 errors.Log(img.OpenFS(name, "name.png"))
                 img.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Min.Set(units.Dp(612), units.Dp(128))
-                }</span>)
+                        x := func(uc *units.Context) float32 </span><span class="cov0" title="0">{
+                                return min(uc.Dp(612), uc.Vw(90))
+                        }</span>
+                        <span class="cov0" title="0">s.Min.Set(units.Custom(x), units.Custom(func(uc *units.Context) float32 </span><span class="cov0" title="0">{
+                                return x(uc) * (128.0 / 612.0)
+                        }</span>))
+                })
                 <span class="cov0" title="0">return true</span>
         }
         <span class="cov0" title="0">htmlview.ElementHandlers["get-started"] = func(ctx *htmlview.Context) bool </span><span class="cov0" title="0">{
