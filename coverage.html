@@ -399,7 +399,7 @@
 				
 				<option value="file171">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file172">cogentcore.org/core/events/deque.go (57.8%)</option>
+				<option value="file172">cogentcore.org/core/events/deque.go (48.4%)</option>
 				
 				<option value="file173">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (84.2%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -44449,13 +44449,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
@@ -135963,20 +135963,20 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 for j, ga := range gpallocs </span><span class="cov8" title="1">{
                         xi, yi := XYFromGpIndex(j, nxi)
                         na := len(ga)
-                        if na &lt;= low </span><span class="cov8" title="1">{
-                                if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
-                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
+                        if na &lt;= low </span><span class="cov0" title="0">{
+                                if rand.Intn(2) == 0 </span><span class="cov0" title="0">{
+                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov0" title="0">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov8" title="1"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
+                                } else<span class="cov0" title="0"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
-                                <span class="cov8" title="1">chg = true</span>
+                                <span class="cov0" title="0">chg = true</span>
                         } else<span class="cov8" title="1"> if na &gt; sa.MaxItemsPerGp </span><span class="cov8" title="1">{
-                                if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
-                                        if xidxs[xi] &gt; 0 </span><span class="cov8" title="1">{
+                                if rand.Intn(2) == 0 </span><span class="cov0" title="0">{
+                                        if xidxs[xi] &gt; 0 </span><span class="cov0" title="0">{
                                                 xidxs[xi] = xidxs[xi] - 1
                                         }</span>
                                 } else<span class="cov8" title="1"> {
@@ -135993,14 +135993,14 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
                 }</span>
                 // gps := sa.SizesFromIndexes(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
