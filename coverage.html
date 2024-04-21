@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.7%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -399,7 +399,7 @@
 				
 				<option value="file171">cogentcore.org/core/events/custom.go (0.0%)</option>
 				
-				<option value="file172">cogentcore.org/core/events/deque.go (57.8%)</option>
+				<option value="file172">cogentcore.org/core/events/deque.go (48.4%)</option>
 				
 				<option value="file173">cogentcore.org/core/events/drop.go (0.0%)</option>
 				
@@ -20755,7 +20755,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -41408,6 +41408,7 @@ import (
         "cogentcore.org/core/htmlview"
         "cogentcore.org/core/pages"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/units"
 )
 
 //go:embed content
@@ -41415,6 +41416,9 @@ var content embed.FS
 
 //go:embed icon.svg
 var icon []byte
+
+//go:embed name.png
+var name embed.FS
 
 //go:embed image.png
 var myImage embed.FS
@@ -41440,8 +41444,12 @@ func main() <span class="cov0" title="0">{
                         s.Text.Align = styles.Center
                 }</span>)
                 <span class="cov0" title="0">errors.Log(core.NewSVG(ly).ReadBytes(icon))
-                core.NewLabel(ly).SetType(core.LabelDisplayLarge).SetText("Cogent Core")
-                return true</span>
+                img := core.NewImage(ly)
+                errors.Log(img.OpenFS(name, "name.png"))
+                img.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Min.Set(units.Dp(612), units.Dp(128))
+                }</span>)
+                <span class="cov0" title="0">return true</span>
         }
         <span class="cov0" title="0">htmlview.ElementHandlers["get-started"] = func(ctx *htmlview.Context) bool </span><span class="cov0" title="0">{
                 core.NewButton(ctx.BlockParent).SetText("Get Started").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -44448,13 +44456,13 @@ func (q *Deque) SendFirst(ev Event) <span class="cov8" title="1">{
         defer q.Mu.Unlock()
 
         n := len(q.Front)
-        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov8" title="1">{
+        if !ev.IsUnique() &amp;&amp; n &gt; 0 </span><span class="cov0" title="0">{
                 lev := q.Front[n-1]
-                if ev.IsSame(lev) </span><span class="cov8" title="1">{
+                if ev.IsSame(lev) </span><span class="cov0" title="0">{
                         if TraceEventCompression </span><span class="cov0" title="0">{
                                 fmt.Println("compressed front:", ev)
                         }</span>
-                        <span class="cov8" title="1">q.Front[n-1] = ev // replace
+                        <span class="cov0" title="0">q.Front[n-1] = ev // replace
                         q.Cond.Signal()
                         return</span>
                 }
