@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (40.3%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -771,7 +771,7 @@
 				
 				<option value="file357">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file358">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file358">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file359">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file362">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
+				<option value="file362">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file363">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -16718,9 +16718,9 @@ func AddButtonItems(items *[]ChooserItem, parent tree.Node, path string) <span c
                 if bt == nil || bt.IsDisabled() </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">lbl := bt.Text
-                if lbl == "" </span><span class="cov0" title="0">{
-                        lbl = bt.Tooltip
+                <span class="cov0" title="0">label := bt.Text
+                if label == "" </span><span class="cov0" title="0">{
+                        label = bt.Tooltip
                 }</span>
                 <span class="cov0" title="0">if bt.HasMenu() </span><span class="cov0" title="0">{
                         tmps := NewScene()
@@ -16730,16 +16730,16 @@ func AddButtonItems(items *[]ChooserItem, parent tree.Node, path string) <span c
                                 npath += " &gt; "
                         }</span>
                         <span class="cov0" title="0">if bt.Name() != "overflow-menu" </span><span class="cov0" title="0">{
-                                npath += lbl
+                                npath += label
                         }</span>
                         <span class="cov0" title="0">AddButtonItems(items, tmps, npath)
                         continue</span>
                 }
                 <span class="cov0" title="0">if path != "" </span><span class="cov0" title="0">{
-                        lbl = path + " &gt; " + lbl
+                        label = path + " &gt; " + label
                 }</span>
                 <span class="cov0" title="0">*items = append(*items, ChooserItem{
-                        Label:   lbl,
+                        Label:   label,
                         Icon:    bt.Icon,
                         Tooltip: bt.Tooltip,
                         Func: func() </span><span class="cov0" title="0">{
@@ -17547,8 +17547,8 @@ func (bt *Button) Config() <span class="cov8" title="1">{
                         ic.SetIcon(bt.Icon)
                 }</span>
                 <span class="cov8" title="1">if lbi &gt;= 0 </span><span class="cov8" title="1">{
-                        lbl := bt.Parts.Child(lbi).(*Text)
-                        lbl.SetText(bt.Text)
+                        text := bt.Parts.Child(lbi).(*Text)
+                        text.SetText(bt.Text)
                 }</span>
 
                 <span class="cov8" title="1">if indi &gt;= 0 </span><span class="cov8" title="1">{
@@ -17902,9 +17902,9 @@ func (ch *Chooser) Config() <span class="cov8" title="1">{
                                 tx.SetCompleter(tx, ch.CompleteMatch, ch.CompleteEdit)
                         }</span>
                 } else<span class="cov8" title="1"> {
-                        lbl := ch.Parts.Child(lbi).(*Text)
-                        lbl.SetText(ch.CurrentItem.GetLabel())
-                        lbl.Config() // this is essential
+                        text := ch.Parts.Child(lbi).(*Text)
+                        text.SetText(ch.CurrentItem.GetLabel())
+                        text.Config() // this is essential
 
                         ic := ch.Parts.Child(indi).(*Icon)
                         ic.SetIcon(ch.Indicator)
@@ -18076,9 +18076,9 @@ func (ch *Chooser) ShowCurrentItem() *Chooser <span class="cov8" title="1">{
                         tf.SetText(ch.CurrentItem.GetLabel())
                 }</span>
         } else<span class="cov8" title="1"> {
-                lbl := ch.TextWidget()
-                if lbl != nil </span><span class="cov8" title="1">{
-                        lbl.SetText(ch.CurrentItem.GetLabel()).Config()
+                text := ch.TextWidget()
+                if text != nil </span><span class="cov8" title="1">{
+                        text.SetText(ch.CurrentItem.GetLabel()).Config()
                 }</span>
         }
         <span class="cov8" title="1">if ch.CurrentItem.Icon.IsSet() </span><span class="cov8" title="1">{
@@ -20741,7 +20741,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -32123,9 +32123,9 @@ func (sw *Switch) Config() <span class="cov8" title="1">{
                 icunk.SetIcon(sw.IconIndeterminate)
                 sw.SetIconFromState()
                 if lbi &gt;= 0 </span><span class="cov8" title="1">{
-                        lbl := sw.Parts.Child(lbi).(*Text)
-                        if lbl.Text != sw.Text </span><span class="cov8" title="1">{
-                                lbl.SetText(sw.Text)
+                        text := sw.Parts.Child(lbi).(*Text)
+                        if text.Text != sw.Text </span><span class="cov8" title="1">{
+                                text.SetText(sw.Text)
                         }</span>
                 }
         })
@@ -33105,8 +33105,8 @@ func (tb *Tab) Config() <span class="cov8" title="1">{
                         ic.SetIcon(tb.Icon)
                 }</span>
                 <span class="cov8" title="1">if lbi &gt;= 0 </span><span class="cov8" title="1">{
-                        lbl := tb.Parts.Child(lbi).(*Text)
-                        lbl.SetText(tb.Text)
+                        text := tb.Parts.Child(lbi).(*Text)
+                        text.SetText(tb.Text)
                 }</span>
                 <span class="cov8" title="1">if clsi &gt;= 0 </span><span class="cov8" title="1">{
                         cls := tb.Parts.Child(clsi).(*Button)
@@ -41850,27 +41850,6 @@ var PagesExamples = map[string]func(parent core.Widget){
                 draw.Draw(img, image.Rect(60, 70, 80, 100), colors.C(colors.Scheme.Error.Base), image.Point{}, draw.Src)
                 core.NewImage(parent).SetImage(img)
         }</span>,
-        "widgets/labels-0": func(parent core.Widget) <span class="cov0" title="0">{
-                core.NewText(parent).SetText("Hello, world!")
-        }</span>,
-        "widgets/labels-1": func(parent core.Widget) <span class="cov0" title="0">{
-                core.NewText(parent).SetText("This is a very long sentence that demonstrates how label content will overflow onto multiple lines when the size of the label text exceeds the size of its surrounding container; labels are a customizable widget that Cogent Core provides, allowing you to display many kinds of text")
-        }</span>,
-        "widgets/labels-2": func(parent core.Widget) <span class="cov0" title="0">{
-                core.NewText(parent).SetText(`&lt;b&gt;You&lt;/b&gt; can use &lt;i&gt;HTML&lt;/i&gt; &lt;u&gt;formatting&lt;/u&gt; inside of &lt;b&gt;&lt;i&gt;&lt;u&gt;Cogent Core&lt;/u&gt;&lt;/i&gt;&lt;/b&gt; labels, including &lt;span style="color:red;background-color:yellow"&gt;custom styling&lt;/span&gt; and &lt;a href="https://example.com"&gt;links&lt;/a&gt;`)
-        }</span>,
-        "widgets/labels-3": func(parent core.Widget) <span class="cov0" title="0">{
-                core.NewText(parent).SetType(core.TextHeadlineMedium).SetText("Hello, world!")
-        }</span>,
-        "widgets/labels-4": func(parent core.Widget) <span class="cov0" title="0">{
-                core.NewText(parent).SetText("Hello,\n\tworld!").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Font.Size.Dp(21)
-                        s.Font.Style = styles.Italic
-                        s.Text.WhiteSpace = styles.WhiteSpacePre
-                        s.Color = colors.C(colors.Scheme.Success.Base)
-                        s.Font.Family = string(core.AppearanceSettings.MonoFont)
-                }</span>)
-        },
         "widgets/layouts-0": func(parent core.Widget) <span class="cov0" title="0">{
                 ly := core.NewLayout(parent)
                 core.NewButton(ly).SetText("First")
@@ -42231,6 +42210,27 @@ var PagesExamples = map[string]func(parent core.Widget){
                 tf := core.NewTextField(parent)
                 tf.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
                         core.MessageSnackbar(parent, "OnInput: "+tf.Text())
+                }</span>)
+        },
+        "widgets/text-0": func(parent core.Widget) <span class="cov0" title="0">{
+                core.NewText(parent).SetText("Hello, world!")
+        }</span>,
+        "widgets/text-1": func(parent core.Widget) <span class="cov0" title="0">{
+                core.NewText(parent).SetText("This is a very long sentence that demonstrates how text content will overflow onto multiple lines when the size of the text exceeds the size of its surrounding container; text widgets are customizable widget that Cogent Core provides, allowing you to display many kinds of text")
+        }</span>,
+        "widgets/text-2": func(parent core.Widget) <span class="cov0" title="0">{
+                core.NewText(parent).SetText(`&lt;b&gt;You&lt;/b&gt; can use &lt;i&gt;HTML&lt;/i&gt; &lt;u&gt;formatting&lt;/u&gt; inside of &lt;b&gt;&lt;i&gt;&lt;u&gt;Cogent Core&lt;/u&gt;&lt;/i&gt;&lt;/b&gt; text, including &lt;span style="color:red;background-color:yellow"&gt;custom styling&lt;/span&gt; and &lt;a href="https://example.com"&gt;links&lt;/a&gt;`)
+        }</span>,
+        "widgets/text-3": func(parent core.Widget) <span class="cov0" title="0">{
+                core.NewText(parent).SetType(core.TextHeadlineMedium).SetText("Hello, world!")
+        }</span>,
+        "widgets/text-4": func(parent core.Widget) <span class="cov0" title="0">{
+                core.NewText(parent).SetText("Hello,\n\tworld!").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Font.Size.Dp(21)
+                        s.Font.Style = styles.Italic
+                        s.Text.WhiteSpace = styles.WhiteSpacePre
+                        s.Color = colors.C(colors.Scheme.Success.Base)
+                        s.Font.Family = string(core.AppearanceSettings.MonoFont)
                 }</span>)
         },
         "widgets/tooltips-0": func(parent core.Widget) <span class="cov0" title="0">{
@@ -47564,7 +47564,7 @@ func main() {
         TheFile = fnm
         fnm.SetMinPrefWidth(units.Ch(60))
 
-        zmlb := core.NewLabel(tbar, "zmlb", "Zoom: ")
+        zmlb := core.NewText(tbar, "zmlb", "Zoom: ")
         zmlb.SetProp("vertical-align", styles.Middle)
         zmlb.Tooltip = "zoom scaling factor -- can use mouse scrollwheel to zoom as well"
 
@@ -47603,7 +47603,7 @@ func main() {
         })
 
         core.NewSpace(tbar, "spctr")
-        trlb := core.NewLabel(tbar, "trlb", "Translate: ")
+        trlb := core.NewText(tbar, "trlb", "Translate: ")
         trlb.Tooltip = "Translation of overall image -- can use mouse drag to move as well"
         trlb.SetProp("vertical-align", styles.Middle)
 
@@ -48017,7 +48017,7 @@ func main() <span class="cov0" title="0">{
                         })
 
                 sprw := core.NewLayout(evlay, "speed-lay", core.LayoutHoriz)
-                core.NewLabel(sprw, "speed-lbl", "Speed: ")
+                core.NewText(sprw, "speed-text", "Speed: ")
                 sb := core.NewSpinBox(sprw, "anim-speed")
                 sb.SetMin(0.01)
                 sb.Step = 0.01
@@ -51633,7 +51633,7 @@ func (fn *Node) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
         }</span>).OnClick(func(e events.Event) <span class="cov0" title="0">{
                 fn.This().(Filer).DeleteFiles()
         }</span>)
-        <span class="cov0" title="0">core.NewButton(m).SetText("Rename").SetIcon(icons.NewLabel).
+        <span class="cov0" title="0">core.NewButton(m).SetText("Rename").SetIcon(icons.NewText).
                 Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetState(!fn.HasSelection(), states.Disabled)
                 }</span>).OnClick(func(e events.Event) <span class="cov0" title="0">{
@@ -83132,10 +83132,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
+                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -84161,13 +84161,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -142993,7 +142993,7 @@ func (cv *ColorView) Config(sc *core.Scene) {
 
         hexlay := core.NewLayout(nl, "nums-hex-lay")
 
-        core.NewLabel(hexlay, "hexlbl").SetText("Hex")
+        core.NewText(hexlay, "hexlbl").SetText("Hex")
 
         hex := core.NewTextField(hexlay, "nums-hex")
         hex.Tooltip = "The color in hexadecimal form"
@@ -143029,19 +143029,19 @@ func (cv *ColorView) Config(sc *core.Scene) {
         core.NewFrame(vl, "value")
         sg := core.NewLayout(vl, "slider-grid").SetDisplay(styles.Grid)
 
-        core.NewLabel(sg, "rlab").SetText("Red:")
+        core.NewText(sg, "rlab").SetText("Red:")
         rs := core.NewSlider(sg, "red")
-        core.NewLabel(sg, "hlab").SetText("Hue:")
+        core.NewText(sg, "hlab").SetText("Hue:")
         hs := core.NewSlider(sg, "hue")
-        core.NewLabel(sg, "glab").SetText("Green:")
+        core.NewText(sg, "glab").SetText("Green:")
         gs := core.NewSlider(sg, "green")
-        core.NewLabel(sg, "slab").SetText("Sat:")
+        core.NewText(sg, "slab").SetText("Sat:")
         ss := core.NewSlider(sg, "sat")
-        core.NewLabel(sg, "blab").SetText("Blue:")
+        core.NewText(sg, "blab").SetText("Blue:")
         bs := core.NewSlider(sg, "blue")
-        core.NewLabel(sg, "llab").SetText("Light:")
+        core.NewText(sg, "llab").SetText("Light:")
         ls := core.NewSlider(sg, "light")
-        core.NewLabel(sg, "alab").SetText("Alpha:")
+        core.NewText(sg, "alab").SetText("Alpha:")
         as := core.NewSlider(sg, "alpha")
 
         cv.ConfigRGBSlider(rs, 0)
@@ -143599,7 +143599,7 @@ func (fv *FileView) SetStyles() <span class="cov0" title="0">{
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Gap.X.Dp(4)
                         }</span>)
-                case "path-tbar/path-lbl":<span class="cov0" title="0">
+                case "path-tbar/path-text":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.SetTextWrap(false)
                         }</span>)
@@ -143634,7 +143634,7 @@ func (fv *FileView) SetStyles() <span class="cov0" title="0">{
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Gap.X.Dp(4)
                         }</span>)
-                case "sel-row/sel-lbl":<span class="cov0" title="0">
+                case "sel-row/sel-text":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.SetTextWrap(false)
                         }</span>)
@@ -143644,7 +143644,7 @@ func (fv *FileView) SetStyles() <span class="cov0" title="0">{
                                 s.Max.X.Zero()
                                 s.Grow.Set(1, 0)
                         }</span>)
-                case "sel-row/ext-lbl":<span class="cov0" title="0">
+                case "sel-row/ext-text":<span class="cov0" title="0">
                         w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.SetTextWrap(false)
                         }</span>)
@@ -143891,7 +143891,7 @@ func (fv *FileView) ConfigFilesRow() <span class="cov0" title="0">{
 
 func (fv *FileView) ConfigSelRow() <span class="cov0" title="0">{
         sr := fv.SelectRow()
-        core.NewText(sr, "sel-lbl").SetText("File: ").
+        core.NewText(sr, "sel-text").SetText("File: ").
                 SetTooltip("enter file name here (or select from above list)")
 
         sf := core.NewTextField(sr, "sel").SetText(fv.CurrentSelectedFile).
@@ -143908,7 +143908,7 @@ func (fv *FileView) ConfigSelRow() <span class="cov0" title="0">{
         })
         <span class="cov0" title="0">sf.StartFocus()
 
-        core.NewText(sr, "ext-lbl").SetText("Extension(s):").
+        core.NewText(sr, "ext-text").SetText("Extension(s):").
                 SetTooltip("target extension(s) to highlight; if multiple, separate with commas, and do include the . at the start")
         ef := core.NewTextField(sr, "ext").SetText(fv.Ext)
         ef.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
