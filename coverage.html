@@ -145,7 +145,7 @@
 				
 				<option value="file44">cogentcore.org/core/cmd/core/cmd/setup.go (0.0%)</option>
 				
-				<option value="file45">cogentcore.org/core/cmd/core/config/config.go (32.1%)</option>
+				<option value="file45">cogentcore.org/core/cmd/core/config/config.go (30.0%)</option>
 				
 				<option value="file46">cogentcore.org/core/cmd/core/config/enumgen.go (0.0%)</option>
 				
@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (40.3%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -767,11 +767,11 @@
 				
 				<option value="file355">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file356">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file356">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file357">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file358">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file358">cogentcore.org/core/parse/parser/rule.go (69.9%)</option>
 				
 				<option value="file359">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -789,7 +789,7 @@
 				
 				<option value="file366">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file367">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file367">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file368">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -6920,13 +6920,17 @@ import (
         "cogentcore.org/core/types/typegen"
 )
 
-// Config is the main config struct
-// that contains all of the configuration
-// options for the Cogent Core tool
+// Config is the main config struct that contains all of the configuration
+// options for the Cogent Core command line tool.
 type Config struct { //types:add
 
-        // the user-friendly name of the project
+        // Name is the user-friendly name of the project.
+        // The default is based on the current directory name.
         Name string
+
+        // NamePrefix is the prefix to add to the default name of the project
+        // and any projects nested below it. A separating space is automatically included.
+        NamePrefix string
 
         // the bundle / package ID to use of the project (required for building for mobile platforms
         // and packaging for desktop platforms). It is typically in the format com.org.app (eg: com.core.mail)
@@ -7024,8 +7028,11 @@ func (c *Config) OnConfig(cmd string) error <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">base := filepath.Base(cdir)
                 if c.Name == "" </span><span class="cov0" title="0">{
-                        c.Name = strcase.ToSentence(base)
-                }</span>
+                        c.Name = strcase.ToTitle(base)
+                        if c.NamePrefix != "" </span><span class="cov0" title="0">{
+                                c.Name = c.NamePrefix + " " + c.Name
+                        }</span>
+                }
 
                 <span class="cov0" title="0">if c.ID == "" </span><span class="cov0" title="0">{
                         dir := filepath.Dir(cdir)
@@ -20741,7 +20748,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -81340,9 +81347,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -82267,7 +82274,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -85275,11 +85282,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -85298,7 +85305,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -142652,9 +142659,9 @@ func (av *ArgView) ConfigArgsGrid() <span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">arg.SetTag("grow", "1")
-                lbl := sg.Child(idx * 2).(*core.Text)
-                lbl.Text = arg.Label()
-                lbl.Tooltip = arg.Doc()
+                text := sg.Child(idx * 2).(*core.Text)
+                text.Text = arg.Label()
+                text.Tooltip = arg.Doc()
                 w, _ := core.AsWidget(sg.Child((idx * 2) + 1))
                 Config(arg, w)
                 idx++</span>
