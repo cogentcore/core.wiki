@@ -265,7 +265,7 @@
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.3%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -771,7 +771,7 @@
 				
 				<option value="file357">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file358">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file358">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file359">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -789,11 +789,11 @@
 				
 				<option value="file366">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file367">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file367">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
 				
 				<option value="file368">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file369">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
+				<option value="file369">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
 				
 				<option value="file370">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -20741,7 +20741,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -23617,11 +23617,11 @@ func (wb *WidgetBase) StyleSizeUpdate() bool <span class="cov8" title="1">{
         return false
         // TODO(kai): this seems to break parent-relative units instead of making them work
         /*
-                el := wb.Geom.Size.Actual.Content
+                el := wb.Geom.Size.Alloc.Content
                 var parent math32.Vector2
                 pwb := wb.ParentWidget()
                 if pwb != nil {
-                        parent = pwb.Geom.Size.Actual.Content
+                        parent = pwb.Geom.Size.Alloc.Content
                 }
                 sz := wb.Scene.SceneGeom.Size
                 chg := wb.Styles.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, parent.X, parent.Y)
@@ -31058,9 +31058,9 @@ func (wb *WidgetBase) ApplyStyleWidget() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">psz := math32.Vector2{}
                 if pw != nil </span><span class="cov8" title="1">{
-                        psz = pw.Geom.Size.Actual.Content
+                        psz = pw.Geom.Size.Alloc.Content
                 }</span>
-                <span class="cov8" title="1">SetUnitContext(&amp;wb.Styles, wb.Scene, wb.Geom.Size.Actual.Content, psz)
+                <span class="cov8" title="1">SetUnitContext(&amp;wb.Styles, wb.Scene, wb.Geom.Size.Alloc.Content, psz)
                 wb.ApplyStyleParts()</span>
         }()
 
@@ -83091,10 +83091,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -83126,10 +83126,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
+                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -85207,12 +85207,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov8" title="1">sy, has := (*sm)[nm]
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has := (*sm)[nm]
+        if has </span><span class="cov0" title="0">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -85767,7 +85767,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
