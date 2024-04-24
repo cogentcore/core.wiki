@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file362">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
+				<option value="file362">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file363">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -789,11 +789,11 @@
 				
 				<option value="file366">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file367">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
+				<option value="file367">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file368">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file369">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
+				<option value="file369">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
 				
 				<option value="file370">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1183,7 +1183,7 @@
 				
 				<option value="file563">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (89.2%)</option>
+				<option value="file564">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file565">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -41423,10 +41423,7 @@ func main() <span class="cov0" title="0">{
 func homeHeader(ctx *htmlview.Context) bool <span class="cov0" title="0">{
         ly := core.NewLayout(ctx.BlockParent).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
-                s.Justify.Content = styles.Center
-                s.Align.Content = styles.Center
-                s.Align.Items = styles.Center
-                s.Text.Align = styles.Center
+                s.CenterAll()
         }</span>)
         <span class="cov0" title="0">errors.Log(core.NewSVG(ly).ReadBytes(icon))
         img := core.NewImage(ly)
@@ -46306,10 +46303,7 @@ func main() <span class="cov0" title="0">{
 func home(ts *core.Tabs) <span class="cov0" title="0">{
         tab := ts.NewTab("Home")
         tab.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Justify.Content = styles.Center
-                s.Align.Content = styles.Center
-                s.Align.Items = styles.Center
-                s.Text.Align = styles.Center
+                s.CenterAll()
         }</span>)
 
         <span class="cov0" title="0">errors.Log(core.NewSVG(tab).ReadBytes(appIcon))
@@ -84161,13 +84155,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -85213,12 +85207,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov0" title="0">sy, has := (*sm)[nm]
-        if has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">sy, has := (*sm)[nm]
+        if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -85773,7 +85767,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -97683,6 +97677,17 @@ func (s *Style) SetReadOnly(ro bool) <span class="cov0" title="0">{
         s.SetState(ro, states.ReadOnly)
 }</span>
 
+// CenterAll sets all of the alignment properties to [Center]
+// such that all children are fully centered.
+func (s *Style) CenterAll() <span class="cov0" title="0">{
+        s.Justify.Content = Center
+        s.Justify.Items = Center
+        s.Align.Content = Center
+        s.Align.Items = Center
+        s.Text.Align = Center
+        s.Text.AlignV = Center
+}</span>
+
 // SetTextWrap sets the Text.WhiteSpace and GrowWrap properties in
 // a coordinated manner.  If wrap == true, then WhiteSpaceNormal
 // and GrowWrap = true; else WhiteSpaceNowrap and GrowWrap = false, which
@@ -97697,7 +97702,7 @@ func (s *Style) SetTextWrap(wrap bool) <span class="cov0" title="0">{
         }</span>
 }
 
-// SetNonSelectable turns off the Selectable and DoubleClicable
+// SetNonSelectable turns off the Selectable and DoubleClickable
 // abilities and sets the Cursor to None.
 func (s *Style) SetNonSelectable() <span class="cov0" title="0">{
         s.SetAbilities(false, abilities.Selectable, abilities.DoubleClickable)
@@ -136034,7 +136039,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }</span>
                 // gps := sa.SizesFromIndexes(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
                         break</span>
                 }
         }
