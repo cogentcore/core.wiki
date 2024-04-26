@@ -261,11 +261,11 @@
 				
 				<option value="file102">cogentcore.org/core/core/completer.go (40.0%)</option>
 				
-				<option value="file103">cogentcore.org/core/core/dialog.go (41.5%)</option>
+				<option value="file103">cogentcore.org/core/core/dialog.go (38.6%)</option>
 				
 				<option value="file104">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file105">cogentcore.org/core/core/events.go (40.3%)</option>
+				<option value="file105">cogentcore.org/core/core/events.go (40.5%)</option>
 				
 				<option value="file106">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -317,7 +317,7 @@
 				
 				<option value="file130">cogentcore.org/core/core/splits.go (56.8%)</option>
 				
-				<option value="file131">cogentcore.org/core/core/sprite.go (55.0%)</option>
+				<option value="file131">cogentcore.org/core/core/sprite.go (58.0%)</option>
 				
 				<option value="file132">cogentcore.org/core/core/stage.go (75.0%)</option>
 				
@@ -783,7 +783,7 @@
 				
 				<option value="file363">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file364">cogentcore.org/core/parse/parser/rule.go (69.0%)</option>
+				<option value="file364">cogentcore.org/core/parse/parser/rule.go (68.8%)</option>
 				
 				<option value="file365">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -791,7 +791,7 @@
 				
 				<option value="file367">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file368">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file368">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file369">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -18757,22 +18757,18 @@ import (
         "cogentcore.org/core/units"
 )
 
-// todo: need a mechanism for nil Context to attach later
-
-// NonNilContext returns a non-nil context widget, falling back on the top
-// scene of the current window.
-func NonNilContext(ctx Widget) Widget <span class="cov8" title="1">{
-        if !reflectx.AnyIsNil(ctx) </span><span class="cov8" title="1">{
-                return ctx
-        }</span>
-        <span class="cov0" title="0">return CurrentRenderWindow.Mains.Top().Scene</span>
-}
+// RunDialog returns and runs a new [DialogStage] that does not take up
+// the full window it is created in, in the context of the given widget.
+// See [Body.NewDialog] to make a new dialog without running it.
+func (bd *Body) RunDialog(ctx Widget) *Stage <span class="cov0" title="0">{
+        return bd.NewDialog(ctx).Run()
+}</span>
 
 // NewDialog returns a new [DialogStage] that does not take up the
 // full window it is created in, in the context of the given widget.
 // See [Body.NewFullDialog] for a full-window dialog.
 func (bd *Body) NewDialog(ctx Widget) *Stage <span class="cov8" title="1">{
-        ctx = NonNilContext(ctx)
+        ctx = nonNilContext(ctx)
         bd.DialogStyles()
         bd.Scene.Stage = NewMainStage(DialogStage, bd.Scene)
         bd.Scene.Stage.SetModal(true)
@@ -18781,9 +18777,16 @@ func (bd *Body) NewDialog(ctx Widget) *Stage <span class="cov8" title="1">{
         return bd.Scene.Stage
 }</span>
 
+// RunFullDialog returns and runs a new [DialogStage] that takes up the full
+// window it is created in, in the context of the given widget.
+// See [Body.NewFullDialog] to make a full dialog without running it.
+func (bd *Body) RunFullDialog(ctx Widget) *Stage <span class="cov0" title="0">{
+        return bd.NewFullDialog(ctx).Run()
+}</span>
+
 // NewFullDialog returns a new [DialogStage] that takes up the full
-// window it is created in, in the context of the given widget, optionally
-// with the given name. See [Body.NewDialog] for a non-full-window dialog.
+// window it is created in, in the context of the given widget.
+// See [Body.NewDialog] for a non-full-window dialog.
 func (bd *Body) NewFullDialog(ctx Widget) *Stage <span class="cov0" title="0">{
         bd.DialogStyles()
         bd.Scene.Stage = NewMainStage(DialogStage, bd.Scene)
@@ -18795,6 +18798,22 @@ func (bd *Body) NewFullDialog(ctx Widget) *Stage <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">return bd.Scene.Stage</span>
 }
+
+// RunDialogWindow returns and runs a new [DialogStage] that is placed in
+// a new window, in the context of the given widget.
+// See [Body.NewDialogWindow] to make a dialog window without running it.
+func (bd *Body) RunDialogWindow(ctx Widget) *Stage <span class="cov0" title="0">{
+        return bd.NewDialogWindow(ctx).Run()
+}</span>
+
+// NewDialogWindow returns a new [DialogStage] that is placed in
+// a new window, in the context of the given widget.
+// See [Body.NewDialog] for a non-new-window dialog.
+func (bd *Body) NewDialogWindow(ctx Widget) *Stage <span class="cov0" title="0">{
+        bd.NewFullDialog(ctx)
+        bd.Scene.Stage.SetNewWindow(true)
+        return bd.Scene.Stage
+}</span>
 
 // RecycleDialog looks for a dialog with the given data. If it
 // finds it, it shows it and returns true. Otherwise, it returns false.
@@ -18936,6 +18955,15 @@ type NewItemsData struct {
         Number int
         // Type is the type of elements to create
         Type *types.Type
+}
+
+// nonNilContext returns a non-nil context widget, falling back on the top
+// scene of the current window.
+func nonNilContext(ctx Widget) Widget <span class="cov8" title="1">{
+        if !reflectx.AnyIsNil(ctx) </span><span class="cov8" title="1">{
+                return ctx
+        }</span>
+        <span class="cov0" title="0">return CurrentRenderWindow.Mains.Top().Scene</span>
 }
 </pre>
 		
@@ -20878,7 +20906,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -24813,7 +24841,7 @@ import (
 // can be chained directly after the NewPopupStage call.
 // Use Run call at the end to start the Stage running.
 func NewPopupStage(typ StageTypes, sc *Scene, ctx Widget) *Stage <span class="cov8" title="1">{
-        ctx = NonNilContext(ctx)
+        ctx = nonNilContext(ctx)
         st := &amp;Stage{}
         st.SetType(typ)
         st.SetScene(sc)
@@ -29292,7 +29320,7 @@ import (
 // NewSnackbar returns a new [SnackbarStage] in the context
 // of the given widget.
 func (bd *Body) NewSnackbar(ctx Widget) *Stage <span class="cov8" title="1">{
-        ctx = NonNilContext(ctx)
+        ctx = nonNilContext(ctx)
         bd.SnackbarStyles()
         bd.Scene.Stage = NewPopupStage(SnackbarStage, bd.Scene, ctx).
                 SetTimeout(SystemSettings.SnackbarTimeout)
@@ -30276,7 +30304,7 @@ func (ss *Sprites) ActivateSprite(name string) <span class="cov8" title="1">{
         if !ok </span><span class="cov0" title="0">{
                 return // not worth bothering about errs -- use a consistent string var!
         }</span>
-        <span class="cov8" title="1">if !sp.On </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !sp.On </span><span class="cov8" title="1">{
                 sp.On = true
                 ss.Modified = true
         }</span>
@@ -30333,7 +30361,7 @@ func (ss *Sprites) DrawSprites(drw system.Drawer) <span class="cov8" title="1">{
         for gpi, ga := range sa.GpAllocs </span><span class="cov8" title="1">{
                 imgidx := SpriteStart + gpi
                 for ii, spi := range ga </span><span class="cov8" title="1">{
-                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov0" title="0">{
+                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
@@ -83932,12 +83960,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: trying rule: %v", ri, rr.Rule.Name()))
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
-                if subm == nil </span><span class="cov8" title="1">{
+                if subm == nil </span><span class="cov0" title="0">{
                         if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
-                        } else<span class="cov8" title="1"> {
+                        } else<span class="cov0" title="0"> {
                                 if ps.Trace.On </span><span class="cov0" title="0">{
                                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: optional rule: %v failed", ri, rr.Rule.Name()))
                                 }</span>
@@ -85117,13 +85145,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
