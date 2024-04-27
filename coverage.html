@@ -285,7 +285,7 @@
 				
 				<option value="file114">cogentcore.org/core/core/layoutimpl.go (83.7%)</option>
 				
-				<option value="file115">cogentcore.org/core/core/mainstage.go (64.2%)</option>
+				<option value="file115">cogentcore.org/core/core/mainstage.go (63.9%)</option>
 				
 				<option value="file116">cogentcore.org/core/core/menu.go (74.7%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/gox/datasize/datasize.go (63.0%)</option>
 				
-				<option value="file222">cogentcore.org/core/gox/dirs/dirs.go (39.0%)</option>
+				<option value="file222">cogentcore.org/core/gox/dirs/dirs.go (61.9%)</option>
 				
 				<option value="file223">cogentcore.org/core/gox/dirs/fs.go (17.9%)</option>
 				
@@ -779,7 +779,7 @@
 				
 				<option value="file361">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file362">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file362">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file363">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
@@ -791,23 +791,23 @@
 				
 				<option value="file367">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file368">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file368">cogentcore.org/core/parse/syms/cache.go (65.6%)</option>
 				
 				<option value="file369">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file370">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file370">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
 				
-				<option value="file371">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
+				<option value="file371">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file372">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file372">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
 				
-				<option value="file373">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file373">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file374">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file375">cogentcore.org/core/parse/syms/type.go (13.6%)</option>
+				<option value="file375">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
-				<option value="file376">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file376">cogentcore.org/core/parse/syms/typemap.go (12.5%)</option>
 				
 				<option value="file377">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -1311,7 +1311,7 @@
 				
 				<option value="file627">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file628">cogentcore.org/core/vgpu/szalloc/szalloc.go (86.7%)</option>
+				<option value="file628">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
 				
 				<option value="file629">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -18766,7 +18766,8 @@ func (bd *Body) RunDialog(ctx Widget) *Stage <span class="cov8" title="1">{
 
 // NewDialog returns a new [DialogStage] that does not take up the
 // full window it is created in, in the context of the given widget.
-// See [Body.NewFullDialog] for a full-window dialog.
+// You must call [Stage.Run] to run the dialog; see [Body.RunDialog]
+// for a version that automatically runs it.
 func (bd *Body) NewDialog(ctx Widget) *Stage <span class="cov8" title="1">{
         ctx = nonNilContext(ctx)
         bd.DialogStyles()
@@ -18786,7 +18787,8 @@ func (bd *Body) RunFullDialog(ctx Widget) *Stage <span class="cov0" title="0">{
 
 // NewFullDialog returns a new [DialogStage] that takes up the full
 // window it is created in, in the context of the given widget.
-// See [Body.NewDialog] for a non-full-window dialog.
+// You must call [Stage.Run] to run the dialog; see [Body.RunFullDialog]
+// for a version that automatically runs it.
 func (bd *Body) NewFullDialog(ctx Widget) *Stage <span class="cov0" title="0">{
         bd.DialogStyles()
         bd.Scene.Stage = NewMainStage(DialogStage, bd.Scene)
@@ -18800,15 +18802,16 @@ func (bd *Body) NewFullDialog(ctx Widget) *Stage <span class="cov0" title="0">{
 }
 
 // RunDialogWindow returns and runs a new [DialogStage] that is placed in
-// a new window, in the context of the given widget.
+// a new system window on multi-window platforms, in the context of the given widget.
 // See [Body.NewDialogWindow] to make a dialog window without running it.
 func (bd *Body) RunDialogWindow(ctx Widget) *Stage <span class="cov0" title="0">{
         return bd.NewDialogWindow(ctx).Run()
 }</span>
 
 // NewDialogWindow returns a new [DialogStage] that is placed in
-// a new window, in the context of the given widget.
-// See [Body.NewDialog] for a non-new-window dialog.
+// a new system window on multi-window platforms, in the context of the given widget.
+// You must call [Stage.Run] to run the dialog; see [Body.RunDialogWindow]
+// for a version that automatically runs it.
 func (bd *Body) NewDialogWindow(ctx Widget) *Stage <span class="cov0" title="0">{
         bd.NewFullDialog(ctx)
         bd.Scene.Stage.SetNewWindow(true)
@@ -24113,16 +24116,24 @@ func NewMainStage(typ StageTypes, sc *Scene) *Stage <span class="cov8" title="1"
 // runs it, starts the app's main loop, and waits for all windows
 // to close. It should typically be called once by every app at
 // the end of their main function. It can not be called more than
-// once for one app. For more specific configuration and for
-// secondary windows, see [Body.NewWindow].
+// once for one app. For secondary windows, see [Body.RunWindow].
 func (bd *Body) RunMainWindow() <span class="cov0" title="0">{
-        bd.NewWindow().Run().Wait()
+        bd.RunWindow().Wait()
 }</span>
 
-// NewWindow returns a new Window stage with the body contents.
-// Make further configuration choices using Set* methods, which
-// can be chained directly after the New call.
-// Use an appropriate Run call at the end to start the Stage running.
+// RunWindow returns and runs a new [WindowStage] that is placed in
+// a new system window on multi-window platforms.
+// See [Body.NewWindow] to make a window without running it.
+// For the first window of your app, you should typically call
+// [Body.RunMainWindow] instead.
+func (bd *Body) RunWindow() *Stage <span class="cov0" title="0">{
+        return bd.NewWindow().Run()
+}</span>
+
+// NewWindow returns a new [WindowStage] that is placed in
+// a new system window on multi-window platforms.
+// You must call [Stage.Run] to run the window; see [Body.RunWindow]
+// for a version that automatically runs it.
 func (bd *Body) NewWindow() *Stage <span class="cov8" title="1">{
         ms := NewMainStage(WindowStage, bd.Scene)
         ms.SetNewWindow(true)
@@ -55029,33 +55040,33 @@ func GoSrcDir(dir string) (absDir string, err error) <span class="cov0" title="0
 // ExtFiles returns all the FileInfo's for files with given extension(s) in directory
 // in sorted order (if exts is empty then all files are returned).
 // In case of error, returns nil.
-func ExtFiles(path string, exts []string) []fs.DirEntry <span class="cov0" title="0">{
+func ExtFiles(path string, exts []string) []fs.DirEntry <span class="cov8" title="1">{
         files, err := os.ReadDir(path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">if len(exts) == 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if len(exts) == 0 </span><span class="cov0" title="0">{
                 return files
         }</span>
-        <span class="cov0" title="0">sz := len(files)
+        <span class="cov8" title="1">sz := len(files)
         if sz == 0 </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">for i := sz - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for i := sz - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                 fn := files[i]
                 ext := filepath.Ext(fn.Name())
                 keep := false
-                for _, ex := range exts </span><span class="cov0" title="0">{
-                        if strings.EqualFold(ext, ex) </span><span class="cov0" title="0">{
+                for _, ex := range exts </span><span class="cov8" title="1">{
+                        if strings.EqualFold(ext, ex) </span><span class="cov8" title="1">{
                                 keep = true
                                 break</span>
                         }
                 }
-                <span class="cov0" title="0">if !keep </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if !keep </span><span class="cov0" title="0">{
                         files = append(files[:i], files[i+1:]...)
                 }</span>
         }
-        <span class="cov0" title="0">return files</span>
+        <span class="cov8" title="1">return files</span>
 }
 
 // ExtFilenames returns all the file names with given extension(s) in directory
@@ -55115,21 +55126,21 @@ func Dirs(path string) []string <span class="cov0" title="0">{
 // LatestMod returns the latest (most recent) modification time for any of the
 // files in the directory (optionally filtered by extension(s) if exts != nil)
 // if no files or error, returns zero time value
-func LatestMod(path string, exts []string) time.Time <span class="cov0" title="0">{
+func LatestMod(path string, exts []string) time.Time <span class="cov8" title="1">{
         tm := time.Time{}
         files := ExtFiles(path, exts)
         if len(files) == 0 </span><span class="cov0" title="0">{
                 return tm
         }</span>
-        <span class="cov0" title="0">for _, de := range files </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, de := range files </span><span class="cov8" title="1">{
                 fi, err := de.Info()
-                if err == nil </span><span class="cov0" title="0">{
-                        if fi.ModTime().After(tm) </span><span class="cov0" title="0">{
+                if err == nil </span><span class="cov8" title="1">{
+                        if fi.ModTime().After(tm) </span><span class="cov8" title="1">{
                                 tm = fi.ModTime()
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return tm</span>
+        <span class="cov8" title="1">return tm</span>
 }
 
 // AllFiles returns a slice of all the files, recursively, within a given directory
@@ -82319,9 +82330,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -85134,13 +85145,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -85215,7 +85226,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov0" title="0">sy := &amp;Symbol{}
+        <span class="cov8" title="1">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -85334,7 +85345,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -85355,7 +85366,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file371" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -85393,12 +85404,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
+func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
+func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
         return SubCatMap[tk]
 }</span>
 
@@ -85955,12 +85966,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
+        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -86187,21 +86198,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -86254,11 +86265,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -86277,7 +86288,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -86639,32 +86650,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov0" title="0">{
+func (ty *Type) ArgString() string <span class="cov8" title="1">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov0" title="0">npars := ty.Size[0]
+        <span class="cov8" title="1">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov0" title="0">{
+func (ty *Type) ReturnString() string <span class="cov8" title="1">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov0" title="0">npars := ty.Size[0]
+        <span class="cov8" title="1">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov0" title="0">return ""</span>
+        <span class="cov8" title="1">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -86758,10 +86769,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
@@ -86785,7 +86796,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -86795,7 +86806,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
                         str += ", "
                 }</span>
         }
-        <span class="cov0" title="0">return str</span>
+        <span class="cov8" title="1">return str</span>
 }
 </pre>
 		
@@ -86834,9 +86845,9 @@ func (tm *TypeMap) Add(ty *Type) <span class="cov8" title="1">{
 // other data like source
 func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" title="1">{
         tm.Alloc()
-        for nm, sty := range src </span><span class="cov8" title="1">{
+        for nm, sty := range src </span><span class="cov0" title="0">{
                 ety, has := (*tm)[nm]
-                if !has </span><span class="cov8" title="1">{
+                if !has </span><span class="cov0" title="0">{
                         (*tm)[nm] = sty
                         continue</span>
                 }
@@ -148959,7 +148970,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">maxItems := 0
                 gpallocs, maxItems = sa.AllocGps(xidxs, yidxs)
-                if maxItems &lt; bestmax </span><span class="cov0" title="0">{
+                if maxItems &lt; bestmax </span><span class="cov8" title="1">{
                         bestmax = maxItems
                         bestXidxs = slices.Clone(xidxs)
                         bestYidxs = slices.Clone(yidxs)
