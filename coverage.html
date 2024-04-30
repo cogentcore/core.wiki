@@ -833,7 +833,7 @@
 				
 				<option value="file388">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file389">cogentcore.org/core/parse/parser/rule.go (68.5%)</option>
+				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file390">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -851,11 +851,11 @@
 				
 				<option value="file397">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file398">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
+				<option value="file398">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file399">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file400">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
+				<option value="file400">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
 				
 				<option value="file401">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1013,19 +1013,19 @@
 				
 				<option value="file478">cogentcore.org/core/system/cursor.go (28.6%)</option>
 				
-				<option value="file479">cogentcore.org/core/system/drawer.go (73.7%)</option>
+				<option value="file479">cogentcore.org/core/system/drawer.go (68.4%)</option>
 				
 				<option value="file480">cogentcore.org/core/system/driver/base/app.go (27.7%)</option>
 				
 				<option value="file481">cogentcore.org/core/system/driver/base/app_multi.go (2.4%)</option>
 				
-				<option value="file482">cogentcore.org/core/system/driver/base/app_single.go (34.1%)</option>
+				<option value="file482">cogentcore.org/core/system/driver/base/app_single.go (29.5%)</option>
 				
 				<option value="file483">cogentcore.org/core/system/driver/base/window.go (42.3%)</option>
 				
 				<option value="file484">cogentcore.org/core/system/driver/base/window_multi.go (0.0%)</option>
 				
-				<option value="file485">cogentcore.org/core/system/driver/base/window_single.go (57.7%)</option>
+				<option value="file485">cogentcore.org/core/system/driver/base/window_single.go (42.3%)</option>
 				
 				<option value="file486">cogentcore.org/core/system/driver/desktop/app.go (0.0%)</option>
 				
@@ -20691,8 +20691,11 @@ func MakePages(c *config.Config) error <span class="cov0" title="0">{
                 for range numNested </span><span class="cov0" title="0">{
                         basePath += "../"
                 }</span>
-                <span class="cov0" title="0">MakeIndexHTML(c, basePath, strcase.ToSentence(filepath.Base(path)))
-                return nil</span>
+                <span class="cov0" title="0">b, err := MakeIndexHTML(c, basePath, strcase.ToSentence(filepath.Base(path)))
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">return os.WriteFile(filepath.Join(opath, "index.html"), b, 0666)</span>
         })
 }
 </pre>
@@ -87845,7 +87848,7 @@ func (pr *Rule) ParseRules(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg
                 }
         }
         <span class="cov8" title="1">valid := pr.DoRules(ps, parent, parAst, nscope, mpos, optMap, depth) // returns validity but we don't care once matched..
-        if !valid </span><span class="cov0" title="0">{
+        if !valid </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return pr</span>
@@ -88409,12 +88412,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov0" title="0"> {
+                                } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -88467,7 +88470,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
+                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -88483,7 +88486,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -90719,12 +90722,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov0" title="0">sy, has := (*sm)[nm]
-        if has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">sy, has := (*sm)[nm]
+        if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -91279,7 +91282,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -110627,7 +110630,7 @@ func (dw *DrawerBase) SetMaxTextures(maxTextures int) <span class="cov8" title="
 }</span>
 
 // MaxTextures returns the max number of textures for drawing
-func (dw *DrawerBase) MaxTextures() int <span class="cov8" title="1">{
+func (dw *DrawerBase) MaxTextures() int <span class="cov0" title="0">{
         return dw.MaxTxts
 }</span>
 
@@ -111175,8 +111178,8 @@ func (a *AppSingle[D, W]) Screen(n int) *system.Screen <span class="cov8" title=
         <span class="cov0" title="0">return nil</span>
 }
 
-func (a *AppSingle[D, W]) ScreenByName(name string) *system.Screen <span class="cov8" title="1">{
-        if a.Scrn.Name == name </span><span class="cov8" title="1">{
+func (a *AppSingle[D, W]) ScreenByName(name string) *system.Screen <span class="cov0" title="0">{
+        if a.Scrn.Name == name </span><span class="cov0" title="0">{
                 return a.Scrn
         }</span>
         <span class="cov0" title="0">return nil</span>
@@ -111672,7 +111675,7 @@ func (w *WindowSingle[A]) WinSize() image.Point <span class="cov0" title="0">{
         return w.Screen().PixSize
 }</span>
 
-func (w *WindowSingle[A]) Position() image.Point <span class="cov8" title="1">{
+func (w *WindowSingle[A]) Position() image.Point <span class="cov0" title="0">{
         // w.Mu.Lock()
         // defer w.Mu.Unlock()
         return image.Point{}
@@ -111684,7 +111687,7 @@ func (w *WindowSingle[A]) PhysicalDPI() float32 <span class="cov0" title="0">{
         return w.Screen().PhysicalDPI
 }</span>
 
-func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov8" title="1">{
+func (w *WindowSingle[A]) LogicalDPI() float32 <span class="cov0" title="0">{
         w.Mu.Lock()
         defer w.Mu.Unlock()
         return w.Screen().LogicalDPI
