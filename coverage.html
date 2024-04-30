@@ -833,7 +833,7 @@
 				
 				<option value="file388">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file389">cogentcore.org/core/parse/parser/rule.go (68.5%)</option>
+				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file390">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -849,15 +849,15 @@
 				
 				<option value="file396">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
-				<option value="file397">cogentcore.org/core/parse/syms/symbol.go (21.5%)</option>
+				<option value="file397">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file398">cogentcore.org/core/parse/syms/symmap.go (9.1%)</option>
+				<option value="file398">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
 				
 				<option value="file399">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
 				<option value="file400">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
 				
-				<option value="file401">cogentcore.org/core/parse/syms/typemap.go (8.3%)</option>
+				<option value="file401">cogentcore.org/core/parse/syms/typemap.go (12.5%)</option>
 				
 				<option value="file402">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -20533,7 +20533,6 @@ import (
 
         "cogentcore.org/core/base/exec"
         "cogentcore.org/core/base/iox/imagex"
-        "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/cmd/core/config"
         "cogentcore.org/core/cmd/core/rendericon"
         "cogentcore.org/core/pages/wpath"
@@ -20691,7 +20690,11 @@ func MakePages(c *config.Config) error <span class="cov0" title="0">{
                 for range numNested </span><span class="cov0" title="0">{
                         basePath += "../"
                 }</span>
-                <span class="cov0" title="0">b, err := MakeIndexHTML(c, basePath, strcase.ToSentence(filepath.Base(path)))
+                <span class="cov0" title="0">title := wpath.Label(path, c.Name)
+                if title != c.Name </span><span class="cov0" title="0">{
+                        title += " • " + c.Name
+                }</span>
+                <span class="cov0" title="0">b, err := MakeIndexHTML(c, basePath, title)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
@@ -87900,7 +87903,7 @@ func (pr *Rule) ParseRules(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg
                 }
         }
         <span class="cov8" title="1">valid := pr.DoRules(ps, parent, parAst, nscope, mpos, optMap, depth) // returns validity but we don't care once matched..
-        if !valid </span><span class="cov0" title="0">{
+        if !valid </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return pr</span>
@@ -88464,12 +88467,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov0" title="0"> {
+                                } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -88522,7 +88525,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
+                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -88538,7 +88541,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -90385,7 +90388,7 @@ func NewSymbol(name string, kind token.Tokens, fname string, reg lexer.Reg) *Sym
 
 // CopyFromSrc copies all the source-related fields from other symbol
 // (no Type, Types, or Children).  Ast is only copied if non-nil.
-func (sy *Symbol) CopyFromSrc(cp *Symbol) <span class="cov0" title="0">{
+func (sy *Symbol) CopyFromSrc(cp *Symbol) <span class="cov8" title="1">{
         sy.Detail = cp.Detail
         sy.Kind = cp.Kind
         sy.Index = cp.Index
@@ -90537,7 +90540,7 @@ func (sy *Symbol) NonPtrTypeName() string <span class="cov0" title="0">{
 
 // CopyFromScope copies the Children and Types from given other symbol
 // for scopes (e.g., Go package), to merge with existing.
-func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov0" title="0">{
+func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
         sy.Children.CopyFrom(src.Children, false) // src is NOT newer
         sy.Types.CopyFrom(src.Types, false)       // src is NOT newer
 }</span>
@@ -90702,29 +90705,29 @@ func (sm *SymMap) Reset() <span class="cov8" title="1">{
 // Symbols with Type resolved are retained when there are duplicates.
 // srcIsNewer means that the src map has the newer information to grab for
 // updating the symbol region info during the merge.
-func (sm *SymMap) CopyFrom(src SymMap, srcIsNewer bool) <span class="cov0" title="0">{
+func (sm *SymMap) CopyFrom(src SymMap, srcIsNewer bool) <span class="cov8" title="1">{
         sm.Alloc()
-        for nm, ssy := range src </span><span class="cov0" title="0">{
+        for nm, ssy := range src </span><span class="cov8" title="1">{
                 dsy, has := (*sm)[nm]
-                if !has </span><span class="cov0" title="0">{
+                if !has </span><span class="cov8" title="1">{
                         (*sm)[nm] = ssy
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         dsy.CopyFromSrc(ssy)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         ssy.CopyFromSrc(dsy)
                 }</span>
-                <span class="cov0" title="0">if dsy.Type != "" </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if dsy.Type != "" </span><span class="cov0" title="0">{
                         // fmt.Printf("dupe sym: %v, using existing with type: %v\n", nm, dsy.Type)
                         // fmt.Printf("\texisting region: %v  new source region: %v\n", dsy.Region, ssy.Region)
                         dsy.Children.CopyFrom(ssy.Children, srcIsNewer)
-                }</span> else<span class="cov0" title="0"> if ssy.Type != "" </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if ssy.Type != "" </span><span class="cov0" title="0">{
                         // fmt.Printf("dupe sym: %v, using new with type: %v\n", nm, ssy.Type)
                         // fmt.Printf("\texisting region: %v  new source region: %v\n", dsy.Region, ssy.Region)
                         ssy.Children.CopyFrom(dsy.Children, !srcIsNewer)
                         (*sm)[nm] = ssy
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         dsy.Children.CopyFrom(ssy.Children, srcIsNewer)
                 }</span>
         }
@@ -91420,7 +91423,7 @@ func (tm *TypeMap) Add(ty *Type) <span class="cov8" title="1">{
 // Types that have Kind != Unknown are retained over unknown ones.
 // srcIsNewer means that the src type is newer and should be used for
 // other data like source
-func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov0" title="0">{
+func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" title="1">{
         tm.Alloc()
         for nm, sty := range src </span><span class="cov0" title="0">{
                 ety, has := (*tm)[nm]
