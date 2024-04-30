@@ -389,7 +389,7 @@
 				
 				<option value="file166">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file167">cogentcore.org/core/core/events.go (39.4%)</option>
+				<option value="file167">cogentcore.org/core/core/events.go (39.3%)</option>
 				
 				<option value="file168">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -833,7 +833,7 @@
 				
 				<option value="file388">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.0%)</option>
 				
 				<option value="file390">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -30989,7 +30989,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -69184,6 +69184,7 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov0" tit
 
         // the paths in the fs are never rooted, so we trim a rooted one
         <span class="cov0" title="0">rawURL = strings.TrimPrefix(rawURL, "/")
+        rawURL = strings.TrimSuffix(rawURL, "/")
 
         pg.PagePath = pg.URLToPagePath[rawURL]
 
@@ -69325,9 +69326,17 @@ func (pg *Page) Config() <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">if pg.PagePath == "" </span><span class="cov0" title="0">{
-                pg.OpenURL("/", true)
-        }</span>
+                if getWebURL != nil </span><span class="cov0" title="0">{
+                        pg.OpenURL(getWebURL(), true)
+                }</span> else<span class="cov0" title="0"> {
+                        pg.OpenURL("/", true)
+                }</span>
+        }
 }
+
+// getWebURL, if non-nil, returns the current relative web URL that should
+// be passed to [Page.OpenURL] on startup.
+var getWebURL func() string
 
 // AppBar is the default app bar for a [Page]
 func (pg *Page) AppBar(tb *core.Toolbar) <span class="cov0" title="0">{
@@ -88437,9 +88446,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -88508,7 +88517,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
