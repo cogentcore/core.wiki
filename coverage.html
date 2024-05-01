@@ -389,7 +389,7 @@
 				
 				<option value="file166">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file167">cogentcore.org/core/core/events.go (39.6%)</option>
+				<option value="file167">cogentcore.org/core/core/events.go (39.5%)</option>
 				
 				<option value="file168">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -671,7 +671,7 @@
 				
 				<option value="file307">cogentcore.org/core/math32/triangle.go (0.0%)</option>
 				
-				<option value="file308">cogentcore.org/core/math32/vector2.go (68.2%)</option>
+				<option value="file308">cogentcore.org/core/math32/vector2.go (76.2%)</option>
 				
 				<option value="file309">cogentcore.org/core/math32/vector2i.go (1.3%)</option>
 				
@@ -767,9 +767,9 @@
 				
 				<option value="file355">cogentcore.org/core/parse/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file356">cogentcore.org/core/parse/langs/golang/golang.go (26.0%)</option>
+				<option value="file356">cogentcore.org/core/parse/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/parse/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file357">cogentcore.org/core/parse/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file358">cogentcore.org/core/parse/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -833,7 +833,7 @@
 				
 				<option value="file388">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.2%)</option>
+				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.3%)</option>
 				
 				<option value="file390">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -841,7 +841,7 @@
 				
 				<option value="file392">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file393">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
+				<option value="file393">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file394">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -851,11 +851,11 @@
 				
 				<option value="file397">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file398">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
+				<option value="file398">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file399">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file400">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
+				<option value="file400">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
 				
 				<option value="file401">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -31014,7 +31014,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -37478,7 +37478,7 @@ func (ly *Layout) ScrollGeom(d math32.Dims) (pos, sz math32.Vector2) <span class
         bbsz := bbmax.Sub(bbmin)
         sz.SetDim(d, bbsz.Dim(d)-4)
         sz.SetDim(od, sbw)
-        sz.SetCeil()
+        sz = sz.Ceil()
         return</span>
 }
 
@@ -66705,34 +66705,19 @@ func (a *Vector2) SetFixed(pt fixed.Point26_6) <span class="cov8" title="1">{
         a.Y = FromFixed(pt.Y)
 }</span>
 
-// ToCeil returns a new vector with all values [Ceil]ed.
-func (a Vector2) ToCeil() Vector2 <span class="cov8" title="1">{
-        return Vec2(Ceil(a.X), Ceil(a.Y))
-}</span>
-
-// ToFloor returns a new vector with all values [Floor]ed.
-func (a Vector2) ToFloor() Vector2 <span class="cov8" title="1">{
-        return Vec2(Floor(a.X), Floor(a.Y))
-}</span>
-
-// ToRound returns a new vector with all values [Round]ed.
-func (a Vector2) ToRound() Vector2 <span class="cov8" title="1">{
-        return Vec2(Round(a.X), Round(a.Y))
-}</span>
-
 // ToPoint returns the vector as an [image.Point].
 func (a Vector2) ToPoint() image.Point <span class="cov8" title="1">{
         return image.Point{int(a.X), int(a.Y)}
 }</span>
 
-// ToPointCeil returns the vector as an [image.Point] with all values [Ceil]ed.
-func (a Vector2) ToPointCeil() image.Point <span class="cov8" title="1">{
-        return image.Point{int(Ceil(a.X)), int(Ceil(a.Y))}
-}</span>
-
 // ToPointFloor returns the vector as an [image.Point] with all values [Floor]ed.
 func (a Vector2) ToPointFloor() image.Point <span class="cov8" title="1">{
         return image.Point{int(Floor(a.X)), int(Floor(a.Y))}
+}</span>
+
+// ToPointCeil returns the vector as an [image.Point] with all values [Ceil]ed.
+func (a Vector2) ToPointCeil() image.Point <span class="cov8" title="1">{
+        return image.Point{int(Ceil(a.X)), int(Ceil(a.Y))}
 }</span>
 
 // ToPointRound returns the vector as an [image.Point] with all values [Round]ed.
@@ -66905,58 +66890,35 @@ func (v *Vector2) SetMax(other Vector2) <span class="cov8" title="1">{
         v.Y = Max(v.Y, other.Y)
 }</span>
 
-// Clamp sets this vector components to be no less than the corresponding components of min
-// and not greater than the corresponding component of max.
-// Assumes min &lt; max, if this assumption isn't true it will not operate correctly.
-func (v *Vector2) Clamp(min, max Vector2) <span class="cov0" title="0">{
+// Clamp sets this vector's components to be no less than the corresponding
+// components of min and not greater than the corresponding component of max.
+// Assumes min &lt; max; if this assumption isn't true, it will not operate correctly.
+func (v *Vector2) Clamp(min, max Vector2) <span class="cov8" title="1">{
         if v.X &lt; min.X </span><span class="cov0" title="0">{
                 v.X = min.X
-        }</span> else<span class="cov0" title="0"> if v.X &gt; max.X </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if v.X &gt; max.X </span><span class="cov8" title="1">{
                 v.X = max.X
         }</span>
-        <span class="cov0" title="0">if v.Y &lt; min.Y </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if v.Y &lt; min.Y </span><span class="cov8" title="1">{
                 v.Y = min.Y
         }</span> else<span class="cov0" title="0"> if v.Y &gt; max.Y </span><span class="cov0" title="0">{
                 v.Y = max.Y
         }</span>
 }
 
-// ClampScalar sets this vector components to be no less than minVal and not greater than maxVal.
-func (v *Vector2) ClampScalar(minVal, maxVal float32) <span class="cov0" title="0">{
-        v.Clamp(Vector2Scalar(minVal), Vector2Scalar(maxVal))
-}</span>
-
-// Floor returns vector with math32.Floor() applied to each of this vector's components.
-func (v Vector2) Floor() Vector2 <span class="cov0" title="0">{
+// Floor returns this vector with [Floor] applied to each of its components.
+func (v Vector2) Floor() Vector2 <span class="cov8" title="1">{
         return Vec2(Floor(v.X), Floor(v.Y))
 }</span>
 
-// SetFloor applies math32.Floor() to each of this vector's components.
-func (v *Vector2) SetFloor() <span class="cov0" title="0">{
-        v.X = Floor(v.X)
-        v.Y = Floor(v.Y)
-}</span>
-
-// Ceil returns vector with math32.Ceil() applied to each of this vector's components.
-func (v Vector2) Ceil() Vector2 <span class="cov0" title="0">{
+// Ceil returns this vector with [Ceil] applied to each of its components.
+func (v Vector2) Ceil() Vector2 <span class="cov8" title="1">{
         return Vec2(Ceil(v.X), Ceil(v.Y))
 }</span>
 
-// SetCeil applies math32.Ceil() to each of this vector's components.
-func (v *Vector2) SetCeil() <span class="cov0" title="0">{
-        v.X = Ceil(v.X)
-        v.Y = Ceil(v.Y)
-}</span>
-
-// Round returns vector with math32.Round() applied to each of this vector's components.
-func (v Vector2) Round() Vector2 <span class="cov0" title="0">{
+// Round returns this vector with [Round] applied to each of its components.
+func (v Vector2) Round() Vector2 <span class="cov8" title="1">{
         return Vec2(Round(v.X), Round(v.Y))
-}</span>
-
-// SetRound rounds each of this vector's components.
-func (v *Vector2) SetRound() <span class="cov0" title="0">{
-        v.X = Round(v.X)
-        v.Y = Round(v.Y)
 }</span>
 
 // Negate returns vector with each component negated.
@@ -80266,7 +80228,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -80458,21 +80420,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -80496,22 +80458,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -80529,12 +80491,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -80799,7 +80761,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -88405,12 +88367,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -88479,7 +88441,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -88749,7 +88711,7 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                 }
         case PushScope:<span class="cov8" title="1">
                 sy, has := ps.FindNameTopScope(nm) // Scoped(nm)
-                if !has </span><span class="cov8" title="1">{
+                if !has </span><span class="cov0" title="0">{
                         sy = syms.NewSymbol(nm, useTok, ps.Src.Filename, ast.SrcReg) // lexer.RegZero) // zero = tmp
                         added := sy.AddScopesStack(ps.Scopes)
                         if !added </span><span class="cov0" title="0">{
@@ -89663,13 +89625,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -90715,12 +90677,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov0" title="0">sy, has := (*sm)[nm]
-        if has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">sy, has := (*sm)[nm]
+        if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -91275,7 +91237,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
