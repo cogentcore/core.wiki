@@ -389,7 +389,7 @@
 				
 				<option value="file166">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file167">cogentcore.org/core/core/events.go (39.5%)</option>
+				<option value="file167">cogentcore.org/core/core/events.go (39.6%)</option>
 				
 				<option value="file168">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -675,7 +675,7 @@
 				
 				<option value="file309">cogentcore.org/core/math32/vector2i.go (89.1%)</option>
 				
-				<option value="file310">cogentcore.org/core/math32/vector3.go (11.7%)</option>
+				<option value="file310">cogentcore.org/core/math32/vector3.go (12.3%)</option>
 				
 				<option value="file311">cogentcore.org/core/math32/vector3i.go (0.0%)</option>
 				
@@ -833,7 +833,7 @@
 				
 				<option value="file388">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
+				<option value="file389">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
 				
 				<option value="file390">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -1363,7 +1363,7 @@
 				
 				<option value="file653">cogentcore.org/core/vgpu/szalloc/idxs.go (100.0%)</option>
 				
-				<option value="file654">cogentcore.org/core/vgpu/szalloc/szalloc.go (88.6%)</option>
+				<option value="file654">cogentcore.org/core/vgpu/szalloc/szalloc.go (85.4%)</option>
 				
 				<option value="file655">cogentcore.org/core/vgpu/szalloc/uniqints.go (84.0%)</option>
 				
@@ -31014,7 +31014,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -66976,8 +66976,7 @@ func (v Vector2) DistanceToSquared(other Vector2) float32 <span class="cov8" tit
         return dx*dx + dy*dy
 }</span>
 
-// Cross returns the cross product of this vector with other
-// which is a scalar, equivalent to the Z coord in 3D: X1 * Y2 - X2 * Y1.
+// Cross returns the cross product of this vector with other.
 func (v Vector2) Cross(other Vector2) float32 <span class="cov8" title="1">{
         return v.X*other.Y - v.Y*other.X
 }</span>
@@ -67597,32 +67596,16 @@ func (v Vector3) Lerp(other Vector3, alpha float32) Vector3 <span class="cov0" t
         return Vec3(v.X+(other.X-v.X)*alpha, v.Y+(other.Y-v.Y)*alpha, v.Z+(other.Z-v.Z)*alpha)
 }</span>
 
-/////////////////////////////////////////////////////////////////////////////
-//  Matrix operations
+// Matrix operations:
 
-// RotateAxisAngle returns vector rotated around axis by angle.
-func (v Vector3) RotateAxisAngle(axis Vector3, angle float32) Vector3 <span class="cov0" title="0">{
-        return v.MulQuat(NewQuatAxisAngle(axis, angle))
-}</span>
-
-// SetRotateAxisAngle sets vector rotated around axis by angle.
-func (v *Vector3) SetRotateAxisAngle(axis Vector3, angle float32) <span class="cov0" title="0">{
-        *v = v.RotateAxisAngle(axis, angle)
-}</span>
-
-// MulMatrix3 returns vector multiplied by specified 3x3 matrix.
+// MulMatrix3 returns the vector multiplied by the given 3x3 matrix.
 func (v Vector3) MulMatrix3(m *Matrix3) Vector3 <span class="cov0" title="0">{
         return Vector3{m[0]*v.X + m[3]*v.Y + m[6]*v.Z,
                 m[1]*v.X + m[4]*v.Y + m[7]*v.Z,
                 m[2]*v.X + m[5]*v.Y + m[8]*v.Z}
 }</span>
 
-// SetMulMatrix3 sets vector multiplied by specified 3x3 matrix.
-func (v *Vector3) SetMulMatrix3(m *Matrix3) <span class="cov0" title="0">{
-        *v = v.MulMatrix3(m)
-}</span>
-
-// MulMatrix4 returns vector multiplied by specified 4x4 matrix.
+// MulMatrix4 returns the vector multiplied by the given 4x4 matrix.
 func (v Vector3) MulMatrix4(m *Matrix4) Vector3 <span class="cov8" title="1">{
         return Vector3{m[0]*v.X + m[4]*v.Y + m[8]*v.Z + m[12],
                 m[1]*v.X + m[5]*v.Y + m[9]*v.Z + m[13],
@@ -67636,19 +67619,6 @@ func (v Vector3) MulMatrix4(m *Matrix4) Vector3 <span class="cov8" title="1">{
 // as the 4th dim to set.
 func (v Vector3) MulMatrix4AsVector4(m *Matrix4, w float32) Vector3 <span class="cov0" title="0">{
         return Vector3FromVector4(Vector4FromVector3(v, w).MulMatrix4(m))
-}</span>
-
-// SetMulMatrix4 sets vector multiplied by specified 4x4 matrix.
-func (v *Vector3) SetMulMatrix4(m *Matrix4) <span class="cov0" title="0">{
-        *v = v.MulMatrix4(m)
-}</span>
-
-// MVProjToNDC project given vector through given MVP model-view-projection Matrix4
-// and do perspective divide to return normalized display coordinates (NDC).
-// w is value for 4th coordinate -- use 1 for positions, 0 for normals.
-func (v Vector3) MVProjToNDC(m *Matrix4, w float32) Vector3 <span class="cov0" title="0">{
-        clip := Vector4FromVector3(v, w).MulMatrix4(m)
-        return clip.PerspDiv()
 }</span>
 
 // NDCToWindow converts normalized display coordinates (NDC) to window
@@ -67686,7 +67656,7 @@ func (v Vector2) WindowToNDC(size, off Vector2, flipY bool) Vector3 <span class=
         return n</span>
 }
 
-// MulProjection returns vector multiplied by the projection matrix m
+// MulProjection returns vector multiplied by the projection matrix m.
 func (v Vector3) MulProjection(m *Matrix4) Vector3 <span class="cov0" title="0">{
         d := 1 / (m[3]*v.X + m[7]*v.Y + m[11]*v.Z + m[15]) // perspective divide
         return Vector3{(m[0]*v.X + m[4]*v.Y + m[8]*v.Z + m[12]) * d,
@@ -67711,13 +67681,6 @@ func (v Vector3) MulQuat(q Quat) Vector3 <span class="cov0" title="0">{
         return Vector3{ix*qw + iw*-qx + iy*-qz - iz*-qy,
                 iy*qw + iw*-qy + iz*-qx - ix*-qz,
                 iz*qw + iw*-qz + ix*-qy - iy*-qx}
-}</span>
-
-// SetMulQuat multiplies vector by specified quaternion and
-// then by the quaternion inverse.
-// It basically applies the rotation encoded in the quaternion to this vector.
-func (v *Vector3) SetMulQuat(q Quat) <span class="cov0" title="0">{
-        *v = v.MulQuat(q)
 }</span>
 
 // Cross returns the cross product of this vector with other.
@@ -67775,14 +67738,6 @@ func (v *Vector3) SetFromMatrixPos(m *Matrix4) <span class="cov0" title="0">{
         v.X = m[12]
         v.Y = m[13]
         v.Z = m[14]
-}</span>
-
-// SetFromMatrixCol set this vector with the column at index of the m matrix.
-func (v *Vector3) SetFromMatrixCol(index int, m *Matrix4) <span class="cov0" title="0">{
-        offset := index * 4
-        v.X = m[offset]
-        v.Y = m[offset+1]
-        v.Z = m[offset+2]
 }</span>
 
 // SetEulerAnglesFromMatrix sets this vector components to the Euler angles
@@ -87535,7 +87490,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -88165,12 +88120,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -88239,7 +88194,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -88394,10 +88349,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
+                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -154444,17 +154399,17 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 for j, ga := range gpallocs </span><span class="cov8" title="1">{
                         xi, yi := XYFromGpIndex(j, nxi)
                         na := len(ga)
-                        if na &lt;= low </span><span class="cov8" title="1">{
-                                if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
-                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov8" title="1">{
+                        if na &lt;= low </span><span class="cov0" title="0">{
+                                if rand.Intn(2) == 0 </span><span class="cov0" title="0">{
+                                        if xidxs[xi] &lt; len(sa.XSizes)-1 </span><span class="cov0" title="0">{
                                                 xidxs[xi] = xidxs[xi] + 1
                                         }</span>
-                                } else<span class="cov8" title="1"> {
-                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov8" title="1">{
+                                } else<span class="cov0" title="0"> {
+                                        if yidxs[yi] &lt; len(sa.YSizes)-1 </span><span class="cov0" title="0">{
                                                 yidxs[yi] = yidxs[yi] + 1
                                         }</span>
                                 }
-                                <span class="cov8" title="1">chg = true</span>
+                                <span class="cov0" title="0">chg = true</span>
                         } else<span class="cov8" title="1"> if na &gt; sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                                 if rand.Intn(2) == 0 </span><span class="cov8" title="1">{
                                         if xidxs[xi] &gt; 0 </span><span class="cov8" title="1">{
@@ -154481,7 +154436,7 @@ func (sa *SzAlloc) LimitGpNs() <span class="cov8" title="1">{
                 }</span>
                 // gps := sa.SizesFromIndexes(xidxs, yidxs)
                 // fmt.Printf("itr: %d  maxi: %d  gps: %v\n", itr, maxItems, gps)
-                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if maxItems &lt;= sa.MaxItemsPerGp </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
@@ -173892,7 +173847,7 @@ func (cm *Camera) Orbit(delX, delY float32) <span class="cov0" title="0">{
         dy := ctdir.MulQuat(dyq).Sub(ctdir)
 
         cm.Pose.Pos = cm.Pose.Pos.Add(dx).Add(dy)
-        cm.UpDir.SetMulQuat(dyq) // this is only one that affects up
+        cm.UpDir = cm.UpDir.MulQuat(dyq) // this is only one that affects up
         cm.CamMu.Unlock()
 
         cm.LookAtTarget()</span>
