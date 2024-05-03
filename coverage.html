@@ -437,7 +437,7 @@
 				
 				<option value="file190">cogentcore.org/core/core/mainstage.go (64.4%)</option>
 				
-				<option value="file191">cogentcore.org/core/core/menu.go (74.7%)</option>
+				<option value="file191">cogentcore.org/core/core/menu.go (74.4%)</option>
 				
 				<option value="file192">cogentcore.org/core/core/meter.go (100.0%)</option>
 				
@@ -445,7 +445,7 @@
 				
 				<option value="file194">cogentcore.org/core/core/recover.go (7.4%)</option>
 				
-				<option value="file195">cogentcore.org/core/core/render.go (60.4%)</option>
+				<option value="file195">cogentcore.org/core/core/render.go (60.5%)</option>
 				
 				<option value="file196">cogentcore.org/core/core/renderwindow.go (50.4%)</option>
 				
@@ -857,7 +857,7 @@
 				
 				<option value="file400">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file401">cogentcore.org/core/parse/parser/rule.go (68.6%)</option>
+				<option value="file401">cogentcore.org/core/parse/parser/rule.go (69.2%)</option>
 				
 				<option value="file402">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
+				<option value="file405">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -891,7 +891,7 @@
 				
 				<option value="file417">cogentcore.org/core/plot/data.go (64.9%)</option>
 				
-				<option value="file418">cogentcore.org/core/plot/draw.go (91.1%)</option>
+				<option value="file418">cogentcore.org/core/plot/draw.go (91.2%)</option>
 				
 				<option value="file419">cogentcore.org/core/plot/labelling.go (81.1%)</option>
 				
@@ -899,7 +899,7 @@
 				
 				<option value="file421">cogentcore.org/core/plot/line.go (85.0%)</option>
 				
-				<option value="file422">cogentcore.org/core/plot/plot.go (50.6%)</option>
+				<option value="file422">cogentcore.org/core/plot/plot.go (51.2%)</option>
 				
 				<option value="file423">cogentcore.org/core/plot/plots/barchart.go (88.6%)</option>
 				
@@ -1195,7 +1195,7 @@
 				
 				<option value="file569">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file570">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file570">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file571">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1203,7 +1203,7 @@
 				
 				<option value="file573">cogentcore.org/core/texteditor/histyle/histyles.go (60.0%)</option>
 				
-				<option value="file574">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file574">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file575">cogentcore.org/core/texteditor/histyle/value.go (3.2%)</option>
 				
@@ -34597,8 +34597,7 @@ func (ls *LayImplState) InitCells() <span class="cov8" title="1">{
 }
 
 func (ls *LayImplState) ShapeCheck(w Widget, phase string) bool <span class="cov8" title="1">{
-        zp := image.Point{}
-        if w.HasChildren() &amp;&amp; (ls.Shape == zp || len(ls.Cells) == 0) </span><span class="cov0" title="0">{
+        if w.HasChildren() &amp;&amp; (ls.Shape == (image.Point{}) || len(ls.Cells) == 0) </span><span class="cov0" title="0">{
                 // fmt.Println(w, "Shape is nil in:", phase)
                 return false
         }</span>
@@ -36470,8 +36469,7 @@ func NewMenuStage(sc *Scene, ctx Widget, pos image.Point) *Stage <span class="co
                 return nil
         }</span>
         <span class="cov8" title="1">st := NewPopupStage(MenuStage, sc, ctx)
-        zp := image.Point{}
-        if pos != zp </span><span class="cov8" title="1">{
+        if pos != (image.Point{}) </span><span class="cov8" title="1">{
                 st.Pos = pos
         }</span>
         <span class="cov8" title="1">return st</span>
@@ -37627,8 +37625,12 @@ func (wb *WidgetBase) PointToRelPos(pt image.Point) image.Point <span class="cov
 // WinBBox returns the RenderWindow based bounding box for the widget
 // by adding the Scene position to the ScBBox
 func (wb *WidgetBase) WinBBox() image.Rectangle <span class="cov8" title="1">{
-        return wb.Geom.TotalBBox.Add(wb.Scene.SceneGeom.Pos)
-}</span>
+        bb := wb.Geom.TotalBBox
+        if wb.Scene != nil </span><span class="cov8" title="1">{
+                return bb.Add(wb.Scene.SceneGeom.Pos)
+        }</span>
+        <span class="cov0" title="0">return bb</span>
+}
 
 // WinPos returns the RenderWindow based position within the
 // bounding box of the widget, where the x, y coordinates
@@ -89013,7 +89015,7 @@ func (pr *Rule) ParseRules(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg
                 }
         }
         <span class="cov8" title="1">valid := pr.DoRules(ps, parent, parAst, nscope, mpos, optMap, depth) // returns validity but we don't care once matched..
-        if !valid </span><span class="cov0" title="0">{
+        if !valid </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return pr</span>
@@ -89577,10 +89579,10 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov0" title="0"> {
+                                } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
                         }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
@@ -89635,7 +89637,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
+                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -89806,10 +89808,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
+                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -89921,7 +89923,7 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                 }
         case PushScope:<span class="cov8" title="1">
                 sy, has := ps.FindNameTopScope(nm) // Scoped(nm)
-                if !has </span><span class="cov0" title="0">{
+                if !has </span><span class="cov8" title="1">{
                         sy = syms.NewSymbol(nm, useTok, ps.Src.Filename, ast.SrcReg) // lexer.RegZero) // zero = tmp
                         added := sy.AddScopesStack(ps.Scopes)
                         if !added </span><span class="cov0" title="0">{
@@ -90835,13 +90837,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -93990,15 +93992,16 @@ func (pt *Plot) drawConfig() <span class="cov8" title="1">{
 // Plotters are drawn in the order in which they were
 // added to the plot.
 func (pt *Plot) Draw() <span class="cov8" title="1">{
+        pt.drawConfig()
+        pc := pt.Paint
         ptw := float32(pt.Size.X)
         pth := float32(pt.Size.X)
 
         ptb := image.Rectangle{Max: pt.Size}
-        pt.Paint.PushBounds(ptb)
+        pc.PushBounds(ptb)
 
-        pt.drawConfig()
         if pt.Background != nil </span><span class="cov8" title="1">{
-                pt.Paint.BlitBox(math32.Vector2{}, math32.Vector2FromPoint(pt.Size), colors.C(pt.Background))
+                pc.BlitBox(math32.Vector2{}, math32.Vector2FromPoint(pt.Size), colors.C(pt.Background))
         }</span>
 
         <span class="cov8" title="1">if pt.Title.Text != "" </span><span class="cov8" title="1">{
@@ -94020,15 +94023,15 @@ func (pt *Plot) Draw() <span class="cov8" title="1">{
 
         tb := ptb
         tb.Min.X += ywidth
-        pt.Paint.PushBounds(tb)
+        pc.PushBounds(tb)
         pt.X.drawX(pt, lpad, rpad)
-        pt.Paint.PopBounds()
+        pc.PopBounds()
 
         tb = ptb
         tb.Max.Y -= xheight
-        pt.Paint.PushBounds(tb)
+        pc.PushBounds(tb)
         pt.Y.drawY(pt, tickWidth, tpad, bpad)
-        pt.Paint.PopBounds()
+        pc.PopBounds()
 
         tb = ptb
         tb.Min.X += ywidth + lpad
@@ -94042,16 +94045,15 @@ func (pt *Plot) Draw() <span class="cov8" title="1">{
         tb.Min.Y -= 2
         tb.Max.X += 2
         tb.Max.Y += 2
-        pt.Paint.PushBounds(tb)
+        pc.PushBounds(tb)
 
         for _, plt := range pt.Plotters </span><span class="cov8" title="1">{
                 plt.Plot(pt)
         }</span>
 
         <span class="cov8" title="1">pt.Legend.draw(pt)
-
-        pt.Paint.PopBounds()
-        pt.Paint.PopBounds()</span> // global
+        pc.PopBounds()
+        pc.PopBounds()</span> // global
 }
 
 ////////////////////////////////////////////////////////////////
@@ -94917,6 +94919,14 @@ func (pt *Plot) Add(ps ...Plotter) <span class="cov8" title="1">{
         <span class="cov8" title="1">pt.Plotters = append(pt.Plotters, ps...)</span>
 }
 
+// SetPixels sets the backing pixels image to given image.RGBA
+func (pt *Plot) SetPixels(img *image.RGBA) <span class="cov8" title="1">{
+        pt.Pixels = img
+        pt.Paint = paint.NewContextFromImage(pt.Pixels)
+        pt.Paint.UnitContext.DPI = pt.DPI
+        pt.Size = pt.Pixels.Bounds().Size()
+}</span>
+
 // Resize sets the size of the output image to given size.
 // Does nothing if already the right size.
 func (pt *Plot) Resize(sz image.Point) <span class="cov8" title="1">{
@@ -94928,10 +94938,7 @@ func (pt *Plot) Resize(sz image.Point) <span class="cov8" title="1">{
                         return // already good
                 }</span>
         }
-        <span class="cov8" title="1">pt.Pixels = image.NewRGBA(image.Rectangle{Max: sz})
-        pt.Paint = paint.NewContextFromImage(pt.Pixels)
-        pt.Paint.UnitContext.DPI = pt.DPI
-        pt.Size = sz</span>
+        <span class="cov8" title="1">pt.SetPixels(image.NewRGBA(image.Rectangle{Max: sz}))</span>
 }
 
 func (pt *Plot) SaveImage(filename string) error <span class="cov0" title="0">{
@@ -96913,6 +96920,7 @@ import (
         "image"
         "image/draw"
 
+        "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
@@ -96943,19 +96951,22 @@ type Plot struct {
 // SetPlot sets the plot to given Plot, and calls UpdatePlot to ensure it is
 // drawn at the current size of this widget
 func (pt *Plot) SetPlot(pl *plot.Plot) <span class="cov0" title="0">{
-        pt.Plot = pl
-        pt.UpdatePlot()
-}</span>
+        if pl != nil &amp;&amp; pt.Plot != nil &amp;&amp; pt.Plot.Pixels != nil </span><span class="cov0" title="0">{
+                pl.SetPixels(pt.Plot.Pixels) // re-use the image!
+        }</span>
+        <span class="cov0" title="0">pt.Plot = pl
+        pt.UpdatePlot()</span>
+}
 
 // UpdatePlot draws the current plot at the size of the current widget,
 // and triggers a Render so the widget will be rendered.
 func (pt *Plot) UpdatePlot() <span class="cov0" title="0">{
         if pt.Plot == nil </span><span class="cov0" title="0">{
+                pt.NeedsRender()
                 return
         }</span>
         <span class="cov0" title="0">sz := pt.Geom.Size.Actual.Content.ToPoint()
-        zp := image.Point{}
-        if sz == zp </span><span class="cov0" title="0">{
+        if sz == (image.Point{}) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">pt.Plot.DPI = pt.Scale * pt.Styles.UnitContext.DPI
@@ -97055,12 +97066,13 @@ func (pt *Plot) SizeFinal() <span class="cov0" title="0">{
 func (pt *Plot) Render() <span class="cov0" title="0">{
         pt.WidgetBase.Render()
 
+        r := pt.Geom.ContentBBox
+        sp := pt.Geom.ScrollOffset()
         if pt.Plot == nil || pt.Plot.Pixels == nil </span><span class="cov0" title="0">{
+                draw.Draw(pt.Scene.Pixels, r, colors.C(colors.Scheme.Surface), sp, draw.Src)
                 return
         }</span>
-        <span class="cov0" title="0">r := pt.Geom.ContentBBox
-        sp := pt.Geom.ScrollOffset()
-        draw.Draw(pt.Scene.Pixels, r, pt.Plot.Pixels, sp, draw.Over)</span>
+        <span class="cov0" title="0">draw.Draw(pt.Scene.Pixels, r, pt.Plot.Pixels, sp, draw.Src)</span>
 }
 </pre>
 		
@@ -97350,7 +97362,7 @@ func (pl *PlotView) UpdatePlot() <span class="cov0" title="0">{
 // It surrounds operation with InPlot true / false to prevent multiple updates
 func (pl *PlotView) GenPlot() <span class="cov0" title="0">{
         if pl.InPlot </span><span class="cov0" title="0">{
-                slog.Error("plot: in plot already")
+                slog.Error("plot: in plot already") // note: this never seems to happen -- could probably nuke
                 return
         }</span>
         <span class="cov0" title="0">pl.InPlot = true
@@ -97614,24 +97626,25 @@ func (pl *PlotView) ColumnsConfig() <span class="cov0" title="0">{
                         pl.UpdatePlot()
                 }</span>)
                 <span class="cov0" title="0">sw.SetState(cp.On, states.Checked)
-                bt := core.NewButton(cl, "col").SetText(cp.Column).SetType(core.ButtonAction)
-                bt.SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                        core.NewButton(m, "set-x").SetText("Set X Axis").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                pl.Params.XAxisColumn = cp.Column
-                                pl.UpdatePlot()
-                        }</span>)
-                        <span class="cov0" title="0">core.NewButton(m, "set-legend").SetText("Set Legend").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                pl.Params.LegendColumn = cp.Column
-                                pl.UpdatePlot()
-                        }</span>)
-                        <span class="cov0" title="0">core.NewButton(m, "edit").SetText("Edit").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                d := core.NewBody().AddTitle("Column Params")
-                                views.NewStructView(d).SetStruct(cp).
-                                        OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                                pl.GoUpdatePlot() // note: because this is a separate window, need "Go" version
-                                        }</span>)
-                                <span class="cov0" title="0">d.NewFullDialog(pl).SetNewWindow(true).Run()</span>
+                bt := core.NewButton(cl, "col").SetText(cp.Column).SetType(core.ButtonAction).
+                        SetTooltip("edit column settings including setting as XAxis or Legend")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := core.NewBody().AddTitle("Column Params")
+                        views.NewStructView(d).SetStruct(cp).
+                                OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                        pl.GoUpdatePlot() // note: because this is a separate window, need "Go" version
+                                }</span>)
+                        <span class="cov0" title="0">d.AddAppBar(func(tb *core.Toolbar) </span><span class="cov0" title="0">{
+                                core.NewButton(tb).SetText("Set X Axis").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        pl.Params.XAxisColumn = cp.Column
+                                        pl.UpdatePlot()
+                                }</span>)
+                                <span class="cov0" title="0">core.NewButton(tb).SetText("Set Legend").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        pl.Params.LegendColumn = cp.Column
+                                        pl.UpdatePlot()
+                                }</span>)
                         })
+                        <span class="cov0" title="0">d.NewFullDialog(pl).SetNewWindow(true).Run()</span>
                 })
         }
 }
@@ -134041,16 +134054,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -134831,14 +134844,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
@@ -135062,8 +135075,7 @@ func (ed *Editor) UpdateFromAlloc() <span class="cov8" title="1">{
                 asz.Y -= sbw
         }</span>
         <span class="cov8" title="1">ed.LineLayoutSize = asz
-        nv := math32.Vector2{}
-        if asz == nv </span><span class="cov8" title="1">{
+        if asz == (math32.Vector2{}) </span><span class="cov8" title="1">{
                 ed.NLinesChars.Y = 20
                 ed.NLinesChars.X = 80
         }</span> else<span class="cov8" title="1"> {
