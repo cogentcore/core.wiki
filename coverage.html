@@ -407,7 +407,7 @@
 				
 				<option value="file175">cogentcore.org/core/core/canvas.go (100.0%)</option>
 				
-				<option value="file176">cogentcore.org/core/core/chooser.go (71.8%)</option>
+				<option value="file176">cogentcore.org/core/core/chooser.go (71.7%)</option>
 				
 				<option value="file177">cogentcore.org/core/core/completer.go (40.0%)</option>
 				
@@ -415,7 +415,7 @@
 				
 				<option value="file179">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file180">cogentcore.org/core/core/events.go (39.5%)</option>
+				<option value="file180">cogentcore.org/core/core/events.go (39.6%)</option>
 				
 				<option value="file181">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -487,7 +487,7 @@
 				
 				<option value="file215">cogentcore.org/core/core/testing.go (96.6%)</option>
 				
-				<option value="file216">cogentcore.org/core/core/text.go (73.2%)</option>
+				<option value="file216">cogentcore.org/core/core/text.go (75.1%)</option>
 				
 				<option value="file217">cogentcore.org/core/core/textfield.go (44.9%)</option>
 				
@@ -853,11 +853,11 @@
 				
 				<option value="file398">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file399">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file399">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file400">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file401">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
+				<option value="file401">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file402">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file405">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -875,11 +875,11 @@
 				
 				<option value="file409">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file410">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file410">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
 				
 				<option value="file411">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file412">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file412">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file413">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1195,7 +1195,7 @@
 				
 				<option value="file569">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file570">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file570">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file571">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1203,7 +1203,7 @@
 				
 				<option value="file573">cogentcore.org/core/texteditor/histyle/histyles.go (60.0%)</option>
 				
-				<option value="file574">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file574">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file575">cogentcore.org/core/texteditor/histyle/value.go (3.2%)</option>
 				
@@ -26756,11 +26756,11 @@ type Linear struct { //types:add -setters
         // the ending point of the gradient (x2 and y2 in SVG)
         End math32.Vector2
 
-        // current render version -- transformed by object matrix
-        rStart math32.Vector2 `set:"-"`
-
-        // current render version -- transformed by object matrix
-        rEnd math32.Vector2 `set:"-"`
+        // computed current render versions transformed by object matrix
+        rStart          math32.Vector2
+        rEnd            math32.Vector2
+        distance        math32.Vector2
+        distanceProduct float32 // self inner product
 }
 
 var _ Gradient = &amp;Linear{}
@@ -26801,6 +26801,9 @@ func (l *Linear) Update(opacity float32, box math32.Box2, objTransform math32.Ma
                 l.rStart = objTransform.MulVector2AsPoint(l.rStart)
                 l.rEnd = objTransform.MulVector2AsPoint(l.rEnd)
         }</span>
+
+        <span class="cov8" title="1">l.distance = l.rEnd.Sub(l.rStart)
+        l.distanceProduct = l.distance.X*l.distance.X + l.distance.Y*l.distance.Y</span>
 }
 
 // At returns the color of the linear gradient at the given point
@@ -26812,15 +26815,12 @@ func (l *Linear) At(x, y int) color.Color <span class="cov8" title="1">{
                 return l.Stops[0].OpacityColor(l.Opacity, l.ApplyFuncs)</span>
         }
 
-        <span class="cov8" title="1">d := l.rEnd.Sub(l.rStart)
-        dd := d.X*d.X + d.Y*d.Y // self inner prod
-
-        pt := math32.Vec2(float32(x)+0.5, float32(y)+0.5)
+        <span class="cov8" title="1">pt := math32.Vec2(float32(x)+0.5, float32(y)+0.5)
         if l.Units == ObjectBoundingBox </span><span class="cov8" title="1">{
                 pt = l.boxTransform.MulVector2AsPoint(pt)
         }</span>
         <span class="cov8" title="1">df := pt.Sub(l.rStart)
-        pos := (d.X*df.X + d.Y*df.Y) / dd
+        pos := (l.distance.X*df.X + l.distance.Y*df.Y) / l.distanceProduct
         return l.GetColor(pos)</span>
 }
 </pre>
@@ -29515,7 +29515,7 @@ func (bt *Button) HandleClickDismissMenu() <span class="cov8" title="1">{
         }</span>)
 }
 
-func (bt *Button) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
+func (bt *Button) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
         res := bt.Tooltip
         if bt.Shortcut != "" &amp;&amp; (!TheApp.SystemPlatform().IsMobile() || TheApp.Platform() == system.Offscreen) </span><span class="cov8" title="1">{
                 res = "[" + bt.Shortcut.Label() + "]"
@@ -29523,7 +29523,7 @@ func (bt *Button) WidgetTooltip() (string, image.Point) <span class="cov8" title
                         res += " " + bt.Tooltip
                 }</span>
         }
-        <span class="cov8" title="1">return res, bt.TooltipDefaultPos()</span>
+        <span class="cov8" title="1">return res, bt.DefaultTooltipPos()</span>
 }
 
 func (bt *Button) HandleEvents() <span class="cov8" title="1">{
@@ -30319,12 +30319,11 @@ func (ch *Chooser) HandleChooserTextFieldEvents(tf *TextField) <span class="cov8
         })
 }
 
-func (ch *Chooser) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
-        pos := ch.TooltipDefaultPos()
+func (ch *Chooser) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
         if ch.CurrentItem.Tooltip != "" </span><span class="cov8" title="1">{
-                return ch.CurrentItem.Tooltip, pos
+                return ch.CurrentItem.Tooltip, ch.DefaultTooltipPos()
         }</span>
-        <span class="cov8" title="1">return ch.Tooltip, pos</span>
+        <span class="cov8" title="1">return ch.Tooltip, ch.DefaultTooltipPos()</span>
 }
 
 // CompleteMatch is the [complete.MatchFunc] used for the
@@ -32837,7 +32836,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -36674,13 +36673,13 @@ func (m *Meter) ApplyStyle() <span class="cov8" title="1">{
         m.Width.ToDots(&amp;m.Styles.UnitContext)
 }</span>
 
-func (m *Meter) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
+func (m *Meter) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
         res := m.Tooltip
         if res != "" </span><span class="cov8" title="1">{
                 res += " "
         }</span>
         <span class="cov8" title="1">res += fmt.Sprintf("(value: %.4g, minimum: %g, maximum: %g)", m.Value, m.Min, m.Max)
-        return res, m.TooltipDefaultPos()</span>
+        return res, m.DefaultTooltipPos()</span>
 }
 
 func (m *Meter) Render() <span class="cov8" title="1">{
@@ -40970,17 +40969,16 @@ func (sr *Slider) SetValueAction(val float32) <span class="cov8" title="1">{
         sr.SendChange()</span>
 }
 
-func (sr *Slider) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
+func (sr *Slider) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
         res := sr.Tooltip
-        pos := sr.TooltipDefaultPos()
         if sr.Type == SliderScrollbar </span><span class="cov8" title="1">{
-                return res, pos
+                return res, sr.DefaultTooltipPos()
         }</span>
         <span class="cov8" title="1">if res != "" </span><span class="cov8" title="1">{
                 res += " "
         }</span>
         <span class="cov8" title="1">res += fmt.Sprintf("(value: %.4g, minimum: %g, maximum: %g)", sr.Value, sr.Min, sr.Max)
-        return res, pos</span>
+        return res, sr.DefaultTooltipPos()</span>
 }
 
 ///////////////////////////////////////////////////////////
@@ -41594,10 +41592,10 @@ func (sp *Spinner) StringToValue(str string) (float32, error) <span class="cov8"
         <span class="cov0" title="0">return 0, err</span>
 }
 
-func (sp *Spinner) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
-        res, pos := sp.TextField.WidgetTooltip()
+func (sp *Spinner) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
+        res, rpos := sp.TextField.WidgetTooltip(pos)
         if sp.Error != nil </span><span class="cov0" title="0">{
-                return res, pos
+                return res, rpos
         }</span>
         <span class="cov8" title="1">if sp.HasMin </span><span class="cov8" title="1">{
                 if res != "" </span><span class="cov8" title="1">{
@@ -41618,7 +41616,7 @@ func (sp *Spinner) WidgetTooltip() (string, image.Point) <span class="cov8" titl
                 }</span>
                 <span class="cov8" title="1">res += "maximum: " + sp.ValueToString(sp.Max) + ")"</span>
         }
-        <span class="cov8" title="1">return res, pos</span>
+        <span class="cov8" title="1">return res, rpos</span>
 }
 
 func (sp *Spinner) HandleEvents() <span class="cov8" title="1">{
@@ -43189,7 +43187,7 @@ func (wb *WidgetBase) SetStyles() <span class="cov8" title="1">{
                         return
                 }</span>
                 // TODO(kai): what about context menus on mobile?
-                <span class="cov8" title="1">tt, _ := wb.This().(Widget).WidgetTooltip()
+                <span class="cov8" title="1">tt, _ := wb.This().(Widget).WidgetTooltip(image.Pt(-1, -1))
                 s.SetAbilities(tt != "", abilities.LongHoverable, abilities.LongPressable)
 
                 if s.Is(states.Focused) </span><span class="cov8" title="1">{
@@ -44889,6 +44887,7 @@ package core
 
 import (
         "fmt"
+        "image"
 
         "cogentcore.org/core/base/fileinfo/mimedata"
         "cogentcore.org/core/cursors"
@@ -45102,24 +45101,8 @@ func (tx *Text) HandleEvents() <span class="cov8" title="1">{
                 }</span>
         })
         <span class="cov8" title="1">tx.On(events.MouseMove, func(e events.Event) </span><span class="cov0" title="0">{
-                pos := tx.Geom.Pos.Content
-                inLink := false
-                for _, tl := range tx.paintText.Links </span><span class="cov0" title="0">{
-                        // TODO(kai/link): is there a better way to be safe here?
-                        if tl.Label == "" </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">tlb := tl.Bounds(&amp;tx.paintText, pos)
-                        if e.Pos().In(tlb) </span><span class="cov0" title="0">{
-                                inLink = true
-                                if tx.StateIs(states.LongHovered) || tx.StateIs(states.LongPressed) </span><span class="cov0" title="0">{
-                                        NewTooltipTextAt(tx, tl.URL, tlb.Min, tlb.Size()).Run()
-                                        e.SetHandled()
-                                }</span>
-                                <span class="cov0" title="0">break</span>
-                        }
-                }
-                <span class="cov0" title="0">if inLink </span><span class="cov0" title="0">{
+                tl, _ := tx.FindLink(e.Pos())
+                if tl != nil </span><span class="cov0" title="0">{
                         tx.Styles.Cursor = cursors.Pointer
                 }</span> else<span class="cov0" title="0"> {
                         tx.Styles.Cursor = tx.normalCursor
@@ -45127,24 +45110,44 @@ func (tx *Text) HandleEvents() <span class="cov8" title="1">{
         })
 }
 
+// FindLink finds the text link at the given scene-local position. If it
+// finds it, it returns it and its bounds; otherwise, it returns nil.
+func (tx *Text) FindLink(pos image.Point) (*paint.TextLink, image.Rectangle) <span class="cov0" title="0">{
+        for _, tl := range tx.paintText.Links </span><span class="cov0" title="0">{
+                // TODO(kai/link): is there a better way to be safe here?
+                if tl.Label == "" </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">tlb := tl.Bounds(&amp;tx.paintText, tx.Geom.Pos.Content)
+                if pos.In(tlb) </span><span class="cov0" title="0">{
+                        return &amp;tl, tlb
+                }</span>
+        }
+        <span class="cov0" title="0">return nil, image.Rectangle{}</span>
+}
+
 // HandleTextClick handles click events such that the given function will be called
 // on any links that are clicked on.
 func (tx *Text) HandleTextClick(openLink func(tl *paint.TextLink)) <span class="cov8" title="1">{
         tx.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                pos := tx.Geom.Pos.Content
-                for _, tl := range tx.paintText.Links </span><span class="cov0" title="0">{
-                        // TODO(kai/link): is there a better way to be safe here?
-                        if tl.Label == "" </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">tlb := tl.Bounds(&amp;tx.paintText, pos)
-                        if e.Pos().In(tlb) </span><span class="cov0" title="0">{
-                                openLink(&amp;tl)
-                                e.SetHandled()
-                                return
-                        }</span>
-                }
+                tl, _ := tx.FindLink(e.Pos())
+                if tl == nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">openLink(tl)
+                e.SetHandled()</span>
         })
+}
+
+func (tx *Text) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
+        if pos == image.Pt(-1, -1) </span><span class="cov8" title="1">{
+                return tx.Tooltip, tx.DefaultTooltipPos()
+        }</span>
+        <span class="cov0" title="0">tl, bounds := tx.FindLink(pos)
+        if tl == nil </span><span class="cov0" title="0">{
+                return tx.Tooltip, tx.DefaultTooltipPos()
+        }</span>
+        <span class="cov0" title="0">return tl.URL, bounds.Min</span>
 }
 
 func (tx *Text) Copy(reset bool) <span class="cov0" title="0">{
@@ -45766,12 +45769,11 @@ func (tf *TextField) Validate() <span class="cov8" title="1">{
         tf.Send(events.LongHoverStart)</span>
 }
 
-func (tf *TextField) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
-        pos := tf.TooltipDefaultPos()
+func (tf *TextField) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
         if tf.Error == nil </span><span class="cov8" title="1">{
-                return tf.Tooltip, pos
+                return tf.Tooltip, tf.DefaultTooltipPos()
         }</span>
-        <span class="cov8" title="1">return tf.Error.Error(), pos</span>
+        <span class="cov8" title="1">return tf.Error.Error(), tf.DefaultTooltipPos()</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -47637,9 +47639,9 @@ import (
         "cogentcore.org/core/styles/units"
 )
 
-// TooltipDefaultPos returns the default position for the tooltip,
+// DefaultTooltipPos returns the default position for the tooltip,
 // in Window coordinates, using the Window bounding box.
-func (wb *WidgetBase) TooltipDefaultPos() image.Point <span class="cov8" title="1">{
+func (wb *WidgetBase) DefaultTooltipPos() image.Point <span class="cov8" title="1">{
         bb := wb.WinBBox()
         pos := bb.Min
         pos.X += (bb.Max.X - bb.Min.X) / 2 // center on X
@@ -47656,24 +47658,16 @@ func NewTooltipFromScene(sc *Scene, ctx Widget) *Stage <span class="cov8" title=
         return NewPopupStage(TooltipStage, sc, ctx)
 }</span>
 
-// NewTooltip returns a new tooltip stage displaying the tooltip text
-// for the given widget based on the widget's position and size.
-func NewTooltip(w Widget) *Stage <span class="cov8" title="1">{
-        tt, pos := w.WidgetTooltip()
-        return NewTooltipText(w, tt, pos)
+// NewTooltip returns a new tooltip stage displaying the given tooltip text
+// for the given widget based at the given window-level position, with the size
+// defaulting to the size of the widget.
+func NewTooltip(w Widget, tooltip string, pos image.Point) *Stage <span class="cov8" title="1">{
+        return NewTooltipTextSize(w, tooltip, pos, w.AsWidget().WinBBox().Size())
 }</span>
 
-// NewTooltipText returns a new tooltip stage displaying the given tooltip text
-// for the given widget based on the widget's position and size.
-func NewTooltipText(w Widget, tooltip string, pos image.Point) *Stage <span class="cov8" title="1">{
-        wb := w.AsWidget()
-        bb := wb.WinBBox()
-        return NewTooltipTextAt(w, tooltip, pos, bb.Size())
-}</span>
-
-// NewTooltipTextAt returns a new tooltip stage displaying the given tooltip text
+// NewTooltipTextSize returns a new tooltip stage displaying the given tooltip text
 // for the given widget at the given window-level position with the given size.
-func NewTooltipTextAt(w Widget, tooltip string, pos, sz image.Point) *Stage <span class="cov8" title="1">{
+func NewTooltipTextSize(w Widget, tooltip string, pos, sz image.Point) *Stage <span class="cov8" title="1">{
         return NewTooltipFromScene(NewTooltipScene(w, tooltip, pos, sz), w)
 }</span>
 
@@ -49332,12 +49326,19 @@ type Widget interface {
         Send(e events.Types, orig ...events.Event)
 
         // WidgetTooltip returns the tooltip text that should be used for this
-        // widget, and the window-relative position to position the upper-left
-        // corner of the tooltip. By default, it just returns [WidgetBase.Tooltip],
-        // and the top of the WinBBox for the widget, but widgets
-        // can override it to do different things. For example, buttons add their
+        // widget, and the window-relative position to use for the upper-left corner
+        // of the tooltip. The current mouse position in scene-local coordinates
+        // is passed to the function; if it is {-1, -1}, that indicates that
+        // WidgetTooltip is being called in a Style function to determine whether
+        // the widget should be [abilities.LongHoverable] and [abilities.LongPressable]
+        // (if the return string is not "", then it will have those abilities
+        // so that the tooltip can be displayed).
+        //
+        // By default, WidgetTooltip just returns [WidgetBase.Tooltip]
+        // and [WidgetBase.DefaultTooltipPos], but widgets can override
+        // it to do different things. For example, buttons add their
         // shortcut to the tooltip here.
-        WidgetTooltip() (string, image.Point)
+        WidgetTooltip(pos image.Point) (string, image.Point)
 
         // AddContextMenu adds the given context menu to [WidgetBase.ContextMenus].
         // It is the main way that code should modify a widget's context menus.
@@ -49854,9 +49855,9 @@ func WidgetPrevFunc(wi Widget, fun func(w Widget) bool) Widget <span class="cov8
 }
 
 // WidgetTooltip is the base implementation of [Widget.WidgetTooltip],
-// which just returns [WidgetBase.Tooltip], wb.WinBBox().Min
-func (wb *WidgetBase) WidgetTooltip() (string, image.Point) <span class="cov8" title="1">{
-        return wb.Tooltip, wb.TooltipDefaultPos()
+// which just returns [WidgetBase.Tooltip] and [WidgetBase.DefaultTooltipPos].
+func (wb *WidgetBase) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov8" title="1">{
+        return wb.Tooltip, wb.DefaultTooltipPos()
 }</span>
 </pre>
 		
@@ -50274,12 +50275,12 @@ func (wb *WidgetBase) HandleWidgetStateFromMouse() <span class="cov8" title="1">
 func (wb *WidgetBase) HandleLongHoverTooltip() <span class="cov8" title="1">{
         wb.On(events.LongHoverStart, func(e events.Event) </span><span class="cov8" title="1">{
                 wi := wb.This().(Widget)
-                tt, _ := wi.WidgetTooltip()
+                tt, pos := wi.WidgetTooltip(e.Pos())
                 if tt == "" </span><span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">e.SetHandled()
-                NewTooltip(wi).Run()</span>
+                NewTooltip(wi, tt, pos).Run()</span>
         })
         <span class="cov8" title="1">wb.On(events.LongHoverEnd, func(e events.Event) </span><span class="cov8" title="1">{
                 if wb.Scene.Stage != nil </span><span class="cov0" title="0">{
@@ -50290,12 +50291,12 @@ func (wb *WidgetBase) HandleLongHoverTooltip() <span class="cov8" title="1">{
         <span class="cov8" title="1">wb.On(events.LongPressStart, func(e events.Event) </span><span class="cov8" title="1">{
                 wb.Send(events.ContextMenu, e)
                 wi := wb.This().(Widget)
-                tt, _ := wi.WidgetTooltip()
+                tt, pos := wi.WidgetTooltip(e.Pos())
                 if tt == "" </span><span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
-                NewTooltip(wi).Run()</span>
+                NewTooltip(wi, tt, pos).Run()</span>
         })
         <span class="cov8" title="1">wb.On(events.LongPressEnd, func(e events.Event) </span><span class="cov8" title="1">{
                 if wb.Scene.Stage != nil </span><span class="cov8" title="1">{
@@ -88028,9 +88029,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -88955,7 +88956,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -89779,10 +89780,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -89814,10 +89815,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
+                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -90843,13 +90844,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -91896,21 +91897,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -91963,11 +91964,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -91986,7 +91987,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -92467,10 +92468,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
@@ -134053,16 +134054,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -134843,14 +134844,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
