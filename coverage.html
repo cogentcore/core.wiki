@@ -77,9 +77,9 @@
 				
 				<option value="file10">cogentcore.org/core/base/exec/os.go (0.0%)</option>
 				
-				<option value="file11">cogentcore.org/core/base/exec/run.go (25.6%)</option>
+				<option value="file11">cogentcore.org/core/base/exec/run.go (25.0%)</option>
 				
-				<option value="file12">cogentcore.org/core/base/exec/typegen.go (11.1%)</option>
+				<option value="file12">cogentcore.org/core/base/exec/typegen.go (12.5%)</option>
 				
 				<option value="file13">cogentcore.org/core/base/fileinfo/enumgen.go (11.1%)</option>
 				
@@ -853,11 +853,11 @@
 				
 				<option value="file398">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file399">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file399">cogentcore.org/core/parse/parser/ast.go (21.2%)</option>
 				
 				<option value="file400">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file401">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file401">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file402">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -865,21 +865,21 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
+				<option value="file405">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
 				<option value="file407">cogentcore.org/core/parse/syms/enumgen.go (0.0%)</option>
 				
-				<option value="file408">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
+				<option value="file408">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
 				<option value="file409">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file410">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file410">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
 				
 				<option value="file411">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file412">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file412">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
 				
 				<option value="file413">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -2299,10 +2299,6 @@ type Config struct { //types:add -setters
         // Commands is the writer to write the string representation of the called commands to.
         // It can be set to nil to disable the writing of the string representations of the called commands.
         Commands io.Writer
-
-        // Errors is the writer to write program errors to.
-        // It can be set to nil to disable the writing of program errors.
-        Errors io.Writer
 }
 
 // major is the config object for [Major] specified through [SetMajor]
@@ -2332,7 +2328,6 @@ func Major() *Config <span class="cov8" title="1">{
                         Stderr:   os.Stderr,
                         Stdin:    os.Stdin,
                         Commands: os.Stdout,
-                        Errors:   os.Stderr,
                 }
         }</span>
         <span class="cov0" title="0">return &amp;Config{
@@ -2340,7 +2335,6 @@ func Major() *Config <span class="cov8" title="1">{
                 Env:    map[string]string{},
                 Stderr: os.Stderr,
                 Stdin:  os.Stdin,
-                Errors: os.Stderr,
         }</span>
 }
 
@@ -2377,7 +2371,6 @@ func Minor() *Config <span class="cov0" title="0">{
                         Stderr:   os.Stderr,
                         Stdin:    os.Stdin,
                         Commands: os.Stdout,
-                        Errors:   os.Stderr,
                 }
         }</span>
         <span class="cov0" title="0">return &amp;Config{
@@ -2385,7 +2378,6 @@ func Minor() *Config <span class="cov0" title="0">{
                 Env:    map[string]string{},
                 Stderr: os.Stderr,
                 Stdin:  os.Stdin,
-                Errors: os.Stderr,
         }</span>
 }
 
@@ -2422,7 +2414,6 @@ func Verbose() *Config <span class="cov0" title="0">{
                         Stderr:   os.Stderr,
                         Stdin:    os.Stdin,
                         Commands: os.Stdout,
-                        Errors:   os.Stderr,
                 }
         }</span>
         <span class="cov0" title="0">return &amp;Config{
@@ -2430,7 +2421,6 @@ func Verbose() *Config <span class="cov0" title="0">{
                 Env:    map[string]string{},
                 Stderr: os.Stderr,
                 Stdin:  os.Stdin,
-                Errors: os.Stderr,
         }</span>
 }
 
@@ -2725,86 +2715,8 @@ package exec
 
 import (
         "bytes"
-        "fmt"
-        "os"
         "strings"
-
-        "cogentcore.org/core/base/logx"
-        "github.com/mattn/go-shellwords"
 )
-
-// Args returns a string parsed into separate args
-// that can be passed into run commands.
-func Args(cfg *Config, str string) []string <span class="cov0" title="0">{
-        args, err := shellwords.Parse(str)
-        if err != nil </span><span class="cov0" title="0">{
-                if cfg.Errors != nil </span><span class="cov0" title="0">{
-                        cfg.Errors.Write([]byte(err.Error())) // note: we want to use the results inline, so no error return
-                }</span>
-                <span class="cov0" title="0">if cfg.Fatal </span><span class="cov0" title="0">{
-                        os.Exit(1)
-                }</span>
-        }
-        <span class="cov0" title="0">return args</span>
-}
-
-// RunCmd returns a function that will call Run with the given command. This is
-// useful for creating command aliases to make your scripts easier to read, like
-// this:
-//
-//         // in a helper file somewhere
-//         var g0 = sh.RunCmd("go")  // go is a keyword :(
-//
-//         // somewhere in your main code
-//                if err := g0("install", "github.com/gohugo/hugo"); err != nil {
-//                        return err
-//         }
-//
-// Args passed to command get baked in as args to the command when you run it.
-// Any args passed in when you run the returned function will be appended to the
-// original args.  For example, this is equivalent to the above:
-//
-//        var goInstall = sh.RunCmd("go", "install") goInstall("github.com/gohugo/hugo")
-//
-// RunCmd uses Exec underneath, so see those docs for more details.
-func (c *Config) RunCmd(cmd string, args ...string) func(args ...string) error <span class="cov0" title="0">{
-        return func(args2 ...string) error </span><span class="cov0" title="0">{
-                return c.Run(cmd, append(args, args2...)...)
-        }</span>
-}
-
-// OutCmd is like RunCmd except the command returns the output of the
-// command.
-func (c *Config) OutCmd(cmd string, args ...string) func(args ...string) (string, error) <span class="cov0" title="0">{
-        return func(args2 ...string) (string, error) </span><span class="cov0" title="0">{
-                return c.Output(cmd, append(args, args2...)...)
-        }</span>
-}
-
-// RunSh runs given full command string with args formatted
-// as in a standard shell command
-func (c *Config) RunSh(cstr string) error <span class="cov8" title="1">{
-        args, err := shellwords.Parse(cstr)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov8" title="1">if len(args) == 0 </span><span class="cov0" title="0">{
-                err := fmt.Errorf("command %q was not parsed correctly into content", cstr)
-                if c.Errors != nil </span><span class="cov0" title="0">{
-                        c.Errors.Write([]byte(logx.ErrorColor(err.Error())))
-                }</span>
-                <span class="cov0" title="0">if c.Fatal </span><span class="cov0" title="0">{
-                        os.Exit(1)
-                }</span>
-                <span class="cov0" title="0">return err</span>
-        }
-        <span class="cov8" title="1">cmd := args[0]
-        var rmdr []string
-        if len(args) &gt; 1 </span><span class="cov8" title="1">{
-                rmdr = args[1:]
-        }</span>
-        <span class="cov8" title="1">return c.Run(cmd, rmdr...)</span>
-}
 
 // Run runs the given command using the given configuration information and arguments.
 func (c *Config) Run(cmd string, args ...string) error <span class="cov8" title="1">{
@@ -2826,13 +2738,8 @@ func (c *Config) Output(cmd string, args ...string) (string, error) <span class=
         <span class="cov0" title="0">return strings.TrimSuffix(buf.String(), "\n"), err</span>
 }
 
-// RunSh calls [Config.RunSh] on [Major]
-func RunSh(cstr string) error <span class="cov0" title="0">{
-        return Major().RunSh(cstr)
-}</span>
-
 // Run calls [Config.Run] on [Major]
-func Run(cmd string, args ...string) error <span class="cov0" title="0">{
+func Run(cmd string, args ...string) error <span class="cov8" title="1">{
         return Major().Run(cmd, args...)
 }</span>
 
@@ -2852,7 +2759,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/base/exec.Config", IDName: "config", Doc: "Config contains the configuration information that\ncontrols the behavior of exec. It is passed to most\nhigh-level functions, and a default version of it\ncan be easily constructed using [DefaultConfig].", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Buffer", Doc: "Buffer is whether to buffer the output of Stdout and Stderr,\nwhich is necessary for the correct printing of commands and output\nwhen there is an error with a command, and for correct coloring\non Windows. Therefore, it should be kept at the default value of\ntrue in most cases, except for when a command will run for a log\ntime and print output throughout (eg: a log command)."}, {Name: "Fatal", Doc: "Fatal is whether to fatally exit programs with [os.Exit] and an\nexit code of 1 when there is an error running a command. It should\nonly be used by end-user apps, not libraries, which should use more\nrobust and idiomatic error handling."}, {Name: "PrintOnly", Doc: "PrintOnly is whether to only print commands that would be run and\nnot actually run them. It can be used, for example, for safely testing\nan app."}, {Name: "Dir", Doc: "The directory to execute commands in. If it is unset,\ncommands are run in the current directory."}, {Name: "Env", Doc: "Env contains any additional environment variables specified.\nThe current environment variables will also be passed to the\ncommand, but they will be overridden by any variables here\nif there are conflicts."}, {Name: "Stdout", Doc: "Stdout is the writer to write the standard output of called commands to.\nIt can be set to nil to disable the writing of the standard output."}, {Name: "Stderr", Doc: "Stderr is the writer to write the standard error of called commands to.\nIt can be set to nil to disable the writing of the standard error."}, {Name: "Stdin", Doc: "Stdin is the reader to use as the standard input."}, {Name: "Commands", Doc: "Commands is the writer to write the string representation of the called commands to.\nIt can be set to nil to disable the writing of the string representations of the called commands."}, {Name: "Errors", Doc: "Errors is the writer to write program errors to.\nIt can be set to nil to disable the writing of program errors."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/base/exec.Config", IDName: "config", Doc: "Config contains the configuration information that\ncontrols the behavior of exec. It is passed to most\nhigh-level functions, and a default version of it\ncan be easily constructed using [DefaultConfig].", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Buffer", Doc: "Buffer is whether to buffer the output of Stdout and Stderr,\nwhich is necessary for the correct printing of commands and output\nwhen there is an error with a command, and for correct coloring\non Windows. Therefore, it should be kept at the default value of\ntrue in most cases, except for when a command will run for a log\ntime and print output throughout (eg: a log command)."}, {Name: "Fatal", Doc: "Fatal is whether to fatally exit programs with [os.Exit] and an\nexit code of 1 when there is an error running a command. It should\nonly be used by end-user apps, not libraries, which should use more\nrobust and idiomatic error handling."}, {Name: "PrintOnly", Doc: "PrintOnly is whether to only print commands that would be run and\nnot actually run them. It can be used, for example, for safely testing\nan app."}, {Name: "Dir", Doc: "The directory to execute commands in. If it is unset,\ncommands are run in the current directory."}, {Name: "Env", Doc: "Env contains any additional environment variables specified.\nThe current environment variables will also be passed to the\ncommand, but they will be overridden by any variables here\nif there are conflicts."}, {Name: "Stdout", Doc: "Stdout is the writer to write the standard output of called commands to.\nIt can be set to nil to disable the writing of the standard output."}, {Name: "Stderr", Doc: "Stderr is the writer to write the standard error of called commands to.\nIt can be set to nil to disable the writing of the standard error."}, {Name: "Stdin", Doc: "Stdin is the reader to use as the standard input."}, {Name: "Commands", Doc: "Commands is the writer to write the string representation of the called commands to.\nIt can be set to nil to disable the writing of the string representations of the called commands."}}})
 
 // SetBuffer sets the [Config.Buffer]:
 // Buffer is whether to buffer the output of Stdout and Stderr,
@@ -2899,11 +2806,6 @@ func (t *Config) SetStdin(v io.Reader) *Config <span class="cov0" title="0">{ t.
 // Commands is the writer to write the string representation of the called commands to.
 // It can be set to nil to disable the writing of the string representations of the called commands.
 func (t *Config) SetCommands(v io.Writer) *Config <span class="cov0" title="0">{ t.Commands = v; return t }</span>
-
-// SetErrors sets the [Config.Errors]:
-// Errors is the writer to write program errors to.
-// It can be set to nil to disable the writing of program errors.
-func (t *Config) SetErrors(v io.Writer) *Config <span class="cov0" title="0">{ t.Errors = v; return t }</span>
 </pre>
 		
 		<pre class="file" id="file13" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
@@ -88009,30 +87911,30 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Par == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Par.This()
+        <span class="cov0" title="0">pn := ast.Par.This()
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -89816,10 +89718,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
+                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -90845,13 +90747,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -91104,12 +91006,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
         return SubCatMap[tk]
 }</span>
 
@@ -91897,12 +91799,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov8" title="1">sy, has := (*sm)[nm]
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has := (*sm)[nm]
+        if has </span><span class="cov0" title="0">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -91965,11 +91867,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -91988,7 +91890,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -92350,32 +92252,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov8" title="1">{
+func (ty *Type) ArgString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov8" title="1">{
+func (ty *Type) ReturnString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov8" title="1">return ""</span>
+        <span class="cov0" title="0">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -92457,7 +92359,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -92496,7 +92398,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -92506,7 +92408,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
                         str += ", "
                 }</span>
         }
-        <span class="cov8" title="1">return str</span>
+        <span class="cov0" title="0">return str</span>
 }
 </pre>
 		
