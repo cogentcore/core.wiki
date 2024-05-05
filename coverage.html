@@ -791,9 +791,9 @@
 				
 				<option value="file367">cogentcore.org/core/parse/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file368">cogentcore.org/core/parse/langs/golang/golang.go (26.0%)</option>
+				<option value="file368">cogentcore.org/core/parse/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file369">cogentcore.org/core/parse/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file369">cogentcore.org/core/parse/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file370">cogentcore.org/core/parse/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -853,7 +853,7 @@
 				
 				<option value="file398">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file399">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file399">cogentcore.org/core/parse/parser/ast.go (21.2%)</option>
 				
 				<option value="file400">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
@@ -875,11 +875,11 @@
 				
 				<option value="file409">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file410">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file410">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
 				
 				<option value="file411">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file412">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
+				<option value="file412">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
 				
 				<option value="file413">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -943,7 +943,7 @@
 				
 				<option value="file443">cogentcore.org/core/shell/interpreter/interpreter.go (0.0%)</option>
 				
-				<option value="file444">cogentcore.org/core/shell/shell.go (16.7%)</option>
+				<option value="file444">cogentcore.org/core/shell/shell.go (5.6%)</option>
 				
 				<option value="file445">cogentcore.org/core/shell/token.go (86.6%)</option>
 				
@@ -81377,7 +81377,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -81569,21 +81569,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -81607,22 +81607,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -81640,12 +81640,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -81910,7 +81910,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -87938,30 +87938,30 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Par == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Par.This()
+        <span class="cov0" title="0">pn := ast.Par.This()
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -91826,12 +91826,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov8" title="1">sy, has := (*sm)[nm]
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has := (*sm)[nm]
+        if has </span><span class="cov0" title="0">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -91894,11 +91894,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -91917,7 +91917,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -92386,7 +92386,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -98589,10 +98589,14 @@ func (f TickerFunc) Ticks(min, max float32) []Tick <span class="cov0" title="0">
 package main
 
 import (
+        "fmt"
         "log"
         "os"
+        "path/filepath"
+        "strings"
 
         "cogentcore.org/core/cli"
+        "cogentcore.org/core/shell"
         "cogentcore.org/core/shell/interpreter"
         "github.com/ergochat/readline"
 )
@@ -98602,17 +98606,26 @@ import (
 // Config is the configuration information for the cosh cli.
 type Config struct {
 
-        // File is the file to run/compile.
-        File string `posarg:"0" required:"-"`
+        // Input is the name of the input file to run/compile.
+        Input string `posarg:"0" required:"-"`
+
+        // Output is the name of the Go file to output to.
+        // It defaults to the input file with .cosh changed to .go.
+        Output string `cmd:"build" posarg:"1" required:"-"`
 }
+
+func main() <span class="cov0" title="0">{ //types:skip
+        opts := cli.DefaultOptions("cosh", "An interactive tool for running and compiling Cogent Shell (cosh).")
+        cli.Run(opts, &amp;Config{}, Run, Build)
+}</span>
 
 // Run runs the specified cosh file. If no file is specified,
 // it runs an interactive shell that allows the user to input cosh.
 func Run(c *Config) error <span class="cov0" title="0">{ //cli:cmd -root
-        if c.File == "" </span><span class="cov0" title="0">{
+        if c.Input == "" </span><span class="cov0" title="0">{
                 return Interactive(c)
         }</span>
-        <span class="cov0" title="0">b, err := os.ReadFile(c.File)
+        <span class="cov0" title="0">b, err := os.ReadFile(c.Input)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -98640,10 +98653,16 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
         }
 }
 
-func main() <span class="cov0" title="0">{ //types:skip
-        opts := cli.DefaultOptions("cosh", "An interactive tool for running and compiling Cogent Shell (cosh).")
-        cli.Run(opts, &amp;Config{}, Run)
-}</span>
+// Build builds the specified input cosh file to the specified output Go file.
+func Build(c *Config) error <span class="cov0" title="0">{
+        if c.Input == "" </span><span class="cov0" title="0">{
+                return fmt.Errorf("need input file")
+        }</span>
+        <span class="cov0" title="0">if c.Output == "" </span><span class="cov0" title="0">{
+                c.Output = strings.TrimSuffix(c.Input, filepath.Ext(c.Input)) + ".go"
+        }</span>
+        <span class="cov0" title="0">return shell.NewShell().TranspileFile(c.Input, c.Output)</span>
+}
 </pre>
 		
 		<pre class="file" id="file442" style="display: none">// Copyright (c) 2024, Cogent Core. All rights reserved.
@@ -98785,7 +98804,11 @@ func (in *Interpreter) RunCode() error <span class="cov0" title="0">{
 // easily run terminal commands while using Go for complicated logic.
 package shell
 
-import "strings"
+import (
+        "os"
+        "slices"
+        "strings"
+)
 
 // Shell represents one running shell context.
 type Shell struct {
@@ -98802,9 +98825,9 @@ type Shell struct {
         Lines []string
 }
 
+// NewShell returns a new [Shell].
 func NewShell() *Shell <span class="cov8" title="1">{
-        sh := &amp;Shell{}
-        return sh
+        return &amp;Shell{}
 }</span>
 
 // TotalDepth returns the sum of any unresolved paren, brace, or bracket depths.
@@ -98838,6 +98861,19 @@ func (sh *Shell) TranspileCode(code string) <span class="cov0" title="0">{
                 tl := sh.TranspileLine(ln)
                 sh.AddLine(tl)
         }</span>
+}
+
+// TranspileFile transpiles the given input cosh file to the given output Go file,
+// adding package main and func main declarations.
+func (sh *Shell) TranspileFile(in string, out string) error <span class="cov0" title="0">{
+        b, err := os.ReadFile(in)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">sh.TranspileCode(string(b))
+        sh.Lines = slices.Insert(sh.Lines, 0, "package main", "", "func main() {")
+        sh.Lines = append(sh.Lines, "}")
+        return os.WriteFile(out, []byte(sh.Code()), 0666)</span>
 }
 </pre>
 		
