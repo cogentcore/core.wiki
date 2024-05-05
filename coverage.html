@@ -857,7 +857,7 @@
 				
 				<option value="file400">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file401">cogentcore.org/core/parse/parser/rule.go (68.8%)</option>
+				<option value="file401">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file402">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file405">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -89519,9 +89519,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -89589,12 +89589,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: trying rule: %v", ri, rr.Rule.Name()))
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
-                if subm == nil </span><span class="cov0" title="0">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                if subm == nil </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
-                        } else<span class="cov0" title="0"> {
+                        } else<span class="cov8" title="1"> {
                                 if ps.Trace.On </span><span class="cov0" title="0">{
                                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: optional rule: %v failed", ri, rr.Rule.Name()))
                                 }</span>
@@ -90774,13 +90774,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -98585,10 +98585,10 @@ func (f TickerFunc) Ticks(min, max float32) []Tick <span class="cov0" title="0">
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+// Command cosh is an interactive cli for running and compiling Cogent Shell (cosh).
 package main
 
 import (
-        "fmt"
         "log"
         "os"
 
@@ -98599,14 +98599,18 @@ import (
 
 //go:generate core generate -add-types -add-funcs
 
+// Config is the configuration information for the cosh cli.
 type Config struct {
-        File string `flag:"file,f"`
+
+        // File is the file to run/compile.
+        File string `posarg:"0" required:"-"`
 }
 
-// Run compiles and runs the file
-func Run(c *Config) error <span class="cov0" title="0">{
+// Run runs the specified cosh file. If no file is specified,
+// it runs an interactive shell that allows the user to input cosh.
+func Run(c *Config) error <span class="cov0" title="0">{ //cli:cmd -root
         if c.File == "" </span><span class="cov0" title="0">{
-                return fmt.Errorf("File not specified")
+                return Interactive(c)
         }</span>
         <span class="cov0" title="0">b, err := os.ReadFile(c.File)
         if err != nil </span><span class="cov0" title="0">{
@@ -98617,12 +98621,11 @@ func Run(c *Config) error <span class="cov0" title="0">{
         return err</span>
 }
 
-// Interactive runs an interactive shell
+// Interactive runs an interactive shell that allows the user to input cosh.
 func Interactive(c *Config) error <span class="cov0" title="0">{
-        // see readline.NewFromConfig for advanced options:
         rl, err := readline.New("&gt; ")
         if err != nil </span><span class="cov0" title="0">{
-                log.Fatal(err)
+                return err
         }</span>
         <span class="cov0" title="0">defer rl.Close()
         log.SetOutput(rl.Stderr()) // redraw the prompt correctly after log output
@@ -98630,21 +98633,16 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
         for </span><span class="cov0" title="0">{
                 rl.SetPrompt(in.Prompt())
                 line, err := rl.ReadLine()
-                // `err` is either nil, io.EOF, readline.ErrInterrupt, or an unexpected
-                // condition in stdin:
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                // `line` is returned without the terminating \n or CRLF:
-                // fmt.Fprintf(rl, "you wrote: %s\n", line)
                 <span class="cov0" title="0">in.Eval(line)</span>
         }
-        <span class="cov0" title="0">return nil</span>
 }
 
 func main() <span class="cov0" title="0">{ //types:skip
-        opts := cli.DefaultOptions("cosh", "The Cogent Core Shell.")
-        cli.Run(opts, &amp;Config{}, Run, Interactive)
+        opts := cli.DefaultOptions("cosh", "An interactive tool for running and compiling Cogent Shell (cosh).")
+        cli.Run(opts, &amp;Config{}, Run)
 }</span>
 </pre>
 		
