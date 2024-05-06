@@ -407,7 +407,7 @@
 				
 				<option value="file175">cogentcore.org/core/core/bars.go (23.2%)</option>
 				
-				<option value="file176">cogentcore.org/core/core/blinker.go (58.5%)</option>
+				<option value="file176">cogentcore.org/core/core/blinker.go (57.5%)</option>
 				
 				<option value="file177">cogentcore.org/core/core/body.go (78.9%)</option>
 				
@@ -497,7 +497,7 @@
 				
 				<option value="file220">cogentcore.org/core/core/text.go (75.1%)</option>
 				
-				<option value="file221">cogentcore.org/core/core/textfield.go (44.9%)</option>
+				<option value="file221">cogentcore.org/core/core/textfield.go (44.8%)</option>
 				
 				<option value="file222">cogentcore.org/core/core/toolbar.go (68.9%)</option>
 				
@@ -861,11 +861,11 @@
 				
 				<option value="file402">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file403">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file403">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.0%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -873,7 +873,7 @@
 				
 				<option value="file408">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file409">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file409">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file410">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -883,11 +883,11 @@
 				
 				<option value="file413">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file414">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file414">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file415">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file416">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file416">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file417">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1199,7 +1199,7 @@
 				
 				<option value="file571">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
-				<option value="file572">cogentcore.org/core/texteditor/cursor.go (63.4%)</option>
+				<option value="file572">cogentcore.org/core/texteditor/cursor.go (61.3%)</option>
 				
 				<option value="file573">cogentcore.org/core/texteditor/difflib/bytes/bytes.go (93.6%)</option>
 				
@@ -1235,7 +1235,7 @@
 				
 				<option value="file589">cogentcore.org/core/texteditor/outputbuffer.go (0.0%)</option>
 				
-				<option value="file590">cogentcore.org/core/texteditor/render.go (38.6%)</option>
+				<option value="file590">cogentcore.org/core/texteditor/render.go (38.3%)</option>
 				
 				<option value="file591">cogentcore.org/core/texteditor/select.go (5.9%)</option>
 				
@@ -29367,14 +29367,13 @@ type Blinker struct {
 }
 
 // Blink sets up the blinking; does nothing if already setup
-func (bl *Blinker) Blink(dur time.Duration, fun func()) <span class="cov8" title="1">{
+func (bl *Blinker) Blink(dur time.Duration) <span class="cov8" title="1">{
         bl.Mu.Lock()
         defer bl.Mu.Unlock()
         if bl.Ticker != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">bl.Func = fun
-        bl.Ticker = time.NewTicker(dur)
+        <span class="cov8" title="1">bl.Ticker = time.NewTicker(dur)
         bl.Quit = make(chan struct{})
         go bl.BlinkLoop()</span>
 }
@@ -46900,7 +46899,21 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(TextFieldBlinker.QuitClean)
-}</span>
+        TextFieldBlinker.Func = func() </span><span class="cov0" title="0">{
+                w := TextFieldBlinker.Widget
+                if w == nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">tf := w.(*TextField)
+                if !w.StateIs(states.Focused) || !w.IsVisible() </span><span class="cov0" title="0">{
+                        tf.BlinkOn = false
+                        tf.RenderCursor(false)
+                }</span> else<span class="cov0" title="0"> {
+                        tf.BlinkOn = !tf.BlinkOn
+                        tf.RenderCursor(tf.BlinkOn)
+                }</span>
+        }
+}
 
 // StartCursor starts the cursor blinking and renders it
 func (tf *TextField) StartCursor() <span class="cov8" title="1">{
@@ -46915,17 +46928,8 @@ func (tf *TextField) StartCursor() <span class="cov8" title="1">{
         if SystemSettings.CursorBlinkTime == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">TextFieldBlinker.Blink(SystemSettings.CursorBlinkTime, func() </span><span class="cov0" title="0">{
-                if !tf.StateIs(states.Focused) || !tf.IsVisible() </span><span class="cov0" title="0">{
-                        tf.BlinkOn = false
-                        tf.RenderCursor(false)
-                        TextFieldBlinker.Widget = nil
-                }</span> else<span class="cov0" title="0"> {
-                        tf.BlinkOn = !tf.BlinkOn
-                        tf.RenderCursor(tf.BlinkOn)
-                }</span>
-        })
-        <span class="cov8" title="1">TextFieldBlinker.SetWidget(tf.This().(Widget))</span>
+        <span class="cov8" title="1">TextFieldBlinker.SetWidget(tf.This().(Widget))
+        TextFieldBlinker.Blink(SystemSettings.CursorBlinkTime)</span>
 }
 
 // ClearCursor turns off cursor and stops it from blinking
@@ -88240,9 +88244,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -89800,9 +89804,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -89871,7 +89875,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -91055,13 +91059,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -92108,21 +92112,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -92175,11 +92179,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -92198,7 +92202,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -92679,10 +92683,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
@@ -129948,10 +129952,6 @@ import (
         "cogentcore.org/core/styles/states"
 )
 
-func init() <span class="cov8" title="1">{
-        core.TheApp.AddQuitCleanFunc(EditorBlinker.QuitClean)
-}</span>
-
 var (
         // EditorBlinker manages cursor blinking
         EditorBlinker = core.Blinker{}
@@ -129959,6 +129959,24 @@ var (
         // EditorSpriteName is the name of the window sprite used for the cursor
         EditorSpriteName = "texteditor.Editor.Cursor"
 )
+
+func init() <span class="cov8" title="1">{
+        core.TheApp.AddQuitCleanFunc(EditorBlinker.QuitClean)
+        EditorBlinker.Func = func() </span><span class="cov0" title="0">{
+                w := EditorBlinker.Widget
+                if w == nil </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">ed := AsEditor(w.This())
+                if !w.StateIs(states.Focused) || !w.IsVisible() </span><span class="cov0" title="0">{
+                        ed.BlinkOn = false
+                        ed.RenderCursor(false)
+                }</span> else<span class="cov0" title="0"> {
+                        ed.BlinkOn = !ed.BlinkOn
+                        ed.RenderCursor(ed.BlinkOn)
+                }</span>
+        }
+}
 
 // StartCursor starts the cursor blinking and renders it
 func (ed *Editor) StartCursor() <span class="cov0" title="0">{
@@ -129973,17 +129991,8 @@ func (ed *Editor) StartCursor() <span class="cov0" title="0">{
         if core.SystemSettings.CursorBlinkTime == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">EditorBlinker.Blink(core.SystemSettings.CursorBlinkTime, func() </span><span class="cov0" title="0">{
-                if !ed.StateIs(states.Focused) || !ed.IsVisible() </span><span class="cov0" title="0">{
-                        ed.BlinkOn = false
-                        ed.RenderCursor(false)
-                        EditorBlinker.Widget = nil
-                }</span> else<span class="cov0" title="0"> {
-                        ed.BlinkOn = !ed.BlinkOn
-                        ed.RenderCursor(ed.BlinkOn)
-                }</span>
-        })
-        <span class="cov0" title="0">EditorBlinker.SetWidget(ed.This().(core.Widget))</span>
+        <span class="cov0" title="0">EditorBlinker.SetWidget(ed.This().(core.Widget))
+        EditorBlinker.Blink(core.SystemSettings.CursorBlinkTime)</span>
 }
 
 // ClearCursor turns off cursor and stops it from blinking
@@ -136155,7 +136164,6 @@ func (ed *Editor) InternalSizeFromLines() <span class="cov8" title="1">{
         ed.TotalSize.X += ed.LineNumberOffset
         ed.Geom.Size.Internal = ed.TotalSize
         ed.Geom.Size.Internal.Y += ed.LineHeight
-        // fmt.Println("internal y", ed.Geom.Size.Internal.Y)
 }</span>
 
 // LayoutAllLines generates TextRenders of lines
@@ -136232,7 +136240,6 @@ func (ed *Editor) ReLayoutAllLines() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if ed.lastlineLayoutSize == ed.LineLayoutSize </span><span class="cov8" title="1">{
-                // fmt.Println("relay: last", ed.lastlineLayoutSize, " == ", ed.LineLayoutSize)
                 ed.InternalSizeFromLines()
                 return
         }</span>
@@ -136266,7 +136273,6 @@ func (ed *Editor) ReLayoutAllLines() <span class="cov8" title="1">{
 
         ed.LinesSize = math32.Vec2(mxwd, off)
         ed.lastlineLayoutSize = ed.LineLayoutSize
-        // fmt.Println("relay: layout", ed.lastlineLayoutSize)
         ed.InternalSizeFromLines()</span>
 }
 
@@ -136282,27 +136288,21 @@ func (ed *Editor) ScrollValues(d math32.Dims) (maxSize, visSize, visPct float32)
         maxSize = sz.Internal.Dim(d)
         visSize = sz.Alloc.Content.Dim(d)
         visPct = visSize / maxSize
-        // fmt.Println(d, "maxsize:", maxSize, "visSize:", visSize)
         return
 }</span>
 
-func (ed *Editor) SizeUp() <span class="cov8" title="1">{
-        // fmt.Println("####### size up start")
-        ed.Layout.SizeUp()
-        ed.LayoutAllLines() // initial
-}</span>
-
 func (ed *Editor) SizeDown(iter int) bool <span class="cov8" title="1">{
-        // fmt.Println("#### size down start")
-        redo := ed.Layout.SizeDown(iter)
+        if iter == 0 </span><span class="cov8" title="1">{
+                ed.LayoutAllLines()
+        }</span> else<span class="cov8" title="1"> {
+                ed.ReLayoutAllLines()
+        }</span>
+        <span class="cov8" title="1">redo := ed.Layout.SizeDown(iter)
         chg := ed.ManageOverflow(iter, true) // this must go first.
-        // fmt.Println("chg", chg)
-        ed.ReLayoutAllLines()
-        return redo || chg
-}</span>
+        return redo || chg</span>
+}
 
 func (ed *Editor) SizeFinal() <span class="cov8" title="1">{
-        // fmt.Println("#### size final start")
         ed.Layout.SizeFinal()
         ed.ReLayoutAllLines()
 }</span>
@@ -137503,7 +137503,7 @@ func (ed *Editor) RenderLayout() <span class="cov8" title="1">{
         chg := ed.ManageOverflow(3, true)
         ed.LayoutAllLines()
         ed.ConfigScrolls()
-        if chg </span><span class="cov8" title="1">{
+        if chg </span><span class="cov0" title="0">{
                 ed.Layout.NeedsLayout() // required to actually update scrollbar vs not
         }</span>
 }
