@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (68.0%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -881,9 +881,9 @@
 				
 				<option value="file412">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
-				<option value="file413">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
+				<option value="file413">cogentcore.org/core/parse/syms/symbol.go (23.4%)</option>
 				
-				<option value="file414">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
+				<option value="file414">cogentcore.org/core/parse/syms/symmap.go (12.8%)</option>
 				
 				<option value="file415">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
@@ -1195,7 +1195,7 @@
 				
 				<option value="file569">cogentcore.org/core/texteditor/basespell.go (11.7%)</option>
 				
-				<option value="file570">cogentcore.org/core/texteditor/buffer.go (27.9%)</option>
+				<option value="file570">cogentcore.org/core/texteditor/buffer.go (27.8%)</option>
 				
 				<option value="file571">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -60567,8 +60567,8 @@ func BlameDialog(ctx core.Widget, fname string, blame, fbytes []byte) *textedito
                 <span class="cov0" title="0">blns[i] = bln[:stidx]</span>
         }
         <span class="cov0" title="0">btxt := bytes.Join(blns, []byte("\n")) // makes a copy, so blame is disposable now
-        tv.BufA.SetText(btxt)
-        tv.BufB.SetText(fbytes)
+        tv.BufferA.SetText(btxt)
+        tv.BufferB.SetText(fbytes)
         tv.ConfigTexts()
 
         tva, tvb := tv.Editors()
@@ -89112,7 +89112,7 @@ func (pr *Rule) ParseRules(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg
                 }
         }
         <span class="cov8" title="1">valid := pr.DoRules(ps, parent, parAst, nscope, mpos, optMap, depth) // returns validity but we don't care once matched..
-        if !valid </span><span class="cov8" title="1">{
+        if !valid </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov8" title="1">return pr</span>
@@ -89676,12 +89676,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -89734,7 +89734,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
+                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name()), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -89749,12 +89749,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: trying rule: %v", ri, rr.Rule.Name()))
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
-                if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                if subm == nil </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
-                        } else<span class="cov8" title="1"> {
+                        } else<span class="cov0" title="0"> {
                                 if ps.Trace.On </span><span class="cov0" title="0">{
                                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: optional rule: %v failed", ri, rr.Rule.Name()))
                                 }</span>
@@ -90020,7 +90020,7 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                 }
         case PushScope:<span class="cov8" title="1">
                 sy, has := ps.FindNameTopScope(nm) // Scoped(nm)
-                if !has </span><span class="cov8" title="1">{
+                if !has </span><span class="cov0" title="0">{
                         sy = syms.NewSymbol(nm, useTok, ps.Src.Filename, ast.SrcReg) // lexer.RegZero) // zero = tmp
                         added := sy.AddScopesStack(ps.Scopes)
                         if !added </span><span class="cov0" title="0">{
@@ -91597,7 +91597,7 @@ func NewSymbol(name string, kind token.Tokens, fname string, reg lexer.Reg) *Sym
 
 // CopyFromSrc copies all the source-related fields from other symbol
 // (no Type, Types, or Children).  Ast is only copied if non-nil.
-func (sy *Symbol) CopyFromSrc(cp *Symbol) <span class="cov8" title="1">{
+func (sy *Symbol) CopyFromSrc(cp *Symbol) <span class="cov0" title="0">{
         sy.Detail = cp.Detail
         sy.Kind = cp.Kind
         sy.Index = cp.Index
@@ -91922,21 +91922,21 @@ func (sm *SymMap) CopyFrom(src SymMap, srcIsNewer bool) <span class="cov8" title
                         (*sm)[nm] = ssy
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         dsy.CopyFromSrc(ssy)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         ssy.CopyFromSrc(dsy)
                 }</span>
-                <span class="cov8" title="1">if dsy.Type != "" </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if dsy.Type != "" </span><span class="cov0" title="0">{
                         // fmt.Printf("dupe sym: %v, using existing with type: %v\n", nm, dsy.Type)
                         // fmt.Printf("\texisting region: %v  new source region: %v\n", dsy.Region, ssy.Region)
                         dsy.Children.CopyFrom(ssy.Children, srcIsNewer)
-                }</span> else<span class="cov8" title="1"> if ssy.Type != "" </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if ssy.Type != "" </span><span class="cov0" title="0">{
                         // fmt.Printf("dupe sym: %v, using new with type: %v\n", nm, ssy.Type)
                         // fmt.Printf("\texisting region: %v  new source region: %v\n", dsy.Region, ssy.Region)
                         ssy.Children.CopyFrom(dsy.Children, !srcIsNewer)
                         (*sm)[nm] = ssy
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         dsy.Children.CopyFrom(ssy.Children, srcIsNewer)
                 }</span>
         }
@@ -128656,7 +128656,7 @@ func (tb *Buffer) ReMarkup() <span class="cov8" title="1">{
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.IsMarkingUp() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tb.IsMarkingUp() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">go tb.MarkupAllLines(-1)</span>
@@ -128696,7 +128696,7 @@ func (tb *Buffer) MarkupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.IsMarkingUp() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tb.IsMarkingUp() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">tb.SetFlag(true, BufferMarkingUp)
@@ -140146,11 +140146,11 @@ import (
 type TwinEditors struct {
         core.Splits
 
-        // textbuf for A
-        BufA *Buffer `json:"-" xml:"-"`
+        // [Buffer] for A
+        BufferA *Buffer `json:"-" xml:"-"`
 
-        // textbuf for B
-        BufB *Buffer `json:"-" xml:"-"`
+        // [Buffer] for B
+        BufferB *Buffer `json:"-" xml:"-"`
 }
 
 func (te *TwinEditors) OnInit() <span class="cov0" title="0">{
@@ -140174,35 +140174,35 @@ func (te *TwinEditors) SetStyles() <span class="cov0" title="0">{
         })
 }
 
-// MakeBufs ensures that the Bufs are made, if nil
-func (te *TwinEditors) MakeBufs() <span class="cov0" title="0">{
-        if te.BufA != nil </span><span class="cov0" title="0">{
+// MakeBuffers ensures that the [Buffer]s are made, if nil.
+func (te *TwinEditors) MakeBuffers() <span class="cov0" title="0">{
+        if te.BufferA != nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">te.BufA = NewBuffer()
-        te.BufB = NewBuffer()</span>
+        <span class="cov0" title="0">te.BufferA = NewBuffer()
+        te.BufferB = NewBuffer()</span>
 }
 
-// SetFiles sets files for each text buf
+// SetFiles sets files for each text [Buffer].
 func (te *TwinEditors) SetFiles(fileA, fileB string, LineNumbers bool) <span class="cov0" title="0">{
-        te.MakeBufs()
-        te.BufA.Filename = core.Filename(fileA)
-        te.BufA.Options.LineNumbers = LineNumbers
-        te.BufA.Stat() // update markup
-        te.BufB.Filename = core.Filename(fileB)
-        te.BufB.Options.LineNumbers = LineNumbers
-        te.BufB.Stat() // update markup
+        te.MakeBuffers()
+        te.BufferA.Filename = core.Filename(fileA)
+        te.BufferA.Options.LineNumbers = LineNumbers
+        te.BufferA.Stat() // update markup
+        te.BufferB.Filename = core.Filename(fileB)
+        te.BufferB.Options.LineNumbers = LineNumbers
+        te.BufferB.Stat() // update markup
 }</span>
 
 func (te *TwinEditors) ConfigTexts() <span class="cov0" title="0">{
         if te.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">te.MakeBufs()
+        <span class="cov0" title="0">te.MakeBuffers()
         av := NewEditor(te, "text-a")
         bv := NewEditor(te, "text-b")
-        av.SetBuffer(te.BufA)
-        bv.SetBuffer(te.BufB)
+        av.SetBuffer(te.BufferA)
+        bv.SetBuffer(te.BufferB)
 
         av.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
                 // bv.ScrollDelta(e)
@@ -140233,7 +140233,7 @@ func (te *TwinEditors) ConfigTexts() <span class="cov0" title="0">{
         })
 }
 
-// Editors returns the two text Editors
+// Editors returns the two text [Editor]s.
 func (te *TwinEditors) Editors() (*Editor, *Editor) <span class="cov0" title="0">{
         ae := te.Child(0).(*Editor)
         be := te.Child(1).(*Editor)
@@ -140452,11 +140452,11 @@ func (t *TwinEditors) New() tree.Node <span class="cov0" title="0">{ return &amp
 
 // SetBufA sets the [TwinEditors.BufA]:
 // textbuf for A
-func (t *TwinEditors) SetBufA(v *Buffer) *TwinEditors <span class="cov0" title="0">{ t.BufA = v; return t }</span>
+func (t *TwinEditors) SetBufA(v *Buffer) *TwinEditors <span class="cov0" title="0">{ t.BufferA = v; return t }</span>
 
 // SetBufB sets the [TwinEditors.BufB]:
 // textbuf for B
-func (t *TwinEditors) SetBufB(v *Buffer) *TwinEditors <span class="cov0" title="0">{ t.BufB = v; return t }</span>
+func (t *TwinEditors) SetBufB(v *Buffer) *TwinEditors <span class="cov0" title="0">{ t.BufferB = v; return t }</span>
 
 // SetTooltip sets the [TwinEditors.Tooltip]
 func (t *TwinEditors) SetTooltip(v string) *TwinEditors <span class="cov0" title="0">{ t.Tooltip = v; return t }</span>
