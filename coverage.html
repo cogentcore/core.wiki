@@ -71,7 +71,7 @@
 				
 				<option value="file7">cogentcore.org/core/base/datasize/datasize.go (63.0%)</option>
 				
-				<option value="file8">cogentcore.org/core/base/dirs/dirs.go (61.9%)</option>
+				<option value="file8">cogentcore.org/core/base/dirs/dirs.go (39.0%)</option>
 				
 				<option value="file9">cogentcore.org/core/base/dirs/fs.go (17.9%)</option>
 				
@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/core/events.go (38.3%)</option>
+				<option value="file184">cogentcore.org/core/core/events.go (38.1%)</option>
 				
 				<option value="file185">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -873,15 +873,15 @@
 				
 				<option value="file408">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file409">cogentcore.org/core/parse/syms/cache.go (65.6%)</option>
+				<option value="file409">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file410">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file411">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file411">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file412">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file413">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file413">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
 				<option value="file414">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
 				
@@ -2154,33 +2154,33 @@ func GoSrcDir(dir string) (absDir string, err error) <span class="cov0" title="0
 // ExtFiles returns all the FileInfo's for files with given extension(s) in directory
 // in sorted order (if exts is empty then all files are returned).
 // In case of error, returns nil.
-func ExtFiles(path string, exts []string) []fs.DirEntry <span class="cov8" title="1">{
+func ExtFiles(path string, exts []string) []fs.DirEntry <span class="cov0" title="0">{
         files, err := os.ReadDir(path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">if len(exts) == 0 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if len(exts) == 0 </span><span class="cov0" title="0">{
                 return files
         }</span>
-        <span class="cov8" title="1">sz := len(files)
+        <span class="cov0" title="0">sz := len(files)
         if sz == 0 </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">for i := sz - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for i := sz - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 fn := files[i]
                 ext := filepath.Ext(fn.Name())
                 keep := false
-                for _, ex := range exts </span><span class="cov8" title="1">{
-                        if strings.EqualFold(ext, ex) </span><span class="cov8" title="1">{
+                for _, ex := range exts </span><span class="cov0" title="0">{
+                        if strings.EqualFold(ext, ex) </span><span class="cov0" title="0">{
                                 keep = true
                                 break</span>
                         }
                 }
-                <span class="cov8" title="1">if !keep </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if !keep </span><span class="cov0" title="0">{
                         files = append(files[:i], files[i+1:]...)
                 }</span>
         }
-        <span class="cov8" title="1">return files</span>
+        <span class="cov0" title="0">return files</span>
 }
 
 // ExtFilenames returns all the file names with given extension(s) in directory
@@ -2240,21 +2240,21 @@ func Dirs(path string) []string <span class="cov0" title="0">{
 // LatestMod returns the latest (most recent) modification time for any of the
 // files in the directory (optionally filtered by extension(s) if exts != nil)
 // if no files or error, returns zero time value
-func LatestMod(path string, exts []string) time.Time <span class="cov8" title="1">{
+func LatestMod(path string, exts []string) time.Time <span class="cov0" title="0">{
         tm := time.Time{}
         files := ExtFiles(path, exts)
         if len(files) == 0 </span><span class="cov0" title="0">{
                 return tm
         }</span>
-        <span class="cov8" title="1">for _, de := range files </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, de := range files </span><span class="cov0" title="0">{
                 fi, err := de.Info()
-                if err == nil </span><span class="cov8" title="1">{
-                        if fi.ModTime().After(tm) </span><span class="cov8" title="1">{
+                if err == nil </span><span class="cov0" title="0">{
+                        if fi.ModTime().After(tm) </span><span class="cov0" title="0">{
                                 tm = fi.ModTime()
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return tm</span>
+        <span class="cov0" title="0">return tm</span>
 }
 
 // AllFiles returns a slice of all the files, recursively, within a given directory
@@ -33161,7 +33161,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -91079,13 +91079,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -91160,7 +91160,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -91279,7 +91279,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -91300,7 +91300,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file412" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -91900,12 +91900,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -99189,7 +99189,7 @@ func (in *Interpreter) RunCode() error <span class="cov0" title="0">{
         in.Shell.ResetLines()
         _, err := in.Interp.EvalWithContext(ctx, cmd)
         in.Cancel = nil
-        if err != nil </span><span class="cov0" title="0">{
+        if err != nil &amp;&amp; !errors.Is(err, context.Canceled) </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
         }</span>
         <span class="cov0" title="0">return err</span>
