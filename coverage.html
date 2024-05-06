@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/core/events.go (39.4%)</option>
+				<option value="file184">cogentcore.org/core/core/events.go (39.3%)</option>
 				
 				<option value="file185">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.0%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -873,7 +873,7 @@
 				
 				<option value="file408">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file409">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file409">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file410">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -1195,7 +1195,7 @@
 				
 				<option value="file569">cogentcore.org/core/texteditor/basespell.go (11.7%)</option>
 				
-				<option value="file570">cogentcore.org/core/texteditor/buffer.go (27.4%)</option>
+				<option value="file570">cogentcore.org/core/texteditor/buffer.go (27.9%)</option>
 				
 				<option value="file571">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -33135,7 +33135,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -89677,9 +89677,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -89748,7 +89748,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -90932,13 +90932,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -126904,13 +126904,11 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/icons"
         "cogentcore.org/core/parse"
         "cogentcore.org/core/parse/complete"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/parse/token"
         "cogentcore.org/core/spell"
-        "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor/histyle"
         "cogentcore.org/core/texteditor/textbuf"
         "cogentcore.org/core/views"
@@ -126958,15 +126956,9 @@ type Buffer struct {
         // number of lines
         NLines int `json:"-" xml:"-"`
 
-        // icons for given lines -- use SetLineIcon and DeleteLineIcon
-        LineIcons map[int]icons.Icon
-
         // LineColors are colors to use for rendering circles next to the line
         // numbers of certain lines; use SetLineColor and DeleteLineColor.
         LineColors map[int]image.Image
-
-        // icons for each LineIcons being used
-        Icons map[icons.Icon]*core.Icon `json:"-" xml:"-"`
 
         // the live lines of text being edited, with latest modifications -- encoded as runes per line, which is necessary for one-to-one rune / glyph rendering correspondence -- all TextPos positions etc are in *rune* indexes, not byte indexes!
         Lines [][]rune `json:"-" xml:"-"`
@@ -129094,44 +129086,7 @@ func (tb *Buffer) InTokenCode(pos lexer.Pos) bool <span class="cov0" title="0">{
 }
 
 /////////////////////////////////////////////////////////////////////////////
-//   LineIcons / Colors
-
-// SetLineIcon sets given icon at given line (0 starting)
-func (tb *Buffer) SetLineIcon(ln int, icon icons.Icon) <span class="cov0" title="0">{
-        tb.LinesMu.Lock()
-        defer tb.LinesMu.Unlock()
-        if tb.LineIcons == nil </span><span class="cov0" title="0">{
-                tb.LineIcons = make(map[int]icons.Icon)
-                tb.Icons = make(map[icons.Icon]*core.Icon)
-        }</span>
-        <span class="cov0" title="0">tb.LineIcons[ln] = icon
-        ic, has := tb.Icons[icon]
-        if !has </span><span class="cov0" title="0">{
-                ic = &amp;core.Icon{}
-                ic.InitName(ic, string(icon))
-                ic.SetIcon(icon)
-                ic.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Min.X.Em(1)
-                        s.Min.Y.Em(1)
-                }</span>)
-                <span class="cov0" title="0">tb.Icons[icon] = ic</span>
-        }
-}
-
-// DeleteLineIcon deletes any icon at given line (0 starting)
-// if ln = -1 then delete all line icons.
-func (tb *Buffer) DeleteLineIcon(ln int) <span class="cov0" title="0">{
-        tb.LinesMu.Lock()
-        defer tb.LinesMu.Unlock()
-        if ln &lt; 0 </span><span class="cov0" title="0">{
-                tb.LineIcons = nil
-                return
-        }</span>
-        <span class="cov0" title="0">if tb.LineIcons == nil </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">delete(tb.LineIcons, ln)</span>
-}
+//   LineColors
 
 // SetLineColor sets given color at given line (0 starting)
 func (tb *Buffer) SetLineColor(ln int, clr image.Image) <span class="cov0" title="0">{
