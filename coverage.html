@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/core/events.go (38.3%)</option>
+				<option value="file184">cogentcore.org/core/core/events.go (38.1%)</option>
 				
 				<option value="file185">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.9%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -945,7 +945,7 @@
 				
 				<option value="file444">cogentcore.org/core/plot/tick.go (46.2%)</option>
 				
-				<option value="file445">cogentcore.org/core/shell/builtins.go (9.1%)</option>
+				<option value="file445">cogentcore.org/core/shell/builtins.go (12.0%)</option>
 				
 				<option value="file446">cogentcore.org/core/shell/cmd/cosh/cosh.go (0.0%)</option>
 				
@@ -33161,7 +33161,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -89194,7 +89194,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -90018,10 +90018,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -90053,10 +90053,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
+                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -98906,6 +98906,7 @@ import (
 func (sh *Shell) InstallBuiltins() <span class="cov8" title="1">{
         sh.Builtins = make(map[string]func(args ...string) error)
         sh.Builtins["cd"] = sh.Cd
+        sh.Builtins["exit"] = sh.Exit
 }</span>
 
 // Cd changes the current directory.
@@ -98938,6 +98939,12 @@ func (sh *Shell) Cd(args ...string) error <span class="cov0" title="0">{
         <span class="cov0" title="0">sh.Config.Dir = dir
         return nil</span>
 }
+
+// Exit exits the shell.
+func (sh *Shell) Exit(args ...string) error <span class="cov0" title="0">{
+        os.Exit(0)
+        return nil
+}</span>
 
 // example alias:
 // shell list(args ...string) {
@@ -99017,7 +99024,6 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">if errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
-                        fmt.Println("exit")
                         return nil
                 }</span>
                 <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
