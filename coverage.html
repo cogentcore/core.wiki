@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/core/events.go (38.4%)</option>
+				<option value="file184">cogentcore.org/core/core/events.go (38.3%)</option>
 				
 				<option value="file185">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -475,7 +475,7 @@
 				
 				<option value="file209">cogentcore.org/core/core/splits.go (56.8%)</option>
 				
-				<option value="file210">cogentcore.org/core/core/sprite.go (49.1%)</option>
+				<option value="file210">cogentcore.org/core/core/sprite.go (48.7%)</option>
 				
 				<option value="file211">cogentcore.org/core/core/stage.go (75.0%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -873,7 +873,7 @@
 				
 				<option value="file408">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file409">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
+				<option value="file409">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file410">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -887,9 +887,9 @@
 				
 				<option value="file415">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file416">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
+				<option value="file416">cogentcore.org/core/parse/syms/type.go (13.6%)</option>
 				
-				<option value="file417">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file417">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file418">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -1217,7 +1217,7 @@
 				
 				<option value="file580">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file581">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file581">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file582">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1225,7 +1225,7 @@
 				
 				<option value="file584">cogentcore.org/core/texteditor/histyle/histyles.go (60.0%)</option>
 				
-				<option value="file585">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file585">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file586">cogentcore.org/core/texteditor/histyle/value.go (3.2%)</option>
 				
@@ -32345,6 +32345,7 @@ func (em *Events) HandlePosEvent(e events.Event) <span class="cov8" title="1">{
         case events.MouseDrag:<span class="cov8" title="1">
                 if em.SpriteSlide != nil </span><span class="cov0" title="0">{
                         em.SpriteSlide.HandleEvent(e)
+                        em.SpriteSlide.Send(events.SlideMove, e)
                         return
                 }</span>
                 <span class="cov8" title="1">if em.Slide != nil </span><span class="cov8" title="1">{
@@ -33373,7 +33374,6 @@ func (em *Events) GetSpriteInBBox(sc *Scene, pos image.Point) <span class="cov8"
                 <span class="cov0" title="0">r := sp.Geom.Bounds()
                 if pos.In(r) </span><span class="cov0" title="0">{
                         em.SpriteInBBox = append(em.SpriteInBBox, sp)
-                        fmt.Println("adding sprite:", sp.Name)
                 }</span>
         }
 }
@@ -33390,13 +33390,16 @@ func (em *Events) HandleSpriteEvent(e events.Event) bool <span class="cov0" titl
                 switch et </span>{
                 case events.MouseDown:<span class="cov0" title="0">
                         if sp.Listeners.HandlesEventType(events.SlideMove) </span><span class="cov0" title="0">{
+                                e.SetHandled()
                                 em.SpriteSlide = sp
+                                em.SpriteSlide.Send(events.SlideStart, e)
                         }</span>
                         <span class="cov0" title="0">if sp.Listeners.HandlesEventType(events.Click) </span><span class="cov0" title="0">{
                                 em.SpritePress = sp
                         }</span>
                         <span class="cov0" title="0">break</span>
                 case events.MouseUp:<span class="cov0" title="0">
+                        sp.HandleEvent(e)
                         if em.SpriteSlide == sp </span><span class="cov0" title="0">{
                                 sp.Send(events.SlideStop, e)
                         }</span>
@@ -42519,6 +42522,11 @@ func (sp *Sprite) On(etype events.Types, fun func(e events.Event)) *Sprite <span
 // OnClick adds an event listener function for [events.Click] events
 func (sp *Sprite) OnClick(fun func(e events.Event)) *Sprite <span class="cov0" title="0">{
         return sp.On(events.Click, fun)
+}</span>
+
+// OnSlideStart adds an event listener function for [events.SlideStart] events
+func (sp *Sprite) OnSlideStart(fun func(e events.Event)) *Sprite <span class="cov0" title="0">{
+        return sp.On(events.SlideStart, fun)
 }</span>
 
 // OnSlideMove adds an event listener function for [events.SlideMove] events
@@ -89983,10 +89991,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -90018,10 +90026,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
+                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -91047,13 +91055,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -92488,10 +92496,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -92753,16 +92761,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -135110,16 +135118,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -135900,14 +135908,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
