@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/core/events.go (39.4%)</option>
+				<option value="file184">cogentcore.org/core/core/events.go (39.3%)</option>
 				
 				<option value="file185">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -889,7 +889,7 @@
 				
 				<option value="file416">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
-				<option value="file417">cogentcore.org/core/parse/syms/typemap.go (12.5%)</option>
+				<option value="file417">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file418">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -1209,7 +1209,7 @@
 				
 				<option value="file576">cogentcore.org/core/texteditor/diffview.go (0.0%)</option>
 				
-				<option value="file577">cogentcore.org/core/texteditor/editor.go (62.0%)</option>
+				<option value="file577">cogentcore.org/core/texteditor/editor.go (61.8%)</option>
 				
 				<option value="file578">cogentcore.org/core/texteditor/enumgen.go (8.7%)</option>
 				
@@ -1217,7 +1217,7 @@
 				
 				<option value="file580">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file581">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file581">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file582">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1225,7 +1225,7 @@
 				
 				<option value="file584">cogentcore.org/core/texteditor/histyle/histyles.go (60.0%)</option>
 				
-				<option value="file585">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file585">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file586">cogentcore.org/core/texteditor/histyle/value.go (3.2%)</option>
 				
@@ -33135,7 +33135,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -42361,9 +42361,9 @@ type Sprite struct {
 }
 
 // NewSprite returns a new sprite with given name, which must remain
-// invariant and unique among all sprites in use, and is used for all access
-// -- prefix with package and type name to ensure uniqueness.  Starts out in
-// inactive state -- must call ActivateSprite.  If size is 0, no image is made.
+// invariant and unique among all sprites in use, and is used for all access;
+// prefix with package and type name to ensure uniqueness.  Starts out in
+// inactive state; must call ActivateSprite.  If size is 0, no image is made.
 func NewSprite(nm string, sz image.Point, pos image.Point) *Sprite <span class="cov8" title="1">{
         sp := &amp;Sprite{Name: nm}
         sp.SetSize(sz)
@@ -92632,9 +92632,9 @@ func (tm *TypeMap) Add(ty *Type) <span class="cov8" title="1">{
 // other data like source
 func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" title="1">{
         tm.Alloc()
-        for nm, sty := range src </span><span class="cov0" title="0">{
+        for nm, sty := range src </span><span class="cov8" title="1">{
                 ety, has := (*tm)[nm]
-                if !has </span><span class="cov0" title="0">{
+                if !has </span><span class="cov8" title="1">{
                         (*tm)[nm] = sty
                         continue</span>
                 }
@@ -133126,7 +133126,7 @@ func (ed *Editor) SetStyles() <span class="cov8" title="1">{
                 s.Overflow.Set(styles.OverflowAuto) // absorbs all
                 s.Border.Radius = styles.BorderRadiusLarge
                 s.Margin.Zero()
-                s.Padding.Set(units.Dp(4))
+                s.Padding.Set(units.Em(0.5))
                 s.Align.Content = styles.Start
                 s.Align.Items = styles.Start
                 s.Text.Align = styles.Start
@@ -133134,11 +133134,13 @@ func (ed *Editor) SetStyles() <span class="cov8" title="1">{
                 s.Color = colors.C(colors.Scheme.OnSurface)
                 s.Min.Set(units.Em(10), units.Em(5)) // TODO: remove after #900 is fixed
 
+                s.MaxBorder.Width.Set(units.Dp(2))
                 if s.Is(states.Focused) </span><span class="cov0" title="0">{
                         // we have a blank background and let the border
                         // indicate the focus state
                         s.StateLayer = 0
                         s.Background = nil
+                        s.Border.Width.Set(units.Dp(2))
                 }</span> else<span class="cov8" title="1"> {
                         s.Background = colors.C(colors.Scheme.SurfaceContainerLow)
                 }</span>
@@ -135012,16 +135014,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -135802,14 +135804,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
@@ -137380,7 +137382,7 @@ func (ed *Editor) RenderLayout() <span class="cov8" title="1">{
         chg := ed.ManageOverflow(3, true)
         ed.LayoutAllLines()
         ed.ConfigScrolls()
-        if chg </span><span class="cov0" title="0">{
+        if chg </span><span class="cov8" title="1">{
                 ed.Layout.NeedsLayout() // required to actually update scrollbar vs not
         }</span>
 }
@@ -137713,7 +137715,7 @@ func (ed *Editor) RenderAllLines() <span class="cov8" title="1">{
                 lp := pos
                 lp.Y = lst
                 lp.X += ed.LineNumberOff
-                if lp.Y+ed.LineHeight &gt; math32.Vector2FromPoint(bb.Max).Y </span><span class="cov8" title="1">{
+                if lp.Y+ed.LineHeight &gt; math32.Vector2FromPoint(bb.Max).Y </span><span class="cov0" title="0">{
                         break</span>
                 }
                 <span class="cov8" title="1">ed.Renders[ln].Render(pc, lp)</span> // not top pos; already has baseline offset
