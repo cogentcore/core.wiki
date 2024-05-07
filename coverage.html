@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/core/events.go (38.1%)</option>
+				<option value="file184">cogentcore.org/core/core/events.go (38.3%)</option>
 				
 				<option value="file185">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.9%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -873,7 +873,7 @@
 				
 				<option value="file408">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file409">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file409">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file410">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -33183,7 +33183,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -89220,7 +89220,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -91108,13 +91108,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -98992,6 +98992,7 @@ import (
         "log"
         "os"
         "path/filepath"
+        "slices"
         "strings"
 
         "cogentcore.org/core/cli"
@@ -99043,7 +99044,7 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
                         if key != '\t' </span><span class="cov0" title="0">{
                                 return line, pos, true
                         }</span>
-                        <span class="cov0" title="0">line = line[:len(line)-1] // get rid of tab
+                        <span class="cov0" title="0">line = slices.Delete(line, pos-1, pos) // get rid of tab
                         pos -= 1
                         md := in.Shell.CompleteMatch(nil, string(line), 0, pos)
                         fmt.Println(md)
@@ -99101,6 +99102,7 @@ import (
 
 // CompleteMatch is the [complete.MatchFunc] for the shell.
 func (sh *Shell) CompleteMatch(data any, text string, posLn, posCh int) (md complete.Matches) <span class="cov0" title="0">{
+        text = text[:posCh]
         md.Seed = complete.SeedWhiteSpace(text)
         comps := complete.Completions{}
         entries := errors.Log1(os.ReadDir(sh.Config.Dir))
