@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/parse/cmd/parse/parse.go (0.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/parse/complete/complete.go (64.1%)</option>
+				<option value="file357">cogentcore.org/core/parse/complete/complete.go (59.4%)</option>
 				
 				<option value="file358">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
@@ -865,7 +865,7 @@
 				
 				<option value="file404">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file405">cogentcore.org/core/parse/parser/rule.go (69.9%)</option>
+				<option value="file405">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file406">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -78081,6 +78081,7 @@ package complete
 
 import (
         "cmp"
+        "path/filepath"
         "slices"
         "strings"
         "unicode"
@@ -78264,17 +78265,36 @@ func MatchPrecedence(lseed string, completion string) int <span class="cov8" tit
         <span class="cov8" title="1">return 2</span>
 }
 
-// SeedWhiteSpace returns the text after the last whitespace
-func SeedWhiteSpace(text string) string <span class="cov0" title="0">{
+// SeedSpace returns the text after the last whitespace,
+// which is typically used for creating a completion seed string.
+func SeedSpace(text string) string <span class="cov0" title="0">{
+        return SeedAfter(text, func(r rune) bool </span><span class="cov0" title="0">{
+                return unicode.IsSpace(r)
+        }</span>)
+}
+
+// SeedPath returns the text after the last whitespace and path/filepath
+// separator, which is typically used for creating a completion seed string.
+func SeedPath(text string) string <span class="cov0" title="0">{
+        return SeedAfter(text, func(r rune) bool </span><span class="cov0" title="0">{
+                return unicode.IsSpace(r) || r == '/' || r == filepath.Separator
+        }</span>)
+}
+
+// SeedPath returns the text after the last rune for which the given
+// function returns true, which is typically used for creating a completion
+// seed string.
+func SeedAfter(text string, f func(r rune) bool) string <span class="cov0" title="0">{
         seedStart := 0
-        for i := len(text) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                r := rune(text[i])
-                if unicode.IsSpace(r) </span><span class="cov0" title="0">{
+        runes := []rune(text)
+        for i := len(runes) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
+                r := runes[i]
+                if f(r) </span><span class="cov0" title="0">{
                         seedStart = i + 1
                         break</span>
                 }
         }
-        <span class="cov0" title="0">return text[seedStart:]</span>
+        <span class="cov0" title="0">return string(runes[seedStart:])</span>
 }
 
 // EditWord replaces the completion seed and any text up to the next whitespace with completion
@@ -89220,7 +89240,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -90079,10 +90099,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
+                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -99047,8 +99067,10 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
                         <span class="cov0" title="0">line = slices.Delete(line, pos-1, pos) // get rid of tab
                         pos -= 1
                         md := in.Shell.CompleteMatch(nil, string(line), 0, pos)
-                        fmt.Println(md)
-                        return line, pos, true</span>
+                        if len(md.Matches) == 0 </span><span class="cov0" title="0">{
+                                return line, pos, true
+                        }</span>
+                        <span class="cov0" title="0">return line, pos, true</span>
                 },
         })
         <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
@@ -99103,7 +99125,7 @@ import (
 // CompleteMatch is the [complete.MatchFunc] for the shell.
 func (sh *Shell) CompleteMatch(data any, text string, posLn, posCh int) (md complete.Matches) <span class="cov0" title="0">{
         text = text[:posCh]
-        md.Seed = complete.SeedWhiteSpace(text)
+        md.Seed = complete.SeedPath(text)
         comps := complete.Completions{}
         entries := errors.Log1(os.ReadDir(sh.Config.Dir))
         for _, entry := range entries </span><span class="cov0" title="0">{
@@ -130105,7 +130127,7 @@ func CompleteText(data any, text string, posLn, posCh int) (md complete.Matches)
                 return md
         }</span>
 
-        <span class="cov0" title="0">md.Seed = complete.SeedWhiteSpace(text)
+        <span class="cov0" title="0">md.Seed = complete.SeedSpace(text)
         if md.Seed == "" </span><span class="cov0" title="0">{
                 return md
         }</span>
@@ -146015,7 +146037,6 @@ import (
         "slices"
         "strings"
         "sync"
-        "unicode"
 
         "github.com/fsnotify/fsnotify"
         "github.com/mitchellh/go-homedir"
@@ -146792,15 +146813,7 @@ func (fv *FileView) KeyInput(kt events.Event) <span class="cov0" title="0">{
 
 // FileComplete finds the possible completions for the file field
 func (fv *FileView) FileComplete(data any, text string, posLn, posCh int) (md complete.Matches) <span class="cov0" title="0">{
-        seedStart := 0
-        for i := len(text) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
-                r := rune(text[i])
-                if unicode.IsSpace(r) || r == filepath.Separator </span><span class="cov0" title="0">{
-                        seedStart = i + 1
-                        break</span>
-                }
-        }
-        <span class="cov0" title="0">md.Seed = text[seedStart:]
+        md.Seed = complete.SeedPath(text)
 
         var files = []string{}
         for _, f := range fv.Files </span><span class="cov0" title="0">{
