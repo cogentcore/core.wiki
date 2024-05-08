@@ -847,7 +847,7 @@
 				
 				<option value="file395">cogentcore.org/core/parse/lexer/stack.go (0.0%)</option>
 				
-				<option value="file396">cogentcore.org/core/parse/lexer/state.go (0.0%)</option>
+				<option value="file396">cogentcore.org/core/parse/lexer/state.go (17.1%)</option>
 				
 				<option value="file397">cogentcore.org/core/parse/lexer/typegen.go (0.0%)</option>
 				
@@ -859,11 +859,11 @@
 				
 				<option value="file401">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file402">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file402">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file403">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file404">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
+				<option value="file404">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file405">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -871,7 +871,7 @@
 				
 				<option value="file407">cogentcore.org/core/parse/parser/typegen.go (7.7%)</option>
 				
-				<option value="file408">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file408">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file409">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -881,11 +881,11 @@
 				
 				<option value="file412">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file413">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file413">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file414">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file415">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file415">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
 				<option value="file416">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -86406,7 +86406,7 @@ import (
 var Trace = false
 
 // Lexer is the interface type for lexers -- likely not necessary except is essential
-// for defining the BaseIface for gui in making new nodes
+// for defining the BaseInterface for GUI in making new nodes
 type Lexer interface {
         tree.Node
 
@@ -86480,7 +86480,7 @@ type Rule struct {
         NmMap map[string]*Rule `edit:"-" json:"-" xml:"-"`
 }
 
-func (lr *Rule) BaseIface() reflect.Type <span class="cov0" title="0">{
+func (lr *Rule) BaseInterface() reflect.Type <span class="cov0" title="0">{
         return reflect.TypeOf((*Lexer)(nil)).Elem()
 }</span>
 
@@ -86984,10 +86984,8 @@ func (ss *Stack) Clone() Stack <span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">cl := make(Stack, sz)
-        for i := range *ss </span><span class="cov0" title="0">{
-                cl[i] = (*ss)[i]
-        }</span>
-        <span class="cov0" title="0">return cl</span>
+        copy(cl, *ss)
+        return cl</span>
 }
 
 // Reset stack
@@ -87133,14 +87131,14 @@ func (ls *State) Next(inc int) bool <span class="cov0" title="0">{
 }
 
 // NextRune reads the next rune into Ch and returns false if at end of line
-func (ls *State) NextRune() bool <span class="cov0" title="0">{
+func (ls *State) NextRune() bool <span class="cov8" title="1">{
         sz := len(ls.Src)
         ls.Pos++
-        if ls.Pos &gt;= sz </span><span class="cov0" title="0">{
+        if ls.Pos &gt;= sz </span><span class="cov8" title="1">{
                 ls.Pos = sz
                 return false
         }</span>
-        <span class="cov0" title="0">ls.Ch = ls.Src[ls.Pos]
+        <span class="cov8" title="1">ls.Ch = ls.Src[ls.Pos]
         return true</span>
 }
 
@@ -87239,52 +87237,52 @@ func (ls *State) NextSrcLine() string <span class="cov0" title="0">{
 // For multiple "until" string options, separate each by |
 // and use empty to match a single | or || in combination with other options.
 // Terminates at end of line without error
-func (ls *State) ReadUntil(until string) <span class="cov0" title="0">{
+func (ls *State) ReadUntil(until string) <span class="cov8" title="1">{
         ustrs := strings.Split(until, "|")
         if len(ustrs) == 0 || (len(ustrs) == 1 &amp;&amp; len(ustrs[0]) == 0) </span><span class="cov0" title="0">{
                 ustrs = []string{"|"}
         }</span>
-        <span class="cov0" title="0">sz := len(ls.Src)
+        <span class="cov8" title="1">sz := len(ls.Src)
         got := false
         depth := 0
         match := rune(0)
-        if len(ustrs) == 1 &amp;&amp; len(ustrs[0]) == 1 </span><span class="cov0" title="0">{
+        if len(ustrs) == 1 &amp;&amp; len(ustrs[0]) == 1 </span><span class="cov8" title="1">{
                 switch ustrs[0][0] </span>{
-                case '}':<span class="cov0" title="0">
+                case '}':<span class="cov8" title="1">
                         match = '{'</span>
-                case ')':<span class="cov0" title="0">
+                case ')':<span class="cov8" title="1">
                         match = '('</span>
-                case ']':<span class="cov0" title="0">
+                case ']':<span class="cov8" title="1">
                         match = '['</span>
                 }
         }
-        <span class="cov0" title="0">for ls.NextRune() </span><span class="cov0" title="0">{
-                if match != 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for ls.NextRune() </span><span class="cov8" title="1">{
+                if match != 0 </span><span class="cov8" title="1">{
                         if ls.Ch == match </span><span class="cov0" title="0">{
                                 depth++
                                 continue</span>
-                        } else<span class="cov0" title="0"> if ls.Ch == rune(ustrs[0][0]) </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ls.Ch == rune(ustrs[0][0]) </span><span class="cov8" title="1">{
                                 if depth &gt; 0 </span><span class="cov0" title="0">{
                                         depth--
                                         continue</span>
                                 }
                         }
-                        <span class="cov0" title="0">if depth &gt; 0 </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if depth &gt; 0 </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                 }
-                <span class="cov0" title="0">for _, un := range ustrs </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">for _, un := range ustrs </span><span class="cov8" title="1">{
                         usz := len(un)
                         if usz == 0 </span><span class="cov0" title="0">{ // ||
                                 if ls.Ch == '|' </span><span class="cov0" title="0">{
                                         ls.NextRune() // move past
                                         break</span>
                                 }
-                        } else<span class="cov0" title="0"> {
+                        } else<span class="cov8" title="1"> {
                                 ep := ls.Pos + usz
-                                if ep &lt; sz &amp;&amp; ls.Pos &lt; ep </span><span class="cov0" title="0">{
+                                if ep &lt; sz &amp;&amp; ls.Pos &lt; ep </span><span class="cov8" title="1">{
                                         sm := string(ls.Src[ls.Pos:ep])
-                                        if sm == un </span><span class="cov0" title="0">{
+                                        if sm == un </span><span class="cov8" title="1">{
                                                 ls.Pos += usz
                                                 got = true
                                                 break</span>
@@ -87292,7 +87290,7 @@ func (ls *State) ReadUntil(until string) <span class="cov0" title="0">{
                                 }
                         }
                 }
-                <span class="cov0" title="0">if got </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
@@ -88281,9 +88279,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -88670,7 +88668,7 @@ const (
 )
 
 // Parser is the interface type for parsers -- likely not necessary except is essential
-// for defining the BaseIface for gui in making new nodes
+// for defining the BaseInterface for gui in making new nodes
 type Parser interface {
         tree.Node
 
@@ -88762,7 +88760,7 @@ func (mm Matches) StartEndExcl(ps *State) lexer.Reg <span class="cov8" title="1"
 ///////////////////////////////////////////////////////////////////////
 //  Rule
 
-func (pr *Rule) BaseIface() reflect.Type <span class="cov0" title="0">{
+func (pr *Rule) BaseInterface() reflect.Type <span class="cov0" title="0">{
         return reflect.TypeOf((*Parser)(nil)).Elem()
 }</span>
 
@@ -89208,7 +89206,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -91096,13 +91094,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -92150,21 +92148,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -92217,11 +92215,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -92240,7 +92238,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -92721,10 +92719,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
@@ -110447,7 +110445,7 @@ func (g *NodeBase) LocalBBox() math32.Box2 <span class="cov8" title="1">{
         return bb
 }</span>
 
-func (n *NodeBase) BaseIface() reflect.Type <span class="cov0" title="0">{
+func (n *NodeBase) BaseInterface() reflect.Type <span class="cov0" title="0">{
         return reflect.TypeOf((*NodeBase)(nil)).Elem()
 }</span>
 
