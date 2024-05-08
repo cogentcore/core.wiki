@@ -421,7 +421,7 @@
 				
 				<option value="file182">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file183">cogentcore.org/core/core/events.go (38.1%)</option>
+				<option value="file183">cogentcore.org/core/core/events.go (38.3%)</option>
 				
 				<option value="file184">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -863,7 +863,7 @@
 				
 				<option value="file403">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file404">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
+				<option value="file404">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file405">cogentcore.org/core/parse/parser/state.go (67.6%)</option>
 				
@@ -877,7 +877,7 @@
 				
 				<option value="file410">cogentcore.org/core/parse/syms/enumgen.go (0.0%)</option>
 				
-				<option value="file411">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
+				<option value="file411">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
 				<option value="file412">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
@@ -885,7 +885,7 @@
 				
 				<option value="file414">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file415">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file415">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
 				
 				<option value="file416">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -8041,34 +8041,30 @@ import "time"
 // values are being stored.
 type Time struct {
 
-        // time.Time.Unix() seconds since 1970
+        // [time.Time.Unix] seconds since 1970
         Sec int64
 
-        // time.Time.Nanosecond() -- nanosecond offset within second, *not* UnixNano()
+        // [time.Time.Nanosecond]; nanosecond offset within second, *not* UnixNano
         NSec uint32
 }
 
-// TimeZero is the uninitialized zero time value -- use to check whether
-// time has been set or not
-var TimeZero Time
-
-// IsZero returns true if the time is zero and has not been initialized
+// IsZero returns true if the time is zero and has not been initialized.
 func (t Time) IsZero() bool <span class="cov0" title="0">{
-        return t == TimeZero
+        return t == Time{}
 }</span>
 
-// Time returns the time.Time value for this nptime.Time value
+// Time returns the [time.Time] value for this [Time] value.
 func (t Time) Time() time.Time <span class="cov8" title="1">{
         return time.Unix(t.Sec, int64(t.NSec))
 }</span>
 
-// SetTime sets the nptime.Time value based on the time.Time value
+// SetTime sets the [Time] value based on the [time.Time]. value
 func (t *Time) SetTime(tt time.Time) <span class="cov8" title="1">{
         t.Sec = tt.Unix()
         t.NSec = uint32(tt.Nanosecond())
 }</span>
 
-// Now sets the time value to time.Now()
+// Now sets the time value to [time.Now].
 func (t *Time) Now() <span class="cov0" title="0">{
         t.SetTime(time.Now())
 }</span>
@@ -33150,7 +33146,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -90033,10 +90029,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -91357,12 +91353,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
         return SubCatMap[tk]
 }</span>
 
@@ -92603,32 +92599,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov8" title="1">{
+func (ty *Type) ArgString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov8" title="1">{
+func (ty *Type) ReturnString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov8" title="1">return ""</span>
+        <span class="cov0" title="0">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -92749,7 +92745,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -92759,7 +92755,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
                         str += ", "
                 }</span>
         }
-        <span class="cov8" title="1">return str</span>
+        <span class="cov0" title="0">return str</span>
 }
 </pre>
 		
