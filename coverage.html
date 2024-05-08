@@ -69,9 +69,9 @@
 				
 				<option value="file6">cogentcore.org/core/base/datasize/datasize.go (63.0%)</option>
 				
-				<option value="file7">cogentcore.org/core/base/dirs/dirs.go (39.0%)</option>
+				<option value="file7">cogentcore.org/core/base/dirs/dirs.go (5.7%)</option>
 				
-				<option value="file8">cogentcore.org/core/base/dirs/fs.go (17.9%)</option>
+				<option value="file8">cogentcore.org/core/base/dirs/fs.go (0.0%)</option>
 				
 				<option value="file9">cogentcore.org/core/base/elide/elide.go (90.9%)</option>
 				
@@ -2109,26 +2109,15 @@ import (
 
 // GoSrcDir tries to locate dir in GOPATH/src/ or GOROOT/src/pkg/ and returns its
 // full path. GOPATH may contain a list of paths.  From Robin Elkind github.com/mewkiz/pkg
-func GoSrcDir(dir string) (absDir string, err error) <span class="cov0" title="0">{
-        for _, srcDir := range build.Default.SrcDirs() </span><span class="cov0" title="0">{
+func GoSrcDir(dir string) (absDir string, err error) <span class="cov8" title="1">{
+        for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
                 absDir = filepath.Join(srcDir, dir)
                 finfo, err := os.Stat(absDir)
-                if err == nil &amp;&amp; finfo.IsDir() </span><span class="cov0" title="0">{
+                if err == nil &amp;&amp; finfo.IsDir() </span><span class="cov8" title="1">{
                         return absDir, nil
                 }</span>
         }
-        /* this is probably redundant and not needed -- and UserHomeDir is only in 1.12
-        home, err := os.UserHomeDir()
-        if err != nil {
-                return "", err
-        }
-        absDir = filepath.Join(filepath.Join(filepath.Join(home, "go"), "src"), dir)
-        finfo, err := os.Stat(absDir)
-        if err == nil &amp;&amp; finfo.IsDir() {
-                return absDir, nil
-        }
-        */
-        <span class="cov0" title="0">return "", fmt.Errorf("kit.GoSrcDir: unable to locate directory (%q) in GOPATH/src/ (%q) or GOROOT/src/pkg/ (%q)", dir, os.Getenv("GOPATH"), os.Getenv("GOROOT"))</span>
+        <span class="cov8" title="1">return "", fmt.Errorf("dirs.GoSrcDir: unable to locate directory (%q) in GOPATH/src/ (%q) or GOROOT/src/pkg/ (%q)", dir, os.Getenv("GOPATH"), os.Getenv("GOROOT"))</span>
 }
 
 // ExtFiles returns all the FileInfo's for files with given extension(s) in directory
@@ -2165,39 +2154,39 @@ func ExtFiles(path string, exts []string) []fs.DirEntry <span class="cov0" title
 
 // ExtFilenames returns all the file names with given extension(s) in directory
 // in sorted order (if exts is empty then all files are returned)
-func ExtFilenames(path string, exts []string) []string <span class="cov8" title="1">{
+func ExtFilenames(path string, exts []string) []string <span class="cov0" title="0">{
         f, err := os.Open(path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">files, err := f.Readdirnames(-1)
+        <span class="cov0" title="0">files, err := f.Readdirnames(-1)
         f.Close()
         if err != nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">if len(exts) == 0 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if len(exts) == 0 </span><span class="cov0" title="0">{
                 sort.StringSlice(files).Sort()
                 return files
         }</span>
-        <span class="cov8" title="1">sz := len(files)
+        <span class="cov0" title="0">sz := len(files)
         if sz == 0 </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">for i := sz - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for i := sz - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 fn := files[i]
                 ext := filepath.Ext(fn)
                 keep := false
-                for _, ex := range exts </span><span class="cov8" title="1">{
-                        if strings.EqualFold(ext, ex) </span><span class="cov8" title="1">{
+                for _, ex := range exts </span><span class="cov0" title="0">{
+                        if strings.EqualFold(ext, ex) </span><span class="cov0" title="0">{
                                 keep = true
                                 break</span>
                         }
                 }
-                <span class="cov8" title="1">if !keep </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">if !keep </span><span class="cov0" title="0">{
                         files = append(files[:i], files[i+1:]...)
                 }</span>
         }
-        <span class="cov8" title="1">sort.StringSlice(files).Sort()
+        <span class="cov0" title="0">sort.StringSlice(files).Sort()
         return files</span>
 }
 
@@ -2253,17 +2242,17 @@ func AllFiles(path string) ([]string, error) <span class="cov0" title="0">{
 }
 
 // HasFile returns true if given directory has given file (exact match)
-func HasFile(path, file string) bool <span class="cov8" title="1">{
+func HasFile(path, file string) bool <span class="cov0" title="0">{
         files, err := os.ReadDir(path)
         if err != nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">for _, fn := range files </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, fn := range files </span><span class="cov0" title="0">{
                 if fn.Name() == file </span><span class="cov0" title="0">{
                         return true
                 }</span>
         }
-        <span class="cov8" title="1">return false</span>
+        <span class="cov0" title="0">return false</span>
 }
 
 // note: rejected from std lib, but often need: https://github.com/golang/go/issues/25012
@@ -2278,28 +2267,28 @@ func SplitExt(fname string) (fbase, ext string) <span class="cov0" title="0">{
 
 // FindFilesOnPaths attempts to locate given file(s) on given list of paths,
 // returning the full Abs path to each file found (nil if none)
-func FindFilesOnPaths(paths []string, files ...string) []string <span class="cov8" title="1">{
+func FindFilesOnPaths(paths []string, files ...string) []string <span class="cov0" title="0">{
         var res []string
-        for _, path := range paths </span><span class="cov8" title="1">{
-                for _, fn := range files </span><span class="cov8" title="1">{
+        for _, path := range paths </span><span class="cov0" title="0">{
+                for _, fn := range files </span><span class="cov0" title="0">{
                         fp := filepath.Join(path, fn)
                         ok, _ := FileExists(fp)
-                        if ok </span><span class="cov8" title="1">{
+                        if ok </span><span class="cov0" title="0">{
                                 res = append(res, fp)
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return res</span>
+        <span class="cov0" title="0">return res</span>
 }
 
 // FileExists checks whether given file exists, returning true if so,
 // false if not, and error if there is an error in accessing the file.
-func FileExists(filePath string) (bool, error) <span class="cov8" title="1">{
+func FileExists(filePath string) (bool, error) <span class="cov0" title="0">{
         fileInfo, err := os.Stat(filePath)
-        if err == nil </span><span class="cov8" title="1">{
+        if err == nil </span><span class="cov0" title="0">{
                 return !fileInfo.IsDir(), nil
         }</span>
-        <span class="cov8" title="1">if errors.Is(err, os.ErrNotExist) </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">if errors.Is(err, os.ErrNotExist) </span><span class="cov0" title="0">{
                 return false, nil
         }</span>
         <span class="cov0" title="0">return false, err</span>
@@ -2313,9 +2302,9 @@ func DirAndFile(file string) string <span class="cov0" title="0">{
 
 // RelFilePath returns the file name relative to given root file path, if it is
 // under that root -- otherwise it returns the final dir and file name.
-func RelFilePath(file, root string) string <span class="cov8" title="1">{
+func RelFilePath(file, root string) string <span class="cov0" title="0">{
         rp, err := filepath.Rel(root, file)
-        if err == nil &amp;&amp; !strings.HasPrefix(rp, "..") </span><span class="cov8" title="1">{
+        if err == nil &amp;&amp; !strings.HasPrefix(rp, "..") </span><span class="cov0" title="0">{
                 return rp
         }</span>
         <span class="cov0" title="0">return DirAndFile(file)</span>
@@ -2383,7 +2372,7 @@ func ExtFilenamesFS(fsys fs.FS, path string, exts ...string) []string <span clas
 
 // FileExistsFS checks whether given file exists, returning true if so,
 // false if not, and error if there is an error in accessing the file.
-func FileExistsFS(fsys fs.FS, filePath string) (bool, error) <span class="cov8" title="1">{
+func FileExistsFS(fsys fs.FS, filePath string) (bool, error) <span class="cov0" title="0">{
         if fsys, ok := fsys.(fs.StatFS); ok </span><span class="cov0" title="0">{
                 fileInfo, err := fsys.Stat(filePath)
                 if err == nil </span><span class="cov0" title="0">{
@@ -2394,12 +2383,12 @@ func FileExistsFS(fsys fs.FS, filePath string) (bool, error) <span class="cov8" 
                 }</span>
                 <span class="cov0" title="0">return false, err</span>
         }
-        <span class="cov8" title="1">fp, err := fsys.Open(filePath)
-        if err == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">fp, err := fsys.Open(filePath)
+        if err == nil </span><span class="cov0" title="0">{
                 fp.Close()
                 return true, nil
         }</span>
-        <span class="cov8" title="1">if errors.Is(err, fs.ErrNotExist) </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">if errors.Is(err, fs.ErrNotExist) </span><span class="cov0" title="0">{
                 return false, nil
         }</span>
         <span class="cov0" title="0">return false, err</span>
