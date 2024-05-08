@@ -421,7 +421,7 @@
 				
 				<option value="file182">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file183">cogentcore.org/core/core/events.go (38.3%)</option>
+				<option value="file183">cogentcore.org/core/core/events.go (38.1%)</option>
 				
 				<option value="file184">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -825,7 +825,7 @@
 				
 				<option value="file384">cogentcore.org/core/parse/lexer/enumgen.go (0.0%)</option>
 				
-				<option value="file385">cogentcore.org/core/parse/lexer/errors.go (0.0%)</option>
+				<option value="file385">cogentcore.org/core/parse/lexer/errors.go (3.7%)</option>
 				
 				<option value="file386">cogentcore.org/core/parse/lexer/file.go (0.0%)</option>
 				
@@ -847,7 +847,7 @@
 				
 				<option value="file395">cogentcore.org/core/parse/lexer/stack.go (0.0%)</option>
 				
-				<option value="file396">cogentcore.org/core/parse/lexer/state.go (0.0%)</option>
+				<option value="file396">cogentcore.org/core/parse/lexer/state.go (39.3%)</option>
 				
 				<option value="file397">cogentcore.org/core/parse/lexer/typegen.go (0.0%)</option>
 				
@@ -881,13 +881,13 @@
 				
 				<option value="file412">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file413">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
+				<option value="file413">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file414">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file415">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file415">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
-				<option value="file416">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file416">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file417">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -33154,7 +33154,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -84435,7 +84435,7 @@ func (e Error) Report(basepath string, showSrc, showRule bool) string <span clas
 type ErrorList []*Error
 
 // Add adds an Error with given position and error message to an ErrorList.
-func (p *ErrorList) Add(pos Pos, fname, msg string, srcln string, rule tree.Node) *Error <span class="cov0" title="0">{
+func (p *ErrorList) Add(pos Pos, fname, msg string, srcln string, rule tree.Node) *Error <span class="cov8" title="1">{
         e := &amp;Error{pos, fname, msg, srcln, rule}
         *p = append(*p, e)
         return e
@@ -87090,7 +87090,7 @@ func (ls *State) LineString() string <span class="cov0" title="0">{
 }</span>
 
 // Error adds a lexing error at given position
-func (ls *State) Error(pos int, msg string, rule *Rule) <span class="cov0" title="0">{
+func (ls *State) Error(pos int, msg string, rule *Rule) <span class="cov8" title="1">{
         ls.Errs.Add(Pos{ls.Ln, pos}, ls.Filename, "Lexer: "+msg, string(ls.Src), rule)
 }</span>
 
@@ -87131,25 +87131,25 @@ func (ls *State) Next(inc int) bool <span class="cov0" title="0">{
 }
 
 // NextRune reads the next rune into Ch and returns false if at end of line
-func (ls *State) NextRune() bool <span class="cov0" title="0">{
+func (ls *State) NextRune() bool <span class="cov8" title="1">{
         sz := len(ls.Src)
         ls.Pos++
-        if ls.Pos &gt;= sz </span><span class="cov0" title="0">{
+        if ls.Pos &gt;= sz </span><span class="cov8" title="1">{
                 ls.Pos = sz
                 return false
         }</span>
-        <span class="cov0" title="0">ls.Ch = ls.Src[ls.Pos]
+        <span class="cov8" title="1">ls.Ch = ls.Src[ls.Pos]
         return true</span>
 }
 
 // CurRune reads the current rune into Ch and returns false if at end of line
-func (ls *State) CurRune() bool <span class="cov0" title="0">{
+func (ls *State) CurRune() bool <span class="cov8" title="1">{
         sz := len(ls.Src)
         if ls.Pos &gt;= sz </span><span class="cov0" title="0">{
                 ls.Pos = sz
                 return false
         }</span>
-        <span class="cov0" title="0">ls.Ch = ls.Src[ls.Pos]
+        <span class="cov8" title="1">ls.Ch = ls.Src[ls.Pos]
         return true</span>
 }
 
@@ -87237,52 +87237,52 @@ func (ls *State) NextSrcLine() string <span class="cov0" title="0">{
 // For multiple "until" string options, separate each by |
 // and use empty to match a single | or || in combination with other options.
 // Terminates at end of line without error
-func (ls *State) ReadUntil(until string) <span class="cov0" title="0">{
+func (ls *State) ReadUntil(until string) <span class="cov8" title="1">{
         ustrs := strings.Split(until, "|")
         if len(ustrs) == 0 || (len(ustrs) == 1 &amp;&amp; len(ustrs[0]) == 0) </span><span class="cov0" title="0">{
                 ustrs = []string{"|"}
         }</span>
-        <span class="cov0" title="0">sz := len(ls.Src)
+        <span class="cov8" title="1">sz := len(ls.Src)
         got := false
         depth := 0
         match := rune(0)
-        if len(ustrs) == 1 &amp;&amp; len(ustrs[0]) == 1 </span><span class="cov0" title="0">{
+        if len(ustrs) == 1 &amp;&amp; len(ustrs[0]) == 1 </span><span class="cov8" title="1">{
                 switch ustrs[0][0] </span>{
-                case '}':<span class="cov0" title="0">
+                case '}':<span class="cov8" title="1">
                         match = '{'</span>
-                case ')':<span class="cov0" title="0">
+                case ')':<span class="cov8" title="1">
                         match = '('</span>
-                case ']':<span class="cov0" title="0">
+                case ']':<span class="cov8" title="1">
                         match = '['</span>
                 }
         }
-        <span class="cov0" title="0">for ls.NextRune() </span><span class="cov0" title="0">{
-                if match != 0 </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for ls.NextRune() </span><span class="cov8" title="1">{
+                if match != 0 </span><span class="cov8" title="1">{
                         if ls.Ch == match </span><span class="cov0" title="0">{
                                 depth++
                                 continue</span>
-                        } else<span class="cov0" title="0"> if ls.Ch == rune(ustrs[0][0]) </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ls.Ch == rune(ustrs[0][0]) </span><span class="cov8" title="1">{
                                 if depth &gt; 0 </span><span class="cov0" title="0">{
                                         depth--
                                         continue</span>
                                 }
                         }
-                        <span class="cov0" title="0">if depth &gt; 0 </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if depth &gt; 0 </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                 }
-                <span class="cov0" title="0">for _, un := range ustrs </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">for _, un := range ustrs </span><span class="cov8" title="1">{
                         usz := len(un)
                         if usz == 0 </span><span class="cov0" title="0">{ // ||
                                 if ls.Ch == '|' </span><span class="cov0" title="0">{
                                         ls.NextRune() // move past
                                         break</span>
                                 }
-                        } else<span class="cov0" title="0"> {
+                        } else<span class="cov8" title="1"> {
                                 ep := ls.Pos + usz
-                                if ep &lt; sz &amp;&amp; ls.Pos &lt; ep </span><span class="cov0" title="0">{
+                                if ep &lt; sz &amp;&amp; ls.Pos &lt; ep </span><span class="cov8" title="1">{
                                         sm := string(ls.Src[ls.Pos:ep])
-                                        if sm == un </span><span class="cov0" title="0">{
+                                        if sm == un </span><span class="cov8" title="1">{
                                                 ls.Pos += usz
                                                 got = true
                                                 break</span>
@@ -87290,22 +87290,22 @@ func (ls *State) ReadUntil(until string) <span class="cov0" title="0">{
                                 }
                         }
                 }
-                <span class="cov0" title="0">if got </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
 }
 
 // ReadNumber reads a number of any sort, returning the type of the number
-func (ls *State) ReadNumber() token.Tokens <span class="cov0" title="0">{
+func (ls *State) ReadNumber() token.Tokens <span class="cov8" title="1">{
         offs := ls.Pos
         tok := token.LitNumInteger
         ls.CurRune()
-        if ls.Ch == '0' </span><span class="cov0" title="0">{
+        if ls.Ch == '0' </span><span class="cov8" title="1">{
                 // int or float
                 offs := ls.Pos
                 ls.NextRune()
-                if ls.Ch == 'x' || ls.Ch == 'X' </span><span class="cov0" title="0">{
+                if ls.Ch == 'x' || ls.Ch == 'X' </span><span class="cov8" title="1">{
                         // hexadecimal int
                         ls.NextRune()
                         ls.ScanMantissa(16)
@@ -87313,73 +87313,73 @@ func (ls *State) ReadNumber() token.Tokens <span class="cov0" title="0">{
                                 // only scanned "0x" or "0X"
                                 ls.Error(offs, "illegal hexadecimal number", nil)
                         }</span>
-                } else<span class="cov0" title="0"> {
+                } else<span class="cov8" title="1"> {
                         // octal int or float
                         seenDecimalDigit := false
                         ls.ScanMantissa(8)
-                        if ls.Ch == '8' || ls.Ch == '9' </span><span class="cov0" title="0">{
+                        if ls.Ch == '8' || ls.Ch == '9' </span><span class="cov8" title="1">{
                                 // illegal octal int or float
                                 seenDecimalDigit = true
                                 ls.ScanMantissa(10)
                         }</span>
-                        <span class="cov0" title="0">if ls.Ch == '.' || ls.Ch == 'e' || ls.Ch == 'E' || ls.Ch == 'i' </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ls.Ch == '.' || ls.Ch == 'e' || ls.Ch == 'E' || ls.Ch == 'i' </span><span class="cov0" title="0">{
                                 goto fraction</span>
                         }
                         // octal int
-                        <span class="cov0" title="0">if seenDecimalDigit </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if seenDecimalDigit </span><span class="cov8" title="1">{
                                 ls.Error(offs, "illegal octal number", nil)
                         }</span>
                 }
-                <span class="cov0" title="0">goto exit</span>
+                <span class="cov8" title="1">goto exit</span>
         }
 
         // decimal int or float
-        <span class="cov0" title="0">ls.ScanMantissa(10)
+        <span class="cov8" title="1">ls.ScanMantissa(10)
 
 </span>fraction:
-        <span class="cov0" title="0">if ls.Ch == '.' </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if ls.Ch == '.' </span><span class="cov8" title="1">{
                 tok = token.LitNumFloat
                 ls.NextRune()
                 ls.ScanMantissa(10)
         }</span>
 
-        <span class="cov0" title="0">if ls.Ch == 'e' || ls.Ch == 'E' </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if ls.Ch == 'e' || ls.Ch == 'E' </span><span class="cov8" title="1">{
                 tok = token.LitNumFloat
                 ls.NextRune()
                 if ls.Ch == '-' || ls.Ch == '+' </span><span class="cov0" title="0">{
                         ls.NextRune()
                 }</span>
-                <span class="cov0" title="0">if DigitValue(ls.Ch) &lt; 10 </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if DigitValue(ls.Ch) &lt; 10 </span><span class="cov8" title="1">{
                         ls.ScanMantissa(10)
                 }</span> else<span class="cov0" title="0"> {
                         ls.Error(offs, "illegal floating-point exponent", nil)
                 }</span>
         }
 
-        <span class="cov0" title="0">if ls.Ch == 'i' </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if ls.Ch == 'i' </span><span class="cov8" title="1">{
                 tok = token.LitNumImag
                 ls.NextRune()
         }</span>
 
 exit:
-        <span class="cov0" title="0">return tok</span>
+        <span class="cov8" title="1">return tok</span>
 }
 
-func DigitValue(ch rune) int <span class="cov0" title="0">{
+func DigitValue(ch rune) int <span class="cov8" title="1">{
         switch </span>{
-        case '0' &lt;= ch &amp;&amp; ch &lt;= '9':<span class="cov0" title="0">
+        case '0' &lt;= ch &amp;&amp; ch &lt;= '9':<span class="cov8" title="1">
                 return int(ch - '0')</span>
-        case 'a' &lt;= ch &amp;&amp; ch &lt;= 'f':<span class="cov0" title="0">
+        case 'a' &lt;= ch &amp;&amp; ch &lt;= 'f':<span class="cov8" title="1">
                 return int(ch - 'a' + 10)</span>
         case 'A' &lt;= ch &amp;&amp; ch &lt;= 'F':<span class="cov0" title="0">
                 return int(ch - 'A' + 10)</span>
         }
-        <span class="cov0" title="0">return 16</span> // larger than any legal digit val
+        <span class="cov8" title="1">return 16</span> // larger than any legal digit val
 }
 
-func (ls *State) ScanMantissa(base int) <span class="cov0" title="0">{
-        for DigitValue(ls.Ch) &lt; base </span><span class="cov0" title="0">{
-                if !ls.NextRune() </span><span class="cov0" title="0">{
+func (ls *State) ScanMantissa(base int) <span class="cov8" title="1">{
+        for DigitValue(ls.Ch) &lt; base </span><span class="cov8" title="1">{
+                if !ls.NextRune() </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
@@ -92148,21 +92148,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -92536,10 +92536,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -92801,16 +92801,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
