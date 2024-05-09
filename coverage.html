@@ -433,7 +433,7 @@
 				
 				<option value="file188">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file189">cogentcore.org/core/core/events.go (38.1%)</option>
+				<option value="file189">cogentcore.org/core/core/events.go (38.3%)</option>
 				
 				<option value="file190">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -685,7 +685,7 @@
 				
 				<option value="file314">cogentcore.org/core/math32/matrix3.go (89.1%)</option>
 				
-				<option value="file315">cogentcore.org/core/math32/matrix4.go (71.6%)</option>
+				<option value="file315">cogentcore.org/core/math32/matrix4.go (81.2%)</option>
 				
 				<option value="file316">cogentcore.org/core/math32/minmax/avgmax.go (0.0%)</option>
 				
@@ -873,7 +873,7 @@
 				
 				<option value="file408">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file409">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
+				<option value="file409">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file410">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -33720,7 +33720,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -66856,7 +66856,7 @@ func (m *Matrix4) SetPerspective(fov, aspect, near, far float32) <span class="co
 }</span>
 
 // SetOrthographic sets this matrix to an orthographic projection matrix.
-func (m *Matrix4) SetOrthographic(width, height, near, far float32) <span class="cov0" title="0">{
+func (m *Matrix4) SetOrthographic(width, height, near, far float32) <span class="cov8" title="1">{
         p := far - near
         z := (far + near) / p
 
@@ -66884,7 +66884,7 @@ func (m *Matrix4) SetOrthographic(width, height, near, far float32) <span class=
 // OpenGL provides a "natural" coordinate system for the physical world
 // so it is useful to retain that for the world system and just convert
 // on the way out to the render using this projection matrix.
-func (m *Matrix4) SetVkFrustum(left, right, bottom, top, near, far float32) <span class="cov0" title="0">{
+func (m *Matrix4) SetVkFrustum(left, right, bottom, top, near, far float32) <span class="cov8" title="1">{
         fmn := far - near
         m[0] = 2 * near / (right - left)
         m[1] = 0
@@ -66912,7 +66912,7 @@ func (m *Matrix4) SetVkFrustum(left, right, bottom, top, near, far float32) <spa
 // on the way out to the render using this projection matrix.
 // The specified field of view is in degrees,
 // aspect ratio (width/height) and near and far planes.
-func (m *Matrix4) SetVkPerspective(fov, aspect, near, far float32) <span class="cov0" title="0">{
+func (m *Matrix4) SetVkPerspective(fov, aspect, near, far float32) <span class="cov8" title="1">{
         ymax := near * Tan(DegToRad(fov*0.5))
         ymin := -ymax
         xmin := ymin * aspect
@@ -90373,9 +90373,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -90444,7 +90444,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
@@ -90564,10 +90564,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
