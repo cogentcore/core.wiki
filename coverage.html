@@ -219,7 +219,7 @@
 				
 				<option value="file81">cogentcore.org/core/base/tolassert/tolassert.go (35.3%)</option>
 				
-				<option value="file82">cogentcore.org/core/base/update/config.go (100.0%)</option>
+				<option value="file82">cogentcore.org/core/base/update/config.go (83.3%)</option>
 				
 				<option value="file83">cogentcore.org/core/base/update/update.go (85.2%)</option>
 				
@@ -491,7 +491,7 @@
 				
 				<option value="file217">cogentcore.org/core/core/splits.go (56.8%)</option>
 				
-				<option value="file218">cogentcore.org/core/core/sprite.go (49.6%)</option>
+				<option value="file218">cogentcore.org/core/core/sprite.go (48.7%)</option>
 				
 				<option value="file219">cogentcore.org/core/core/stage.go (75.0%)</option>
 				
@@ -813,9 +813,9 @@
 				
 				<option value="file378">cogentcore.org/core/parse/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file379">cogentcore.org/core/parse/langs/golang/golang.go (26.0%)</option>
+				<option value="file379">cogentcore.org/core/parse/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file380">cogentcore.org/core/parse/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file380">cogentcore.org/core/parse/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file381">cogentcore.org/core/parse/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -897,11 +897,11 @@
 				
 				<option value="file420">cogentcore.org/core/parse/syms/symbol.go (29.0%)</option>
 				
-				<option value="file421">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file421">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
 				
 				<option value="file422">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file423">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
+				<option value="file423">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
 				
 				<option value="file424">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -13621,18 +13621,30 @@ package update
 import "cogentcore.org/core/base/namer"
 
 // ConfigItem represents one configuration element for specifying a slice of
-// elements by unique names
-type ConfigItem[T namer.Namer] struct {
+// elements by unique names.  Items must have Name() and SetName() methods,
+// so that the New function has a minimal signature.
+type ConfigItem[T namer.SetNamer] struct {
         Name string
-        New  func(name string) T
+        New  func() T
 }
 
-type Config[T namer.Namer] []ConfigItem[T]
+// Config is a slice of ConfigItems for specifying the configuration
+// of elements in a slice, and a New function for making any elements
+// as needed.
+type Config[T namer.SetNamer] []ConfigItem[T]
 
-func UpdateConfig[T namer.Namer](s []T, c Config[T]) (r []T, mods bool) <span class="cov8" title="1">{
+// Add adds a ConfigItem for given name and new function.
+func (c *Config[T]) Add(name string, newEl func() T) <span class="cov0" title="0">{
+        *c = append(*c, ConfigItem[T]{Name: name, New: newEl})
+}</span>
+
+// UpdateConfig updates the given slice to match elements specified by
+// the given Config configuration, using efficient, minimal updates.
+// returns the updated slice, and a bool indicating any modifications.
+func UpdateConfig[T namer.SetNamer](s []T, c Config[T]) (r []T, mods bool) <span class="cov8" title="1">{
         return Update(s, len(c),
                 func(i int) string </span><span class="cov8" title="1">{ return c[i].Name }</span>,
-                func(name string, i int) T <span class="cov8" title="1">{ return c[i].New(name) }</span>)
+                func(name string, i int) T <span class="cov8" title="1">{ ne := c[i].New(); ne.SetName(name); return ne }</span>)
 }
 </pre>
 		
@@ -13640,6 +13652,13 @@ func UpdateConfig[T namer.Namer](s []T, c Config[T]) (r []T, mods bool) <span cl
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+// Package update provides an efficent mechanism for updating a slice
+// to contain a target list of elements, generating minimal edits to
+// modify the current slice contents to match the target.
+// The mechanism depends on the use of unique name string identifiers
+// to determine whether an element is currently configured correctly.
+// These could be algorithmically generated hash strings or any other
+// such unique identifier.
 package update
 
 import (
@@ -30573,6 +30592,7 @@ func (bt *Button) HandleEvents() <span class="cov8" title="1">{
 
 func (bt *Button) Config() <span class="cov8" title="1">{
         config := tree.Config{}
+        // config := update.Config{}
 
         // we check if the icons are unset, not if they are nil, so
         // that people can manually set it to [icons.None]
@@ -30600,10 +30620,21 @@ func (bt *Button) Config() <span class="cov8" title="1">{
                 if bt.Text != "" </span><span class="cov8" title="1">{
                         config.Add(SpaceType, "space")
                 }</span>
+                // config.Add("icon", func() Widget {
+                //         return NewIcon().SetIcon(bt.Icon)
+                // }
+                // if bt.Text != "" {
+                //         config.Add("space", func() Widget {
+                //                 return NewSpace()
+                //         }
+                // }
         }
         <span class="cov8" title="1">if bt.Text != "" </span><span class="cov8" title="1">{
                 lbi = len(config)
                 config.Add(TextType, "text")
+                // config.Add("text", func() {
+                //          NewText().SetText(bt.Text)
+                // }
         }</span>
 
         <span class="cov8" title="1">indi := -1
@@ -43449,7 +43480,7 @@ func (ss *Sprites) DrawSprites(drw system.Drawer) <span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
-                        if !sp.Active </span><span class="cov8" title="1">{
+                        if !sp.Active </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                         // fmt.Println("ds", imgidx, ii, sp.Geom.Pos)
@@ -82416,7 +82447,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -82608,21 +82639,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -82646,22 +82677,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -82679,12 +82710,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -82949,7 +82980,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -92866,12 +92897,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov8" title="1">sy, has := (*sm)[nm]
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has := (*sm)[nm]
+        if has </span><span class="cov0" title="0">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -93426,7 +93457,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
