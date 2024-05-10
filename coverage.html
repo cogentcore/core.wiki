@@ -199,7 +199,7 @@
 				
 				<option value="file71">cogentcore.org/core/base/sshclient/run.go (0.0%)</option>
 				
-				<option value="file72">cogentcore.org/core/base/stack/stack.go (75.0%)</option>
+				<option value="file72">cogentcore.org/core/base/stack/stack.go (76.9%)</option>
 				
 				<option value="file73">cogentcore.org/core/base/strcase/cases.go (0.0%)</option>
 				
@@ -439,7 +439,7 @@
 				
 				<option value="file191">cogentcore.org/core/core/enumgen.go (8.0%)</option>
 				
-				<option value="file192">cogentcore.org/core/core/events.go (38.3%)</option>
+				<option value="file192">cogentcore.org/core/core/events.go (38.1%)</option>
 				
 				<option value="file193">cogentcore.org/core/core/flags.go (52.9%)</option>
 				
@@ -879,7 +879,7 @@
 				
 				<option value="file411">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file412">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file412">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file413">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -897,11 +897,11 @@
 				
 				<option value="file420">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file421">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
+				<option value="file421">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file422">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file423">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file423">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
 				<option value="file424">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -965,13 +965,13 @@
 				
 				<option value="file454">cogentcore.org/core/shell/complete.go (0.0%)</option>
 				
-				<option value="file455">cogentcore.org/core/shell/exec.go (25.3%)</option>
+				<option value="file455">cogentcore.org/core/shell/exec.go (29.3%)</option>
 				
 				<option value="file456">cogentcore.org/core/shell/interpreter/interpreter.go (0.0%)</option>
 				
 				<option value="file457">cogentcore.org/core/shell/paths.go (94.6%)</option>
 				
-				<option value="file458">cogentcore.org/core/shell/run.go (34.0%)</option>
+				<option value="file458">cogentcore.org/core/shell/run.go (30.5%)</option>
 				
 				<option value="file459">cogentcore.org/core/shell/shell.go (37.5%)</option>
 				
@@ -12947,6 +12947,17 @@ func (st *Stack[T]) Pop() T <span class="cov8" title="1">{
         <span class="cov8" title="1">li := (*st)[n-1]
         *st = (*st)[:n-1]
         return li</span>
+}
+
+// Peek returns the last element on the stack.
+// Returns nil / zero value if stack is empty.
+func (st *Stack[T]) Peek() T <span class="cov8" title="1">{
+        n := len(*st)
+        if n == 0 </span><span class="cov8" title="1">{
+                var zv T
+                return zv
+        }</span>
+        <span class="cov0" title="0">return (*st)[n-1]</span>
 }
 </pre>
 		
@@ -33918,7 +33929,7 @@ func (em *Events) ActivateStartFocus() bool <span class="cov8" title="1">{
         em.StartFocus = nil
         if sf == nil </span><span class="cov8" title="1">{
                 em.FocusFirst()
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 // fmt.Println("start focus on:", sf)
                 em.SetFocusEvent(sf)
         }</span>
@@ -90780,10 +90791,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -92898,21 +92909,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -93469,10 +93480,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
@@ -99737,10 +99748,12 @@ func (sh *Shell) AddPath(args ...string) error <span class="cov0" title="0">{
         <span class="cov0" title="0">return os.Setenv("PATH", path)</span>
 }
 
-// CoSSH does connects to a server specified in first arg, which is then
-// used for executing any shell commands until called with `stop` or `close`.
-// Should call 'close' when no longer needed.
-// * close: closes the connection; start after this will re-open.
+// CoSSH manages SSH connections, which are referenced by the @name
+// identifier.  It handles the following cases:
+//   - @name -- switches to using given host for all subsequent commands
+//   - host [name] -- connects to a server specified in first arg and switches
+//     to using it, with optional name instead of default sequential number.
+//   - close -- closes all open connections, or the specified one
 func (sh *Shell) CoSSH(args ...string) error <span class="cov0" title="0">{
         if len(args) &lt; 1 </span><span class="cov0" title="0">{
                 return fmt.Errorf("cossh: requires at least one argument")
@@ -99785,11 +99798,6 @@ func (sh *Shell) CoSSH(args ...string) error <span class="cov0" title="0">{
         }
         <span class="cov0" title="0">return err</span>
 }
-
-// example alias:
-// shell list(args ...string) {
-//         ls -la {args...}
-// }
 </pre>
 		
 		<pre class="file" id="file453" style="display: none">// Copyright (c) 2024, Cogent Core. All rights reserved.
@@ -99972,7 +99980,9 @@ package shell
 import (
         "fmt"
         "os"
+        "path/filepath"
         "slices"
+        "strings"
 
         "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/base/sshclient"
@@ -100000,7 +100010,8 @@ func (sh *Shell) ExecArgs(errok bool, cmd any, args ...any) (*sshclient.Client, 
         if len(args) == 0 </span><span class="cov0" title="0">{
                 return cl, scmd, nil
         }</span>
-        <span class="cov8" title="1">sargs := make([]string, 0, len(args))
+        <span class="cov8" title="1">isCmd := sh.isCommand.Peek()
+        sargs := make([]string, 0, len(args))
         var err error
         for _, a := range args </span><span class="cov8" title="1">{
                 s := reflectx.ToString(a)
@@ -100043,13 +100054,24 @@ func (sh *Shell) ExecArgs(errok bool, cmd any, args ...any) (*sshclient.Client, 
                 switch </span>{
                 case s[0] == '&gt;':<span class="cov0" title="0">
                         sargs = sh.OutToFile(errok, sargs, i)</span>
+                case isCmd &amp;&amp; strings.HasPrefix(s, "args"):<span class="cov0" title="0">
+                        sargs = sh.CmdArgs(errok, sargs, i)</span>
                 }
         }
         // do globbing late here so we don't have to wade through everything.
         // only for local.
-        // probably need to make a copy of sargs
-        // if cl == nil {
-        // }
+        <span class="cov8" title="1">if cl == nil </span><span class="cov8" title="1">{
+                gargs := make([]string, 0, len(sargs))
+                for _, s := range sargs </span><span class="cov8" title="1">{
+                        g, err := filepath.Glob(s)
+                        if err != nil || len(g) == 0 </span><span class="cov8" title="1">{ // not valid
+                                gargs = append(gargs, s)
+                        }</span> else<span class="cov0" title="0"> {
+                                gargs = append(gargs, g...)
+                        }</span>
+                }
+                <span class="cov8" title="1">sargs = gargs</span>
+        }
         <span class="cov8" title="1">return cl, scmd, sargs</span>
 }
 
@@ -100101,6 +100123,24 @@ func (sh *Shell) OutToFile(errok bool, sargs []string, i int) []string <span cla
         } else<span class="cov0" title="0"> {
                 sh.HandleArgErr(errok, err)
         }</span>
+        <span class="cov0" title="0">return sargs</span>
+}
+
+// CmdArgs processes expressions involving "args" for commands
+func (sh *Shell) CmdArgs(errok bool, sargs []string, i int) []string <span class="cov0" title="0">{
+        n := len(sargs)
+        // s := sargs[i]
+        // sn := len(s)
+        args := sh.commandArgs.Peek()
+
+        fmt.Println("command args:", args)
+
+        switch </span>{
+        case i &lt; n-1 &amp;&amp; sargs[i+1] == "...":<span class="cov0" title="0">
+                sargs = slices.Delete(sargs, i, i+2)
+                sargs = slices.Insert(sargs, i, args...)</span>
+        }
+
         <span class="cov0" title="0">return sargs</span>
 }
 
@@ -100457,11 +100497,14 @@ func (sh *Shell) Run(cmd any, args ...any) <span class="cov8" title="1">{
         if scmd == "" </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">if !sh.RunBuiltin(scmd, sargs...) </span><span class="cov8" title="1">{
-                if cl != nil </span><span class="cov0" title="0">{
-                        sh.AddError(cl.Run(scmd, sargs...))
-                }</span> else<span class="cov8" title="1"> {
+        <span class="cov8" title="1">if cl != nil </span><span class="cov0" title="0">{
+                // todo: need to trap cd ?
+                sh.AddError(cl.Run(scmd, sargs...))
+        }</span> else<span class="cov8" title="1"> {
+                if !sh.RunBuiltinOrCommand(scmd, sargs...) </span><span class="cov8" title="1">{
+                        sh.isCommand.Push(false)
                         sh.AddError(sh.Config.Run(scmd, sargs...))
+                        sh.isCommand.Pop()
                 }</span>
         }
         <span class="cov8" title="1">sh.Config.StdIO.PopToStart(false)</span> // not err
@@ -100478,12 +100521,14 @@ func (sh *Shell) RunErrOK(cmd any, args ...any) <span class="cov0" title="0">{
         if scmd == "" </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if !sh.RunBuiltin(scmd, sargs...) </span><span class="cov0" title="0">{
-                // key diff here: don't call AddError
-                if cl != nil </span><span class="cov0" title="0">{
-                        cl.Run(scmd, sargs...)
-                }</span> else<span class="cov0" title="0"> {
+        // key diff here: don't call AddError
+        <span class="cov0" title="0">if cl != nil </span><span class="cov0" title="0">{
+                cl.Run(scmd, sargs...)
+        }</span> else<span class="cov0" title="0"> {
+                if !sh.RunBuiltinOrCommand(scmd, sargs...) </span><span class="cov0" title="0">{
+                        sh.isCommand.Push(false)
                         sh.Config.Run(scmd, sargs...)
+                        sh.isCommand.Pop()
                 }</span>
         }
         <span class="cov0" title="0">sh.Config.StdIO.PopToStart(false)</span>
@@ -100498,11 +100543,13 @@ func (sh *Shell) Start(cmd any, args ...any) <span class="cov0" title="0">{
         if scmd == "" </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if !sh.RunBuiltin(scmd, sargs...) </span><span class="cov0" title="0">{
-                if cl != nil </span><span class="cov0" title="0">{
-                        sh.AddError(cl.Start(scmd, sargs...))
-                }</span> else<span class="cov0" title="0"> {
+        <span class="cov0" title="0">if cl != nil </span><span class="cov0" title="0">{
+                sh.AddError(cl.Start(scmd, sargs...))
+        }</span> else<span class="cov0" title="0"> {
+                if !sh.RunBuiltinOrCommand(scmd, sargs...) </span><span class="cov0" title="0">{
+                        sh.isCommand.Push(false)
                         excmd, err := sh.Config.Start(scmd, sargs...)
+                        sh.isCommand.Pop()
                         if excmd != nil </span><span class="cov0" title="0">{
                                 sh.Jobs = append(sh.Jobs, excmd) // todo: add files to this
                         }</span>
@@ -100533,14 +100580,20 @@ func (sh *Shell) OutputErrOK(cmd any, args ...any) string <span class="cov0" tit
         return strings.TrimSuffix(buf.String(), "\n")
 }</span>
 
-// RunBuiltin runs a builtin or a command
-func (sh *Shell) RunBuiltin(cmd string, args ...string) bool <span class="cov8" title="1">{
+// RunBuiltinOrCommand runs a builtin or a command
+func (sh *Shell) RunBuiltinOrCommand(cmd string, args ...string) bool <span class="cov8" title="1">{
         if fun, has := sh.Commands[cmd]; has </span><span class="cov0" title="0">{
+                sh.commandArgs.Push(args)
+                sh.isCommand.Push(true)
                 fun(args...)
+                sh.isCommand.Pop()
+                sh.commandArgs.Pop()
                 return true
         }</span>
         <span class="cov8" title="1">if fun, has := sh.Builtins[cmd]; has </span><span class="cov0" title="0">{
+                sh.isCommand.Push(false)
                 sh.AddError(fun(args...))
+                sh.isCommand.Pop()
                 return true
         }</span>
         <span class="cov8" title="1">return false</span>
@@ -100568,6 +100621,7 @@ import (
         "cogentcore.org/core/base/exec"
         "cogentcore.org/core/base/logx"
         "cogentcore.org/core/base/sshclient"
+        "cogentcore.org/core/base/stack"
         "github.com/mitchellh/go-homedir"
         "golang.org/x/tools/imports"
 )
@@ -100599,7 +100653,7 @@ type Shell struct {
         // depth of brackets at the end of the current line. if 0, was complete.
         BrackDepth int
 
-        // stack of transpiled lines
+        // stack of transpiled lines, that are accumulated in TranspileCode
         Lines []string
 
         // stack of runtime errors
@@ -100614,6 +100668,14 @@ type Shell struct {
         // Cancel, while the interpreter is running, can be called
         // to stop the code interpreting.
         Cancel func()
+
+        // commandArgs is a stack of args passed to a command, used for simplified
+        // processing of args expressions.
+        commandArgs stack.Stack[[]string]
+
+        // isCommand is a stack of bools indicating whether the _immediate_ run context
+        // is a command, which affects the way that args are processed.
+        isCommand stack.Stack[bool]
 
         // if this is non-empty, it is the name of the last command defined.
         // triggers insertion of the AddCommand call to add to list of defined commands.
