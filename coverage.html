@@ -75,7 +75,7 @@
 				
 				<option value="file9">cogentcore.org/core/base/elide/elide.go (90.9%)</option>
 				
-				<option value="file10">cogentcore.org/core/base/errors/errors.go (42.9%)</option>
+				<option value="file10">cogentcore.org/core/base/errors/errors.go (28.6%)</option>
 				
 				<option value="file11">cogentcore.org/core/base/errors/stdlib.go (40.0%)</option>
 				
@@ -479,7 +479,7 @@
 				
 				<option value="file211">cogentcore.org/core/core/separator.go (78.6%)</option>
 				
-				<option value="file212">cogentcore.org/core/core/settings.go (40.1%)</option>
+				<option value="file212">cogentcore.org/core/core/settings.go (38.7%)</option>
 				
 				<option value="file213">cogentcore.org/core/core/sizeclasses.go (71.4%)</option>
 				
@@ -787,7 +787,7 @@
 				
 				<option value="file365">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file366">cogentcore.org/core/parse/filestate.go (37.9%)</option>
+				<option value="file366">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file367">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -875,11 +875,11 @@
 				
 				<option value="file409">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file410">cogentcore.org/core/parse/parser/ast.go (39.4%)</option>
+				<option value="file410">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file411">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file412">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
+				<option value="file412">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file413">cogentcore.org/core/parse/parser/state.go (73.2%)</option>
 				
@@ -901,9 +901,9 @@
 				
 				<option value="file422">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file423">cogentcore.org/core/parse/syms/type.go (30.9%)</option>
+				<option value="file423">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
 				
-				<option value="file424">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file424">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file425">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -2467,7 +2467,7 @@ import (
 //        // or
 //        return errors.Log(MyFunc(v))
 func Log(err error) error <span class="cov8" title="1">{
-        if err != nil </span><span class="cov8" title="1">{
+        if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error() + " | " + CallerInfo())
         }</span>
         <span class="cov8" title="1">return err</span>
@@ -2548,7 +2548,7 @@ func Ignore2[T1, T2 any](v1 T1, v2 T2, err error) (T1, T2) <span class="cov0" ti
 }</span>
 
 // CallerInfo returns string information about the caller of the function that called CallerInfo.
-func CallerInfo() string <span class="cov8" title="1">{
+func CallerInfo() string <span class="cov0" title="0">{
         pc, file, line, _ := runtime.Caller(2)
         return runtime.FuncForPC(pc).Name() + " " + file + ":" + strconv.Itoa(line)
 }</span>
@@ -41609,8 +41609,12 @@ var RecentPaths FilePaths
 
 // Open file paths from a json-formatted file.
 func (fp *FilePaths) Open(filename string) error <span class="cov0" title="0">{ //types:add
-        return errors.Log(jsonx.Open(fp, filename))
-}</span>
+        err := jsonx.Open(fp, filename)
+        if err != nil &amp;&amp; !errors.Is(err, fs.ErrNotExist) </span><span class="cov0" title="0">{
+                errors.Log(err)
+        }</span>
+        <span class="cov0" title="0">return err</span>
+}
 
 // Save file paths to a json-formatted file.
 func (fp *FilePaths) Save(filename string) error <span class="cov0" title="0">{ //types:add
@@ -41638,8 +41642,11 @@ func SaveRecentPaths() <span class="cov0" title="0">{
 func OpenRecentPaths() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, SavedPathsFilename)
-        errors.Log(RecentPaths.Open(pnm))
-}</span>
+        err := RecentPaths.Open(pnm)
+        if err != nil &amp;&amp; !errors.Is(err, fs.ErrNotExist) </span><span class="cov0" title="0">{
+                errors.Log(err)
+        }</span>
+}
 
 //////////////////////////////////////////////////////////////////
 //  DebugSettings
@@ -79289,7 +79296,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -79298,15 +79305,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -79376,14 +79383,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov8" title="1">{
+        if ext != "" </span><span class="cov0" title="0">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -89023,18 +89030,18 @@ func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*Ast)</span>
+        <span class="cov8" title="1">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
 func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return nxti.(*Ast)</span>
@@ -90783,10 +90790,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -92901,7 +92908,7 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
@@ -92909,7 +92916,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -93289,10 +93296,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -93465,8 +93472,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -93479,7 +93486,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -93554,16 +93561,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
