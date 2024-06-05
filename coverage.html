@@ -535,7 +535,7 @@
 				
 				<option value="file239">cogentcore.org/core/core/widget.go (73.7%)</option>
 				
-				<option value="file240">cogentcore.org/core/core/widgetevents.go (57.8%)</option>
+				<option value="file240">cogentcore.org/core/core/widgetevents.go (57.7%)</option>
 				
 				<option value="file241">cogentcore.org/core/core/windowgeometry.go (14.8%)</option>
 				
@@ -899,7 +899,7 @@
 				
 				<option value="file421">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file422">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file422">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file423">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -909,11 +909,11 @@
 				
 				<option value="file426">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file427">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file427">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
 				
 				<option value="file428">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file429">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file429">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file430">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1365,7 +1365,7 @@
 				
 				<option value="file654">cogentcore.org/core/views/enumgen.go (7.1%)</option>
 				
-				<option value="file655">cogentcore.org/core/views/fileview.go (24.6%)</option>
+				<option value="file655">cogentcore.org/core/views/fileview.go (24.5%)</option>
 				
 				<option value="file656">cogentcore.org/core/views/funcbutton.go (43.9%)</option>
 				
@@ -50902,8 +50902,11 @@ import (
 // Events returns the higher-level core event manager
 // for this [Widget]'s [Scene].
 func (wb *WidgetBase) Events() *Events <span class="cov8" title="1">{
-        return &amp;wb.Scene.Events
-}</span>
+        if wb.Scene == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">return &amp;wb.Scene.Events</span>
+}
 
 // SystemEvents returns the lower-level system event
 // manager for this [Widget]'s [Scene].
@@ -58088,7 +58091,7 @@ func (fb *FileBrowse) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ /
         <span class="cov0" title="0">core.Add(p, func(w *views.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(fb.OpenPath).SetKey(keymap.Open)
                 w.Args[0].SetValue(fb.ActiveFilename)
-                // w.Args[0].SetTag("ext", ".json")
+                w.Args[0].SetTag(`ext:".json"`)
         }</span>)
         <span class="cov0" title="0">core.Add(p, func(w *views.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(fb.SaveActiveView).SetKey(keymap.Save)
@@ -58099,7 +58102,7 @@ func (fb *FileBrowse) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ /
         <span class="cov0" title="0">core.Add(p, func(w *views.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(fb.SaveActiveViewAs).SetKey(keymap.SaveAs)
                 w.Args[0].SetValue(fb.ActiveFilename)
-                // w.Args[0].SetTag("ext", ".json")
+                w.Args[0].SetTag(`ext:".json"`)
         }</span>)
 }
 
@@ -61777,14 +61780,6 @@ func (lv *VCSLogView) Init() <span class="cov0" title="0">{
         lv.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
         }</span>)
-        <span class="cov0" title="0">lv.OnWidgetAdded(func(w core.Widget) </span><span class="cov0" title="0">{
-                switch w.PathFrom(lv) </span>{
-                case "a-tf", "b-tf":<span class="cov0" title="0">
-                        w.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Min.X.Em(12)
-                        }</span>)
-                }
-        })
 }
 
 // ConfigRepo configures to given repo, log and file (file could be empty)
@@ -61799,7 +61794,9 @@ func (lv *VCSLogView) ConfigRepo(repo vcs.Repo, lg vcs.Log, file, since string) 
         <span class="cov0" title="0">lv.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
-        <span class="cov0" title="0">core.NewToolbar(lv).SetName("toolbar")
+        <span class="cov0" title="0">tb := core.NewToolbar(lv)
+        tb.SetName("toolbar")
+        tb.Maker(lv.MakeToolbar)
         tv := views.NewTableView(lv)
         tv.SetName("log")
         tv.SetReadOnly(true)
@@ -61807,7 +61804,6 @@ func (lv *VCSLogView) ConfigRepo(repo vcs.Repo, lg vcs.Log, file, since string) 
         lv.RevA = "HEAD"
         lv.RevB = ""
         lv.SetA = true
-        lv.MakeToolbar()
         tv.AddContextMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                 core.NewButton(m).SetText("Set Revision A").
                         SetTooltip("Set Buffer A's revision to this").
@@ -61919,63 +61915,72 @@ func (lv *VCSLogView) TableView() *views.TableView <span class="cov0" title="0">
         return lv.ChildByName("log", 1).(*views.TableView)
 }</span>
 
-// MakeToolbar
-func (lv *VCSLogView) MakeToolbar() <span class="cov0" title="0">{
-        tb := lv.Toolbar()
-        if lv.File != "" </span><span class="cov0" title="0">{
-                core.NewText(tb).SetText("File: " + dirs.DirAndFile(lv.File))
-                core.NewSeparator(tb)
-                cba := core.NewSwitch(tb).SetText("A Rev: ")
-                cba.SetTooltip("If selected, double-clicking in log will set this A Revision to use for Diff")
-                cba.SetName("a-rev")
-                cba.SetState(true, states.Checked)
-                tfa := core.NewTextField(tb).SetText(lv.RevA)
-                tfa.SetName("a-tf")
-                tfa.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                        lv.RevA = tfa.Text()
+func (lv *VCSLogView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+        core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                w.SetText("File: " + dirs.DirAndFile(lv.File))
+        }</span>)
+
+        <span class="cov0" title="0">core.AddAt(p, "a-rev", func(w *core.Switch) </span><span class="cov0" title="0">{
+                w.SetText("A Rev: ")
+                w.SetTooltip("If selected, double-clicking in log will set this A Revision to use for Diff")
+                w.SetState(true, states.Checked)
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        lv.SetA = w.IsChecked()
+                        cbb := w.Parent().ChildByName("b-rev", 2).(*core.Switch)
+                        cbb.SetState(!lv.SetA, states.Checked)
+                        cbb.NeedsRender()
                 }</span>)
-                <span class="cov0" title="0">core.NewButton(tb).SetText("View A").SetIcon(icons.Document).
+        })
+        <span class="cov0" title="0">core.AddAt(p, "a-tf", func(w *core.TextField) </span><span class="cov0" title="0">{
+                w.SetText(lv.RevA)
+                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        lv.RevA = w.Text()
+                }</span>)
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("View A").SetIcon(icons.Document).
                         SetTooltip("View file at revision A").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 FileAtRevDialog(lv, lv.Repo, lv.File, lv.RevA)
                         }</span>)
+        })
 
-                <span class="cov0" title="0">core.NewSeparator(tb)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                cbb := core.NewSwitch(tb).SetText("B Rev: ")
-                cbb.SetTooltip("If selected, double-clicking in log will set this B Revision to use for Diff")
-                cbb.SetName("b-rev")
-                cbb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        lv.SetA = !cbb.IsChecked()
+        <span class="cov0" title="0">core.AddAt(p, "b-rev", func(w *core.Switch) </span><span class="cov0" title="0">{
+                w.SetText("B Rev: ")
+                w.SetTooltip("If selected, double-clicking in log will set this B Revision to use for Diff")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        lv.SetA = !w.IsChecked()
+                        cba := w.Parent().ChildByName("a-rev", 2).(*core.Switch)
                         cba.SetState(lv.SetA, states.Checked)
                         cba.NeedsRender()
                 }</span>)
-                <span class="cov0" title="0">cba.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        lv.SetA = cba.IsChecked()
-                        cbb.SetState(!lv.SetA, states.Checked)
-                        cbb.NeedsRender()
-                }</span>)
+        })
 
-                <span class="cov0" title="0">tfb := core.NewTextField(tb).SetText(lv.RevB)
-                tfb.SetName("b-tf")
-                tfb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                        lv.RevB = tfb.Text()
+        <span class="cov0" title="0">core.AddAt(p, "b-tf", func(w *core.TextField) </span><span class="cov0" title="0">{
+                w.SetText(lv.RevB)
+                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        lv.RevB = w.Text()
                 }</span>)
-                <span class="cov0" title="0">core.NewButton(tb).SetText("View B").SetIcon(icons.Document).
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("View B").SetIcon(icons.Document).
                         SetTooltip("View file at revision B").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 FileAtRevDialog(lv, lv.Repo, lv.File, lv.RevB)
                         }</span>)
+        })
 
-                <span class="cov0" title="0">core.NewSeparator(tb)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                core.NewButton(tb).SetText("Diff").SetIcon(icons.Difference).
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("Diff").SetIcon(icons.Difference).
                         SetTooltip("Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 texteditor.DiffViewDialogFromRevs(lv, lv.Repo, lv.File, nil, lv.RevA, lv.RevB)
                         }</span>)
-        }
-
+        })
 }
 
 // VCSLogViewDialog returns a VCS Log View for given repo, log and file (file could be empty)
@@ -90911,10 +90916,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -90946,10 +90951,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.Parent()
-                                        for _, pk := range *pn.Children() </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov8" title="1">{
+                                        for _, pk := range *pn.Children() </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.Name() == nd.Name() </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -91970,13 +91975,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -93024,21 +93029,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -93595,10 +93600,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
@@ -149030,6 +149035,7 @@ func (fb *FileButton) WidgetValue() any <span class="cov0" title="0">{ return &a
 func (fb *FileButton) Init() <span class="cov0" title="0">{
         fb.Button.Init()
         fb.SetType(core.ButtonTonal).SetIcon(icons.File)
+        fb.SetFlag(true, core.ValueDialogNewWindow)
         fb.Updater(func() </span><span class="cov0" title="0">{
                 if fb.Filename == "" </span><span class="cov0" title="0">{
                         fb.SetText("Select file")
