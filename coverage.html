@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/app.go (36.7%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/bars.go (23.5%)</option>
+				<option value="file187">cogentcore.org/core/core/bars.go (23.4%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/blinker.go (57.5%)</option>
 				
@@ -891,7 +891,7 @@
 				
 				<option value="file417">cogentcore.org/core/parse/parser/enumgen.go (12.2%)</option>
 				
-				<option value="file418">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
+				<option value="file418">cogentcore.org/core/parse/parser/rule.go (70.2%)</option>
 				
 				<option value="file419">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -30162,8 +30162,8 @@ func (bf *BarFuncs) Inherit(obf BarFuncs) <span class="cov0" title="0">{
         *bf = nbf</span>
 }
 
-// ConfigSceneBars configures the side control bars, for main scenes
-func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
+// MakeSceneBars configures the side control bars, for main scenes
+func (sc *Scene) MakeSceneBars() <span class="cov8" title="1">{
         // at last possible moment, add app-specific app bar config
         if TheApp.AppBarConfig != nil &amp;&amp; sc.Stage.Type.IsMain() &amp;&amp; (sc.Stage.NewWindow || sc.Stage.FullWindow) </span><span class="cov0" title="0">{
                 if sc.Bars.Top.IsEmpty() </span><span class="cov0" title="0">{
@@ -30171,7 +30171,9 @@ func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
                 }</span>
         }
         <span class="cov8" title="1">if !sc.Bars.Top.IsEmpty() </span><span class="cov0" title="0">{
-                head := NewFrame(sc).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                head := NewFrame(sc)
+                head.SetName("top-bar")
+                head.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Align.Items = styles.Center
                         s.Grow.Set(1, 0)
                 }</span>)
@@ -30179,8 +30181,11 @@ func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">if !sc.Bars.Left.IsEmpty() || !sc.Bars.Right.IsEmpty() </span><span class="cov0" title="0">{
                 mid := NewFrame(sc)
+                mid.SetName("body-area")
                 if !sc.Bars.Left.IsEmpty() </span><span class="cov0" title="0">{
-                        left := NewFrame(mid).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        left := NewFrame(mid)
+                        left.SetName("left-bar")
+                        left.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                                 s.Align.Items = styles.Center
                                 s.Grow.Set(0, 1)
@@ -30191,7 +30196,9 @@ func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
                         mid.AddChild(sc.Body)
                 }</span>
                 <span class="cov0" title="0">if !sc.Bars.Right.IsEmpty() </span><span class="cov0" title="0">{
-                        right := NewFrame(mid).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        right := NewFrame(mid)
+                        right.SetName("right-bar")
+                        right.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                                 s.Align.Items = styles.Center
                                 s.Grow.Set(0, 1)
@@ -30204,7 +30211,9 @@ func (sc *Scene) ConfigSceneBars() <span class="cov8" title="1">{
                 }</span>
         }
         <span class="cov8" title="1">if !sc.Bars.Bottom.IsEmpty() </span><span class="cov8" title="1">{
-                foot := NewFrame(sc).Style(func(s *styles.Style) </span><span class="cov8" title="1">{
+                foot := NewFrame(sc)
+                foot.SetName("bottom-bar")
+                foot.Style(func(s *styles.Style) </span><span class="cov8" title="1">{
                         s.Justify.Content = styles.End
                         s.Align.Items = styles.Center
                         s.Grow.Set(1, 0)
@@ -34075,7 +34084,6 @@ func (em *Events) ManagerKeyChordEvents(e events.Event) <span class="cov0" title
         <span class="cov0" title="0">sc := em.Scene
         cs := e.KeyChord()
         kf := keymap.Of(cs)
-        // fmt.Println(kf, cs)
         switch kf </span>{
         case keymap.FocusNext:<span class="cov0" title="0"> // tab
                 if em.FocusNext() </span><span class="cov0" title="0">{
@@ -37216,8 +37224,8 @@ func (st *Stage) ConfigMainStage() <span class="cov8" title="1">{
                 st.Scrim = false
         }</span>
         <span class="cov8" title="1">sc := st.Scene
-        sc.ConfigSceneBars()
-        sc.ConfigSceneWidgets()</span>
+        sc.MakeSceneBars()
+        sc.MakeSceneWidgets()</span>
 }
 
 // RunWindow runs a Window with current settings.
@@ -38076,9 +38084,9 @@ func (st *Stage) RunPopup() *Stage <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">if st.Type == SnackbarStage </span><span class="cov8" title="1">{
-                st.Scene.ConfigSceneBars()
+                st.Scene.MakeSceneBars()
         }</span>
-        <span class="cov8" title="1">st.Scene.ConfigSceneWidgets()
+        <span class="cov8" title="1">st.Scene.MakeSceneWidgets()
         sc := st.Scene
 
         ms := ctx.Scene.Stage.Main
@@ -38649,11 +38657,11 @@ func (sc *Scene) DoUpdate() bool <span class="cov8" title="1">{
         <span class="cov8" title="1">return true</span>
 }
 
-// ConfigSceneWidgets calls Config on all widgets in the Scene,
+// MakeSceneWidgets calls Config on all widgets in the Scene,
 // which will set NeedsLayout to drive subsequent layout and render.
 // This is a top-level call, typically only done when the window
 // is first drawn, once the full sizing information is available.
-func (sc *Scene) ConfigSceneWidgets() <span class="cov8" title="1">{
+func (sc *Scene) MakeSceneWidgets() <span class="cov8" title="1">{
         sc.SetFlag(true, ScUpdating) // prevent rendering
         defer sc.SetFlag(false, ScUpdating)
 
@@ -38675,7 +38683,7 @@ func (sc *Scene) ApplyStyleScene() <span class="cov8" title="1">{
 // should be used by Widgets to rebuild things that are otherwise
 // cached (e.g., Icon, TextCursor).
 func (sc *Scene) DoRebuild() <span class="cov0" title="0">{
-        sc.ConfigSceneWidgets()
+        sc.MakeSceneWidgets()
         sc.ApplyStyleScene()
         sc.LayoutRenderScene()
 }</span>
@@ -38688,7 +38696,7 @@ func (sc *Scene) PrefSize(initSz image.Point) image.Point <span class="cov8" tit
         defer sc.SetFlag(false, ScUpdating)
 
         sc.SetFlag(true, ScPrefSizing)
-        sc.ConfigSceneWidgets()
+        sc.MakeSceneWidgets()
         sc.ApplyStyleScene()
         sc.LayoutScene()
         sz := &amp;sc.Geom.Size
@@ -90712,9 +90720,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -90783,7 +90791,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name()), pr)
                                 valid = false
                                 break</span>
