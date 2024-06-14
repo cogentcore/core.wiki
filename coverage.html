@@ -497,7 +497,7 @@
 				
 				<option value="file220">cogentcore.org/core/core/render.go (60.4%)</option>
 				
-				<option value="file221">cogentcore.org/core/core/renderwindow.go (52.5%)</option>
+				<option value="file221">cogentcore.org/core/core/renderwindow.go (52.3%)</option>
 				
 				<option value="file222">cogentcore.org/core/core/scene.go (78.2%)</option>
 				
@@ -675,7 +675,7 @@
 				
 				<option value="file309">cogentcore.org/core/filetree/vcs.go (7.4%)</option>
 				
-				<option value="file310">cogentcore.org/core/filetree/vcslogview.go (0.0%)</option>
+				<option value="file310">cogentcore.org/core/filetree/vcslog.go (0.0%)</option>
 				
 				<option value="file311">cogentcore.org/core/htmlcore/context.go (85.7%)</option>
 				
@@ -925,7 +925,7 @@
 				
 				<option value="file434">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file435">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
+				<option value="file435">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file436">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -44416,7 +44416,7 @@ func (rs *RenderScenes) Add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.SceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov8" title="1">{
+                if prvIndex != idx </span><span class="cov0" title="0">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -69837,7 +69837,7 @@ import (
 )
 
 // NodeType is the [types.Type] for [Node]
-var NodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/filetree.Node", IDName: "node", Doc: "Node represents a file in the file system, as a Tree node.\nThe name of the node is the name of the file.\nFolders have children containing further nodes.", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Methods: []types.Method{{Name: "OpenFilesDefault", Doc: "OpenFilesDefault opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DuplicateFiles", Doc: "DuplicateFiles makes a copy of selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DeleteFiles", Doc: "deletes any selected files or directories. If any directory is selected,\nall files and subdirectories in that directory are also deleted.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RenameFiles", Doc: "renames any selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RenameFile", Doc: "RenameFile renames file to new name", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"newpath"}, Returns: []string{"error"}}, {Name: "NewFiles", Doc: "NewFiles makes a new file in selected directory", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVCS"}}, {Name: "NewFile", Doc: "NewFile makes a new file in this directory node", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVCS"}}, {Name: "NewFolders", Doc: "makes a new folder in the given selected directory", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"foldername"}}, {Name: "NewFolder", Doc: "NewFolder makes a new folder (directory) in this directory node", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"foldername"}}, {Name: "ShowFileInfo", Doc: "Shows file information about selected file(s)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SortBys", Doc: "SortBys determines how to sort the selected files in the directory.\nDefault is alpha by name, optionally can be sorted by modification time.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"modTime"}}, {Name: "OpenAll", Doc: "OpenAll opens all directories under this one", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes all directories under this one, this included", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RemoveFromExterns", Doc: "RemoveFromExterns removes file from list of external files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddToVCSSel", Doc: "AddToVCSSel adds selected files to version control system", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DeleteFromVCSSel", Doc: "DeleteFromVCSSel removes selected files from version control system", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CommitToVCSSel", Doc: "CommitToVCSSel commits to version control system based on last selected file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RevertVCSSel", Doc: "RevertVCSSel removes selected files from version control system", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffVCSSel", Doc: "DiffVCSSel shows the diffs between two versions of selected files, given by the\nrevision specifiers -- if empty, defaults to A = current HEAD, B = current WC file.\n-1, -2 etc also work as universal ways of specifying prior revisions.\nDiffs are shown in a DiffEditorDialog.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"rev_a", "rev_b"}}, {Name: "LogVCSSel", Doc: "LogVCSSel shows the VCS log of commits for selected files, optionally with a\nsince date qualifier: If since is non-empty, it should be\na date-like expression that the VCS will understand, such as\n1/1/2020, yesterday, last year, etc.  SVN only understands a\nnumber as a maximum number of items to return.\nIf allFiles is true, then the log will show revisions for all files, not just\nthis one.\nReturns the Log and also shows it in a VCSLogView which supports further actions.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"allFiles", "since"}}, {Name: "BlameVCSSel", Doc: "BlameVCSSel shows the VCS blame report for this file, reporting for each line\nthe revision and author of the last change.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "FPath", Doc: "full path to this file"}, {Name: "Info", Doc: "full standard file info about this file"}, {Name: "Buffer", Doc: "file buffer for editing this file"}, {Name: "FRoot", Doc: "root of the tree -- has global state"}, {Name: "DirRepo", Doc: "version control system repository for this directory,\nonly non-nil if this is the highest-level directory in the tree under vcs control"}, {Name: "RepoFiles", Doc: "version control system repository file status -- only valid during SetPath"}}, Instance: &amp;Node{}})
+var NodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/filetree.Node", IDName: "node", Doc: "Node represents a file in the file system, as a Tree node.\nThe name of the node is the name of the file.\nFolders have children containing further nodes.", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Methods: []types.Method{{Name: "OpenFilesDefault", Doc: "OpenFilesDefault opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DuplicateFiles", Doc: "DuplicateFiles makes a copy of selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DeleteFiles", Doc: "deletes any selected files or directories. If any directory is selected,\nall files and subdirectories in that directory are also deleted.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RenameFiles", Doc: "renames any selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RenameFile", Doc: "RenameFile renames file to new name", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"newpath"}, Returns: []string{"error"}}, {Name: "NewFiles", Doc: "NewFiles makes a new file in selected directory", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVCS"}}, {Name: "NewFile", Doc: "NewFile makes a new file in this directory node", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVCS"}}, {Name: "NewFolders", Doc: "makes a new folder in the given selected directory", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"foldername"}}, {Name: "NewFolder", Doc: "NewFolder makes a new folder (directory) in this directory node", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"foldername"}}, {Name: "ShowFileInfo", Doc: "Shows file information about selected file(s)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SortBys", Doc: "SortBys determines how to sort the selected files in the directory.\nDefault is alpha by name, optionally can be sorted by modification time.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"modTime"}}, {Name: "OpenAll", Doc: "OpenAll opens all directories under this one", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes all directories under this one, this included", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RemoveFromExterns", Doc: "RemoveFromExterns removes file from list of external files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddToVCSSel", Doc: "AddToVCSSel adds selected files to version control system", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DeleteFromVCSSel", Doc: "DeleteFromVCSSel removes selected files from version control system", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CommitToVCSSel", Doc: "CommitToVCSSel commits to version control system based on last selected file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RevertVCSSel", Doc: "RevertVCSSel removes selected files from version control system", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffVCSSel", Doc: "DiffVCSSel shows the diffs between two versions of selected files, given by the\nrevision specifiers -- if empty, defaults to A = current HEAD, B = current WC file.\n-1, -2 etc also work as universal ways of specifying prior revisions.\nDiffs are shown in a DiffEditorDialog.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"rev_a", "rev_b"}}, {Name: "LogVCSSel", Doc: "LogVCSSel shows the VCS log of commits for selected files, optionally with a\nsince date qualifier: If since is non-empty, it should be\na date-like expression that the VCS will understand, such as\n1/1/2020, yesterday, last year, etc.  SVN only understands a\nnumber as a maximum number of items to return.\nIf allFiles is true, then the log will show revisions for all files, not just\nthis one.\nReturns the Log and also shows it in a VCSLog which supports further actions.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"allFiles", "since"}}, {Name: "BlameVCSSel", Doc: "BlameVCSSel shows the VCS blame report for this file, reporting for each line\nthe revision and author of the last change.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "FPath", Doc: "full path to this file"}, {Name: "Info", Doc: "full standard file info about this file"}, {Name: "Buffer", Doc: "file buffer for editing this file"}, {Name: "FRoot", Doc: "root of the tree -- has global state"}, {Name: "DirRepo", Doc: "version control system repository for this directory,\nonly non-nil if this is the highest-level directory in the tree under vcs control"}, {Name: "RepoFiles", Doc: "version control system repository file status -- only valid during SetPath"}}, Instance: &amp;Node{}})
 
 // NewNode returns a new [Node] with the given optional parent:
 // Node represents a file in the file system, as a Tree node.
@@ -69898,38 +69898,38 @@ func (t *Tree) SetFileNodeType(v *types.Type) *Tree <span class="cov0" title="0"
 // if not set, defaults to OpenEmptyDir() (for folders)
 func (t *Tree) SetDoubleClickFun(v func(e events.Event)) *Tree <span class="cov0" title="0">{ t.DoubleClickFun = v; return t }</span>
 
-// VCSLogViewType is the [types.Type] for [VCSLogView]
-var VCSLogViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/filetree.VCSLogView", IDName: "vcs-log-view", Doc: "VCSLogView is a view of the VCS log data", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Log", Doc: "current log"}, {Name: "File", Doc: "file that this is a log of -- if blank then it is entire repository"}, {Name: "Since", Doc: "date expression for how long ago to include log entries from"}, {Name: "Repo", Doc: "version control system repository"}, {Name: "RevA", Doc: "revision A -- defaults to HEAD"}, {Name: "RevB", Doc: "revision B -- blank means current working copy"}, {Name: "SetA", Doc: "double-click will set the A revision -- else B"}}, Instance: &amp;VCSLogView{}})
+// VCSLogType is the [types.Type] for [VCSLog]
+var VCSLogType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/filetree.VCSLog", IDName: "vcs-log", Doc: "VCSLog is a widget that represents VCS log data.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Log", Doc: "current log"}, {Name: "File", Doc: "file that this is a log of -- if blank then it is entire repository"}, {Name: "Since", Doc: "date expression for how long ago to include log entries from"}, {Name: "Repo", Doc: "version control system repository"}, {Name: "RevA", Doc: "revision A -- defaults to HEAD"}, {Name: "RevB", Doc: "revision B -- blank means current working copy"}, {Name: "SetA", Doc: "double-click will set the A revision -- else B"}}, Instance: &amp;VCSLog{}})
 
-// NewVCSLogView returns a new [VCSLogView] with the given optional parent:
-// VCSLogView is a view of the VCS log data
-func NewVCSLogView(parent ...tree.Node) *VCSLogView <span class="cov0" title="0">{ return tree.New[*VCSLogView](parent...) }</span>
+// NewVCSLog returns a new [VCSLog] with the given optional parent:
+// VCSLog is a widget that represents VCS log data.
+func NewVCSLog(parent ...tree.Node) *VCSLog <span class="cov0" title="0">{ return tree.New[*VCSLog](parent...) }</span>
 
-// NodeType returns the [*types.Type] of [VCSLogView]
-func (t *VCSLogView) NodeType() *types.Type <span class="cov0" title="0">{ return VCSLogViewType }</span>
+// NodeType returns the [*types.Type] of [VCSLog]
+func (t *VCSLog) NodeType() *types.Type <span class="cov0" title="0">{ return VCSLogType }</span>
 
-// New returns a new [*VCSLogView] value
-func (t *VCSLogView) New() tree.Node <span class="cov0" title="0">{ return &amp;VCSLogView{} }</span>
+// New returns a new [*VCSLog] value
+func (t *VCSLog) New() tree.Node <span class="cov0" title="0">{ return &amp;VCSLog{} }</span>
 
-// SetLog sets the [VCSLogView.Log]:
+// SetLog sets the [VCSLog.Log]:
 // current log
-func (t *VCSLogView) SetLog(v vcs.Log) *VCSLogView <span class="cov0" title="0">{ t.Log = v; return t }</span>
+func (t *VCSLog) SetLog(v vcs.Log) *VCSLog <span class="cov0" title="0">{ t.Log = v; return t }</span>
 
-// SetFile sets the [VCSLogView.File]:
+// SetFile sets the [VCSLog.File]:
 // file that this is a log of -- if blank then it is entire repository
-func (t *VCSLogView) SetFile(v string) *VCSLogView <span class="cov0" title="0">{ t.File = v; return t }</span>
+func (t *VCSLog) SetFile(v string) *VCSLog <span class="cov0" title="0">{ t.File = v; return t }</span>
 
-// SetSince sets the [VCSLogView.Since]:
+// SetSince sets the [VCSLog.Since]:
 // date expression for how long ago to include log entries from
-func (t *VCSLogView) SetSince(v string) *VCSLogView <span class="cov0" title="0">{ t.Since = v; return t }</span>
+func (t *VCSLog) SetSince(v string) *VCSLog <span class="cov0" title="0">{ t.Since = v; return t }</span>
 
-// SetRepo sets the [VCSLogView.Repo]:
+// SetRepo sets the [VCSLog.Repo]:
 // version control system repository
-func (t *VCSLogView) SetRepo(v vcs.Repo) *VCSLogView <span class="cov0" title="0">{ t.Repo = v; return t }</span>
+func (t *VCSLog) SetRepo(v vcs.Repo) *VCSLog <span class="cov0" title="0">{ t.Repo = v; return t }</span>
 
-// SetSetA sets the [VCSLogView.SetA]:
+// SetSetA sets the [VCSLog.SetA]:
 // double-click will set the A revision -- else B
-func (t *VCSLogView) SetSetA(v bool) *VCSLogView <span class="cov0" title="0">{ t.SetA = v; return t }</span>
+func (t *VCSLog) SetSetA(v bool) *VCSLog <span class="cov0" title="0">{ t.SetA = v; return t }</span>
 </pre>
 		
 		<pre class="file" id="file309" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -70176,7 +70176,7 @@ func (fn *Node) DiffVCS(rev_a, rev_b string) error <span class="cov0" title="0">
 // number as a maximum number of items to return.
 // If allFiles is true, then the log will show revisions for all files, not just
 // this one.
-// Returns the Log and also shows it in a VCSLogView which supports further actions.
+// Returns the Log and also shows it in a VCSLog which supports further actions.
 func (fn *Node) LogVCSSel(allFiles bool, since string) <span class="cov0" title="0">{ //types:add
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
                 sn.LogVCS(allFiles, since)
@@ -70190,7 +70190,7 @@ func (fn *Node) LogVCSSel(allFiles bool, since string) <span class="cov0" title=
 // number as a maximum number of items to return.
 // If allFiles is true, then the log will show revisions for all files, not just
 // this one.
-// Returns the Log and also shows it in a VCSLogView which supports further actions.
+// Returns the Log and also shows it in a VCSLog which supports further actions.
 func (fn *Node) LogVCS(allFiles bool, since string) (vcs.Log, error) <span class="cov0" title="0">{
         repo, _ := fn.Repo()
         if repo == nil </span><span class="cov0" title="0">{
@@ -70207,7 +70207,7 @@ func (fn *Node) LogVCS(allFiles bool, since string) (vcs.Log, error) <span class
         if err != nil </span><span class="cov0" title="0">{
                 return lg, err
         }</span>
-        <span class="cov0" title="0">VCSLogViewDialog(nil, repo, lg, fnm, since)
+        <span class="cov0" title="0">VCSLogDialog(nil, repo, lg, fnm, since)
         return lg, nil</span>
 }
 
@@ -70373,8 +70373,8 @@ import (
         "cogentcore.org/core/texteditor/diffbrowser"
 )
 
-// VCSLogView is a view of the VCS log data
-type VCSLogView struct {
+// VCSLog is a widget that represents VCS log data.
+type VCSLog struct {
         core.Frame
 
         // current log
@@ -70399,7 +70399,7 @@ type VCSLogView struct {
         SetA bool
 }
 
-func (lv *VCSLogView) Init() <span class="cov0" title="0">{
+func (lv *VCSLog) Init() <span class="cov0" title="0">{
         lv.Frame.Init()
         lv.RevA = "HEAD"
         lv.RevB = ""
@@ -70498,7 +70498,7 @@ func (lv *VCSLogView) Init() <span class="cov0" title="0">{
 }
 
 // SetRevA sets the revision to use for buffer A
-func (lv *VCSLogView) SetRevA(rev string) <span class="cov0" title="0">{
+func (lv *VCSLog) SetRevA(rev string) <span class="cov0" title="0">{
         lv.RevA = rev
         tb := lv.Toolbar()
         tfi := tb.ChildByName("a-tf", 2)
@@ -70509,7 +70509,7 @@ func (lv *VCSLogView) SetRevA(rev string) <span class="cov0" title="0">{
 }
 
 // SetRevB sets the revision to use for buffer B
-func (lv *VCSLogView) SetRevB(rev string) <span class="cov0" title="0">{
+func (lv *VCSLog) SetRevB(rev string) <span class="cov0" title="0">{
         lv.RevB = rev
         tb := lv.Toolbar()
         tfi := tb.ChildByName("b-tf", 2)
@@ -70520,7 +70520,7 @@ func (lv *VCSLogView) SetRevB(rev string) <span class="cov0" title="0">{
 }
 
 // ToggleRev switches the active revision to set
-func (lv *VCSLogView) ToggleRev() <span class="cov0" title="0">{
+func (lv *VCSLog) ToggleRev() <span class="cov0" title="0">{
         tb := lv.Toolbar()
         cba := tb.ChildByName("a-rev", 2).(*core.Switch)
         cbb := tb.ChildByName("b-rev", 2).(*core.Switch)
@@ -70532,16 +70532,16 @@ func (lv *VCSLogView) ToggleRev() <span class="cov0" title="0">{
 }</span>
 
 // Toolbar returns the toolbar
-func (lv *VCSLogView) Toolbar() *core.Toolbar <span class="cov0" title="0">{
+func (lv *VCSLog) Toolbar() *core.Toolbar <span class="cov0" title="0">{
         return lv.ChildByName("toolbar", 0).(*core.Toolbar)
 }</span>
 
 // Table returns the table
-func (lv *VCSLogView) Table() *core.Table <span class="cov0" title="0">{
+func (lv *VCSLog) Table() *core.Table <span class="cov0" title="0">{
         return lv.ChildByName("log", 1).(*core.Table)
 }</span>
 
-func (lv *VCSLogView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (lv *VCSLog) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
         core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("File: " + dirs.DirAndFile(lv.File))
         }</span>)
@@ -70615,8 +70615,8 @@ func (lv *VCSLogView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
         })
 }
 
-// VCSLogViewDialog returns a VCS Log View for given repo, log and file (file could be empty)
-func VCSLogViewDialog(ctx core.Widget, repo vcs.Repo, lg vcs.Log, file, since string) *core.Body <span class="cov0" title="0">{
+// VCSLogDialog returns a VCS Log View for given repo, log and file (file could be empty)
+func VCSLogDialog(ctx core.Widget, repo vcs.Repo, lg vcs.Log, file, since string) *core.Body <span class="cov0" title="0">{
         title := "VCS Log: "
         if file == "" </span><span class="cov0" title="0">{
                 title += "All files"
@@ -70627,7 +70627,7 @@ func VCSLogViewDialog(ctx core.Widget, repo vcs.Repo, lg vcs.Log, file, since st
                 title += " since: " + since
         }</span>
         <span class="cov0" title="0">d := core.NewBody().AddTitle(title)
-        lv := NewVCSLogView(d)
+        lv := NewVCSLog(d)
         lv.SetRepo(repo).SetLog(lg).SetFile(file).SetSince(since)
         d.RunWindowDialog(ctx)
         return d</span>
@@ -99450,10 +99450,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
