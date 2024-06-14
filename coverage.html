@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/render.go (60.4%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/renderwindow.go (49.7%)</option>
+				<option value="file222">cogentcore.org/core/core/renderwindow.go (49.5%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/scene.go (78.2%)</option>
 				
@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,21 +929,21 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -35849,8 +35849,8 @@ type Frame struct {
         // redraw on stack changes, but not for e.g., [Switch]es which don't.
         LayoutStackTopOnly bool
 
-        // LayImpl contains implementation state info for doing layout
-        LayImpl LayImplState `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
+        // Layout contains implementation state info for doing layout
+        Layout LayoutState `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
 
         // HasScroll is whether scrollbar is used for given dim.
         HasScroll [2]bool `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
@@ -38255,9 +38255,6 @@ func (ls *GeomState) ScrollOffset() image.Point <span class="cov8" title="1">{
         return ls.ContentBBox.Min.Sub(ls.Pos.Content.ToPoint())
 }</span>
 
-//////////////////////////////////////////////////////////////
-//  LayImplState -- for Layout only
-
 // LayCell holds the layout implementation data for col, row Cells
 type LayCell struct {
         // Size has the Actual size of elements (not Alloc)
@@ -38350,8 +38347,8 @@ func (lc *LayCells) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return s</span>
 }
 
-// LayImplState has internal state for implementing layout
-type LayImplState struct {
+// LayoutState has internal state for implementing layout
+type LayoutState struct {
         // Shape is number of cells along each dimension,
         // computed for each layout type:
         // For Grid: Max Col, Row.
@@ -38392,7 +38389,7 @@ type LayImplState struct {
 
 // InitCells initializes the Cells based on Shape, MainAxis, and Wraps
 // which must be set before calling.
-func (ls *LayImplState) InitCells() <span class="cov8" title="1">{
+func (ls *LayoutState) InitCells() <span class="cov8" title="1">{
         if ls.Wraps == nil </span><span class="cov8" title="1">{
                 if len(ls.Cells) != 1 </span><span class="cov8" title="1">{
                         ls.Cells = make([]LayCells, 1)
@@ -38414,7 +38411,7 @@ func (ls *LayImplState) InitCells() <span class="cov8" title="1">{
         }</span>
 }
 
-func (ls *LayImplState) ShapeCheck(w Widget, phase string) bool <span class="cov8" title="1">{
+func (ls *LayoutState) ShapeCheck(w Widget, phase string) bool <span class="cov8" title="1">{
         if w.AsTree().HasChildren() &amp;&amp; (ls.Shape == (image.Point{}) || len(ls.Cells) == 0) </span><span class="cov0" title="0">{
                 // fmt.Println(w, "Shape is nil in:", phase) // TODO: plan for this?
                 return false
@@ -38425,7 +38422,7 @@ func (ls *LayImplState) ShapeCheck(w Widget, phase string) bool <span class="cov
 // Cell returns the cell for given dimension and index along that
 // dimension, and given other-dimension axis which is ignored for non-Wrap cases.
 // Does no range checking and will crash if out of bounds.
-func (ls *LayImplState) Cell(d math32.Dims, dIndex, odIndex int) *LayCell <span class="cov8" title="1">{
+func (ls *LayoutState) Cell(d math32.Dims, dIndex, odIndex int) *LayCell <span class="cov8" title="1">{
         if ls.Wraps == nil </span><span class="cov8" title="1">{
                 return ls.Cells[0].Cell(d, dIndex)
         }</span>
@@ -38436,7 +38433,7 @@ func (ls *LayImplState) Cell(d math32.Dims, dIndex, odIndex int) *LayCell <span 
 }
 
 // WrapIndexToCoord returns the X,Y coordinates in Wrap case for given sequential idx
-func (ls *LayImplState) WrapIndexToCoord(idx int) image.Point <span class="cov8" title="1">{
+func (ls *LayoutState) WrapIndexToCoord(idx int) image.Point <span class="cov8" title="1">{
         y := 0
         x := 0
         sum := 0
@@ -38465,7 +38462,7 @@ func (ls *LayImplState) WrapIndexToCoord(idx int) image.Point <span class="cov8"
 // CellsSize returns the total Size represented by the current Cells,
 // which is the Sum of the Max values along each dimension within each Cell,
 // Maxed over cross-axis dimension for Wrap case, plus GapSize.
-func (ls *LayImplState) CellsSize() math32.Vector2 <span class="cov8" title="1">{
+func (ls *LayoutState) CellsSize() math32.Vector2 <span class="cov8" title="1">{
         if ls.Wraps == nil </span><span class="cov8" title="1">{
                 return ls.Cells[0].CellsSize().Add(ls.GapSize)
         }</span>
@@ -38490,7 +38487,7 @@ func (ls *LayImplState) CellsSize() math32.Vector2 <span class="cov8" title="1">
 // ColWidth returns the width of given column for given row index
 // (ignored for non-Wrap), with full bounds checking.
 // Returns error if out of range.
-func (ls *LayImplState) ColWidth(row, col int) (float32, error) <span class="cov0" title="0">{
+func (ls *LayoutState) ColWidth(row, col int) (float32, error) <span class="cov0" title="0">{
         if ls.Wraps == nil </span><span class="cov0" title="0">{
                 n := math32.PointDim(ls.Shape, math32.X)
                 if col &gt;= n </span><span class="cov0" title="0">{
@@ -38522,7 +38519,7 @@ func (ls *LayImplState) ColWidth(row, col int) (float32, error) <span class="cov
 // RowHeight returns the height of given row for given
 // column (ignored for non-Wrap), with full bounds checking.
 // Returns error if out of range.
-func (ls *LayImplState) RowHeight(row, col int) (float32, error) <span class="cov8" title="1">{
+func (ls *LayoutState) RowHeight(row, col int) (float32, error) <span class="cov8" title="1">{
         if ls.Wraps == nil </span><span class="cov8" title="1">{
                 n := math32.PointDim(ls.Shape, math32.Y)
                 if row &gt;= n </span><span class="cov0" title="0">{
@@ -38551,7 +38548,7 @@ func (ls *LayImplState) RowHeight(row, col int) (float32, error) <span class="co
         <span class="cov0" title="0">return ls.Cell(math32.Y, row, col).Size.Y, nil</span>
 }
 
-func (ls *LayImplState) String() string <span class="cov0" title="0">{
+func (ls *LayoutState) String() string <span class="cov0" title="0">{
         if ls.Wraps == nil </span><span class="cov0" title="0">{
                 return ls.Cells[0].String()
         }</span>
@@ -38661,7 +38658,7 @@ func (ly *Frame) SizeUpLay() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">ly.SizeFromStyle()
-        ly.LayImpl.ScrollSize.SetZero() // we don't know yet
+        ly.Layout.ScrollSize.SetZero() // we don't know yet
         ly.LaySetInitCells()
         ly.This.(Layouter).LayoutSpace()
         ly.SizeUpChildren() // kids do their own thing
@@ -38675,7 +38672,7 @@ func (ly *Frame) SizeUpLay() <span class="cov8" title="1">{
 // Other layout types can change this if they want to.
 func (ly *Frame) LayoutSpace() <span class="cov8" title="1">{
         ly.SpaceFromStyle()
-        ly.Geom.Size.Space.SetAdd(ly.LayImpl.ScrollSize)
+        ly.Geom.Size.Space.SetAdd(ly.Layout.ScrollSize)
 }</span>
 
 // SizeUpChildren calls SizeUp on all the children of this node
@@ -38718,14 +38715,14 @@ func (ly *Frame) LaySetInitCells() <span class="cov8" title="1">{
         default:<span class="cov0" title="0">
                 ly.LaySetInitCellsStacked()</span> // whatever
         }
-        <span class="cov8" title="1">ly.LayImpl.InitCells()
+        <span class="cov8" title="1">ly.Layout.InitCells()
         ly.LaySetGapSizeFromCells()
-        ly.LayImpl.ShapeCheck(ly, "SizeUp")</span>
-        // fmt.Println(ly, "SzUp Init", ly.LayImpl.Shape)
+        ly.Layout.ShapeCheck(ly, "SizeUp")</span>
+        // fmt.Println(ly, "SzUp Init", ly.Layout.Shape)
 }
 
 func (ly *Frame) LaySetGapSizeFromCells() <span class="cov8" title="1">{
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         li.Gap = ly.Styles.Gap.Dots().Floor()
         // note: this is not accurate for flex
         li.GapSize.X = max(float32(li.Shape.X-1)*li.Gap.X, 0)
@@ -38734,7 +38731,7 @@ func (ly *Frame) LaySetGapSizeFromCells() <span class="cov8" title="1">{
 }</span>
 
 func (ly *Frame) LaySetInitCellsFlex() <span class="cov8" title="1">{
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         li.MainAxis = math32.Dims(ly.Styles.Direction)
         ca := li.MainAxis.Other()
         li.Wraps = nil
@@ -38755,7 +38752,7 @@ func (ly *Frame) LaySetInitCellsFlex() <span class="cov8" title="1">{
 }
 
 func (ly *Frame) LaySetInitCellsWrap() <span class="cov8" title="1">{
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         li.MainAxis = math32.Dims(ly.Styles.Direction)
         ni := 0
         ly.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
@@ -38789,7 +38786,7 @@ func (ly *Frame) LaySetInitCellsWrap() <span class="cov8" title="1">{
 
 // LaySetWrapIndexes sets indexes for Wrap case
 func (ly *Frame) LaySetWrapIndexes() <span class="cov8" title="1">{
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         idx := 0
         var maxc image.Point
         ly.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
@@ -38821,7 +38818,7 @@ func (ly *Frame) UpdateStackedVisibility() <span class="cov8" title="1">{
 
 func (ly *Frame) LaySetInitCellsStacked() <span class="cov8" title="1">{
         ly.UpdateStackedVisibility()
-        ly.LayImpl.Shape = image.Point{1, 1}
+        ly.Layout.Shape = image.Point{1, 1}
 }</span>
 
 func (ly *Frame) LaySetInitCellsGrid() <span class="cov8" title="1">{
@@ -38837,7 +38834,7 @@ func (ly *Frame) LaySetInitCellsGrid() <span class="cov8" title="1">{
         <span class="cov8" title="1">if rows == 0 || cols == 0 </span><span class="cov0" title="0">{
                 fmt.Println(ly, "no rows or cols:", rows, cols)
         }</span>
-        <span class="cov8" title="1">ly.LayImpl.Shape = image.Point{max(cols, 1), max(rows, 1)}
+        <span class="cov8" title="1">ly.Layout.Shape = image.Point{max(cols, 1), max(rows, 1)}
         ci := 0
         ri := 0
         ly.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
@@ -38891,7 +38888,7 @@ func (ly *Frame) SizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
         //   +--+--+
         // 1 |  |  |
         //   +--+--+
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         li.InitCells()
         ly.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 cidx := kwb.Geom.Cell
@@ -38940,9 +38937,9 @@ func (ly *Frame) SizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 
 // SizeFromChildrenStacked for stacked case
 func (ly *Frame) SizeFromChildrenStacked() math32.Vector2 <span class="cov8" title="1">{
-        ly.LayImpl.InitCells()
+        ly.Layout.InitCells()
         _, kwb := ly.StackTopWidget()
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         var ksz math32.Vector2
         if kwb != nil </span><span class="cov8" title="1">{
                 ksz = kwb.Geom.Size.Actual.Total
@@ -39069,7 +39066,7 @@ func (ly *Frame) SizeDown(iter int) bool <span class="cov8" title="1">{
 // iteration is required.  It allocates sizes to fit given parent-allocated
 // total size.
 func (ly *Frame) SizeDownLay(iter int) bool <span class="cov8" title="1">{
-        if !ly.HasChildren() || !ly.LayImpl.ShapeCheck(ly, "SizeDown") </span><span class="cov8" title="1">{
+        if !ly.HasChildren() || !ly.Layout.ShapeCheck(ly, "SizeDown") </span><span class="cov8" title="1">{
                 return ly.SizeDownWidget(iter) // behave like a widget
         }</span>
         <span class="cov8" title="1">sz := &amp;ly.Geom.Size
@@ -39122,7 +39119,7 @@ func (ly *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
         sbw := math32.Ceil(ly.Styles.ScrollBarWidth.Dots)
         change := false
         if iter == 0 </span><span class="cov8" title="1">{
-                ly.LayImpl.ScrollSize.SetZero()
+                ly.Layout.ScrollSize.SetZero()
                 ly.SetScrollsOff()
                 for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
                         if ly.Styles.Overflow.Dim(d) == styles.OverflowScroll </span><span class="cov0" title="0">{
@@ -39130,7 +39127,7 @@ func (ly *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                                         change = true
                                 }</span>
                                 <span class="cov0" title="0">ly.HasScroll[d] = true
-                                ly.LayImpl.ScrollSize.SetDim(d.Other(), sbw)</span>
+                                ly.Layout.ScrollSize.SetDim(d.Other(), sbw)</span>
                         }
                 }
         }
@@ -39149,7 +39146,7 @@ func (ly *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                                         }</span>
                                         <span class="cov0" title="0">change = true
                                         ly.HasScroll[d] = false
-                                        ly.LayImpl.ScrollSize.SetDim(d.Other(), 0)</span>
+                                        ly.Layout.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
                                 <span class="cov8" title="1">continue</span>
                         }
@@ -39157,7 +39154,7 @@ func (ly *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                                 change = true
                         }</span>
                         <span class="cov8" title="1">ly.HasScroll[d] = true
-                        ly.LayImpl.ScrollSize.SetDim(d.Other(), sbw)
+                        ly.Layout.ScrollSize.SetDim(d.Other(), sbw)
                         if change &amp;&amp; DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                 fmt.Println(ly, "OverflowAuto enabling scrollbars for dim for overflow:", d, ofd, "alloc:", sz.Alloc.Content.Dim(d), "internal:", sz.Internal.Dim(d))
                         }</span>
@@ -39190,7 +39187,7 @@ func (ly *Frame) SizeDownGrowCells(iter int, extra math32.Vector2) bool <span cl
         sz := &amp;ly.Geom.Size
         alloc := sz.Alloc.Content.Sub(sz.InnerSpace) // inner is fixed
         // todo: use max growth values instead of individual ones to ensure consistency!
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         if len(li.Cells) == 0 </span><span class="cov0" title="0">{
                 slog.Error("unexpected error: layout has not been initialized", "layout", ly.String())
                 return false
@@ -39233,8 +39230,8 @@ func (ly *Frame) SizeDownGrowCells(iter int, extra math32.Vector2) bool <span cl
                                 if asz &gt; math32.Ceil(alloc.Dim(ma))+1 </span><span class="cov0" title="0">{ // bug!
                                         fmt.Println(ly, "SizeDownGrowCells error: sub alloc &gt; total to alloc:", asz, alloc.Dim(ma))
                                         fmt.Println("ma:", ma, "mi:", mi, "ci:", ci, "mx:", mx, "gsum:", gsum, "gr:", gr, "ex:", exd, "par act:", sz.Actual.Content.Dim(ma))
-                                        fmt.Println(ly.LayImpl.String())
-                                        fmt.Println(ly.LayImpl.CellsSize())
+                                        fmt.Println(ly.Layout.String())
+                                        fmt.Println(ly.Layout.CellsSize())
                                 }</span>
                         }
                         <span class="cov8" title="1">if DebugSettings.LayoutTraceDetail </span><span class="cov0" title="0">{
@@ -39250,7 +39247,7 @@ func (ly *Frame) SizeDownGrowCells(iter int, extra math32.Vector2) bool <span cl
 
 func (ly *Frame) SizeDownWrap(iter int) bool <span class="cov8" title="1">{
         wrapped := false
-        li := &amp;ly.LayImpl
+        li := &amp;ly.Layout
         sz := &amp;ly.Geom.Size
         d := li.MainAxis
         alloc := sz.Alloc.Content
@@ -39361,10 +39358,10 @@ func (ly *Frame) SizeDownAllocActualCells(iter int) <span class="cov8" title="1"
                 ksz := &amp;kwb.Geom.Size
                 cidx := kwb.Geom.Cell
                 for ma := math32.X; ma &lt;= math32.Y; ma++ </span><span class="cov8" title="1">{ // main axis = X then Y
-                        ca := ma.Other()                  // cross axis = Y then X
-                        mi := math32.PointDim(cidx, ma)   // X, Y
-                        ci := math32.PointDim(cidx, ca)   // Y, X
-                        md := ly.LayImpl.Cell(ma, mi, ci) // X, Y
+                        ca := ma.Other()                 // cross axis = Y then X
+                        mi := math32.PointDim(cidx, ma)  // X, Y
+                        ci := math32.PointDim(cidx, ca)  // Y, X
+                        md := ly.Layout.Cell(ma, mi, ci) // X, Y
                         asz := md.Size.Dim(ma)
                         ksz.Alloc.Total.SetDim(ma, asz)
                 }</span>
@@ -39473,7 +39470,7 @@ func (ly *Frame) SizeFinal() <span class="cov8" title="1">{
 
 // SizeFinalLay is the Layout standard SizeFinal pass
 func (ly *Frame) SizeFinalLay() <span class="cov8" title="1">{
-        if !ly.HasChildren() || !ly.LayImpl.ShapeCheck(ly, "SizeFinal") </span><span class="cov8" title="1">{
+        if !ly.HasChildren() || !ly.Layout.ShapeCheck(ly, "SizeFinal") </span><span class="cov8" title="1">{
                 ly.SizeFinalWidget() // behave like a widget
                 return
         }</span>
@@ -39588,7 +39585,7 @@ func (ly *Frame) Position() <span class="cov8" title="1">{
 }</span>
 
 func (ly *Frame) PositionLay() <span class="cov8" title="1">{
-        if !ly.HasChildren() || !ly.LayImpl.ShapeCheck(ly, "Position") </span><span class="cov8" title="1">{
+        if !ly.HasChildren() || !ly.Layout.ShapeCheck(ly, "Position") </span><span class="cov8" title="1">{
                 ly.PositionWidget() // behave like a widget
                 return
         }</span>
@@ -39616,7 +39613,7 @@ func (ly *Frame) PositionCells() <span class="cov8" title="1">{
 // Main axis = X
 func (ly *Frame) PositionCellsMainX() <span class="cov8" title="1">{
         // todo: can break apart further into Flex rows
-        gap := ly.LayImpl.Gap
+        gap := ly.Layout.Gap
         sz := &amp;ly.Geom.Size
         if DebugSettings.LayoutTraceDetail </span><span class="cov0" title="0">{
                 fmt.Println(ly, "PositionCells Main X, alloc:", sz.Alloc.Content, "internal:", sz.Internal)
@@ -39644,7 +39641,7 @@ func (ly *Frame) PositionCellsMainX() <span class="cov8" title="1">{
 
 // Main axis = Y
 func (ly *Frame) PositionCellsMainY() <span class="cov8" title="1">{
-        gap := ly.LayImpl.Gap
+        gap := ly.Layout.Gap
         sz := &amp;ly.Geom.Size
         if DebugSettings.LayoutTraceDetail </span><span class="cov0" title="0">{
                 fmt.Println(ly, "PositionCells, alloc:", sz.Alloc.Content, "internal:", sz.Internal)
@@ -39802,7 +39799,7 @@ func (ly *Frame) ScrollResetIfNone() <span class="cov8" title="1">{
 func (ly *Frame) ScenePosLay() <span class="cov8" title="1">{
         ly.ScrollResetIfNone()
         // note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
-        if !ly.HasChildren() || !ly.LayImpl.ShapeCheck(ly, "ScenePos") </span><span class="cov8" title="1">{
+        if !ly.HasChildren() || !ly.Layout.ShapeCheck(ly, "ScenePos") </span><span class="cov8" title="1">{
                 ly.ScenePosWidget() // behave like a widget
                 return
         }</span>
@@ -41656,7 +41653,7 @@ func (lg *ListGrid) Init() <span class="cov8" title="1">{
 
 func (lg *ListGrid) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 <span class="cov8" title="1">{
         csz := lg.Frame.SizeFromChildren(iter, pass)
-        rht, err := lg.LayImpl.RowHeight(0, 0)
+        rht, err := lg.Layout.RowHeight(0, 0)
         if err != nil </span><span class="cov0" title="0">{
                 // fmt.Println("ListGrid Sizing Error:", err)
                 lg.RowHeight = 42
@@ -41817,8 +41814,8 @@ func (lg *ListGrid) RenderStripes() <span class="cov8" title="1">{
         <span class="cov8" title="1">lg.UpdateBackgrounds()
 
         pc := &amp;lg.Scene.PaintContext
-        rows := lg.LayImpl.Shape.Y
-        cols := lg.LayImpl.Shape.X
+        rows := lg.Layout.Shape.Y
+        cols := lg.Layout.Shape.X
         st := pos
         offset := 0
         _, sv := lg.List()
@@ -41829,7 +41826,7 @@ func (lg *ListGrid) RenderStripes() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">for r := 0; r &lt; rows; r++ </span><span class="cov8" title="1">{
                 si := r + startIndex
-                ht, _ := lg.LayImpl.RowHeight(r, 0)
+                ht, _ := lg.Layout.RowHeight(r, 0)
                 miny := st.Y
                 for c := 0; c &lt; cols; c++ </span><span class="cov8" title="1">{
                         ki := r*cols + c
@@ -41847,7 +41844,7 @@ func (lg *ListGrid) RenderStripes() <span class="cov8" title="1">{
                 stripe := (r+offset)%2 == 1
                 sbg := lg.RowBackground(sv.IndexIsSelected(si), stripe, r == sv.hoverRow)
                 pc.BlitBox(st, ssz, sbg)
-                st.Y += ht + lg.LayImpl.Gap.Y</span>
+                st.Y += ht + lg.Layout.Gap.Y</span>
         }
 }
 
@@ -41874,13 +41871,13 @@ func (lg *ListGrid) IndexFromPixel(pt image.Point) (row, col int, isValid bool) 
         <span class="cov0" title="0">ptf := math32.Vector2FromPoint(lg.PointToRelPos(pt))
         sz := math32.Vector2FromPoint(lg.Geom.ContentBBox.Size())
         isValid = true
-        rows := lg.LayImpl.Shape.Y
-        cols := lg.LayImpl.Shape.X
+        rows := lg.Layout.Shape.Y
+        cols := lg.Layout.Shape.X
         st := math32.Vector2{}
         got := false
         for r := 0; r &lt; rows; r++ </span><span class="cov0" title="0">{
-                ht, _ := lg.LayImpl.RowHeight(r, 0)
-                ht += lg.LayImpl.Gap.Y
+                ht, _ := lg.Layout.RowHeight(r, 0)
+                ht += lg.Layout.Gap.Y
                 miny := st.Y
                 if r &gt; 0 </span><span class="cov0" title="0">{
                         for c := 0; c &lt; cols; c++ </span><span class="cov0" title="0">{
@@ -43224,7 +43221,7 @@ import (
 //   typically by making Parts.  Always calls ApplyStyle.
 // * Layout: does sizing and positioning on tree, arranging widgets.
 //   Needed for whole tree after any Config changes anywhere
-//   See layimpl.go for full details and code.
+//   See layout.go for full details and code.
 // * Render: just draws with current config, layout.
 //
 // ApplyStyle is always called after Config, and after any
@@ -44475,7 +44472,7 @@ func (rs *RenderScenes) Add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.SceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov8" title="1">{
+                if prvIndex != idx </span><span class="cov0" title="0">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -56971,7 +56968,7 @@ func (t *Form) SetStruct(v any) *Form <span class="cov8" title="1">{ t.Struct = 
 func (t *Form) SetInline(v bool) *Form <span class="cov8" title="1">{ t.Inline = v; return t }</span>
 
 // FrameType is the [types.Type] for [Frame]
-var FrameType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Frame", IDName: "frame", Doc: "Frame is the primary node type responsible for organizing the sizes\nand positions of child widgets. It also renders the standard box model.\nAll collections of widgets should generally be contained within a [Frame];\notherwise, the parent widget must take over responsibility for positioning.\nFrames automatically can add scrollbars depending on the [styles.Style.Overflow].\n\nFor a [styles.Grid] frame, the [styles.Style.Columns] property should\ngenerally be set to the desired number of columns, from which the number of rows\nis computed; otherwise, it uses the square root of number of\nelements.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "StackTop", Doc: "StackTop, for a [styles.Stacked] frame, is the index of the node to use as the top of the stack.\nOnly the node at this index is rendered; if not a valid index, nothing is rendered."}, {Name: "LayoutStackTopOnly", Doc: "LayoutStackTopOnly is whether to only layout the top widget (specified by [Frame.StackTop])\nfor a [styles.Stacked] frame. This is appropriate for e.g., [Tabs], which do a full\nredraw on stack changes, but not for e.g., [Switch]es which don't."}, {Name: "LayImpl", Doc: "LayImpl contains implementation state info for doing layout"}, {Name: "HasScroll", Doc: "HasScroll is whether scrollbar is used for given dim."}, {Name: "Scrolls", Doc: "Scrolls are the scroll bars, which are fully managed as needed."}, {Name: "focusName", Doc: "accumulated name to search for when keys are typed"}, {Name: "focusNameTime", Doc: "time of last focus name event; for timeout"}, {Name: "focusNameLast", Doc: "last element focused on; used as a starting point if name is the same"}}, Instance: &amp;Frame{}})
+var FrameType = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Frame", IDName: "frame", Doc: "Frame is the primary node type responsible for organizing the sizes\nand positions of child widgets. It also renders the standard box model.\nAll collections of widgets should generally be contained within a [Frame];\notherwise, the parent widget must take over responsibility for positioning.\nFrames automatically can add scrollbars depending on the [styles.Style.Overflow].\n\nFor a [styles.Grid] frame, the [styles.Style.Columns] property should\ngenerally be set to the desired number of columns, from which the number of rows\nis computed; otherwise, it uses the square root of number of\nelements.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "StackTop", Doc: "StackTop, for a [styles.Stacked] frame, is the index of the node to use as the top of the stack.\nOnly the node at this index is rendered; if not a valid index, nothing is rendered."}, {Name: "LayoutStackTopOnly", Doc: "LayoutStackTopOnly is whether to only layout the top widget (specified by [Frame.StackTop])\nfor a [styles.Stacked] frame. This is appropriate for e.g., [Tabs], which do a full\nredraw on stack changes, but not for e.g., [Switch]es which don't."}, {Name: "Layout", Doc: "Layout contains implementation state info for doing layout"}, {Name: "HasScroll", Doc: "HasScroll is whether scrollbar is used for given dim."}, {Name: "Scrolls", Doc: "Scrolls are the scroll bars, which are fully managed as needed."}, {Name: "focusName", Doc: "accumulated name to search for when keys are typed"}, {Name: "focusNameTime", Doc: "time of last focus name event; for timeout"}, {Name: "focusNameLast", Doc: "last element focused on; used as a starting point if name is the same"}}, Instance: &amp;Frame{}})
 
 // NewFrame returns a new [Frame] with the given optional parent:
 // Frame is the primary node type responsible for organizing the sizes
@@ -87460,7 +87457,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -87469,15 +87466,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -97154,12 +97151,12 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -98596,7 +98593,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98665,7 +98662,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -99925,7 +99922,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -100045,7 +100042,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -100066,7 +100063,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file440" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100666,12 +100663,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -100965,11 +100962,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -100988,7 +100985,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101462,8 +101459,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
