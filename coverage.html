@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -38255,8 +38255,8 @@ func (ls *GeomState) ScrollOffset() image.Point <span class="cov8" title="1">{
         return ls.ContentBBox.Min.Sub(ls.Pos.Content.ToPoint())
 }</span>
 
-// LayCell holds the layout implementation data for col, row Cells
-type LayCell struct {
+// LayoutCell holds the layout implementation data for col, row Cells
+type LayoutCell struct {
         // Size has the Actual size of elements (not Alloc)
         Size math32.Vector2
 
@@ -38264,18 +38264,18 @@ type LayCell struct {
         Grow math32.Vector2
 }
 
-func (ls *LayCell) String() string <span class="cov0" title="0">{
+func (ls *LayoutCell) String() string <span class="cov0" title="0">{
         return fmt.Sprintf("Size: %v, \tGrow: %g", ls.Size, ls.Grow)
 }</span>
 
-func (ls *LayCell) Reset() <span class="cov8" title="1">{
+func (ls *LayoutCell) Reset() <span class="cov8" title="1">{
         ls.Size.SetZero()
         ls.Grow.SetZero()
 }</span>
 
-// LayCells holds one set of LayCell cell elements for rows, cols.
+// LayoutCells holds one set of LayoutCell cell elements for rows, cols.
 // There can be multiple of these for Wrap case.
-type LayCells struct {
+type LayoutCells struct {
         // Shape is number of cells along each dimension for our ColRow cells,
         Shape image.Point `edit:"-"`
 
@@ -38283,12 +38283,12 @@ type LayCells struct {
         // col Size.X = max(X over rows) (cross axis), .Y = sum(Y over rows) (main axis for col)
         // row Size.X = sum(X over cols) (main axis for row), .Y = max(Y over cols) (cross axis)
         // see: https://docs.google.com/spreadsheets/d/1eimUOIJLyj60so94qUr4Buzruj2ulpG5o6QwG2nyxRw/edit?usp=sharing
-        ColRow [2][]LayCell `edit:"-"`
+        ColRow [2][]LayoutCell `edit:"-"`
 }
 
 // Cell returns the cell for given dimension and index along that
 // dimension (X = Cols, idx = col, Y = Rows, idx = row)
-func (lc *LayCells) Cell(d math32.Dims, idx int) *LayCell <span class="cov8" title="1">{
+func (lc *LayoutCells) Cell(d math32.Dims, idx int) *LayoutCell <span class="cov8" title="1">{
         if len(lc.ColRow[d]) &lt;= idx </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -38296,12 +38296,12 @@ func (lc *LayCells) Cell(d math32.Dims, idx int) *LayCell <span class="cov8" tit
 }
 
 // Init initializes Cells for given shape
-func (lc *LayCells) Init(shape image.Point) <span class="cov8" title="1">{
+func (lc *LayoutCells) Init(shape image.Point) <span class="cov8" title="1">{
         lc.Shape = shape
         for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
                 n := math32.PointDim(lc.Shape, d)
                 if len(lc.ColRow[d]) != n </span><span class="cov8" title="1">{
-                        lc.ColRow[d] = make([]LayCell, n)
+                        lc.ColRow[d] = make([]LayoutCell, n)
                 }</span>
                 <span class="cov8" title="1">for i := 0; i &lt; n; i++ </span><span class="cov8" title="1">{
                         lc.ColRow[d][i].Reset()
@@ -38311,7 +38311,7 @@ func (lc *LayCells) Init(shape image.Point) <span class="cov8" title="1">{
 
 // CellsSize returns the total Size represented by the current Cells,
 // which is the Sum of the Max values along each dimension.
-func (lc *LayCells) CellsSize() math32.Vector2 <span class="cov8" title="1">{
+func (lc *LayoutCells) CellsSize() math32.Vector2 <span class="cov8" title="1">{
         var ksz math32.Vector2
         for ma := math32.X; ma &lt;= math32.Y; ma++ </span><span class="cov8" title="1">{ // main axis = X then Y
                 n := math32.PointDim(lc.Shape, ma) // cols, rows
@@ -38327,12 +38327,12 @@ func (lc *LayCells) CellsSize() math32.Vector2 <span class="cov8" title="1">{
 }
 
 // GapSizeDim returns the gap size for given dimension, based on Shape and given gap size
-func (lc *LayCells) GapSizeDim(d math32.Dims, gap float32) float32 <span class="cov8" title="1">{
+func (lc *LayoutCells) GapSizeDim(d math32.Dims, gap float32) float32 <span class="cov8" title="1">{
         n := math32.PointDim(lc.Shape, d)
         return float32(n-1) * gap
 }</span>
 
-func (lc *LayCells) String() string <span class="cov0" title="0">{
+func (lc *LayoutCells) String() string <span class="cov0" title="0">{
         s := ""
         n := lc.Shape.X
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -38370,7 +38370,7 @@ type LayoutState struct {
         // For non-Wrap, has one element in slice, with cells based on Shape.
         // For Wrap, slice is number of CrossAxis wraps allocated:
         // MainAxis X = Rows; MainAxis Y = Cols, and Cells are MainAxis layout x 1 CrossAxis.
-        Cells []LayCells `edit:"-"`
+        Cells []LayoutCells `edit:"-"`
 
         // ScrollSize has the scrollbar sizes (widths) for each dim, which adds to Space.
         // If there is a vertical scrollbar, X has width; if horizontal, Y has "width" = height
@@ -38392,7 +38392,7 @@ type LayoutState struct {
 func (ls *LayoutState) InitCells() <span class="cov8" title="1">{
         if ls.Wraps == nil </span><span class="cov8" title="1">{
                 if len(ls.Cells) != 1 </span><span class="cov8" title="1">{
-                        ls.Cells = make([]LayCells, 1)
+                        ls.Cells = make([]LayoutCells, 1)
                 }</span>
                 <span class="cov8" title="1">ls.Cells[0].Init(ls.Shape)
                 return</span>
@@ -38401,7 +38401,7 @@ func (ls *LayoutState) InitCells() <span class="cov8" title="1">{
         ca := ma.Other()
         nw := len(ls.Wraps)
         if len(ls.Cells) != nw </span><span class="cov8" title="1">{
-                ls.Cells = make([]LayCells, nw)
+                ls.Cells = make([]LayoutCells, nw)
         }</span>
         <span class="cov8" title="1">for wi, wn := range ls.Wraps </span><span class="cov8" title="1">{
                 var shp image.Point
@@ -38422,7 +38422,7 @@ func (ls *LayoutState) ShapeCheck(w Widget, phase string) bool <span class="cov8
 // Cell returns the cell for given dimension and index along that
 // dimension, and given other-dimension axis which is ignored for non-Wrap cases.
 // Does no range checking and will crash if out of bounds.
-func (ls *LayoutState) Cell(d math32.Dims, dIndex, odIndex int) *LayCell <span class="cov8" title="1">{
+func (ls *LayoutState) Cell(d math32.Dims, dIndex, odIndex int) *LayoutCell <span class="cov8" title="1">{
         if ls.Wraps == nil </span><span class="cov8" title="1">{
                 return ls.Cells[0].Cell(d, dIndex)
         }</span>
@@ -98593,7 +98593,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98662,7 +98662,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
