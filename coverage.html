@@ -497,7 +497,7 @@
 				
 				<option value="file220">cogentcore.org/core/core/recover.go (7.1%)</option>
 				
-				<option value="file221">cogentcore.org/core/core/render.go (60.4%)</option>
+				<option value="file221">cogentcore.org/core/core/render.go (60.2%)</option>
 				
 				<option value="file222">cogentcore.org/core/core/renderwindow.go (49.5%)</option>
 				
@@ -943,9 +943,9 @@
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (12.7%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -43385,7 +43385,7 @@ var SceneShowIters = 2
 // This is the main update call made by the RenderWindow at FPS frequency.
 func (sc *Scene) DoUpdate() bool <span class="cov8" title="1">{
         if sc.updating </span><span class="cov0" title="0">{
-                // fmt.Println("scene bail on update")
+                fmt.Println("scene bail on update") // TODO(config): remove
                 return false
         }</span>
         <span class="cov8" title="1">sc.updating = true // prevent rendering
@@ -44487,7 +44487,10 @@ func (rs *RenderScenes) SetImages(drw system.Drawer) <span class="cov8" title="1
                 sc := w.AsWidget().Scene
                 _, isSc := w.(*Scene)
                 if isSc &amp;&amp; (sc.updating || !sc.imageUpdated) </span><span class="cov8" title="1">{
-                        if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+                        if sc.updating </span><span class="cov0" title="0">{
+                                fmt.Println("SetImages scene updating") // TODO(config): remove
+                        }</span>
+                        <span class="cov8" title="1">if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
                                 if sc.updating </span><span class="cov0" title="0">{
                                         fmt.Println("RenderScenes.SetImages: sc IsUpdating", sc.Name)
                                 }</span>
@@ -101286,10 +101289,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101457,7 +101460,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -101551,16 +101554,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
