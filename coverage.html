@@ -917,7 +917,7 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -939,7 +939,7 @@
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -1305,7 +1305,7 @@
 				
 				<option value="file624">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file626">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1313,7 +1313,7 @@
 				
 				<option value="file628">cogentcore.org/core/texteditor/histyle/histyles.go (60.9%)</option>
 				
-				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file630">cogentcore.org/core/texteditor/layout.go (89.5%)</option>
 				
@@ -61343,6 +61343,12 @@ var PagesExamples = map[string]func(parent core.Widget){
                         text.Update()
                 }</span>)
         },
+        "basics/value-binding-1": func(parent core.Widget) <span class="cov0" title="0">{
+                on := true
+                core.Bind(&amp;on, core.NewSwitch(parent)).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        core.MessageSnackbar(parent, "The switch is now "+strconv.FormatBool(on))
+                }</span>)
+        },
         "widgets/buttons-0": func(parent core.Widget) <span class="cov0" title="0">{
                 core.NewButton(parent).SetText("Download")
         }</span>,
@@ -97127,15 +97133,15 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
+        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return pn.(*Ast)</span>
+        <span class="cov8" title="1">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
@@ -100900,7 +100906,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -145917,16 +145923,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -146707,14 +146713,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
