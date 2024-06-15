@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -61257,6 +61257,7 @@ import (
         "image"
         "image/draw"
         "maps"
+        "strconv"
         "strings"
 
         "cogentcore.org/core/base/errors"
@@ -61313,6 +61314,14 @@ var PagesExamples = map[string]func(parent core.Widget){
                 core.NewFrame(parent).Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Min.Set(units.Dp(50))
                         s.Background = colors.C(colors.Scheme.Primary.Base)
+                }</span>)
+        },
+        "basics/updating-0": func(parent core.Widget) <span class="cov0" title="0">{
+                count := 0
+                text := core.NewText(parent).SetText("0")
+                core.NewButton(parent).SetText("Increment").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        count++
+                        text.SetText(strconv.Itoa(count)).Update()
                 }</span>)
         },
         "widgets/buttons-0": func(parent core.Widget) <span class="cov0" title="0">{
@@ -98558,7 +98567,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98627,7 +98636,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -98782,10 +98791,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
