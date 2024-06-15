@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/slider.go (85.3%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/snackbar.go (84.9%)</option>
+				<option value="file230">cogentcore.org/core/core/snackbar.go (85.2%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/spinner.go (73.0%)</option>
 				
@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.0%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,7 +929,7 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -939,11 +939,11 @@
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1305,7 +1305,7 @@
 				
 				<option value="file624">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file626">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1313,7 +1313,7 @@
 				
 				<option value="file628">cogentcore.org/core/texteditor/histyle/histyles.go (60.9%)</option>
 				
-				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file630">cogentcore.org/core/texteditor/layout.go (89.5%)</option>
 				
@@ -47230,13 +47230,13 @@ func (bd *Body) SnackbarStyles() <span class="cov8" title="1">{
 
 // AddSnackbarText adds a snackbar [Text] with the given text.
 func (bd *Body) AddSnackbarText(text string) *Body <span class="cov8" title="1">{
-        NewText(bd).SetText(text).SetType(TextBodyMedium).
-                Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                        s.SetTextWrap(false)
-                        if s.Is(states.Selected) </span><span class="cov0" title="0">{
-                                s.Color = colors.C(colors.Scheme.Select.OnContainer)
-                        }</span>
-                })
+        tx := NewText(bd).SetText(text).SetType(TextBodyMedium)
+        tx.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.SetTextWrap(false)
+                if s.Is(states.Selected) </span><span class="cov0" title="0">{
+                        s.Color = colors.C(colors.Scheme.Select.OnContainer)
+                }</span>
+        })
         <span class="cov8" title="1">return bd</span>
 }
 
@@ -97186,9 +97186,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -98626,9 +98626,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98697,7 +98697,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -99876,13 +99876,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -100930,21 +100930,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -100997,11 +100997,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -101020,7 +101020,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101501,10 +101501,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
@@ -114123,7 +114123,7 @@ type Paint struct { //types:add
         // font also has global opacity setting, along with generic color, background-color settings, which can be copied into stroke / fill as needed
         FontStyle FontRender
 
-        // font also has global opacity setting, along with generic color, background-color settings, which can be copied into stroke / fill as needed
+        // TextStyle has the text styling settings.
         TextStyle Text
 
         // various rendering special effects settings
@@ -145955,16 +145955,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -146745,14 +146745,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
