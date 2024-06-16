@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (41.1%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,7 +917,7 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (30.3%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -935,17 +935,17 @@
 				
 				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (30.9%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (13.6%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -30709,12 +30709,12 @@ const (
         // like a spinner or snackbar. It has no border, background color,
         // or shadow when not being interacted with. It inherits the text
         // color of its parent, and it renders a background when
-        // hovered/focused/active. you must ensure it stands out from the
+        // hovered/focused/active. You must ensure it stands out from the
         // surrounding context sufficiently. It is equivalent to Material Design's
         // icon button, but it can also contain text and other things (and frequently does).
         ButtonAction
 
-        // ButtonMenu is similar to [ButtonAction], but it is only
+        // ButtonMenu is similar to [ButtonAction], but it is designed
         // for buttons located in popup menus.
         ButtonMenu
 )
@@ -30767,7 +30767,7 @@ func (bt *Button) Init() <span class="cov8" title="1">{
                 case ButtonMenu:<span class="cov8" title="1">
                         s.Grow.Set(1, 0) // need to go to edge of menu
                         s.Justify.Content = styles.Start
-                        s.Border.Radius = styles.BorderRadiusNone
+                        s.Border.Radius.Zero()
                         s.Padding.Set(units.Dp(6), units.Dp(12))
                         s.MaxBoxShadow = styles.BoxShadow0()</span>
                 }
@@ -61388,6 +61388,22 @@ var PagesExamples = map[string]func(parent core.Widget){
                 }</span>)
                 <span class="cov0" title="0">table = core.NewTable(parent).SetSlice(&amp;items)</span>
         },
+        "tutorials/tic-tac-toe-0": func(parent core.Widget) <span class="cov0" title="0">{
+                grid := core.NewFrame(parent)
+                grid.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Display = styles.Grid
+                        s.Columns = 3
+                        s.Gap.Zero()
+                }</span>)
+                <span class="cov0" title="0">for range 9 </span><span class="cov0" title="0">{
+                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetIcon(icons.Blank)
+                        bt.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Border.Width.Set(units.Dp(1))
+                                s.Border.Color.Set(colors.C(colors.Scheme.Outline))
+                                s.Border.Radius.Zero()
+                        }</span>)
+                }
+        },
         "widgets/basic/buttons-0": func(parent core.Widget) <span class="cov0" title="0">{
                 core.NewButton(parent).SetText("Download")
         }</span>,
@@ -87562,7 +87578,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -87571,15 +87587,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -97235,33 +97251,33 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -100206,12 +100222,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
         return SubCatMap[tk]
 }</span>
 
@@ -101000,21 +101016,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -101067,11 +101083,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -101090,7 +101106,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101388,10 +101404,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101452,32 +101468,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov8" title="1">{
+func (ty *Type) ArgString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov8" title="1">{
+func (ty *Type) ReturnString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov8" title="1">return ""</span>
+        <span class="cov0" title="0">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -101578,7 +101594,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -101598,7 +101614,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -101608,7 +101624,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
                         str += ", "
                 }</span>
         }
-        <span class="cov8" title="1">return str</span>
+        <span class="cov0" title="0">return str</span>
 }
 </pre>
 		
@@ -101653,16 +101669,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -111882,10 +111898,6 @@ func (bs *Border) ToDots(uc *units.Context) <span class="cov0" title="0">{
 // Pre-configured border radius values, based on
 // https://m3.material.io/styles/shape/shape-scale-tokens
 var (
-        // BorderRadiusNone indicates to use no border radius,
-        // which creates a fully rectangular element
-        BorderRadiusNone = NewSideValues(units.Zero())
-
         // BorderRadiusExtraSmall indicates to use extra small
         // 4dp rounded corners
         BorderRadiusExtraSmall = NewSideValues(units.Dp(4))
