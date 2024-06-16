@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (47.4%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -943,9 +943,9 @@
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -61396,7 +61396,7 @@ var PagesExamples = map[string]func(parent core.Widget){
                         s.Gap.Zero()
                 }</span>)
                 <span class="cov0" title="0">for range 9 </span><span class="cov0" title="0">{
-                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetIcon(icons.Blank)
+                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetText(" ")
                         bt.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Border.Width.Set(units.Dp(1))
                                 s.Border.Color.Set(colors.C(colors.Scheme.Outline))
@@ -61405,8 +61405,8 @@ var PagesExamples = map[string]func(parent core.Widget){
                 }
         },
         "tutorials/tic-tac-toe-1": func(parent core.Widget) <span class="cov0" title="0">{
-                isX := true
-                squares := map[int]bool{}
+                current := "X"
+                squares := [9]string{}
                 grid := core.NewFrame(parent)
                 grid.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Display = styles.Grid
@@ -61414,38 +61414,33 @@ var PagesExamples = map[string]func(parent core.Widget){
                         s.Gap.Zero()
                 }</span>)
                 <span class="cov0" title="0">for i := range 9 </span><span class="cov0" title="0">{
-                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetIcon(icons.Blank)
+                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetText(" ")
                         bt.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Border.Width.Set(units.Dp(1))
                                 s.Border.Color.Set(colors.C(colors.Scheme.Outline))
                                 s.Border.Radius.Zero()
                         }</span>)
                         <span class="cov0" title="0">bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                if _, set := squares[i]; set </span><span class="cov0" title="0">{
+                                if squares[i] != "" </span><span class="cov0" title="0">{
                                         return
                                 }</span>
-                                <span class="cov0" title="0">squares[i] = isX
-                                if isX </span><span class="cov0" title="0">{
-                                        bt.SetIcon(icons.Close)
+                                <span class="cov0" title="0">squares[i] = current
+                                bt.SetText(current).Update()
+                                if current == "X" </span><span class="cov0" title="0">{
+                                        current = "O"
                                 }</span> else<span class="cov0" title="0"> {
-                                        bt.SetIcon(icons.Circle)
+                                        current = "X"
                                 }</span>
-                                <span class="cov0" title="0">bt.Update()
-                                isX = !isX</span>
                         })
                 }
         },
         "tutorials/tic-tac-toe-2": func(parent core.Widget) <span class="cov0" title="0">{
-                isX := true
-                squares := map[int]bool{}
+                current := "X"
+                squares := [9]string{}
                 status := core.NewText(parent)
                 status.Updater(func() </span><span class="cov0" title="0">{
-                        if isX </span><span class="cov0" title="0">{
-                                status.SetText("Next player: X")
-                        }</span> else<span class="cov0" title="0"> {
-                                status.SetText("Next player: O")
-                        }</span>
-                })
+                        status.SetText("Next player: " + current)
+                }</span>)
                 <span class="cov0" title="0">grid := core.NewFrame(parent)
                 grid.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Display = styles.Grid
@@ -61453,25 +61448,24 @@ var PagesExamples = map[string]func(parent core.Widget){
                         s.Gap.Zero()
                 }</span>)
                 <span class="cov0" title="0">for i := range 9 </span><span class="cov0" title="0">{
-                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetIcon(icons.Blank)
+                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetText(" ")
                         bt.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Border.Width.Set(units.Dp(1))
                                 s.Border.Color.Set(colors.C(colors.Scheme.Outline))
                                 s.Border.Radius.Zero()
                         }</span>)
                         <span class="cov0" title="0">bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                if _, set := squares[i]; set </span><span class="cov0" title="0">{
+                                if squares[i] != "" </span><span class="cov0" title="0">{
                                         return
                                 }</span>
-                                <span class="cov0" title="0">squares[i] = isX
-                                if isX </span><span class="cov0" title="0">{
-                                        bt.SetIcon(icons.Close)
+                                <span class="cov0" title="0">squares[i] = current
+                                bt.SetText(current).Update()
+                                if current == "X" </span><span class="cov0" title="0">{
+                                        current = "O"
                                 }</span> else<span class="cov0" title="0"> {
-                                        bt.SetIcon(icons.Circle)
+                                        current = "X"
                                 }</span>
-                                <span class="cov0" title="0">isX = !isX
-                                bt.Update()
-                                status.Update()</span>
+                                <span class="cov0" title="0">status.Update()</span>
                         })
                 }
         },
@@ -87663,7 +87657,7 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                 return sy, true
         }</span>
         <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov0" title="0">{
+        if has </span><span class="cov8" title="1">{
                 return sy, true
         }</span>
         <span class="cov8" title="1">return nil, false</span>
@@ -87736,14 +87730,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov0" title="0">{
+        if ext != "" </span><span class="cov8" title="1">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -98974,10 +98968,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -101475,10 +101469,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101651,8 +101645,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -101740,16 +101734,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
