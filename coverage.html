@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -1305,7 +1305,7 @@
 				
 				<option value="file624">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file626">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1313,7 +1313,7 @@
 				
 				<option value="file628">cogentcore.org/core/texteditor/histyle/histyles.go (60.9%)</option>
 				
-				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file630">cogentcore.org/core/texteditor/layout.go (89.5%)</option>
 				
@@ -61405,14 +61405,14 @@ var PagesExamples = map[string]func(parent core.Widget){
                 }
         },
         "tutorials/tic-tac-toe-1": func(parent core.Widget) <span class="cov0" title="0">{
+                isX := true
                 grid := core.NewFrame(parent)
                 grid.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Display = styles.Grid
                         s.Columns = 3
                         s.Gap.Zero()
                 }</span>)
-                <span class="cov0" title="0">isX := true
-                for range 9 </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">for range 9 </span><span class="cov0" title="0">{
                         bt := core.NewButton(grid).SetType(core.ButtonAction).SetIcon(icons.Blank)
                         bt.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Border.Width.Set(units.Dp(1))
@@ -61430,6 +61430,44 @@ var PagesExamples = map[string]func(parent core.Widget){
                                 }</span>
                                 <span class="cov0" title="0">bt.Update()
                                 isX = !isX</span>
+                        })
+                }
+        },
+        "tutorials/tic-tac-toe-2": func(parent core.Widget) <span class="cov0" title="0">{
+                isX := true
+                status := core.NewText(parent)
+                status.Updater(func() </span><span class="cov0" title="0">{
+                        if isX </span><span class="cov0" title="0">{
+                                status.SetText("Next player: X")
+                        }</span> else<span class="cov0" title="0"> {
+                                status.SetText("Next player: O")
+                        }</span>
+                })
+                <span class="cov0" title="0">grid := core.NewFrame(parent)
+                grid.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Display = styles.Grid
+                        s.Columns = 3
+                        s.Gap.Zero()
+                }</span>)
+                <span class="cov0" title="0">for range 9 </span><span class="cov0" title="0">{
+                        bt := core.NewButton(grid).SetType(core.ButtonAction).SetIcon(icons.Blank)
+                        bt.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Border.Width.Set(units.Dp(1))
+                                s.Border.Color.Set(colors.C(colors.Scheme.Outline))
+                                s.Border.Radius.Zero()
+                        }</span>)
+                        <span class="cov0" title="0">bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                if bt.Icon != icons.Blank </span><span class="cov0" title="0">{
+                                        return
+                                }</span>
+                                <span class="cov0" title="0">if isX </span><span class="cov0" title="0">{
+                                        bt.SetIcon(icons.Close)
+                                }</span> else<span class="cov0" title="0"> {
+                                        bt.SetIcon(icons.Circle)
+                                }</span>
+                                <span class="cov0" title="0">isX = !isX
+                                bt.Update()
+                                status.Update()</span>
                         })
                 }
         },
@@ -98743,7 +98781,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98812,7 +98850,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -146066,16 +146104,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -146856,14 +146894,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
