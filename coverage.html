@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (41.1%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.4%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,7 +929,7 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -943,9 +943,9 @@
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (31.8%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -62474,6 +62474,12 @@ func main() {
         "widgets/pickers/time-pickers-4": func(parent core.Widget) <span class="cov0" title="0">{
                 core.NewDurationInput(parent).SetDuration(3 * time.Second)
         }</span>,
+        "widgets/pickers/time-pickers-5": func(parent core.Widget) <span class="cov0" title="0">{
+                di := core.NewDurationInput(parent).SetDuration(3 * time.Second)
+                di.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        core.MessageSnackbar(di, di.Duration.String())
+                }</span>)
+        },
         "widgets/media/canvases-0": func(parent core.Widget) <span class="cov0" title="0">{
                 core.NewCanvas(parent).SetDraw(func(pc *paint.Context) </span><span class="cov0" title="0">{
                         pc.FillBox(math32.Vector2{}, math32.Vec2(1, 1), colors.C(colors.Scheme.Primary.Base))
@@ -87855,7 +87861,7 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                 return sy, true
         }</span>
         <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov8" title="1">{
+        if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
         <span class="cov8" title="1">return nil, false</span>
@@ -97537,7 +97543,7 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
 func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return nxti.(*Ast)</span>
@@ -98972,7 +98978,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
@@ -100225,13 +100231,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -101667,10 +101673,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101843,8 +101849,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -101857,7 +101863,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -101932,16 +101938,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
