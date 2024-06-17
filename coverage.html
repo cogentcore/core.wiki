@@ -455,7 +455,7 @@
 				
 				<option value="file199">cogentcore.org/core/core/events.go (37.6%)</option>
 				
-				<option value="file200">cogentcore.org/core/core/filepicker.go (23.9%)</option>
+				<option value="file200">cogentcore.org/core/core/filepicker.go (23.8%)</option>
 				
 				<option value="file201">cogentcore.org/core/core/flags.go (66.7%)</option>
 				
@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (30.3%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -935,17 +935,17 @@
 				
 				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (30.0%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (13.6%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -34669,7 +34669,7 @@ func FilePickerDialog(ctx Widget, filename, exts, title string, fun func(selfile
         if title != "" </span><span class="cov0" title="0">{
                 d.SetTitle(title)
         }</span>
-        <span class="cov0" title="0">fv := NewFilePicker(d) // .SetFilename(filename, exts)
+        <span class="cov0" title="0">fv := NewFilePicker(d).SetFilename(filename).SetExt(exts)
         d.AddAppBar(fv.MakeToolbar)
         d.AddBottomBar(func(parent Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(parent)
@@ -34831,12 +34831,15 @@ func FilePickerExtOnlyFilter(fp *FilePicker, fi *fileinfo.FileInfo) bool <span c
 
 // SetFilename sets the initial filename (splitting out path and filename) and
 // initializes the view
-func (fp *FilePicker) SetFilename(filename, ext string) *FilePicker <span class="cov0" title="0">{
+func (fp *FilePicker) SetFilename(filename string) *FilePicker <span class="cov0" title="0">{
         fp.DirPath, fp.CurrentSelectedFile = filepath.Split(filename)
-        if ap, err := filepath.Abs(fp.DirPath); err == nil </span><span class="cov0" title="0">{
+        if fp.DirPath == "" </span><span class="cov0" title="0">{
+                fp.DirPath = "./"
+        }</span>
+        <span class="cov0" title="0">if ap, err := filepath.Abs(fp.DirPath); err == nil </span><span class="cov0" title="0">{
                 fp.DirPath = ap
         }</span>
-        <span class="cov0" title="0">return fp.SetExt(ext)</span>
+        <span class="cov0" title="0">return fp</span>
 }
 
 // SetPathFile sets the path, initial select file (or "") and initializes the view
@@ -35451,7 +35454,7 @@ func (fb *FileButton) Init() <span class="cov0" title="0">{
         <span class="cov0" title="0">var fp *FilePicker
         InitValueButton(fb, false, func(d *Body) </span><span class="cov0" title="0">{
                 // ext, _ := v.Tag("ext") // TODO(config)
-                fp = NewFilePicker(d).SetFilename(fb.Filename, "")
+                fp = NewFilePicker(d).SetFilename(fb.Filename)
                 fb.ValueNewWindow = true
                 d.AddAppBar(fp.MakeToolbar)
         }</span>, func() <span class="cov0" title="0">{
@@ -97389,30 +97392,30 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -99041,10 +99044,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -100360,12 +100363,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
         return SubCatMap[tk]
 }</span>
 
@@ -101154,21 +101157,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -101221,11 +101224,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -101244,7 +101247,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101542,10 +101545,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101606,32 +101609,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov8" title="1">{
+func (ty *Type) ArgString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov8" title="1">{
+func (ty *Type) ReturnString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov8" title="1">return ""</span>
+        <span class="cov0" title="0">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -101752,7 +101755,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -101762,7 +101765,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
                         str += ", "
                 }</span>
         }
-        <span class="cov8" title="1">return str</span>
+        <span class="cov0" title="0">return str</span>
 }
 </pre>
 		
@@ -101807,16 +101810,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
