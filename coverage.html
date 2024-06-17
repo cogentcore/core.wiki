@@ -543,7 +543,7 @@
 				
 				<option value="file243">cogentcore.org/core/core/testing.go (100.0%)</option>
 				
-				<option value="file244">cogentcore.org/core/core/text.go (76.3%)</option>
+				<option value="file244">cogentcore.org/core/core/text.go (76.4%)</option>
 				
 				<option value="file245">cogentcore.org/core/core/textfield.go (44.6%)</option>
 				
@@ -811,13 +811,13 @@
 				
 				<option value="file377">cogentcore.org/core/paint/scan/span.go (0.0%)</option>
 				
-				<option value="file378">cogentcore.org/core/paint/span.go (39.2%)</option>
+				<option value="file378">cogentcore.org/core/paint/span.go (38.6%)</option>
 				
 				<option value="file379">cogentcore.org/core/paint/state.go (41.9%)</option>
 				
 				<option value="file380">cogentcore.org/core/paint/svgout.go (0.0%)</option>
 				
-				<option value="file381">cogentcore.org/core/paint/text.go (36.1%)</option>
+				<option value="file381">cogentcore.org/core/paint/text.go (35.9%)</option>
 				
 				<option value="file382">cogentcore.org/core/paint/textlayout.go (38.9%)</option>
 				
@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -51490,6 +51490,7 @@ func (tx *Text) Init() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">tx.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 tx.normalCursor = s.Cursor
+                tx.paintText.UpdateColors(tx.Styles.FontRender())
         }</span>)
 
         <span class="cov8" title="1">tx.HandleTextClick(func(tl *paint.TextLink) </span><span class="cov0" title="0">{
@@ -85083,6 +85084,21 @@ func (sr *Span) SetRunes(str []rune, sty *styles.FontRender, ctxt *units.Context
         sr.SetRenders(sty, ctxt, noBG, rot, scalex)
 }</span>
 
+// UpdateColors sets the font styling colors the first rune
+// based on the given font style parameters.
+func (sr *Span) UpdateColors(sty *styles.FontRender) <span class="cov0" title="0">{
+        if len(sr.Text) == 0 </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">r := sr.Render[0]
+        if sty.Color != nil </span><span class="cov0" title="0">{
+                r.Color = sty.Color
+        }</span>
+        <span class="cov0" title="0">if sty.Background != nil </span><span class="cov0" title="0">{
+                r.Background = sty.Background
+        }</span>
+}
+
 // TextFontRenderMu mutex is required because multiple different goroutines
 // associated with different windows can (and often will be) call font stuff
 // at the same time (curFace.GlyphAdvance, rendering font) at the same time, on
@@ -86678,6 +86694,15 @@ func (tx *Text) String() string <span class="cov0" title="0">{
                 s += string(sr.Text) + "\n"
         }</span>
         <span class="cov0" title="0">return s</span>
+}
+
+// UpdateColors sets the font styling colors the first rune
+// based on the given font style parameters.
+func (tx *Text) UpdateColors(sty *styles.FontRender) <span class="cov0" title="0">{
+        for i := range tx.Spans </span><span class="cov0" title="0">{
+                sr := &amp;tx.Spans[i]
+                sr.UpdateColors(sty)
+        }</span>
 }
 
 // SetBackground sets the BackgroundColor of the first Render in each Span
@@ -99044,10 +99069,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
