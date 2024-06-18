@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (47.4%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,7 +917,7 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -929,21 +929,21 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
 				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (31.8%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
@@ -5779,10 +5779,10 @@ func GoSrcDir(dir string) (absDir string, err error) <span class="cov8" title="1
         <span class="cov8" title="1">return "", fmt.Errorf("fsx.GoSrcDir: unable to locate directory (%q) in GOPATH/src/ (%q) or GOROOT/src/pkg/ (%q)", dir, os.Getenv("GOPATH"), os.Getenv("GOROOT"))</span>
 }
 
-// ExtensionFiles returns all the FileInfo's for files with given extension(s) in directory
+// Files returns all the FileInfo's for files with given extension(s) in directory
 // in sorted order (if extensions are empty then all files are returned).
 // In case of error, returns nil.
-func ExtensionFiles(path string, extensions ...string) []fs.DirEntry <span class="cov0" title="0">{
+func Files(path string, extensions ...string) []fs.DirEntry <span class="cov0" title="0">{
         files, err := os.ReadDir(path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil
@@ -5811,9 +5811,9 @@ func ExtensionFiles(path string, extensions ...string) []fs.DirEntry <span class
         <span class="cov0" title="0">return files</span>
 }
 
-// ExtensionFilenames returns all the file names with given extension(s) in directory
+// Filenames returns all the file names with given extension(s) in directory
 // in sorted order (if extensions is empty then all files are returned)
-func ExtensionFilenames(path string, extensions ...string) []string <span class="cov0" title="0">{
+func Filenames(path string, extensions ...string) []string <span class="cov0" title="0">{
         f, err := os.Open(path)
         if err != nil </span><span class="cov0" title="0">{
                 return nil
@@ -5870,7 +5870,7 @@ func Dirs(path string) []string <span class="cov0" title="0">{
 // if no files or error, returns zero time value
 func LatestMod(path string, exts ...string) time.Time <span class="cov0" title="0">{
         tm := time.Time{}
-        files := ExtensionFiles(path, exts...)
+        files := Files(path, exts...)
         if len(files) == 0 </span><span class="cov0" title="0">{
                 return tm
         }</span>
@@ -87775,7 +87775,7 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                 return sy, true
         }</span>
         <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov8" title="1">{
+        if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
         <span class="cov8" title="1">return nil, false</span>
@@ -87848,14 +87848,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov8" title="1">{
+        if ext != "" </span><span class="cov0" title="0">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -91219,7 +91219,7 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                 // fmt.Printf("Parsing, loading path: %v\n", path)
         }
 
-        <span class="cov0" title="0">files = fsx.ExtensionFilenames(pkgPathAbs, ".go")
+        <span class="cov0" title="0">files = fsx.Filenames(pkgPathAbs, ".go")
         if len(files) == 0 </span><span class="cov0" title="0">{
                 // fmt.Printf("No go files, bailing\n")
                 return nil
@@ -97457,7 +97457,7 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
 func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return nxti.(*Ast)</span>
@@ -100226,7 +100226,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -100346,7 +100346,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -100367,7 +100367,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file440" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100967,12 +100967,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -101777,7 +101777,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -109081,25 +109081,26 @@ func init() <span class="cov0" title="0">{
 package interpreter
 
 import (
-        "cogentcore.org/core/base/fsx"
         "reflect"
+
+        "cogentcore.org/core/base/fsx"
 )
 
 func init() <span class="cov0" title="0">{
         Symbols["cogentcore.org/core/base/fsx/fsx"] = map[string]reflect.Value{
                 // function, constant and variable definitions
-                "DirAndFile":         reflect.ValueOf(fsx.DirAndFile),
-                "DirFS":              reflect.ValueOf(fsx.DirFS),
-                "Dirs":               reflect.ValueOf(fsx.Dirs),
-                "ExtensionFilenames": reflect.ValueOf(fsx.ExtensionFilenames),
-                "ExtensionFiles":     reflect.ValueOf(fsx.ExtensionFiles),
-                "FileExists":         reflect.ValueOf(fsx.FileExists),
-                "FileExistsFS":       reflect.ValueOf(fsx.FileExistsFS),
-                "FindFilesOnPaths":   reflect.ValueOf(fsx.FindFilesOnPaths),
-                "GoSrcDir":           reflect.ValueOf(fsx.GoSrcDir),
-                "HasFile":            reflect.ValueOf(fsx.HasFile),
-                "LatestMod":          reflect.ValueOf(fsx.LatestMod),
-                "RelativeFilePath":   reflect.ValueOf(fsx.RelativeFilePath),
+                "DirAndFile":       reflect.ValueOf(fsx.DirAndFile),
+                "DirFS":            reflect.ValueOf(fsx.DirFS),
+                "Dirs":             reflect.ValueOf(fsx.Dirs),
+                "Filenames":        reflect.ValueOf(fsx.Filenames),
+                "Files":            reflect.ValueOf(fsx.Files),
+                "FileExists":       reflect.ValueOf(fsx.FileExists),
+                "FileExistsFS":     reflect.ValueOf(fsx.FileExistsFS),
+                "FindFilesOnPaths": reflect.ValueOf(fsx.FindFilesOnPaths),
+                "GoSrcDir":         reflect.ValueOf(fsx.GoSrcDir),
+                "HasFile":          reflect.ValueOf(fsx.HasFile),
+                "LatestMod":        reflect.ValueOf(fsx.LatestMod),
+                "RelativeFilePath": reflect.ValueOf(fsx.RelativeFilePath),
         }
 }</span>
 </pre>
@@ -141378,8 +141379,8 @@ func (br *Browser) diffDirsAt(pathA, pathB string, node *Node, excludeFile func(
                 }
         }
 
-        <span class="cov0" title="0">fsa := fsx.ExtensionFilenames(pathA)
-        fsb := fsx.ExtensionFilenames(pathB)
+        <span class="cov0" title="0">fsa := fsx.Filenames(pathA)
+        fsb := fsx.Filenames(pathB)
 
         for _, fa := range fsa </span><span class="cov0" title="0">{
                 isDir := false
