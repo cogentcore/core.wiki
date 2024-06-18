@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (41.1%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -939,11 +939,11 @@
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1624,9 +1624,7 @@ package auth
 import (
         "context"
         "embed"
-        "io/fs"
 
-        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/colors"
@@ -1643,7 +1641,7 @@ import (
 var providerIcons embed.FS
 
 func init() <span class="cov0" title="0">{
-        icons.AddFS(errors.Log1(fs.Sub(providerIcons, "icons")))
+        icons.AddFS(fsx.Sub(providerIcons, "icons"))
 }</span>
 
 // ButtonsConfig is the configuration information passed to [Buttons].
@@ -5697,11 +5695,19 @@ var StandardMimes = []MimeType{
 package fsx
 
 import (
-        "errors"
         "io/fs"
         "os"
         "path/filepath"
+
+        "cogentcore.org/core/base/errors"
 )
+
+// Sub returns [fs.Sub] with any error automatically logged
+// for cases where the directory is hardcoded and there is
+// no chance of error.
+func Sub(fsys fs.FS, dir string) fs.FS <span class="cov0" title="0">{
+        return errors.Log1(fs.Sub(fsys, dir))
+}</span>
 
 // DirFS returns the directory part of given file path as an os.DirFS
 // and the filename as a string.  These can then be used to access the file
@@ -60943,9 +60949,9 @@ package main
 
 import (
         "embed"
-        "io/fs"
 
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/slicesx"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
@@ -60975,7 +60981,7 @@ var myFile embed.FS
 
 func main() <span class="cov0" title="0">{
         b := core.NewBody("Cogent Core Docs")
-        pg := pages.NewPage(b).SetSource(errors.Log1(fs.Sub(content, "content")))
+        pg := pages.NewPage(b).SetSource(fsx.Sub(content, "content"))
         pg.Context.WikilinkResolver = htmlcore.PkgGoDevWikilink("cogentcore.org/core")
         b.AddAppBar(pg.MakeToolbar)
 
@@ -61173,13 +61179,13 @@ import (
         "fmt"
         "image"
         "image/draw"
-        "io/fs"
         "maps"
         "strconv"
         "strings"
         "time"
 
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/core"
@@ -62558,7 +62564,7 @@ func main() {
                 core.NewMeter(parent).SetType(core.MeterSemicircle).SetText("50%")
         }</span>,
         "widgets/other/pages-0": func(parent core.Widget) <span class="cov0" title="0">{
-                pages.NewPage(parent).SetSource(errors.Log1(fs.Sub(content, "content")))
+                pages.NewPage(parent).SetSource(fsx.Sub(content, "content"))
         }</span>,
         "widgets/other/plots-0": func(parent core.Widget) <span class="cov0" title="0">{
                 type Data struct {
@@ -71116,7 +71122,6 @@ import (
         "io/fs"
         "strings"
 
-        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/mergefs"
 )
@@ -71127,9 +71132,9 @@ import (
 // to contain of the default icons located in the svg directory
 // (https://github.com/cogentcore/core/tree/main/icons/svg), but it can
 // be extended using [AddFS]. All icons should be stored in the root directory
-// of the fs, which can be accomplished using [fs.Sub] if you have icons in a
+// of the fs, which can be accomplished using [fsx.Sub] if you have icons in a
 // subdirectory.
-var Icons = errors.Log1(fs.Sub(defaults, "svg"))
+var Icons = fsx.Sub(defaults, "svg")
 
 // defaults contains the default icons.
 //
@@ -71151,7 +71156,7 @@ const (
 
 // AddFS adds the given [fs.FS] of icons to the global [Icons] library.
 // All icons should be stored in the root directory of the fs, which can be
-// accomplished using [fs.Sub] if you have icons in a subdirectory.
+// accomplished using [fsx.Sub] if you have icons in a subdirectory.
 func AddFS(fs fs.FS) <span class="cov0" title="0">{
         Icons = mergefs.Merge(Icons, fs)
 }</span>
@@ -79554,9 +79559,8 @@ package main
 
 import (
         "embed"
-        "io/fs"
 
-        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/pages"
 )
@@ -79566,7 +79570,7 @@ var content embed.FS
 
 func main() <span class="cov0" title="0">{
         b := core.NewBody("Pages Example")
-        pg := pages.NewPage(b).SetSource(errors.Log1(fs.Sub(content, "content")))
+        pg := pages.NewPage(b).SetSource(fsx.Sub(content, "content"))
         b.AddAppBar(pg.MakeToolbar)
         b.RunMainWindow()
 }</span>
@@ -80302,6 +80306,7 @@ import (
         "sync"
 
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/styles"
 )
@@ -80384,7 +80389,7 @@ func (fl *FontLib) Init() <span class="cov8" title="1">{
         if fl.FontPaths == nil </span><span class="cov8" title="1">{
                 loadFontMu.Lock()
                 // fmt.Printf("Initializing font lib\n")
-                fl.FontsFS = errors.Log1(fs.Sub(defaultFonts, "fonts"))
+                fl.FontsFS = fsx.Sub(defaultFonts, "fonts")
                 fl.FontPaths = make([]string, 0)
                 fl.FontsAvail = make(map[string]string)
                 fl.FontInfo = make([]FontInfo, 0)
@@ -87755,7 +87760,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -87764,15 +87769,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -97449,12 +97454,12 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -99080,10 +99085,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -99115,10 +99120,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -101260,11 +101265,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -101283,7 +101288,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101771,7 +101776,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
