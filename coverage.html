@@ -161,7 +161,7 @@
 				
 				<option value="file52">cogentcore.org/core/base/ordmap/ordmap.go (40.5%)</option>
 				
-				<option value="file53">cogentcore.org/core/base/plan/update.go (81.2%)</option>
+				<option value="file53">cogentcore.org/core/base/plan/update.go (79.4%)</option>
 				
 				<option value="file54">cogentcore.org/core/base/profile/profile.go (13.8%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/render.go (60.4%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/renderwindow.go (49.5%)</option>
+				<option value="file222">cogentcore.org/core/core/renderwindow.go (52.3%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/scene.go (78.2%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/stage.go (74.4%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/stages.go (54.0%)</option>
+				<option value="file235">cogentcore.org/core/core/stages.go (56.8%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/strings.go (63.2%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/widgetevents.go (59.7%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/windowgeometry.go (14.8%)</option>
+				<option value="file258">cogentcore.org/core/core/windowgeometry.go (45.9%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/windowlists.go (4.6%)</option>
 				
@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,17 +929,17 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -1307,7 +1307,7 @@
 				
 				<option value="file625">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file626">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file626">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file627">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1315,7 +1315,7 @@
 				
 				<option value="file629">cogentcore.org/core/texteditor/histyle/histyles.go (61.5%)</option>
 				
-				<option value="file630">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file630">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file631">cogentcore.org/core/texteditor/layout.go (89.5%)</option>
 				
@@ -9031,13 +9031,14 @@ type Namer interface {
 
 // Update ensures that the elements of the slice contain
 // the elements according to the plan, specified by unique
-// element names, with n = total number of items in the target slice.
+// element names, with n = the total number of items in the target slice.
 // If a new item is needed then new is called to create it,
-// for given name at given index position.
-// if destroy is not-nil, then it is called on any element
-// that is being deleted from the slice.
+// for the given name at the given index position. After a new
+// element is created, it is added to the slice and then the given optional init
+// function is called with it and the index if it is non-nil. If destroy is not-nil,
+// then it is called on any element that is being deleted from the slice.
 // It returns the updated slice and whether any changes were made.
-func Update[T Namer](s []T, n int, name func(i int) string, new func(name string, i int) T, destroy func(e T)) (r []T, mods bool) <span class="cov8" title="1">{
+func Update[T Namer](s []T, n int, name func(i int) string, new func(name string, i int) T, init func(e T, i int), destroy func(e T)) (r []T, mods bool) <span class="cov8" title="1">{
         // first make a map for looking up the indexes of the target names
         names := make([]string, n)
         nmap := make(map[string]int, n)
@@ -9071,7 +9072,10 @@ func Update[T Namer](s []T, n int, name func(i int) string, new func(name string
                         mods = true
                         ne := new(tn, i)
                         r = slices.Insert(r, i, ne)
-                }</span> else<span class="cov8" title="1"> { // on the list; is it in the right place?
+                        if init != nil </span><span class="cov0" title="0">{
+                                init(ne, i)
+                        }</span>
+                } else<span class="cov8" title="1"> { // on the list; is it in the right place?
                         if ci != i </span><span class="cov0" title="0">{
                                 mods = true
                                 e := r[ci]
@@ -43742,7 +43746,7 @@ func (w *RenderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // LogicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *RenderWindow) LogicalDPI() float32 <span class="cov0" title="0">{
+func (w *RenderWindow) LogicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43750,7 +43754,7 @@ func (w *RenderWindow) LogicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // StepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43823,22 +43827,22 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov0" title="0">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov8" title="1">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(system.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.IsVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.IsVisible() </span><span class="cov0" title="0">{
                 rc.Visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.Name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.Geom = rg
+        <span class="cov8" title="1">rc.Geom = rg
         rc.Visible = true
         rc.LogicalDPI = w.LogicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43846,7 +43850,7 @@ func (w *RenderWindow) Resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">TheWindowGeometrySaver.RecordPref(w)</span>
+        <span class="cov8" title="1">TheWindowGeometrySaver.RecordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -48649,10 +48653,10 @@ func (sm *Stages) DeleteAll() <span class="cov8" title="1">{
 
 // Resize calls Resize on all stages within based on the given
 // window render geom.
-func (sm *Stages) Resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.Stack.Order </span><span class="cov0" title="0">{
+func (sm *Stages) Resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.Stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.Resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.FitInWindow(rg)
@@ -60091,14 +60095,14 @@ func (mgr *WindowGeometrySaver) ResetCache() <span class="cov8" title="1">{
 }</span>
 
 // LockFile attempts to create the window geometry lock file
-func (mgr *WindowGeometrySaver) LockFile() error <span class="cov0" title="0">{
+func (mgr *WindowGeometrySaver) LockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -60125,7 +60129,7 @@ func (mgr *WindowGeometrySaver) LockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (mgr *WindowGeometrySaver) UnlockFile() <span class="cov0" title="0">{
+func (mgr *WindowGeometrySaver) UnlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lck")
         os.Remove(pnm)
@@ -60158,7 +60162,7 @@ func (mgr *WindowGeometrySaver) NeedToReload() bool <span class="cov8" title="1"
 }
 
 // SaveLastSave saves timestamp (now) of last save to win geom
-func (mgr *WindowGeometrySaver) SaveLastSave() <span class="cov0" title="0">{
+func (mgr *WindowGeometrySaver) SaveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".lst")
         mgr.LastSave = time.Now()
@@ -60201,24 +60205,24 @@ func (mgr *WindowGeometrySaver) Open() error <span class="cov8" title="1">{
 
 // Save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (mgr *WindowGeometrySaver) Save() error <span class="cov0" title="0">{
+func (mgr *WindowGeometrySaver) Save() error <span class="cov8" title="1">{
         if mgr.Geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, mgr.Filename+".json")
         b, err := json.MarshalIndent(mgr.Geometries, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 mgr.SaveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // WinName returns window name before first colon, if exists.
@@ -60247,25 +60251,25 @@ func (mgr *WindowGeometrySaver) SettingEnd() <span class="cov8" title="1">{
 }</span>
 
 // RecordPref records current state of window as preference
-func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov0" title="0">{
+func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov8" title="1">{
         if !win.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wsz := win.SystemWindow.Size()
+        <span class="cov8" title="1">wsz := win.SystemWindow.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing null size for win: %v\n", win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.Name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">mgr.Mu.Lock()
+        <span class="cov8" title="1">mgr.Mu.Lock()
         if mgr.SettingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.Name)
@@ -60273,7 +60277,7 @@ func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov0"
                 <span class="cov0" title="0">mgr.Mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">mgr.Init()
+        <span class="cov8" title="1">mgr.Init()
 
         winName := mgr.WinName(win.Title)
         sc := win.SystemWindow.Screen()
@@ -60281,19 +60285,19 @@ func (mgr *WindowGeometrySaver) RecordPref(win *RenderWindow) <span class="cov0"
         wgr.SetPos(pos)
         wgr.SetSize(wsz)
 
-        if mgr.Cache[winName] == nil </span><span class="cov0" title="0">{
+        if mgr.Cache[winName] == nil </span><span class="cov8" title="1">{
                 mgr.Cache[winName] = make(map[string]WindowGeometry)
         }</span>
-        <span class="cov0" title="0">mgr.Cache[winName][sc.Name] = wgr
-        if mgr.saveTimer == nil </span><span class="cov0" title="0">{
-                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">mgr.Cache[winName][sc.Name] = wgr
+        if mgr.saveTimer == nil </span><span class="cov8" title="1">{
+                mgr.saveTimer = time.AfterFunc(time.Duration(mgr.SaveDelay), func() </span><span class="cov8" title="1">{
                         mgr.Mu.Lock()
                         mgr.SaveCached()
                         mgr.saveTimer = nil
                         mgr.Mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">mgr.Mu.Unlock()</span>
+        <span class="cov8" title="1">mgr.Mu.Unlock()</span>
 }
 
 // AbortSave cancels any pending saving of the currently cached info.
@@ -60321,27 +60325,27 @@ func (mgr *WindowGeometrySaver) AbortSave() <span class="cov0" title="0">{
 
 // SaveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (mgr *WindowGeometrySaver) SaveCached() <span class="cov0" title="0">{
+func (mgr *WindowGeometrySaver) SaveCached() <span class="cov8" title="1">{
         mgr.LockFile() // not going to change our behavior if we can't lock!
         if mgr.NeedToReload() </span><span class="cov0" title="0">{
                 mgr.Open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range mgr.Cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range mgr.Cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if mgr.Geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if mgr.Geometries[winName] == nil </span><span class="cov8" title="1">{
                                 mgr.Geometries[winName] = make(map[string]WindowGeometry)
                         }</span>
-                        <span class="cov0" title="0">mgr.Geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">mgr.Geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.Pos(), wgr.Size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">mgr.ResetCache()
+        <span class="cov8" title="1">mgr.ResetCache()
         mgr.Save()
         mgr.UnlockFile()</span>
 }
@@ -60434,7 +60438,7 @@ func (wg *WindowGeometry) Size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *WindowGeometry) SetSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *WindowGeometry) SetSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -60443,7 +60447,7 @@ func (wg *WindowGeometry) Pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *WindowGeometry) SetPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *WindowGeometry) SetPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -98880,10 +98884,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -98915,10 +98919,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -99939,13 +99943,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -100020,7 +100024,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -100140,7 +100144,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -100161,7 +100165,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file440" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100761,12 +100765,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -100993,21 +100997,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -146350,16 +146354,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -147145,14 +147149,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
@@ -152936,13 +152940,14 @@ func (p *Plan) Update(n Node) <span class="cov0" title="0">{
                         item := p.Children[i]
                         child := item.New()
                         child.AsTree().SetName(item.Name)
+                        return child
+                }</span>, func(child Node, i int) <span class="cov0" title="0">{
                         SetParent(child, nb)
-                        for _, f := range item.Init </span><span class="cov0" title="0">{
+                        for _, f := range p.Children[i].Init </span><span class="cov0" title="0">{
                                 f(child)
                         }</span>
-                        <span class="cov0" title="0">return child</span>
-                }, func(n Node) <span class="cov0" title="0">{
-                        n.Destroy()
+                }, func(child Node) <span class="cov0" title="0">{
+                        child.Destroy()
                 }</span>)
 }
 </pre>
@@ -153071,11 +153076,15 @@ func UpdateSlice(slice *[]Node, parent Node, p TypePlan) bool <span class="cov8"
                         n := NewOfType(p[i].Type)
                         n.AsTree().SetName(name)
                         initNode(n)
+                        return n
+                }</span>, func(child Node, i int) <span class="cov8" title="1">{
                         if parent != nil </span><span class="cov8" title="1">{
-                                SetParent(n, parent)
+                                SetParent(child, parent)
                         }</span>
-                        <span class="cov8" title="1">return n</span>
-                }, func(k Node) <span class="cov8" title="1">{ k.Destroy() }</span>)
+                },
+                func(child Node) <span class="cov8" title="1">{
+                        child.Destroy()
+                }</span>)
         <span class="cov8" title="1">return mods</span>
 }
 
