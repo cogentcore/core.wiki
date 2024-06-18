@@ -69,7 +69,7 @@
 				
 				<option value="file6">cogentcore.org/core/base/datasize/datasize.go (63.0%)</option>
 				
-				<option value="file7">cogentcore.org/core/base/dirs/dirs.go (5.2%)</option>
+				<option value="file7">cogentcore.org/core/base/dirs/dirs.go (6.3%)</option>
 				
 				<option value="file8">cogentcore.org/core/base/dirs/fs.go (0.0%)</option>
 				
@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -2256,42 +2256,6 @@ func LatestMod(path string, exts ...string) time.Time <span class="cov0" title="
         <span class="cov0" title="0">return tm</span>
 }
 
-// AllFiles returns a slice of all the files, recursively, within a given directory
-// Due to the nature of the filepath.Walk function, the first entry will be the
-// directory itself, for reference -- just skip past that if you don't need it.
-func AllFiles(path string) ([]string, error) <span class="cov0" title="0">{
-        var fnms []string
-        er := filepath.Walk(path, func(path string, info os.FileInfo, err error) error </span><span class="cov0" title="0">{
-                if err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-                <span class="cov0" title="0">fnms = append(fnms, path)
-                return nil</span>
-        })
-        <span class="cov0" title="0">return fnms, er</span>
-}
-
-// AllFilesGlob returns a slice of all the files, recursively
-// within a given directory, that match given pattern expression
-// for the individual filename.
-func AllFilesGlob(path, pattern string) ([]string, error) <span class="cov0" title="0">{
-        _, err := filepath.Match("test", pattern)
-        if err != nil </span><span class="cov0" title="0">{
-                return nil, err
-        }</span>
-        <span class="cov0" title="0">var fnms []string
-        er := filepath.Walk(path, func(path string, info os.FileInfo, err error) error </span><span class="cov0" title="0">{
-                if err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-                <span class="cov0" title="0">if match, _ := filepath.Match(path, pattern); match </span><span class="cov0" title="0">{
-                        fnms = append(fnms, path)
-                }</span>
-                <span class="cov0" title="0">return nil</span>
-        })
-        <span class="cov0" title="0">return fnms, er</span>
-}
-
 // HasFile returns true if given directory has given file (exact match)
 func HasFile(path, file string) bool <span class="cov0" title="0">{
         files, err := os.ReadDir(path)
@@ -2305,16 +2269,6 @@ func HasFile(path, file string) bool <span class="cov0" title="0">{
         }
         <span class="cov0" title="0">return false</span>
 }
-
-// note: rejected from std lib, but often need: https://github.com/golang/go/issues/25012
-// https://github.com/golang/go/issues/5366
-
-// SplitExt returns the base of the file name without extension, and the extension
-func SplitExt(fname string) (fbase, ext string) <span class="cov0" title="0">{
-        ext = filepath.Ext(fname)
-        fbase = strings.TrimSuffix(fname, ext)
-        return
-}</span>
 
 // FindFilesOnPaths attempts to locate given file(s) on given list of paths,
 // returning the full Abs path to each file found (nil if none)
@@ -97509,15 +97463,15 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
@@ -98972,7 +98926,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -99041,7 +98995,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -109120,8 +109074,6 @@ import (
 func init() <span class="cov0" title="0">{
         Symbols["cogentcore.org/core/base/dirs/dirs"] = map[string]reflect.Value{
                 // function, constant and variable definitions
-                "AllFiles":         reflect.ValueOf(dirs.AllFiles),
-                "AllFilesGlob":     reflect.ValueOf(dirs.AllFilesGlob),
                 "DirAndFile":       reflect.ValueOf(dirs.DirAndFile),
                 "DirFS":            reflect.ValueOf(dirs.DirFS),
                 "Dirs":             reflect.ValueOf(dirs.Dirs),
@@ -109135,7 +109087,6 @@ func init() <span class="cov0" title="0">{
                 "HasFile":          reflect.ValueOf(dirs.HasFile),
                 "LatestMod":        reflect.ValueOf(dirs.LatestMod),
                 "RelFilePath":      reflect.ValueOf(dirs.RelFilePath),
-                "SplitExt":         reflect.ValueOf(dirs.SplitExt),
         }
 }</span>
 </pre>
