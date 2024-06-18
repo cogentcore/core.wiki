@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/colors/spaced.go (51.7%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/app.go (37.3%)</option>
+				<option value="file187">cogentcore.org/core/core/app.go (36.0%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/bars.go (23.4%)</option>
 				
@@ -827,7 +827,7 @@
 				
 				<option value="file385">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file386">cogentcore.org/core/parse/filestate.go (41.1%)</option>
+				<option value="file386">cogentcore.org/core/parse/filestate.go (37.9%)</option>
 				
 				<option value="file387">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -919,7 +919,7 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -927,23 +927,23 @@
 				
 				<option value="file435">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
 				
 				<option value="file437">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file438">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file438">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
 				
 				<option value="file439">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file442">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -1305,7 +1305,7 @@
 				
 				<option value="file624">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
+				<option value="file625">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
 				
 				<option value="file626">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1313,7 +1313,7 @@
 				
 				<option value="file628">cogentcore.org/core/texteditor/histyle/histyles.go (61.5%)</option>
 				
-				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
+				<option value="file629">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
 				
 				<option value="file630">cogentcore.org/core/texteditor/layout.go (89.5%)</option>
 				
@@ -29839,10 +29839,7 @@ func AppIconImages() []image.Image <span class="cov8" title="1">{
         return res</span>
 }
 
-//////////////////////////////////////////////////////////////////////////////
-//                AppBar
-
-// StandardAppBarConfig is the standard impl for a [App.AppBarConfig].
+// StandardAppBarConfig is the standard implementation for a [App.AppBarConfig].
 // It adds a Back navigation buttons and the AppChooser,
 // followed by the [Widget.MakeToolbar] for the current FullWindow
 // Scene being viewed, along with [StandardOverflowMenu] items.
@@ -29850,22 +29847,15 @@ func AppIconImages() []image.Image <span class="cov8" title="1">{
 // which will appear below any other OverflowMenu items added.
 func StandardAppBarConfig(parent Widget) <span class="cov8" title="1">{
         tb := RecycleToolbar(parent)
-        tb.Maker(StandardAppBarMaker)
+        tb.Maker(standardAppBarMaker)
         if len(tb.Scene.AppBars) &gt; 0 </span><span class="cov0" title="0">{
                 tb.Makers = append(tb.Makers, tb.Scene.AppBars...)
         }</span>
-        <span class="cov8" title="1">StandardOverflowMenu(tb)</span> // todo -- need a config option for this
+        <span class="cov8" title="1">tb.AddOverflowMenu(tb.standardOverflowMenu)</span> // todo -- need a config option for this
 }
 
-// StandardAppBarMaker adds standard items to start of an AppBar:
-// [AppBarBackMaker] and [AppBarChooserMaker]
-func StandardAppBarMaker(p *tree.Plan) <span class="cov8" title="1">{
-        MakeAppBack(p)
-        MakeAppChooser(p)
-}</span>
-
-// MakeAppBack adds a back button to the [Plan] for an app bar.
-func MakeAppBack(p *tree.Plan) <span class="cov8" title="1">{
+// standardAppBarMaker adds standard items to start of an app bar [tree.Plan].
+func standardAppBarMaker(p *tree.Plan) <span class="cov8" title="1">{
         tree.AddAt(p, "back", func(w *Button) </span><span class="cov8" title="1">{
                 w.SetIcon(icons.ArrowBack).SetKey(keymap.HistPrev).SetTooltip("Back")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -29892,12 +29882,58 @@ func MakeAppBack(p *tree.Plan) <span class="cov8" title="1">{
                 //         s.SetState(tb.Scene.Stage.Mains.Stack.Len() &lt;= 1 &amp;&amp; len(AllRenderWins) &lt;= 1, states.Disabled)
                 // })
         })
-}
+        <span class="cov8" title="1">tree.AddAt(p, "app-chooser", func(w *Chooser) </span><span class="cov8" title="1">{
+                w.SetEditable(true).SetType(ChooserOutlined).SetIcon(icons.Search)
+                if TheApp.SystemPlatform().IsMobile() </span><span class="cov8" title="1">{
+                        w.SetPlaceholder("Search")
+                }</span> else<span class="cov0" title="0"> {
+                        w.SetPlaceholder(fmt.Sprintf("Search (%s)", keymap.Menu.Label()))
+                }</span>
 
-// StandardOverflowMenu adds the standard overflow menu function.
-func StandardOverflowMenu(tb *Toolbar) <span class="cov8" title="1">{
-        tb.AddOverflowMenu(tb.StandardOverflowMenu)
-}</span>
+                <span class="cov8" title="1">tree.AddChildInit(w, "text-field", func(w *TextField) </span><span class="cov8" title="1">{
+                        w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                                s.Background = colors.C(colors.Scheme.SurfaceContainerHighest)
+                                if !s.Is(states.Focused) &amp;&amp; w.Error == nil </span><span class="cov8" title="1">{
+                                        s.Border = styles.Border{}
+                                }</span>
+                                <span class="cov8" title="1">s.Border.Radius = styles.BorderRadiusFull
+                                s.Min.X.SetCustom(func(uc *units.Context) float32 </span><span class="cov8" title="1">{
+                                        return min(uc.Ch(40), uc.Vw(80)-uc.Ch(20))
+                                }</span>)
+                                <span class="cov8" title="1">s.Max.X = s.Min.X</span>
+                        })
+                })
+
+                <span class="cov8" title="1">w.AddItemsFunc(func() </span><span class="cov0" title="0">{
+                        for _, rw := range AllRenderWindows </span><span class="cov0" title="0">{
+                                for _, kv := range rw.Mains.Stack.Order </span><span class="cov0" title="0">{
+                                        st := kv.Value
+                                        // we do not include ourself
+                                        if st == w.Scene.Stage </span><span class="cov0" title="0">{
+                                                continue</span>
+                                        }
+                                        <span class="cov0" title="0">w.Items = append(w.Items, ChooserItem{
+                                                Text:    st.Title,
+                                                Icon:    icons.Toolbar,
+                                                Tooltip: "Show " + st.Title,
+                                                Func:    st.Raise,
+                                        })</span>
+                                }
+                        }
+                })
+                <span class="cov8" title="1">w.AddItemsFunc(func() </span><span class="cov0" title="0">{
+                        addButtonItems(&amp;w.Items, p.Parent, "")
+                }</span>)
+
+                <span class="cov8" title="1">w.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                        // we must never have a chooser label so that it
+                        // always displays the search placeholder
+                        w.CurrentIndex = -1
+                        w.CurrentItem = ChooserItem{}
+                        w.ShowCurrentItem()
+                }</span>)
+        })
+}
 
 var (
         // webCanInstall is whether the app can be installed on the web platform
@@ -29909,8 +29945,8 @@ var (
 
 // note: StandardOverflowMenu must be a method on toolbar to get context scene
 
-// StandardOverflowMenu adds standard overflow menu items.
-func (tb *Toolbar) StandardOverflowMenu(m *Scene) <span class="cov8" title="1">{ //types:add
+// standardOverflowMenu adds standard overflow menu items for an app bar.
+func (tb *Toolbar) standardOverflowMenu(m *Scene) <span class="cov8" title="1">{ //types:add
         NewButton(m).SetText("About").SetIcon(icons.Info).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 d := NewBody(TheApp.Name())
                 d.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -29997,74 +30033,12 @@ func (tb *Toolbar) StandardOverflowMenu(m *Scene) <span class="cov8" title="1">{
         })
 }
 
-//////////////////////////////////////////////////////////////////////////////
-//                AppChooser
-
-// MakeAppChooser adds a [Chooser] to the given [Plan] to give access
-// to all app resources, such as open scenes and buttons in the
-// given toolbar. This chooser is typically placed at the start
-// of the AppBar. You can extend the resources available for access
-// in the app chooser using [Chooser.AddItemsFunc] and [ChooserItem.Func].
-func MakeAppChooser(p *tree.Plan) <span class="cov8" title="1">{
-        tree.AddAt(p, "app-chooser", func(w *Chooser) </span><span class="cov8" title="1">{
-                w.SetEditable(true).SetType(ChooserOutlined).SetIcon(icons.Search)
-                if TheApp.SystemPlatform().IsMobile() </span><span class="cov8" title="1">{
-                        w.SetPlaceholder("Search")
-                }</span> else<span class="cov0" title="0"> {
-                        w.SetPlaceholder(fmt.Sprintf("Search (%s)", keymap.Menu.Label()))
-                }</span>
-
-                <span class="cov8" title="1">tree.AddChildInit(w, "text-field", func(w *TextField) </span><span class="cov8" title="1">{
-                        w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                s.Background = colors.C(colors.Scheme.SurfaceContainerHighest)
-                                if !s.Is(states.Focused) &amp;&amp; w.Error == nil </span><span class="cov8" title="1">{
-                                        s.Border = styles.Border{}
-                                }</span>
-                                <span class="cov8" title="1">s.Border.Radius = styles.BorderRadiusFull
-                                s.Min.X.SetCustom(func(uc *units.Context) float32 </span><span class="cov8" title="1">{
-                                        return min(uc.Ch(40), uc.Vw(80)-uc.Ch(20))
-                                }</span>)
-                                <span class="cov8" title="1">s.Max.X = s.Min.X</span>
-                        })
-                })
-
-                <span class="cov8" title="1">w.AddItemsFunc(func() </span><span class="cov0" title="0">{
-                        for _, rw := range AllRenderWindows </span><span class="cov0" title="0">{
-                                for _, kv := range rw.Mains.Stack.Order </span><span class="cov0" title="0">{
-                                        st := kv.Value
-                                        // we do not include ourself
-                                        if st == w.Scene.Stage </span><span class="cov0" title="0">{
-                                                continue</span>
-                                        }
-                                        <span class="cov0" title="0">w.Items = append(w.Items, ChooserItem{
-                                                Text:    st.Title,
-                                                Icon:    icons.Toolbar,
-                                                Tooltip: "Show " + st.Title,
-                                                Func:    st.Raise,
-                                        })</span>
-                                }
-                        }
-                })
-                <span class="cov8" title="1">w.AddItemsFunc(func() </span><span class="cov0" title="0">{
-                        AddButtonItems(&amp;w.Items, p.Parent, "")
-                }</span>)
-
-                <span class="cov8" title="1">w.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
-                        // we must never have a chooser label so that it
-                        // always displays the search placeholder
-                        w.CurrentIndex = -1
-                        w.CurrentItem = ChooserItem{}
-                        w.ShowCurrentItem()
-                }</span>)
-        })
-}
-
-// AddButtonItems adds to the given items all of the buttons under
+// addButtonItems adds to the given items all of the buttons under
 // the given parent. It navigates through button menus to find other
 // buttons using a recursive approach that updates path with context
 // about the original button menu. Consumers of this function should
 // typically set path to "".
-func AddButtonItems(items *[]ChooserItem, parent tree.Node, path string) <span class="cov0" title="0">{
+func addButtonItems(items *[]ChooserItem, parent tree.Node, path string) <span class="cov0" title="0">{
         for _, kid := range parent.AsTree().Children </span><span class="cov0" title="0">{
                 bt := AsButton(kid)
                 if bt == nil || bt.IsDisabled() </span><span class="cov0" title="0">{
@@ -30084,7 +30058,7 @@ func AddButtonItems(items *[]ChooserItem, parent tree.Node, path string) <span c
                         <span class="cov0" title="0">if bt.Name != "overflow-menu" </span><span class="cov0" title="0">{
                                 npath += label
                         }</span>
-                        <span class="cov0" title="0">AddButtonItems(items, tmps, npath)
+                        <span class="cov0" title="0">addButtonItems(items, tmps, npath)
                         continue</span>
                 }
                 <span class="cov0" title="0">if path != "" </span><span class="cov0" title="0">{
@@ -87521,7 +87495,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -87530,15 +87504,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -87608,14 +87582,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov0" title="0">{
+        if ext != "" </span><span class="cov8" title="1">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -98846,10 +98820,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -99986,7 +99960,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov0" title="0">sy := &amp;Symbol{}
+        <span class="cov8" title="1">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -100106,7 +100080,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -100127,7 +100101,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file439" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100727,12 +100701,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
+        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -101347,10 +101321,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101523,8 +101497,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -101612,16 +101586,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -146316,16 +146290,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov8" title="1">cp = ep</span>
+                <span class="cov0" title="0">cp = ep</span>
         }
 }
 
@@ -147111,14 +147085,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
-        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
+        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
+                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
+        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
