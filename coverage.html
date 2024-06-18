@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (41.1%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -855,9 +855,9 @@
 				
 				<option value="file399">cogentcore.org/core/parse/langs/golang/funcs.go (0.0%)</option>
 				
-				<option value="file400">cogentcore.org/core/parse/langs/golang/golang.go (26.0%)</option>
+				<option value="file400">cogentcore.org/core/parse/langs/golang/golang.go (24.0%)</option>
 				
-				<option value="file401">cogentcore.org/core/parse/langs/golang/parsedir.go (14.9%)</option>
+				<option value="file401">cogentcore.org/core/parse/langs/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file402">cogentcore.org/core/parse/langs/golang/typeinfer.go (0.0%)</option>
 				
@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -939,11 +939,11 @@
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -61244,6 +61244,7 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
+        "cogentcore.org/core/htmlcore"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
@@ -62581,6 +62582,13 @@ func main() {
         },
         "widgets/other/func-buttons-5": func(parent core.Widget) <span class="cov0" title="0">{
                 core.NewFuncButton(parent).SetFunc(core.SettingsWindow).SetConfirm(true)
+        }</span>,
+        "widgets/other/html-0": func(parent core.Widget) <span class="cov0" title="0">{
+                htmlcore.ReadHTMLString(htmlcore.NewContext(), parent, `&lt;h1&gt;Hello&lt;/h1&gt;&lt;button&gt;Click me!&lt;/button&gt;`)
+        }</span>,
+        "widgets/other/html-1": func(parent core.Widget) <span class="cov0" title="0">{
+                htmlcore.ReadMDString(htmlcore.NewContext(), parent, `# Hello
+**This** is *some* ***Markdown*** [text](https://example.com)`)
         }</span>,
         "widgets/other/meters-0": func(parent core.Widget) <span class="cov0" title="0">{
                 core.NewMeter(parent)
@@ -87819,7 +87827,7 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                 return sy, true
         }</span>
         <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov0" title="0">{
+        if has </span><span class="cov8" title="1">{
                 return sy, true
         }</span>
         <span class="cov8" title="1">return nil, false</span>
@@ -90966,7 +90974,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -91158,21 +91166,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -91196,22 +91204,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -91229,12 +91237,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -91499,7 +91507,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -99130,10 +99138,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -99165,10 +99173,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -101251,7 +101259,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -101807,8 +101815,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -101821,7 +101829,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
