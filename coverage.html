@@ -533,7 +533,7 @@
 				
 				<option value="file238">cogentcore.org/core/core/style.go (92.4%)</option>
 				
-				<option value="file239">cogentcore.org/core/core/svg.go (35.8%)</option>
+				<option value="file239">cogentcore.org/core/core/svg.go (43.0%)</option>
 				
 				<option value="file240">cogentcore.org/core/core/switch.go (90.1%)</option>
 				
@@ -831,7 +831,7 @@
 				
 				<option value="file387">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file388">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file388">cogentcore.org/core/parse/filestate.go (47.4%)</option>
 				
 				<option value="file389">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -919,11 +919,11 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
+				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.8%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -931,21 +931,21 @@
 				
 				<option value="file437">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file438">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file438">cogentcore.org/core/parse/syms/cache.go (65.6%)</option>
 				
 				<option value="file439">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file444">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -49082,6 +49082,9 @@ type SVG struct {
 
         // SVG is the SVG drawing to display in this widget
         SVG *svg.SVG `set:"-"`
+
+        // prevSize is the cached allocated size for the last rendered image.
+        prevSize image.Point `xml:"-" json:"-" set:"-"`
 }
 
 func (sv *SVG) Init() <span class="cov8" title="1">{
@@ -49170,9 +49173,8 @@ func (sv *SVG) SizeFinal() <span class="cov8" title="1">{
         sv.SVG.Resize(sv.Geom.Size.Actual.Content.ToPoint())
 }</span>
 
-func (sv *SVG) Render() <span class="cov8" title="1">{
-        sv.WidgetBase.Render()
-
+// RenderSVG renders the SVG
+func (sv *SVG) RenderSVG() <span class="cov8" title="1">{
         if sv.SVG == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -49180,10 +49182,30 @@ func (sv *SVG) Render() <span class="cov8" title="1">{
         // rendering over itself
         <span class="cov8" title="1">sv.SVG.Pixels = image.NewRGBA(sv.SVG.Pixels.Rect)
         sv.SVG.RenderState.Init(sv.SVG.Pixels.Rect.Dx(), sv.SVG.Pixels.Rect.Dy(), sv.SVG.Pixels)
-
         sv.SVG.Render()
+        sv.prevSize = sv.SVG.Pixels.Rect.Size()</span>
+}
 
-        r := sv.Geom.ContentBBox
+func (sv *SVG) Render() <span class="cov8" title="1">{
+        sv.WidgetBase.Render()
+        if sv.SVG == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov8" title="1">needsRender := !sv.IsReadOnly()
+        if !needsRender </span><span class="cov8" title="1">{
+                if sv.SVG.Pixels == nil </span><span class="cov0" title="0">{
+                        needsRender = true
+                }</span> else<span class="cov8" title="1"> {
+                        sz := sv.SVG.Pixels.Bounds().Size()
+                        if sz != sv.prevSize || sz == (image.Point{}) </span><span class="cov8" title="1">{
+                                needsRender = true
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">if needsRender </span><span class="cov8" title="1">{
+                sv.RenderSVG()
+        }</span>
+        <span class="cov8" title="1">r := sv.Geom.ContentBBox
         sp := sv.Geom.ScrollOffset()
         draw.Draw(sv.Scene.Pixels, r, sv.SVG.Pixels, sp, draw.Over)</span>
 }
@@ -87599,7 +87621,7 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                 return sy, true
         }</span>
         <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov0" title="0">{
+        if has </span><span class="cov8" title="1">{
                 return sy, true
         }</span>
         <span class="cov8" title="1">return nil, false</span>
@@ -87672,14 +87694,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov0" title="0">{
+        if ext != "" </span><span class="cov8" title="1">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -97258,15 +97280,15 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
+        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return pn.(*Ast)</span>
+        <span class="cov8" title="1">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
@@ -97281,7 +97303,7 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
 func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov8" title="1">return nxti.(*Ast)</span>
@@ -98721,7 +98743,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98790,7 +98812,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -98862,8 +98884,8 @@ func (pr *Rule) DoRulesRevBinExp(ps *State, parent *Rule, parentAst *Ast, scope 
                                 ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: trying rule: %v", i, rr.Rule.Name))
                         }</span>
                         <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
-                        if subm == nil </span><span class="cov0" title="0">{
-                                if !rr.Opt </span><span class="cov0" title="0">{
+                        if subm == nil </span><span class="cov8" title="1">{
+                                if !rr.Opt </span><span class="cov8" title="1">{
                                         ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                         valid = false
                                 }</span>
@@ -99969,13 +99991,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -100050,7 +100072,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov0" title="0">sy := &amp;Symbol{}
+        <span class="cov8" title="1">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -100170,7 +100192,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -100191,7 +100213,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file441" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100791,12 +100813,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
+        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -101031,7 +101053,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -101587,8 +101609,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -101601,7 +101623,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
