@@ -449,7 +449,7 @@
 				
 				<option value="file196">cogentcore.org/core/core/colormap.go (0.0%)</option>
 				
-				<option value="file197">cogentcore.org/core/core/colorpicker.go (38.4%)</option>
+				<option value="file197">cogentcore.org/core/core/colorpicker.go (70.7%)</option>
 				
 				<option value="file198">cogentcore.org/core/core/completer.go (40.4%)</option>
 				
@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/sizeclasses.go (90.9%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/slider.go (85.2%)</option>
+				<option value="file230">cogentcore.org/core/core/slider.go (86.4%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/snackbar.go (85.2%)</option>
 				
@@ -919,11 +919,11 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/ast.go (30.3%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file434">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -931,23 +931,23 @@
 				
 				<option value="file437">cogentcore.org/core/parse/parser/typegen.go (23.1%)</option>
 				
-				<option value="file438">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
+				<option value="file438">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file439">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
-				<option value="file441">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
+				<option value="file441">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file444">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/type.go (30.9%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/type.go (13.6%)</option>
 				
-				<option value="file446">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file446">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file447">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -25891,8 +25891,8 @@ type HCT struct {
         // Chroma (C) is the colorfulness/saturation of the color.
         // Grayscale colors have no chroma, and fully saturated ones
         // have high chroma. The maximum varies as a function of hue
-        // and tone, but 150 is an upper bound.
-        Chroma float32 `min:"0" max:"150"`
+        // and tone, but 120 is a general upper bound.
+        Chroma float32 `min:"0" max:"120"`
 
         // Tone is the L* component from the LAB (L*a*b*) color system,
         // which is linear in human perception of lightness.
@@ -31777,16 +31777,9 @@ type ColorPicker struct {
 
 func (cp *ColorPicker) WidgetValue() any <span class="cov0" title="0">{ return &amp;cp.Color }</span>
 
-// SetColor sets the source color.
-func (cp *ColorPicker) SetColor(clr color.Color) *ColorPicker <span class="cov8" title="1">{
-        return cp.SetHCT(hct.FromColor(clr))
-}</span>
-
-// SetHCT sets the source color in terms of HCT
-func (cp *ColorPicker) SetHCT(hct hct.HCT) *ColorPicker <span class="cov8" title="1">{
-        cp.Color = hct
-        cp.Update()
-        cp.SendChange()
+// SetColor sets the color of the color picker.
+func (cp *ColorPicker) SetColor(c color.Color) *ColorPicker <span class="cov8" title="1">{
+        cp.Color = hct.FromColor(c)
         return cp
 }</span>
 
@@ -31794,76 +31787,77 @@ func (cp *ColorPicker) Init() <span class="cov8" title="1">{
         cp.Frame.Init()
         cp.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Grow.Set(1, 0)
+                s.Direction = styles.Column
         }</span>)
-        <span class="cov8" title="1">cp.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
-                if cp.HasChildren() </span><span class="cov0" title="0">{ // TODO(config)
-                        return
-                }</span>
 
-                <span class="cov8" title="1">cp.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                        s.Direction = styles.Column
+        <span class="cov8" title="1">sf := func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.Min.Y.Em(2)
+                s.Min.X.Em(6)
+                s.Max.X.Em(40)
+                s.Grow.Set(1, 0)
+        }</span>
+        <span class="cov8" title="1">tree.AddChild(cp, func(w *Slider) </span><span class="cov8" title="1">{
+                Bind(&amp;cp.Color.Hue, w)
+                w.SetMin(0).SetMax(360)
+                w.SetTooltip("The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees")
+                w.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
+                        cp.Color.SetHue(w.Value)
+                        cp.Update()
+                        cp.SendChange()
                 }</span>)
-
-                <span class="cov8" title="1">sf := func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Min.Y.Em(2)
-                        s.Min.X.Em(6)
-                        s.Max.X.Em(40)
-                        s.Grow.Set(1, 0)
-                }</span>
-
-                <span class="cov8" title="1">hue := NewSlider(cp).SetMin(0).SetMax(360).SetValue(cp.Color.Hue)
-                hue.SetTooltip("The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees")
-                hue.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
-                        cp.Color.SetHue(hue.Value)
-                        cp.SetHCT(cp.Color)
-                }</span>)
-                <span class="cov8" title="1">hue.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        hue.ValueColor = nil
-                        hue.ThumbColor = colors.C(cp.Color)
+                <span class="cov8" title="1">w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        w.ValueColor = nil
+                        w.ThumbColor = colors.C(cp.Color)
                         g := gradient.NewLinear()
-                        for h := float32(0); h &lt;= 360; h += 5 </span><span class="cov0" title="0">{
+                        for h := float32(0); h &lt;= 360; h += 5 </span><span class="cov8" title="1">{
                                 gc := cp.Color.WithHue(h)
                                 g.AddStop(gc.AsRGBA(), h/360)
                         }</span>
-                        <span class="cov0" title="0">s.Background = g</span>
+                        <span class="cov8" title="1">s.Background = g</span>
                 })
-                <span class="cov8" title="1">hue.FinalStyler(sf)
-
-                chroma := NewSlider(cp).SetMin(0).SetMax(150).SetValue(cp.Color.Chroma)
-                chroma.SetTooltip("The chroma, which is the colorfulness/saturation of the color")
-                chroma.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
-                        cp.Color.SetChroma(chroma.Value)
-                        cp.SetHCT(cp.Color)
+                <span class="cov8" title="1">w.FinalStyler(sf)</span>
+        })
+        <span class="cov8" title="1">tree.AddChild(cp, func(w *Slider) </span><span class="cov8" title="1">{
+                Bind(&amp;cp.Color.Chroma, w)
+                w.SetMin(0).SetMax(120)
+                w.SetTooltip("The chroma, which is the colorfulness/saturation of the color")
+                w.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
+                        cp.Color.SetChroma(w.Value)
+                        cp.Update()
+                        cp.SendChange()
                 }</span>)
-                <span class="cov8" title="1">chroma.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        chroma.ValueColor = nil
-                        chroma.ThumbColor = colors.C(cp.Color)
+                <span class="cov8" title="1">w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        w.ValueColor = nil
+                        w.ThumbColor = colors.C(cp.Color)
                         g := gradient.NewLinear()
-                        for c := float32(0); c &lt;= 150; c += 5 </span><span class="cov0" title="0">{
+                        for c := float32(0); c &lt;= 120; c += 5 </span><span class="cov8" title="1">{
                                 gc := cp.Color.WithChroma(c)
-                                g.AddStop(gc.AsRGBA(), c/150)
+                                g.AddStop(gc.AsRGBA(), c/120)
                         }</span>
-                        <span class="cov0" title="0">s.Background = g</span>
+                        <span class="cov8" title="1">s.Background = g</span>
                 })
-                <span class="cov8" title="1">chroma.FinalStyler(sf)
-
-                tone := NewSlider(cp).SetMin(0).SetMax(100).SetValue(cp.Color.Tone)
-                tone.SetTooltip("The tone, which is the lightness of the color")
-                tone.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
-                        cp.Color.SetTone(tone.Value)
-                        cp.SetHCT(cp.Color)
+                <span class="cov8" title="1">w.FinalStyler(sf)</span>
+        })
+        <span class="cov8" title="1">tree.AddChild(cp, func(w *Slider) </span><span class="cov8" title="1">{
+                Bind(&amp;cp.Color.Tone, w)
+                w.SetMin(0).SetMax(100)
+                w.SetTooltip("The tone, which is the lightness of the color")
+                w.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
+                        cp.Color.SetTone(w.Value)
+                        cp.Update()
+                        cp.SendChange()
                 }</span>)
-                <span class="cov8" title="1">tone.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        tone.ValueColor = nil
-                        tone.ThumbColor = colors.C(cp.Color)
+                <span class="cov8" title="1">w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        w.ValueColor = nil
+                        w.ThumbColor = colors.C(cp.Color)
                         g := gradient.NewLinear()
-                        for c := float32(0); c &lt;= 100; c += 5 </span><span class="cov0" title="0">{
+                        for c := float32(0); c &lt;= 100; c += 5 </span><span class="cov8" title="1">{
                                 gc := cp.Color.WithTone(c)
                                 g.AddStop(gc.AsRGBA(), c/100)
                         }</span>
-                        <span class="cov0" title="0">s.Background = g</span>
+                        <span class="cov8" title="1">s.Background = g</span>
                 })
-                <span class="cov8" title="1">tone.FinalStyler(sf)</span>
+                <span class="cov8" title="1">w.FinalStyler(sf)</span>
         })
 }
 
@@ -46536,9 +46530,9 @@ const (
         SliderScrollbar
 )
 
-func (sr *Slider) WidgetValue() any <span class="cov0" title="0">{ return &amp;sr.Value }</span>
+func (sr *Slider) WidgetValue() any <span class="cov8" title="1">{ return &amp;sr.Value }</span>
 
-func (sr *Slider) OnBind(value any) <span class="cov0" title="0">{
+func (sr *Slider) OnBind(value any) <span class="cov8" title="1">{
         kind := reflectx.NonPointerType(reflect.TypeOf(value)).Kind()
         if kind &gt;= reflect.Int &amp;&amp; kind &lt;= reflect.Uintptr </span><span class="cov0" title="0">{
                 sr.SetStep(1).SetEnforceStep(true).SetMax(100)
@@ -97284,33 +97278,33 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -98936,10 +98930,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -98971,10 +98965,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -100076,7 +100070,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -100196,7 +100190,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -100217,7 +100211,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file441" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100255,12 +100249,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
         return SubCatMap[tk]
 }</span>
 
@@ -100817,12 +100811,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -101049,21 +101043,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -101116,11 +101110,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -101139,7 +101133,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101437,10 +101431,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101501,32 +101495,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov8" title="1">{
+func (ty *Type) ArgString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov8" title="1">{
+func (ty *Type) ReturnString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov8" title="1">return ""</span>
+        <span class="cov0" title="0">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -101627,7 +101621,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -101647,7 +101641,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -101657,7 +101651,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
                         str += ", "
                 }</span>
         }
-        <span class="cov8" title="1">return str</span>
+        <span class="cov0" title="0">return str</span>
 }
 </pre>
 		
@@ -101702,16 +101696,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
