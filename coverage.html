@@ -815,7 +815,7 @@
 				
 				<option value="file379">cogentcore.org/core/paint/span.go (38.6%)</option>
 				
-				<option value="file380">cogentcore.org/core/paint/state.go (41.3%)</option>
+				<option value="file380">cogentcore.org/core/paint/state.go (40.9%)</option>
 				
 				<option value="file381">cogentcore.org/core/paint/svgout.go (0.0%)</option>
 				
@@ -923,7 +923,7 @@
 				
 				<option value="file433">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -941,7 +941,7 @@
 				
 				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
 				
 				<option value="file444">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -1309,7 +1309,7 @@
 				
 				<option value="file626">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file627">cogentcore.org/core/texteditor/himarkup.go (61.0%)</option>
+				<option value="file627">cogentcore.org/core/texteditor/himarkup.go (64.9%)</option>
 				
 				<option value="file628">cogentcore.org/core/texteditor/histyle/enumgen.go (22.2%)</option>
 				
@@ -1317,7 +1317,7 @@
 				
 				<option value="file630">cogentcore.org/core/texteditor/histyle/histyles.go (61.5%)</option>
 				
-				<option value="file631">cogentcore.org/core/texteditor/histyle/hitags.go (0.0%)</option>
+				<option value="file631">cogentcore.org/core/texteditor/histyle/hitags.go (85.7%)</option>
 				
 				<option value="file632">cogentcore.org/core/texteditor/layout.go (89.5%)</option>
 				
@@ -43365,7 +43365,7 @@ func (wb *WidgetBase) PushBounds() bool <span class="cov8" title="1">{
         if pc.State == nil || pc.Image == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">pc.PushBounds(wb.Geom.TotalBBox, wb.Styles.Border.Radius.Dots())
+        <span class="cov8" title="1">pc.PushBoundsGeom(wb.Geom.TotalBBox, wb.Geom.ContentBBox, wb.Styles.Border.Radius.Dots())
         pc.Defaults() // start with default values
         if DebugSettings.RenderTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Render: %v at %v\n", wb.Path(), wb.Geom.TotalBBox)
@@ -85564,21 +85564,25 @@ func (rs *State) PopTransform() <span class="cov8" title="1">{
         rs.TransformStack = rs.TransformStack[:sz-1]</span>
 }
 
-// PushBounds pushes current bounds onto stack and sets new bounds.
-// This is the essential first step in rendering.
-// Any further actual rendering should always be surrounded
-// It also takes an optional border radius for the current element.
-func (rs *State) PushBounds(b image.Rectangle, radius ...styles.SideFloats) <span class="cov8" title="1">{
+// PushBounds pushes the current bounds onto the stack and sets new bounds.
+// This is the essential first step in rendering. See [State.PushBoundsGeom]
+// for a version that takes more arguments.
+func (rs *State) PushBounds(b image.Rectangle) <span class="cov8" title="1">{
+        rs.PushBoundsGeom(b, b, styles.SideFloats{})
+}</span>
+
+// PushBoundsGeom pushes the current bounds onto the stack and sets new bounds.
+// This is the essential first step in rendering. It takes the total bounds,
+// which include any margin or shadow associated with an element, and the content
+// bounds, which do not include those things. It also takes the border radius of
+// the current element.
+func (rs *State) PushBoundsGeom(total, content image.Rectangle, radius styles.SideFloats) <span class="cov8" title="1">{
         if rs.Bounds.Empty() </span><span class="cov0" title="0">{
                 rs.Bounds = rs.Image.Bounds()
         }</span>
         <span class="cov8" title="1">rs.BoundsStack = append(rs.BoundsStack, rs.Bounds)
-        r := styles.SideFloats{}
-        if len(radius) &gt; 0 </span><span class="cov0" title="0">{
-                r = radius[0]
-        }</span>
-        <span class="cov8" title="1">rs.RadiusStack = append(rs.RadiusStack, r)
-        rs.Bounds = b</span>
+        rs.RadiusStack = append(rs.RadiusStack, radius)
+        rs.Bounds = total</span>
 }
 
 // PopBounds pops the bounds off the stack and sets the current bounds.
@@ -98880,10 +98884,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -100993,21 +100997,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -146341,16 +146345,16 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8"
                 if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov0" title="0">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
                         ht := histyle.TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov0" title="0">cp = ep</span>
+                <span class="cov8" title="1">cp = ep</span>
         }
 }
 
@@ -147136,14 +147140,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
-        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
+        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
+                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
+        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
