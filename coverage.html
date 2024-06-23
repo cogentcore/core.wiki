@@ -459,7 +459,7 @@
 				
 				<option value="file201">cogentcore.org/core/core/events.go (37.8%)</option>
 				
-				<option value="file202">cogentcore.org/core/core/filepicker.go (30.4%)</option>
+				<option value="file202">cogentcore.org/core/core/filepicker.go (30.1%)</option>
 				
 				<option value="file203">cogentcore.org/core/core/flags.go (66.7%)</option>
 				
@@ -831,7 +831,7 @@
 				
 				<option value="file387">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file388">cogentcore.org/core/parse/filestate.go (47.4%)</option>
+				<option value="file388">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file389">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -919,11 +919,11 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.4%)</option>
+				<option value="file434">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -941,11 +941,11 @@
 				
 				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
 				
 				<option value="file444">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -34997,11 +34997,14 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) <span class="cov8" title="1">{
                 })
                 <span class="cov8" title="1">w.ContextMenus = nil
                 w.AddContextMenu(func(m *Scene) </span><span class="cov0" title="0">{
-                        NewButton(m).SetText("Open").SetIcon(icons.Open).
-                                SetTooltip("Open the selected file using the default app").
-                                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                        TheApp.OpenURL(fp.SelectedFile())
-                                }</span>)
+                        open := NewButton(m).SetText("Open").SetIcon(icons.Open)
+                        open.SetTooltip("Open the selected file using the default app")
+                        open.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                TheApp.OpenURL("file://" + fp.SelectedFile())
+                        }</span>)
+                        <span class="cov0" title="0">if TheApp.Platform() == system.Web </span><span class="cov0" title="0">{
+                                open.SetText("Download").SetIcon(icons.Download).SetTooltip("Download this file to the device")
+                        }</span>
                         <span class="cov0" title="0">NewSeparator(m)
                         NewButton(m).SetText("Duplicate").SetIcon(icons.FileCopy).
                                 SetTooltip("Make a copy of the selected file").
@@ -67252,31 +67255,16 @@ import (
         "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/system"
 )
-
-// OSOpenCommand returns the generic file 'open' command to open file with default app
-// open on Mac, xdg-open on Linux, and start on Windows
-func OSOpenCommand() string <span class="cov0" title="0">{
-        switch core.TheApp.Platform() </span>{
-        case system.MacOS:<span class="cov0" title="0">
-                return "open"</span>
-        case system.Linux:<span class="cov0" title="0">
-                return "xdg-open"</span>
-        case system.Windows:<span class="cov0" title="0">
-                return "start"</span>
-        }
-        <span class="cov0" title="0">return "open"</span>
-}
 
 // Filer is an interface for Filetree File actions
 type Filer interface {
         // OpenFilesDefault opens selected files with default app for that file type (os defined).
-        // runs open on Mac, xdg-open on Linux, and start on Windows
+        // It runs open on Mac, xdg-open on Linux, and start on Windows.
         OpenFilesDefault()
 
         // OpenFileDefault opens file with default app for that file type (os defined)
-        // runs open on Mac, xdg-open on Linux, and start on Windows
+        // It runs open on Mac, xdg-open on Linux, and start on Windows.
         OpenFileDefault() error
 
         // OpenFilesWith opens selected files with user-specified command.
@@ -67343,11 +67331,8 @@ func (fn *Node) OpenFilesDefault() <span class="cov0" title="0">{ //types:add
 // OpenFileDefault opens file with default app for that file type (os defined)
 // runs open on Mac, xdg-open on Linux, and start on Windows
 func (fn *Node) OpenFileDefault() error <span class="cov0" title="0">{
-        cstr := OSOpenCommand()
-        cmd := exec.Command(cstr, string(fn.Filepath))
-        out, err := cmd.CombinedOutput()
-        fmt.Printf("%s\n", out)
-        return err
+        core.TheApp.OpenURL("file://" + string(fn.Filepath))
+        return nil
 }</span>
 
 // OpenFilesWith opens selected files with user-specified command.
@@ -67823,6 +67808,7 @@ import (
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/states"
+        "cogentcore.org/core/system"
 )
 
 // VCSLabelFunc gets the appropriate label for removing from version control
@@ -67870,8 +67856,12 @@ func (fn *Node) VCSContextMenu(m *core.Scene) <span class="cov0" title="0">{
 func (fn *Node) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
         fl := fn.This.(Filer)
         core.NewFuncButton(m).SetFunc(fl.ShowFileInfo).SetText("Info").SetIcon(icons.Info).SetEnabled(fn.HasSelection())
-        core.NewFuncButton(m).SetFunc(fl.OpenFilesDefault).SetText("Open").SetIcon(icons.Open).SetEnabled(fn.HasSelection())
-        core.NewSeparator(m)
+        open := core.NewFuncButton(m).SetFunc(fl.OpenFilesDefault).SetText("Open").SetIcon(icons.Open)
+        open.SetEnabled(fn.HasSelection())
+        if core.TheApp.Platform() == system.Web </span><span class="cov0" title="0">{
+                open.SetText("Download").SetIcon(icons.Download).SetTooltip("Download this file to the device")
+        }</span>
+        <span class="cov0" title="0">core.NewSeparator(m)
 
         core.NewFuncButton(m).SetFunc(fl.DuplicateFiles).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate).SetEnabled(fn.HasSelection())
         core.NewFuncButton(m).SetFunc(fl.DeleteFiles).SetText("Delete").SetIcon(icons.Delete).SetKey(keymap.Delete).SetEnabled(fn.HasSelection())
@@ -87543,7 +87533,7 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                 return sy, true
         }</span>
         <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
-        if has </span><span class="cov8" title="1">{
+        if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
         <span class="cov8" title="1">return nil, false</span>
@@ -87616,14 +87606,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov8" title="1">{
+        if ext != "" </span><span class="cov0" title="0">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -97225,7 +97215,7 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
 func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return nxti.(*Ast)</span>
@@ -98806,8 +98796,8 @@ func (pr *Rule) DoRulesRevBinExp(ps *State, parent *Rule, parentAst *Ast, scope 
                                 ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAst, fmt.Sprintf("%v: trying rule: %v", i, rr.Rule.Name))
                         }</span>
                         <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
-                        if subm == nil </span><span class="cov8" title="1">{
-                                if !rr.Opt </span><span class="cov8" title="1">{
+                        if subm == nil </span><span class="cov0" title="0">{
+                                if !rr.Opt </span><span class="cov0" title="0">{
                                         ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                         valid = false
                                 }</span>
@@ -98854,10 +98844,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -100975,7 +100965,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -101531,8 +101521,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -101545,7 +101535,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
