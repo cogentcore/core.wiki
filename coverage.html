@@ -193,7 +193,7 @@
 				
 				<option value="file68">cogentcore.org/core/base/reflectx/types.go (20.0%)</option>
 				
-				<option value="file69">cogentcore.org/core/base/reflectx/values.go (12.9%)</option>
+				<option value="file69">cogentcore.org/core/base/reflectx/values.go (12.8%)</option>
 				
 				<option value="file70">cogentcore.org/core/base/runes/runes.go (86.2%)</option>
 				
@@ -375,7 +375,7 @@
 				
 				<option value="file159">cogentcore.org/core/colors/cam/hct/contrast.go (80.6%)</option>
 				
-				<option value="file160">cogentcore.org/core/colors/cam/hct/hct.go (97.2%)</option>
+				<option value="file160">cogentcore.org/core/colors/cam/hct/hct.go (94.6%)</option>
 				
 				<option value="file161">cogentcore.org/core/colors/cam/hct/solver.go (96.3%)</option>
 				
@@ -501,7 +501,7 @@
 				
 				<option value="file222">cogentcore.org/core/core/render.go (60.9%)</option>
 				
-				<option value="file223">cogentcore.org/core/core/renderwindow.go (49.5%)</option>
+				<option value="file223">cogentcore.org/core/core/renderwindow.go (49.7%)</option>
 				
 				<option value="file224">cogentcore.org/core/core/scene.go (78.2%)</option>
 				
@@ -919,7 +919,7 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/ast.go (30.3%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -941,13 +941,13 @@
 				
 				<option value="file442">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
 				
 				<option value="file444">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
-				<option value="file446">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file446">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file447">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -11424,6 +11424,7 @@ package reflectx
 import (
         "encoding/json"
         "fmt"
+        "image"
         "image/color"
         "reflect"
         "strconv"
@@ -12394,13 +12395,22 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                         return nil</span>
                 }
         }
-        <span class="cov8" title="1">if cd, ok := to.(*color.RGBA); ok </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if _, ok := to.(color.Color); ok </span><span class="cov0" title="0">{
                 fc, err := colors.FromAny(from)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
-                <span class="cov0" title="0">*cd = fc
-                return nil</span>
+                <span class="cov0" title="0">switch c := to.(type) </span>{
+                case *color.RGBA:<span class="cov0" title="0">
+                        *c = fc
+                        return nil</span>
+                case *image.Uniform:<span class="cov0" title="0">
+                        c.C = fc
+                        return nil</span>
+                case SetColorer:<span class="cov0" title="0">
+                        c.SetColor(fc)
+                        return nil</span>
+                }
         }
 
         <span class="cov8" title="1">if AnyIsNil(to) </span><span class="cov0" title="0">{
@@ -25926,9 +25936,14 @@ func New(hue, chroma, tone float32) HCT <span class="cov8" title="1">{
         return SRGBToHCT(r, g, b)
 }</span>
 
-// FromColor constructs a new HCT color from a standard [color.Color]
+// FromColor constructs a new HCT color from a standard [color.Color].
 func FromColor(c color.Color) HCT <span class="cov8" title="1">{
         return Uint32ToHCT(c.RGBA())
+}</span>
+
+// SetColor sets the HCT color from a standard [color.Color].
+func (h *HCT) SetColor(c color.Color) <span class="cov0" title="0">{
+        *h = FromColor(c)
 }</span>
 
 // Model is the standard [color.Model] that converts colors to HCT.
@@ -44306,7 +44321,7 @@ func (rs *RenderScenes) Add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.SceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov0" title="0">{
+                if prvIndex != idx </span><span class="cov8" title="1">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -97059,33 +97074,33 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -98517,12 +98532,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98591,7 +98606,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -98711,10 +98726,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -100824,21 +100839,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -100891,11 +100906,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -100914,7 +100929,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -101212,10 +101227,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -101395,10 +101410,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
@@ -101477,16 +101492,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
