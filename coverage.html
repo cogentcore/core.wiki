@@ -829,7 +829,7 @@
 				
 				<option value="file386">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file387">cogentcore.org/core/parse/filestate.go (37.9%)</option>
+				<option value="file387">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file388">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,7 +917,7 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -943,9 +943,9 @@
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
 				
-				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file446">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -86851,7 +86851,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -86860,15 +86860,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -86938,14 +86938,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov8" title="1">{
+        if ext != "" </span><span class="cov0" title="0">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -96540,7 +96540,7 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
 func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">return nxti.(*Ast)</span>
@@ -100656,10 +100656,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -100846,7 +100846,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -100921,16 +100921,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -152882,44 +152882,47 @@ package types
 import (
         "fmt"
         "reflect"
-        "regexp"
         "strings"
 )
 
 // Type represents a type.
 type Type struct {
-        // Name is the fully package-path-qualified name of the type (eg: cogentcore.org/core/core.Button)
+        // Name is the fully package-path-qualified name of the type
+        // (eg: cogentcore.org/core/core.Button).
         Name string
 
-        // IDName is the short, package-unqualified, kebab-case name of the type that is suitable
-        // for use in an ID (eg: button)
+        // IDName is the short, package-unqualified, kebab-case name of
+        // the type that is suitable for use in an ID (eg: button).
         IDName string
 
         // Doc has all of the comment documentation
         // info as one string with directives removed.
         Doc string
 
-        // Directives has the parsed comment directives
+        // Directives has the parsed comment directives.
         Directives []Directive
 
-        // Methods are available for all types
+        // Methods of the type, which are available for all types.
         Methods []Method
 
-        // Embedded fields for struct types
+        // Embedded fields of struct types.
         Embeds []Field
 
-        // Fields for struct types
+        // Fields of struct types.
         Fields []Field
 
-        // Instance is an optional instance of the type
+        // Instance is an instance of a non-nil pointer to the type,
+        // which is set by [For] and other external functions such that
+        // a [Type] can be used to make new instances of the type by
+        // reflection. It is not set by typegen.
         Instance any
 
-        // ID is the unique type ID number
+        // ID is the unique type ID number set by [AddType].
         ID uint64
 
-        // All embedded fields (including nested ones) for struct types;
-        // not set by typegen -- HasEmbed automatically compiles it as needed.
-        // Key is the ID of the type.
+        // AllEmbeds contains all embedded fields (including nested ones) for struct types;
+        // not set by typegen; HasEmbed automatically compiles it as needed.
+        // The key is the ID of the type.
         AllEmbeds map[uint64]*Type
 }
 
@@ -152937,7 +152940,7 @@ func (tp *Type) Label() string <span class="cov0" title="0">{
         return tp.ShortName()
 }</span>
 
-// ReflectType returns the [reflect.Type] for this type, using the Instance
+// ReflectType returns the [reflect.Type] for this type, using [Type.Instance].
 func (tp *Type) ReflectType() reflect.Type <span class="cov0" title="0">{
         if tp.Instance == nil </span><span class="cov0" title="0">{
                 return nil
@@ -153015,16 +153018,7 @@ func StructGoString(str any) string <span class="cov0" title="0">{
         <span class="cov0" title="0">return "{" + strings.Join(strs, ", ") + "}"</span>
 }
 
-// need to get rid of quotes around instance
-var typeInstanceRegexp = regexp.MustCompile(`Instance: "(.+)"`)
-
-func (tp Type) GoString() string <span class="cov0" title="0">{
-        res := StructGoString(tp)
-        if tp.Instance == nil </span><span class="cov0" title="0">{
-                return res
-        }</span>
-        <span class="cov0" title="0">return typeInstanceRegexp.ReplaceAllString(res, "Instance: $1")</span>
-}
+func (tp Type) GoString() string <span class="cov0" title="0">{ return StructGoString(tp) }</span>
 </pre>
 		
 		<pre class="file" id="file664" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -153061,12 +153055,8 @@ func TypesTypeOf(typ *Type) *types.Type <span class="cov8" title="1">{
         res := &amp;cp
         res.Fields = typ.Fields.Fields
         res.Embeds = typ.Embeds.Fields
-        if typ.Config.Instance </span><span class="cov8" title="1">{
-                // quotes are removed in types.Type.GoString
-                res.Instance = "&amp;" + typ.LocalName + "{}"
-        }</span>
-        <span class="cov8" title="1">return res</span>
-}
+        return res
+}</span>
 
 // FuncTmpl is the template for [types.Func] declarations.
 // It takes a [*types.Func] as its value.
