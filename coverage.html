@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.6%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -981,7 +981,7 @@
 				
 				<option value="file462">cogentcore.org/core/plot/plotcore/xyplot.go (61.3%)</option>
 				
-				<option value="file463">cogentcore.org/core/plot/plots/barchart.go (88.6%)</option>
+				<option value="file463">cogentcore.org/core/plot/plots/barchart.go (90.1%)</option>
 				
 				<option value="file464">cogentcore.org/core/plot/plots/enumgen.go (11.1%)</option>
 				
@@ -97980,7 +97980,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98049,7 +98049,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -98204,10 +98204,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -102323,7 +102323,6 @@ import (
         "io"
         "os"
 
-        "cogentcore.org/core/colors"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
 )
@@ -102379,7 +102378,7 @@ func (pt *Plot) Draw() <span class="cov8" title="1">{
         pc.PushBounds(ptb)
 
         if pt.Background != nil </span><span class="cov8" title="1">{
-                pc.BlitBox(math32.Vector2{}, math32.Vector2FromPoint(pt.Size), colors.Uniform(pt.Background))
+                pc.BlitBox(math32.Vector2{}, math32.Vector2FromPoint(pt.Size), pt.Background)
         }</span>
 
         <span class="cov8" title="1">if pt.Title.Text != "" </span><span class="cov8" title="1">{
@@ -102735,8 +102734,8 @@ func (lg *Legend) draw(pt *Plot) <span class="cov8" title="1">{
                 pos.Y = ptb.Max.Y - sz.Y - int(lg.Position.YOffs.Dots)
         }</span>
 
-        <span class="cov8" title="1">if lg.FillColor != nil </span><span class="cov8" title="1">{
-                pc.FillBox(math32.Vector2FromPoint(pos), math32.Vector2FromPoint(sz), colors.Uniform(lg.FillColor))
+        <span class="cov8" title="1">if lg.Fill != nil </span><span class="cov8" title="1">{
+                pc.FillBox(math32.Vector2FromPoint(pos), math32.Vector2FromPoint(sz), lg.Fill)
         }</span>
         <span class="cov8" title="1">cp := pos
         thsz := image.Point{X: int(lg.ThumbnailWidth.Dots), Y: maxTht - 2*int(pad)}
@@ -103044,9 +103043,10 @@ func (w *weights) score(s, c, d, l float32) float32 <span class="cov8" title="1"
 package plot
 
 import (
-        "image/color"
+        "image"
 
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/styles/units"
 )
 
@@ -103078,9 +103078,9 @@ type Legend struct {
         // ThumbnailWidth is the width of legend thumbnails.
         ThumbnailWidth units.Value
 
-        // FillColor specifies the background fill color for the legend box,
+        // Fill specifies the background fill color for the legend box,
         // if non-nil.
-        FillColor color.Color
+        Fill image.Image
 
         // Entries are all of the LegendEntries described by this legend.
         Entries []LegendEntry
@@ -103092,7 +103092,7 @@ func (lg *Legend) Defaults() <span class="cov8" title="1">{
         lg.TextStyle.Font.Size.Dp(20)
         lg.Position.Defaults()
         lg.ThumbnailWidth.Pt(20)
-        lg.FillColor = colors.Clearer(colors.ToUniform(colors.Scheme.Surface), 25)
+        lg.Fill = gradient.ApplyOpacity(colors.Scheme.Surface, 0.75)
 }</span>
 
 // Add adds an entry to the legend with the given name.
@@ -103218,7 +103218,6 @@ package plot
 
 import (
         "image"
-        "image/color"
 
         "cogentcore.org/core/base/iox/imagex"
         "cogentcore.org/core/colors"
@@ -103237,12 +103236,12 @@ type Plot struct {
         // Title of the plot
         Title Text
 
-        // Background is the background color of the plot.
+        // Background is the background of the plot.
         // The default is [colors.Scheme.Surface].
-        Background color.Color
+        Background image.Image
 
         // standard text style with default params
-        StdTextStyle styles.Text
+        StandardTextStyle styles.Text
 
         // X and Y are the horizontal and vertical axes
         // of the plot respectively.
@@ -103277,14 +103276,14 @@ type Plot struct {
 func (pt *Plot) Defaults() <span class="cov8" title="1">{
         pt.Title.Defaults()
         pt.Title.Style.Size.Dp(24)
-        pt.Background = colors.ToUniform(colors.Scheme.Surface)
+        pt.Background = colors.Scheme.Surface
         pt.X.Defaults(math32.X)
         pt.Y.Defaults(math32.Y)
         pt.Legend.Defaults()
         pt.DPI = 96
         pt.Size = image.Point{1280, 1024}
-        pt.StdTextStyle.Defaults()
-        pt.StdTextStyle.WhiteSpace = styles.WhiteSpaceNowrap
+        pt.StandardTextStyle.Defaults()
+        pt.StandardTextStyle.WhiteSpace = styles.WhiteSpaceNowrap
 }</span>
 
 // New returns a new plot with some reasonable default settings.
@@ -103570,10 +103569,10 @@ func (pl *PlotEditor) GenPlotBar() <span class="cov0" title="0">{
                                 }</span>
                                 <span class="cov0" title="0">if nleg &gt; 1 </span><span class="cov0" title="0">{
                                         cidx := yidx*nleg + li
-                                        clr = colors.Spaced(cidx)
+                                        clr = colors.Uniform(colors.Spaced(cidx))
                                 }</span>
                                 <span class="cov0" title="0">if nidx &gt; 1 </span><span class="cov0" title="0">{
-                                        clr = colors.Spaced(idx)
+                                        clr = colors.Uniform(colors.Spaced(idx))
                                         lbl = fmt.Sprintf("%s_%02d", lbl, idx)
                                 }</span>
                                 <span class="cov0" title="0">ec := -1
@@ -103715,7 +103714,7 @@ func (i *PlotTypes) UnmarshalText(text []byte) error <span class="cov0" title="0
 package plotcore
 
 import (
-        "image/color"
+        "image"
         "strings"
 
         "cogentcore.org/core/base/option"
@@ -103924,7 +103923,7 @@ type ColumnParams struct { //types:add
         FullRange minmax.F32 `display:"inline"`
 
         // color to use when plotting the line / column
-        Color color.Color
+        Color image.Image
 
         // desired number of ticks
         NTicks int
@@ -104628,7 +104627,7 @@ func (pl *PlotEditor) ColumnsListUpdate() <span class="cov8" title="1">{
                 if cn == pl.Params.XAxisColumn || tcol.IsString() || tcol.DataType() == reflect.Int || tcol.DataType() == reflect.Int64 || tcol.DataType() == reflect.Int32 || tcol.DataType() == reflect.Uint8 </span><span class="cov8" title="1">{
                         inc = 0
                 }</span>
-                <span class="cov8" title="1">cp.Color = colors.Spaced(clri)
+                <span class="cov8" title="1">cp.Color = colors.Uniform(colors.Spaced(clri))
                 pl.Columns[ci] = cp
                 clri += inc</span>
         }
@@ -105255,10 +105254,10 @@ func (pl *PlotEditor) GenPlotXY() <span class="cov8" title="1">{
                                 }</span>
                                 <span class="cov8" title="1">if nleg &gt; 1 </span><span class="cov0" title="0">{
                                         cidx := yidx*nleg + li
-                                        clr = colors.Spaced(cidx)
+                                        clr = colors.Uniform(colors.Spaced(cidx))
                                 }</span>
                                 <span class="cov8" title="1">if nidx &gt; 1 </span><span class="cov0" title="0">{
-                                        clr = colors.Spaced(idx)
+                                        clr = colors.Uniform(colors.Spaced(idx))
                                         lbl = fmt.Sprintf("%s_%02d", lbl, idx)
                                 }</span>
                                 <span class="cov8" title="1">if cp.Lines.Or(pl.Params.Lines) &amp;&amp; cp.Points.Or(pl.Params.Points) </span><span class="cov8" title="1">{
@@ -105270,7 +105269,7 @@ func (pl *PlotEditor) GenPlotXY() <span class="cov8" title="1">{
                                 }</span>
                                 <span class="cov8" title="1">if lns != nil </span><span class="cov8" title="1">{
                                         lns.LineStyle.Width.Pt(float32(cp.LineWidth.Or(pl.Params.LineWidth)))
-                                        lns.LineStyle.Color = colors.Uniform(clr)
+                                        lns.LineStyle.Color = clr
                                         lns.NegativeXDraw = pl.Params.NegativeXDraw
                                         plt.Add(lns)
                                         if pts != nil </span><span class="cov8" title="1">{
@@ -105280,7 +105279,7 @@ func (pl *PlotEditor) GenPlotXY() <span class="cov8" title="1">{
                                         }</span>
                                 }
                                 <span class="cov8" title="1">if pts != nil </span><span class="cov8" title="1">{
-                                        pts.LineStyle.Color = colors.Uniform(clr)
+                                        pts.LineStyle.Color = clr
                                         pts.LineStyle.Width.Pt(float32(cp.LineWidth.Or(pl.Params.LineWidth)))
                                         pts.PointSize.Pt(float32(cp.PointSize.Or(pl.Params.PointSize)))
                                         pts.PointShape = cp.PointShape.Or(pl.Params.PointShape)
@@ -105294,7 +105293,7 @@ func (pl *PlotEditor) GenPlotXY() <span class="cov8" title="1">{
                                         if ec &gt;= 0 </span><span class="cov0" title="0">{
                                                 xy.ErrColumn = ec
                                                 eb, _ := plots.NewYErrorBars(xy)
-                                                eb.LineStyle.Color = colors.Uniform(clr)
+                                                eb.LineStyle.Color = clr
                                                 plt.Add(eb)
                                         }</span>
                                 }
@@ -105348,7 +105347,7 @@ func (pl *PlotEditor) GenPlotXY() <span class="cov8" title="1">{
 package plots
 
 import (
-        "image/color"
+        "image"
 
         "cogentcore.org/core/colors"
         "cogentcore.org/core/math32"
@@ -105398,7 +105397,7 @@ type BarChart struct {
         Pad float32
 
         // Color is the fill color of the bars.
-        Color color.Color
+        Color image.Image
 
         // LineStyle is the style of the line connecting the points.
         // Use zero width to disable lines.
@@ -105443,7 +105442,7 @@ func (b *BarChart) Defaults() <span class="cov8" title="1">{
         b.Stride = 1
         b.Width = .8
         b.Pad = 1
-        b.Color = colors.ToUniform(colors.Scheme.OnSurface)
+        b.Color = colors.Scheme.OnSurface
         b.LineStyle.Defaults()
 }</span>
 
@@ -105483,12 +105482,8 @@ func (b *BarChart) StackOn(on *BarChart) <span class="cov0" title="0">{
 // Plot implements the plot.Plotter interface.
 func (b *BarChart) Plot(plt *plot.Plot) <span class="cov8" title="1">{
         pc := plt.Paint
-        if b.Color != nil </span><span class="cov8" title="1">{
-                pc.FillStyle.Color = colors.Uniform(b.Color)
-        }</span> else<span class="cov0" title="0"> {
-                pc.FillStyle.Color = nil
-        }</span>
-        <span class="cov8" title="1">b.LineStyle.SetStroke(plt)
+        pc.FillStyle.Color = b.Color
+        b.LineStyle.SetStroke(plt)
 
         nv := len(b.Values)
         b.XYs = make(plot.XYs, nv)
@@ -105572,16 +105567,12 @@ func (b *BarChart) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov
 // Thumbnail fulfills the plot.Thumbnailer interface.
 func (b *BarChart) Thumbnail(plt *plot.Plot) <span class="cov8" title="1">{
         pc := plt.Paint
-        if b.Color != nil </span><span class="cov8" title="1">{
-                pc.FillStyle.Color = colors.Uniform(b.Color)
-        }</span> else<span class="cov0" title="0"> {
-                pc.FillStyle.Color = nil
-        }</span>
-        <span class="cov8" title="1">b.LineStyle.SetStroke(plt)
+        pc.FillStyle.Color = b.Color
+        b.LineStyle.SetStroke(plt)
         ptb := pc.Bounds
         pc.DrawRectangle(float32(ptb.Min.X), float32(ptb.Min.Y), float32(ptb.Size().X), float32(ptb.Size().Y))
-        pc.FillStrokeClear()</span>
-}
+        pc.FillStrokeClear()
+}</span>
 </pre>
 		
 		<pre class="file" id="file464" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
@@ -106078,9 +106069,8 @@ package plots
 //go:generate core generate
 
 import (
-        "image/color"
+        "image"
 
-        "cogentcore.org/core/colors"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/plot"
 )
@@ -106118,9 +106108,9 @@ type Line struct {
         // Use zero width to disable lines.
         LineStyle plot.LineStyle
 
-        // FillColor is the color to fill the area below the plot.
-        // Use nil to disable the filling. This is the default.
-        FillColor color.Color
+        // Fill is the color to fill the area below the plot.
+        // Use nil to disable filling, which is the default.
+        Fill image.Image
 
         // if true, draw lines that connect points with a negative X-axis direction;
         // otherwise there is a break in the line.
@@ -106171,8 +106161,8 @@ func (pts *Line) Plot(plt *plot.Plot) <span class="cov8" title="1">{
         np := len(ps)
         pts.PXYs = ps
 
-        if pts.FillColor != nil </span><span class="cov8" title="1">{
-                pc.FillStyle.Color = colors.Uniform(pts.FillColor)
+        if pts.Fill != nil </span><span class="cov8" title="1">{
+                pc.FillStyle.Color = pts.Fill
                 minY := plt.PY(plt.Y.Min)
                 prev := math32.Vec2(ps[0].X, minY)
                 pc.MoveTo(prev.X, prev.Y)
@@ -106270,12 +106260,12 @@ func (pts *Line) Thumbnail(plt *plot.Plot) <span class="cov8" title="1">{
         ptb := pc.Bounds
         midY := 0.5 * float32(ptb.Min.Y+ptb.Max.Y)
 
-        if pts.FillColor != nil </span><span class="cov8" title="1">{
+        if pts.Fill != nil </span><span class="cov8" title="1">{
                 tb := ptb
                 if pts.LineStyle.Width.Value &gt; 0 </span><span class="cov8" title="1">{
                         tb.Min.Y = int(midY)
                 }</span>
-                <span class="cov8" title="1">pc.FillBox(math32.Vector2FromPoint(tb.Min), math32.Vector2FromPoint(tb.Size()), colors.Uniform(pts.FillColor))</span>
+                <span class="cov8" title="1">pc.FillBox(math32.Vector2FromPoint(tb.Min), math32.Vector2FromPoint(tb.Size()), pts.Fill)</span>
         }
 
         <span class="cov8" title="1">if pts.LineStyle.SetStroke(plt) </span><span class="cov8" title="1">{
@@ -106670,7 +106660,7 @@ func (tx *Text) Config(pt *Plot) <span class="cov8" title="1">{
         txln := float32(len(tx.Text))
         fht := fs.Size.Dots
         hsz := float32(12) * txln
-        txs := &amp;pt.StdTextStyle
+        txs := &amp;pt.StandardTextStyle
         tx.PaintText.SetHTML(tx.Text, fs, txs, uc, nil)
         tx.PaintText.Layout(txs, fs, uc, math32.Vector2{X: hsz, Y: fht})
         if tx.Style.Rotation != 0 </span><span class="cov8" title="1">{
