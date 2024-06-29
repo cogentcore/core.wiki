@@ -917,11 +917,11 @@
 				
 				<option value="file430">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file431">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,17 +929,17 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (65.6%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (21.3%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -31651,7 +31651,8 @@ import (
 )
 
 // ColorPicker represents a color value with an interactive color picker
-// composed of three HCT sliders and standard accent color buttons.
+// composed of history buttons, a hex input, three HCT sliders, and standard
+// named color buttons.
 type ColorPicker struct {
         Frame
 
@@ -31802,373 +31803,6 @@ func (cp *ColorPicker) Init() <span class="cov8" title="1">{
                 }
         })
 }
-
-/*
-func (cv *ColorPicker) Init() {
-        cv.OnWidgetAdded(func(w Widget) {
-                switch w.PathFrom(cv) {
-                case "value":
-                        w.Styler(func(s *styles.Style) {
-                                s.Min.X.Em(6)
-                                s.Min.Y.Em(6)
-                                s.Border.Radius = styles.BorderRadiusFull
-                                s.BackgroundColor.SetSolid(cv.Color)
-                        })
-                case "slider-grid":
-                        w.Styler(func(s *styles.Style) {
-                                s.Columns = 4
-                        })
-                case "hexlbl":
-                        w.Styler(func(s *styles.Style) {
-                                s.Align.Y = styles.Center
-                        })
-                case "palette":
-                        w.Styler(func(s *styles.Style) {
-                                s.Columns = 25
-                        })
-                case "nums-hex":
-                        w.Styler(func(s *styles.Style) {
-                                s.Min.X.Ch(20)
-                        })
-                }
-                if sl, ok := w.(*Slider); ok {
-                        sl.Styler(func(s *styles.Style) {
-                                s.Min.X.Ch(20)
-                                s.Min.Y.Em(1)
-                                s.Margin.Set(units.Dp(6))
-                        })
-                }
-                if w.Parent.Name == "palette" {
-                        if cbt, ok := w.(*Button); ok {
-                                cbt.Styler(func(s *styles.Style) {
-                                        c := colornames.Map[cbt.Name]
-
-                                        s.BackgroundColor.SetSolid(c)
-                                        s.Max.Set(units.Em(1.3))
-                                        s.Margin.Zero()
-                                })
-                        }
-                }
-        })
-}
-
-// SetColor sets the source color
-func (cv *ColorPicker) SetColor(clr color.Color) *ColorPicker {
-        update := cv.UpdateStart()
-        cv.Color = colors.AsRGBA(clr)
-        cv.ColorHSLA = hsl.FromColor(clr)
-        cv.ColorHSLA.Round()
-        cv.UpdateEndRender(update)
-        cv.SendChange()
-        return cv
-}
-
-// Config configures a standard setup of entire view
-func (cv *ColorPicker) Config(sc *Scene) {
-        if cv.HasChildren() {
-                return
-        }
-        update := cv.UpdateStart()
-        vl := NewFrame(cv, "slider-lay")
-        nl := NewFrame(cv, "num-lay")
-
-        rgbalay := NewFrame(nl, "nums-rgba-lay")
-
-        nrgba := NewFormInline(rgbalay, "nums-rgba")
-        nrgba.SetStruct(&amp;cv.Color)
-        nrgba.OnChange(func(e events.Event) {
-                cv.SetColor(cv.Color)
-        })
-
-        rgbacopy := NewButton(rgbalay, "rgbacopy")
-        rgbacopy.Icon = icons.ContentCopy
-        rgbacopy.Tooltip = "Copy RGBA Color"
-        rgbacopy.Menu = func(m *Scene) {
-                NewButton(m).SetText("styles.ColorFromRGB(r, g, b)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("styles.ColorFromRGB(%d, %d, %d)", cv.Color.R, cv.Color.G, cv.Color.B)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("styles.ColorFromRGBA(r, g, b, a)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("styles.ColorFromRGBA(%d, %d, %d, %d)", cv.Color.R, cv.Color.G, cv.Color.B, cv.Color.A)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("rgb(r, g, b)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("rgb(%d, %d, %d)", cv.Color.R, cv.Color.G, cv.Color.B)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("rgba(r, g, b, a)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("rgba(%d, %d, %d, %d)", cv.Color.R, cv.Color.G, cv.Color.B, cv.Color.A)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-        }
-
-        hslalay := NewFrame(nl, "nums-hsla-lay")
-
-        nhsla := NewFormInline(hslalay, "nums-hsla")
-        nhsla.SetStruct(&amp;cv.ColorHSLA)
-        nhsla.OnChange(func(e events.Event) {
-                cv.SetColor(cv.ColorHSLA)
-        })
-
-        hslacopy := NewButton(hslalay, "hslacopy")
-        hslacopy.Icon = icons.ContentCopy
-        hslacopy.Tooltip = "Copy HSLA Color"
-        hslacopy.Menu = func(m *Scene) {
-                NewButton(m).SetText("styles.ColorFromHSL(h, s, l)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("styles.ColorFromHSL(%g, %g, %g)", cv.ColorHSLA.H, cv.ColorHSLA.S, cv.ColorHSLA.L)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("styles.ColorFromHSLA(h, s, l, a)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("styles.ColorFromHSLA(%g, %g, %g, %g)", cv.ColorHSLA.H, cv.ColorHSLA.S, cv.ColorHSLA.L, cv.ColorHSLA.A)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("hsl(h, s, l)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("hsl(%g, %g, %g)", cv.ColorHSLA.H, cv.ColorHSLA.S, cv.ColorHSLA.L)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("hsla(h, s, l, a)").OnClick(func(e events.Event) {
-                        text := fmt.Sprintf("hsla(%g, %g, %g, %g)", cv.ColorHSLA.H, cv.ColorHSLA.S, cv.ColorHSLA.L, cv.ColorHSLA.A)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-        }
-
-        hexlay := NewFrame(nl, "nums-hex-lay")
-
-        NewText(hexlay, "hexlbl").SetText("Hex")
-
-        hex := NewTextField(hexlay, "nums-hex")
-        hex.Tooltip = "The color in hexadecimal form"
-        hex.OnChange(func(e events.Event) {
-                cv.SetColor(errors.Log(colors.FromHex(hex.Text())))
-        })
-
-        hexcopy := NewButton(hexlay, "hexcopy")
-        hexcopy.Icon = icons.ContentCopy
-        hexcopy.Tooltip = "Copy Hex Color"
-        hexcopy.Menu = func(m *Scene) {
-                NewButton(m).SetText(`styles.ColorFromHex("#RRGGBB")`).OnClick(func(e events.Event) {
-                        hs := colors.AsHex(cv.Color)
-                        // get rid of transparency because this is just RRGGBB
-                        text := fmt.Sprintf(`styles.ColorFromHex("%s")`, hs[:len(hs)-2])
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText(`styles.ColorFromHex("#RRGGBBAA")`).OnClick(func(e events.Event) {
-                        text := fmt.Sprintf(`styles.ColorFromHex("%s")`, colors.AsHex(cv.Color))
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("#RRGGBB").OnClick(func(e events.Event) {
-                        hs := colors.AsHex(cv.Color)
-                        text := hs[:len(hs)-2]
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-                NewButton(m).SetText("#RRGGBBAA").OnClick(func(e events.Event) {
-                        text := colors.AsHex(cv.Color)
-                        cv.Clipboard().Write(mimedata.NewText(text))
-                })
-        }
-
-        NewFrame(vl, "value")
-        sg := NewFrame(vl, "slider-grid").SetDisplay(styles.Grid)
-
-        NewText(sg, "rlab").SetText("Red:")
-        rs := NewSlider(sg, "red")
-        NewText(sg, "hlab").SetText("Hue:")
-        hs := NewSlider(sg, "hue")
-        NewText(sg, "glab").SetText("Green:")
-        gs := NewSlider(sg, "green")
-        NewText(sg, "slab").SetText("Sat:")
-        ss := NewSlider(sg, "sat")
-        NewText(sg, "blab").SetText("Blue:")
-        bs := NewSlider(sg, "blue")
-        NewText(sg, "llab").SetText("Light:")
-        ls := NewSlider(sg, "light")
-        NewText(sg, "alab").SetText("Alpha:")
-        as := NewSlider(sg, "alpha")
-
-        cv.ConfigRGBSlider(rs, 0)
-        cv.ConfigRGBSlider(gs, 1)
-        cv.ConfigRGBSlider(bs, 2)
-        cv.ConfigRGBSlider(as, 3)
-        cv.ConfigHSLSlider(hs, 0)
-        cv.ConfigHSLSlider(ss, 1)
-        cv.ConfigHSLSlider(ls, 2)
-
-        cv.ConfigPalette()
-
-        cv.UpdateEnd(update)
-}
-
-func (cv *ColorPicker) NumLay() *Frame {
-        return cv.ChildByName("num-lay", 1).(*Frame)
-}
-
-func (cv *ColorPicker) SliderLay() *Frame {
-        return cv.ChildByName("slider-lay", 0).(*Frame)
-}
-
-func (cv *ColorPicker) Value() *Frame {
-        return cv.SliderLay().ChildByName("value", 0).(*Frame)
-}
-
-func (cv *ColorPicker) SliderGrid() *Frame {
-        return cv.SliderLay().ChildByName("slider-grid", 0).(*Frame)
-}
-
-func (cv *ColorPicker) SetRGBValue(val float32, rgb int) {
-        if val &gt; 0 &amp;&amp; colors.IsNil(cv.Color) { // starting out with dummy color
-                cv.Color.A = 255
-        }
-        switch rgb {
-        case 0:
-                cv.Color.R = uint8(val)
-        case 1:
-                cv.Color.G = uint8(val)
-        case 2:
-                cv.Color.B = uint8(val)
-        case 3:
-                cv.Color.A = uint8(val)
-        }
-}
-
-func (cv *ColorPicker) ConfigRGBSlider(sl *Slider, rgb int) {
-        sl.Max = 255
-        sl.Step = 1
-        sl.PageStep = 16
-        sl.Prec = 3
-        sl.Dim = math32.X
-        sl.Tracking = true
-        sl.TrackThr = 1
-        cv.UpdateRGBSlider(sl, rgb)
-        sl.OnChange(func(e events.Event) {
-                cv.SetRGBValue(sl.Value, rgb)
-                cv.SetColor(cv.Color)
-        })
-}
-
-func (cv *ColorPicker) UpdateRGBSlider(sl *Slider, rgb int) {
-        switch rgb {
-        case 0:
-                sl.SetValue(float32(cv.Color.R))
-        case 1:
-                sl.SetValue(float32(cv.Color.G))
-        case 2:
-                sl.SetValue(float32(cv.Color.B))
-        case 3:
-                sl.SetValue(float32(cv.Color.A))
-        }
-}
-
-func (cv *ColorPicker) SetHSLValue(val float32, hsln int) {
-        switch hsln {
-        case 0:
-                cv.ColorHSLA.H = val
-        case 1:
-                cv.ColorHSLA.S = val / 360.0
-        case 2:
-                cv.ColorHSLA.L = val / 360.0
-        }
-}
-
-func (cv *ColorPicker) ConfigHSLSlider(sl *Slider, hsl int) {
-        sl.Max = 360
-        sl.Step = 1
-        sl.PageStep = 15
-        sl.Prec = 3
-        sl.Dim = math32.X
-        sl.Tracking = true
-        sl.TrackThr = 1
-        sl.OnChange(func(e events.Event) {
-                cv.SetHSLValue(sl.Value, hsl)
-                cv.SetColor(cv.ColorHSLA)
-        })
-}
-
-func (cv *ColorPicker) UpdateHSLSlider(sl *Slider, hsl int) {
-        switch hsl {
-        case 0:
-                sl.SetValue(cv.ColorHSLA.H)
-        case 1:
-                sl.SetValue(cv.ColorHSLA.S * 360.0)
-        case 2:
-                sl.SetValue(cv.ColorHSLA.L * 360.0)
-        }
-}
-
-func (cv *ColorPicker) UpdateSliderGrid() {
-        sg := cv.SliderGrid()
-        update := sg.UpdateStart()
-        cv.UpdateRGBSlider(sg.ChildByName("red", 0).(*Slider), 0)
-        cv.UpdateRGBSlider(sg.ChildByName("green", 0).(*Slider), 1)
-        cv.UpdateRGBSlider(sg.ChildByName("blue", 0).(*Slider), 2)
-        cv.UpdateRGBSlider(sg.ChildByName("alpha", 0).(*Slider), 3)
-        cv.UpdateHSLSlider(sg.ChildByName("hue", 0).(*Slider), 0)
-        cv.UpdateHSLSlider(sg.ChildByName("sat", 0).(*Slider), 1)
-        cv.UpdateHSLSlider(sg.ChildByName("light", 0).(*Slider), 2)
-        sg.UpdateEndRender(update)
-}
-
-func (cv *ColorPicker) ConfigPalette() {
-        pg := NewFrame(cv, "palette").SetDisplay(styles.Grid)
-
-        // STYTOOD: use hct sorted names here (see https://github.com/cogentcore/core/issues/619)
-        nms := colors.Names
-
-        for _, cn := range nms {
-                cbt := NewButton(pg, cn)
-                cbt.Tooltip = cn
-                cbt.SetText("  ")
-                cbt.OnChange(func(e events.Event) {
-                        cv.SetColor(errors.Log(colors.FromName(cbt.Name)))
-                })
-        }
-}
-
-func (cv *ColorPicker) Update() {
-        update := cv.UpdateStart()
-        cv.UpdateImpl()
-        cv.UpdateEndRender(update)
-}
-
-// UpdateImpl does the raw updates based on current value,
-// without UpdateStart / End wrapper
-func (cv *ColorPicker) UpdateImpl() {
-        cv.UpdateSliderGrid()
-        cv.UpdateNums()
-        cv.UpdateValueFrame()
-        // cv.NumView.UpdateWidget()
-        // v := cv.Value()
-        // v.Style.BackgroundColor.Solid = cv.Color // direct copy
-}
-
-// UpdateValueFrame updates the value frame of the color picker
-// that displays the color.
-func (cv *ColorPicker) UpdateValueFrame() {
-        cv.SliderLay().ChildByName("value", 0).(*Frame).Styles.BackgroundColor.Solid = cv.Color // direct copy
-}
-
-// UpdateNums updates the values of the number inputs
-// in the color picker to reflect the latest values
-func (cv *ColorPicker) UpdateNums() {
-        cv.NumLay().ChildByName("nums-rgba-lay", 0).ChildByName("nums-rgba", 0).(*FormInline).UpdateFields()
-        cv.NumLay().ChildByName("nums-hsla-lay", 1).ChildByName("nums-hsla", 0).(*FormInline).UpdateFields()
-        hs := colors.AsHex(cv.Color)
-        // if we are fully opaque, which is typical,
-        // then we can skip displaying transparency in hex
-        if cv.Color.A == 255 {
-                hs = hs[:len(hs)-2]
-        }
-        cv.NumLay().ChildByName("nums-hex-lay", 2).ChildByName("nums-hex", 1).(*TextField).SetText(hs)
-}
-
-// func (cv *ColorPicker) Render(sc *Scene) {
-//         if cv.PushBounds(sc) {
-//                 cv.RenderFrame(sc)
-//                 cv.RenderChildren(sc)
-//                 cv.PopBounds(sc)
-//         }
-// }
-
-*/
 
 // ColorButton represents a color value with a button.
 type ColorButton struct {
@@ -96556,9 +96190,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -97996,9 +97630,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -98067,7 +97701,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -98187,10 +97821,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -99232,13 +98866,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -99313,7 +98947,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -99433,7 +99067,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -99454,7 +99088,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file440" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -100054,12 +99688,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -100286,21 +99920,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -100353,11 +99987,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -100376,7 +100010,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
