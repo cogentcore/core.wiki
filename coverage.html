@@ -447,7 +447,7 @@
 				
 				<option value="file195">cogentcore.org/core/core/colormap.go (0.0%)</option>
 				
-				<option value="file196">cogentcore.org/core/core/colorpicker.go (71.9%)</option>
+				<option value="file196">cogentcore.org/core/core/colorpicker.go (70.9%)</option>
 				
 				<option value="file197">cogentcore.org/core/core/completer.go (42.3%)</option>
 				
@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.1%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,7 +929,7 @@
 				
 				<option value="file436">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -939,11 +939,11 @@
 				
 				<option value="file441">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file442">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file443">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -31676,6 +31676,45 @@ func (cp *ColorPicker) Init() <span class="cov8" title="1">{
                 s.Grow.Set(1, 0)
         }</span>)
 
+        <span class="cov8" title="1">colorButton := func(w *Button, c color.Color) </span><span class="cov8" title="1">{
+                w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        s.Background = colors.Uniform(c)
+                        s.Padding.Set(units.Dp(16))
+                }</span>)
+                <span class="cov8" title="1">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        cp.SetColor(c)
+                        cp.Update()
+                        cp.SendChange()
+                }</span>)
+        }
+
+        <span class="cov8" title="1">tree.AddChild(cp, func(w *Frame) </span><span class="cov8" title="1">{
+                tree.AddChild(w, func(w *Button) </span><span class="cov8" title="1">{
+                        w.SetTooltip("Current color")
+                        colorButton(w, &amp;cp.Color) // a pointer so it updates
+                }</span>)
+                <span class="cov8" title="1">tree.AddChild(w, func(w *Button) </span><span class="cov8" title="1">{
+                        w.SetTooltip("Previous color")
+                        colorButton(w, cp.Color) // not a pointer so it does not update
+                }</span>)
+                <span class="cov8" title="1">tree.AddChild(w, func(w *TextField) </span><span class="cov8" title="1">{
+                        w.SetTooltip("Hex color")
+                        w.Updater(func() </span><span class="cov8" title="1">{
+                                w.SetText(colors.AsHex(cp.Color))
+                        }</span>)
+                        <span class="cov8" title="1">w.SetValidator(func() error </span><span class="cov0" title="0">{
+                                c, err := colors.FromHex(w.Text())
+                                if err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+                                <span class="cov0" title="0">cp.SetColor(c)
+                                cp.Update()
+                                cp.SendChange()
+                                return nil</span>
+                        })
+                })
+        })
+
         <span class="cov8" title="1">sf := func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Min.Y.Em(2)
                 s.Min.X.Em(6)
@@ -31751,19 +31790,11 @@ func (cp *ColorPicker) Init() <span class="cov8" title="1">{
 
         <span class="cov8" title="1">tree.AddChild(cp, func(w *Frame) </span><span class="cov8" title="1">{
                 for _, name := range namedColors </span><span class="cov8" title="1">{
-                        color := colors.Map[name]
+                        c := colors.Map[name]
                         tree.AddChildAt(w, name, func(w *Button) </span><span class="cov8" title="1">{
                                 w.SetTooltip(strcase.ToSentence(name))
-                                w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                                        s.Background = colors.Uniform(color)
-                                        s.Padding.Set(units.Dp(16))
-                                }</span>)
-                                <span class="cov8" title="1">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                        cp.SetColor(color)
-                                        cp.Update()
-                                        cp.SendChange()
-                                }</span>)
-                        })
+                                colorButton(w, c)
+                        }</span>)
                 }
         })
 }
@@ -98187,10 +98218,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -99197,13 +99228,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -100251,21 +100282,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -100822,10 +100853,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
