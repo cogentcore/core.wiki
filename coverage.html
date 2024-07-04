@@ -827,7 +827,7 @@
 				
 				<option value="file385">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file386">cogentcore.org/core/parse/filestate.go (46.3%)</option>
+				<option value="file386">cogentcore.org/core/parse/filestate.go (37.9%)</option>
 				
 				<option value="file387">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -915,11 +915,11 @@
 				
 				<option value="file429">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file430">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file430">cogentcore.org/core/parse/parser/ast.go (39.4%)</option>
 				
 				<option value="file431">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/rule.go (69.7%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/rule.go (70.4%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -927,7 +927,7 @@
 				
 				<option value="file435">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file437">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -941,9 +941,9 @@
 				
 				<option value="file442">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file443">cogentcore.org/core/parse/syms/type.go (27.3%)</option>
+				<option value="file443">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
 				
-				<option value="file444">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file444">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file445">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -33118,7 +33118,7 @@ func (em *Events) HandleFocusEvent(e events.Event) <span class="cov0" title="0">
                         if !wb.IsVisible() </span><span class="cov0" title="0">{
                                 return tree.Break
                         }</span>
-                        <span class="cov0" title="0">wb.FirstHandleEvent(e)
+                        <span class="cov0" title="0">wb.firstHandleEvent(e)
                         return !e.IsHandled()</span>
                 })
                 <span class="cov0" title="0">if !e.IsHandled() </span><span class="cov0" title="0">{
@@ -33130,7 +33130,7 @@ func (em *Events) HandleFocusEvent(e events.Event) <span class="cov0" title="0">
                                 if !wb.IsVisible() </span><span class="cov0" title="0">{
                                         return tree.Break
                                 }</span>
-                                <span class="cov0" title="0">wb.FinalHandleEvent(e)
+                                <span class="cov0" title="0">wb.finalHandleEvent(e)
                                 return !e.IsHandled()</span>
                         })
                 }
@@ -58748,9 +58748,9 @@ func (wb *WidgetBase) HandleEvent(e events.Event) <span class="cov8" title="1">{
         }</span>
 }
 
-// FirstHandleEvent sends the given event to the FirstListeners for that event type.
+// firstHandleEvent sends the given event to the Listeners.First for that event type.
 // Does NOT do any state updating.
-func (wb *WidgetBase) FirstHandleEvent(e events.Event) <span class="cov0" title="0">{
+func (wb *WidgetBase) firstHandleEvent(e events.Event) <span class="cov0" title="0">{
         if DebugSettings.EventTrace </span><span class="cov0" title="0">{
                 if e.Type() != events.MouseMove </span><span class="cov0" title="0">{
                         fmt.Println(e, "first to", wb)
@@ -58761,9 +58761,9 @@ func (wb *WidgetBase) FirstHandleEvent(e events.Event) <span class="cov0" title=
         }</span>)
 }
 
-// FinalHandleEvent sends the given event to the FinalListeners for that event type.
+// finalHandleEvent sends the given event to the Listeners.Final for that event type.
 // Does NOT do any state updating.
-func (wb *WidgetBase) FinalHandleEvent(e events.Event) <span class="cov0" title="0">{
+func (wb *WidgetBase) finalHandleEvent(e events.Event) <span class="cov0" title="0">{
         if DebugSettings.EventTrace </span><span class="cov0" title="0">{
                 if e.Type() != events.MouseMove </span><span class="cov0" title="0">{
                         fmt.Println(e, "final to", wb)
@@ -86463,7 +86463,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -86472,15 +86472,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -96129,24 +96129,24 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
@@ -97587,7 +97587,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
@@ -97781,10 +97781,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -97816,10 +97816,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -98826,13 +98826,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -100268,10 +100268,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -100444,8 +100444,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -100533,16 +100533,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
