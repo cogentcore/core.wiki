@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (37.9%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -919,23 +919,23 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
 				
 				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.3%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -83820,14 +83820,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov0" title="0">{
+        if ext != "" </span><span class="cov8" title="1">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -93425,7 +93425,7 @@ func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*Ast)</span>
+        <span class="cov8" title="1">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -94227,7 +94227,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -95051,10 +95051,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -96177,7 +96177,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov0" title="0">sy := &amp;Symbol{}
+        <span class="cov8" title="1">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -96297,7 +96297,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -96318,7 +96318,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file435" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -96918,12 +96918,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
+        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -97538,10 +97538,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov0" title="0">{
+        if cp.Ast != nil </span><span class="cov8" title="1">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -97714,8 +97714,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -97728,7 +97728,7 @@ func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
                         return el
                 }</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -97803,16 +97803,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -135129,7 +135129,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Hi.HasHi() || tb.NLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
@@ -140336,8 +140336,8 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         <span class="cov8" title="1">cancelAll := func() </span><span class="cov8" title="1">{
                 ed.CancelComplete()
                 ed.CancelCorrect()
-                ed.ISearchCancel()
-                ed.QReplaceCancel()
+                ed.iSearchCancel()
+                ed.qReplaceCancel()
                 ed.lastAutoInsert = 0
         }</span>
 
@@ -140441,7 +140441,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         case keymap.CancelSelect:<span class="cov0" title="0">
                 ed.CancelComplete()
                 e.SetHandled()
-                ed.EscPressed()</span> // generic cancel
+                ed.escPressed()</span> // generic cancel
         case keymap.SelectAll:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
@@ -140452,13 +140452,13 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 ed.Copy(true)</span> // reset
         case keymap.Search:<span class="cov0" title="0">
                 e.SetHandled()
-                ed.QReplaceCancel()
+                ed.qReplaceCancel()
                 ed.CancelComplete()
-                ed.ISearchStart()</span>
+                ed.iSearchStart()</span>
         case keymap.Abort:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
-                ed.EscPressed()</span>
+                ed.escPressed()</span>
         case keymap.Jump:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
@@ -140486,7 +140486,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                         ed.CursorPrevLink(true)</span>
                 case kf == keymap.None &amp;&amp; ed.ISearch.On:<span class="cov0" title="0">
                         if unicode.IsPrint(e.KeyRune()) &amp;&amp; !e.HasAnyModifier(key.Control, key.Meta) </span><span class="cov0" title="0">{
-                                ed.ISearchKeyInput(e)
+                                ed.iSearchKeyInput(e)
                         }</span>
                 case e.KeyRune() == ' ' || kf == keymap.Accept || kf == keymap.Enter:<span class="cov0" title="0">
                         e.SetHandled()
@@ -140504,12 +140504,12 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         case keymap.Replace:<span class="cov0" title="0">
                 e.SetHandled()
                 ed.CancelComplete()
-                ed.ISearchCancel()
+                ed.iSearchCancel()
                 ed.QReplacePrompt()</span>
         case keymap.Backspace:<span class="cov0" title="0">
                 // todo: previous item in qreplace
                 if ed.ISearch.On </span><span class="cov0" title="0">{
-                        ed.ISearchBackspace()
+                        ed.iSearchBackspace()
                 }</span> else<span class="cov0" title="0"> {
                         e.SetHandled()
                         ed.CursorBackspace(1)
@@ -140567,7 +140567,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 e.SetHandled()
                 ed.redo()</span>
         case keymap.Complete:<span class="cov0" title="0">
-                ed.ISearchCancel()
+                ed.iSearchCancel()
                 e.SetHandled()
                 if ed.Buffer.isSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
                         ed.OfferCorrect()
@@ -140696,10 +140696,10 @@ func (ed *Editor) keyInputInsertRune(kt events.Event) <span class="cov8" title="
         kt.SetHandled()
         if ed.ISearch.On </span><span class="cov0" title="0">{
                 ed.CancelComplete()
-                ed.ISearchKeyInput(kt)
+                ed.iSearchKeyInput(kt)
         }</span> else<span class="cov8" title="1"> if ed.QReplace.On </span><span class="cov0" title="0">{
                 ed.CancelComplete()
-                ed.QReplaceKeyInput(kt)
+                ed.qReplaceKeyInput(kt)
         }</span> else<span class="cov8" title="1"> {
                 if kt.KeyRune() == '{' || kt.KeyRune() == '(' || kt.KeyRune() == '[' </span><span class="cov0" title="0">{
                         ed.keyInputInsertBracket(kt)
@@ -141001,13 +141001,10 @@ import (
         "cogentcore.org/core/texteditor/textbuf"
 )
 
-///////////////////////////////////////////////////////////////////////////////
-//    Search / Find
-
-// FindMatches finds the matches with given search string (literal, not regex)
+// findMatches finds the matches with given search string (literal, not regex)
 // and case sensitivity, updates highlights for all.  returns false if none
 // found
-func (ed *Editor) FindMatches(find string, useCase, lexItems bool) ([]textbuf.Match, bool) <span class="cov0" title="0">{
+func (ed *Editor) findMatches(find string, useCase, lexItems bool) ([]textbuf.Match, bool) <span class="cov0" title="0">{
         fsz := len(find)
         if fsz == 0 </span><span class="cov0" title="0">{
                 ed.Highlights = nil
@@ -141021,7 +141018,7 @@ func (ed *Editor) FindMatches(find string, useCase, lexItems bool) ([]textbuf.Ma
         <span class="cov0" title="0">hi := make([]textbuf.Region, len(matches))
         for i, m := range matches </span><span class="cov0" title="0">{
                 hi[i] = m.Reg
-                if i &gt; ViewMaxFindHighlights </span><span class="cov0" title="0">{
+                if i &gt; viewMaxFindHighlights </span><span class="cov0" title="0">{
                         break</span>
                 }
         }
@@ -141029,8 +141026,8 @@ func (ed *Editor) FindMatches(find string, useCase, lexItems bool) ([]textbuf.Ma
         return matches, true</span>
 }
 
-// MatchFromPos finds the match at or after the given text position -- returns 0, false if none
-func (ed *Editor) MatchFromPos(matches []textbuf.Match, cpos lexer.Pos) (int, bool) <span class="cov0" title="0">{
+// matchFromPos finds the match at or after the given text position -- returns 0, false if none
+func (ed *Editor) matchFromPos(matches []textbuf.Match, cpos lexer.Pos) (int, bool) <span class="cov0" title="0">{
         for i, m := range matches </span><span class="cov0" title="0">{
                 reg := ed.Buffer.AdjustRegion(m.Reg)
                 if reg.Start == cpos || cpos.IsLess(reg.Start) </span><span class="cov0" title="0">{
@@ -141050,51 +141047,51 @@ type ISearch struct {
         Find string `json:"-" xml:"-"`
 
         // pay attention to case in isearch -- triggered by typing an upper-case letter
-        UseCase bool `json:"-" xml:"-"`
+        useCase bool
 
         // current search matches
         Matches []textbuf.Match `json:"-" xml:"-"`
 
         // position within isearch matches
-        Pos int `json:"-" xml:"-"`
+        pos int
 
         // position in search list from previous search
-        PrevPos int `json:"-" xml:"-"`
+        prevPos int
 
         // starting position for search -- returns there after on cancel
-        StartPos lexer.Pos `json:"-" xml:"-"`
+        startPos lexer.Pos
 }
 
-// ViewMaxFindHighlights is the maximum number of regions to highlight on find
-var ViewMaxFindHighlights = 1000
+// viewMaxFindHighlights is the maximum number of regions to highlight on find
+var viewMaxFindHighlights = 1000
 
 // PrevISearchString is the previous ISearch string
 var PrevISearchString string
 
-// ISearchMatches finds ISearch matches -- returns true if there are any
-func (ed *Editor) ISearchMatches() bool <span class="cov0" title="0">{
+// iSearchMatches finds ISearch matches -- returns true if there are any
+func (ed *Editor) iSearchMatches() bool <span class="cov0" title="0">{
         got := false
-        ed.ISearch.Matches, got = ed.FindMatches(ed.ISearch.Find, ed.ISearch.UseCase, false)
+        ed.ISearch.Matches, got = ed.findMatches(ed.ISearch.Find, ed.ISearch.useCase, false)
         return got
 }</span>
 
-// ISearchNextMatch finds next match after given cursor position, and highlights
+// iSearchNextMatch finds next match after given cursor position, and highlights
 // it, etc
-func (ed *Editor) ISearchNextMatch(cpos lexer.Pos) bool <span class="cov0" title="0">{
+func (ed *Editor) iSearchNextMatch(cpos lexer.Pos) bool <span class="cov0" title="0">{
         if len(ed.ISearch.Matches) == 0 </span><span class="cov0" title="0">{
-                ed.ISearchSig()
+                ed.iSearchEvent()
                 return false
         }</span>
-        <span class="cov0" title="0">ed.ISearch.Pos, _ = ed.MatchFromPos(ed.ISearch.Matches, cpos)
-        ed.ISearchSelectMatch(ed.ISearch.Pos)
+        <span class="cov0" title="0">ed.ISearch.pos, _ = ed.matchFromPos(ed.ISearch.Matches, cpos)
+        ed.iSearchSelectMatch(ed.ISearch.pos)
         return true</span>
 }
 
-// ISearchSelectMatch selects match at given match index (e.g., ed.ISearch.Pos)
-func (ed *Editor) ISearchSelectMatch(midx int) <span class="cov0" title="0">{
+// iSearchSelectMatch selects match at given match index (e.g., ed.ISearch.Pos)
+func (ed *Editor) iSearchSelectMatch(midx int) <span class="cov0" title="0">{
         nm := len(ed.ISearch.Matches)
         if midx &gt;= nm </span><span class="cov0" title="0">{
-                ed.ISearchSig()
+                ed.iSearchEvent()
                 return
         }</span>
         <span class="cov0" title="0">m := ed.ISearch.Matches[midx]
@@ -141104,126 +141101,123 @@ func (ed *Editor) ISearchSelectMatch(midx int) <span class="cov0" title="0">{
         ed.SetCursor(pos)
         ed.SavePosHistory(ed.CursorPos)
         ed.ScrollCursorToCenterIfHidden()
-        ed.ISearchSig()</span>
+        ed.iSearchEvent()</span>
 }
 
-// ISearchSig sends the signal that ISearch is updated
-func (ed *Editor) ISearchSig() <span class="cov0" title="0">{
-        ed.Send(events.Input, nil)
+// iSearchEvent sends the signal that ISearch is updated
+func (ed *Editor) iSearchEvent() <span class="cov0" title="0">{
+        ed.Send(events.Input)
 }</span>
 
-// ISearchStart is an emacs-style interactive search mode -- this is called when
+// iSearchStart is an emacs-style interactive search mode -- this is called when
 // the search command itself is entered
-func (ed *Editor) ISearchStart() <span class="cov0" title="0">{
+func (ed *Editor) iSearchStart() <span class="cov0" title="0">{
         if ed.ISearch.On </span><span class="cov0" title="0">{
                 if ed.ISearch.Find != "" </span><span class="cov0" title="0">{ // already searching -- find next
                         sz := len(ed.ISearch.Matches)
                         if sz &gt; 0 </span><span class="cov0" title="0">{
-                                if ed.ISearch.Pos &lt; sz-1 </span><span class="cov0" title="0">{
-                                        ed.ISearch.Pos++
+                                if ed.ISearch.pos &lt; sz-1 </span><span class="cov0" title="0">{
+                                        ed.ISearch.pos++
                                 }</span> else<span class="cov0" title="0"> {
-                                        ed.ISearch.Pos = 0
+                                        ed.ISearch.pos = 0
                                 }</span>
-                                <span class="cov0" title="0">ed.ISearchSelectMatch(ed.ISearch.Pos)</span>
+                                <span class="cov0" title="0">ed.iSearchSelectMatch(ed.ISearch.pos)</span>
                         }
                 } else<span class="cov0" title="0"> { // restore prev
                         if PrevISearchString != "" </span><span class="cov0" title="0">{
                                 ed.ISearch.Find = PrevISearchString
-                                ed.ISearch.UseCase = lexer.HasUpperCase(ed.ISearch.Find)
-                                ed.ISearchMatches()
-                                ed.ISearchNextMatch(ed.CursorPos)
-                                ed.ISearch.StartPos = ed.CursorPos
+                                ed.ISearch.useCase = lexer.HasUpperCase(ed.ISearch.Find)
+                                ed.iSearchMatches()
+                                ed.iSearchNextMatch(ed.CursorPos)
+                                ed.ISearch.startPos = ed.CursorPos
                         }</span>
                         // nothing..
                 }
         } else<span class="cov0" title="0"> {
                 ed.ISearch.On = true
                 ed.ISearch.Find = ""
-                ed.ISearch.StartPos = ed.CursorPos
-                ed.ISearch.UseCase = false
+                ed.ISearch.startPos = ed.CursorPos
+                ed.ISearch.useCase = false
                 ed.ISearch.Matches = nil
                 ed.SelectReset()
-                ed.ISearch.Pos = -1
-                ed.ISearchSig()
+                ed.ISearch.pos = -1
+                ed.iSearchEvent()
         }</span>
         <span class="cov0" title="0">ed.NeedsRender()</span>
 }
 
-// ISearchKeyInput is an emacs-style interactive search mode -- this is called
+// iSearchKeyInput is an emacs-style interactive search mode -- this is called
 // when keys are typed while in search mode
-func (ed *Editor) ISearchKeyInput(kt events.Event) <span class="cov0" title="0">{
+func (ed *Editor) iSearchKeyInput(kt events.Event) <span class="cov0" title="0">{
         kt.SetHandled()
         r := kt.KeyRune()
         // if ed.ISearch.Find == PrevISearchString { // undo starting point
         //         ed.ISearch.Find = ""
         // }
         if unicode.IsUpper(r) </span><span class="cov0" title="0">{ // todo: more complex
-                ed.ISearch.UseCase = true
+                ed.ISearch.useCase = true
         }</span>
         <span class="cov0" title="0">ed.ISearch.Find += string(r)
-        ed.ISearchMatches()
+        ed.iSearchMatches()
         sz := len(ed.ISearch.Matches)
         if sz == 0 </span><span class="cov0" title="0">{
-                ed.ISearch.Pos = -1
-                ed.ISearchSig()
+                ed.ISearch.pos = -1
+                ed.iSearchEvent()
                 return
         }</span>
-        <span class="cov0" title="0">ed.ISearchNextMatch(ed.CursorPos)
+        <span class="cov0" title="0">ed.iSearchNextMatch(ed.CursorPos)
         ed.NeedsRender()</span>
 }
 
-// ISearchBackspace gets rid of one item in search string
-func (ed *Editor) ISearchBackspace() <span class="cov0" title="0">{
+// iSearchBackspace gets rid of one item in search string
+func (ed *Editor) iSearchBackspace() <span class="cov0" title="0">{
         if ed.ISearch.Find == PrevISearchString </span><span class="cov0" title="0">{ // undo starting point
                 ed.ISearch.Find = ""
-                ed.ISearch.UseCase = false
+                ed.ISearch.useCase = false
                 ed.ISearch.Matches = nil
                 ed.SelectReset()
-                ed.ISearch.Pos = -1
-                ed.ISearchSig()
+                ed.ISearch.pos = -1
+                ed.iSearchEvent()
                 return
         }</span>
         <span class="cov0" title="0">if len(ed.ISearch.Find) &lt;= 1 </span><span class="cov0" title="0">{
                 ed.SelectReset()
                 ed.ISearch.Find = ""
-                ed.ISearch.UseCase = false
+                ed.ISearch.useCase = false
                 return
         }</span>
         <span class="cov0" title="0">ed.ISearch.Find = ed.ISearch.Find[:len(ed.ISearch.Find)-1]
-        ed.ISearchMatches()
+        ed.iSearchMatches()
         sz := len(ed.ISearch.Matches)
         if sz == 0 </span><span class="cov0" title="0">{
-                ed.ISearch.Pos = -1
-                ed.ISearchSig()
+                ed.ISearch.pos = -1
+                ed.iSearchEvent()
                 return
         }</span>
-        <span class="cov0" title="0">ed.ISearchNextMatch(ed.CursorPos)
+        <span class="cov0" title="0">ed.iSearchNextMatch(ed.CursorPos)
         ed.NeedsRender()</span>
 }
 
-// ISearchCancel cancels ISearch mode
-func (ed *Editor) ISearchCancel() <span class="cov8" title="1">{
+// iSearchCancel cancels ISearch mode
+func (ed *Editor) iSearchCancel() <span class="cov8" title="1">{
         if !ed.ISearch.On </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov0" title="0">if ed.ISearch.Find != "" </span><span class="cov0" title="0">{
                 PrevISearchString = ed.ISearch.Find
         }</span>
-        <span class="cov0" title="0">ed.ISearch.PrevPos = ed.ISearch.Pos
+        <span class="cov0" title="0">ed.ISearch.prevPos = ed.ISearch.pos
         ed.ISearch.Find = ""
-        ed.ISearch.UseCase = false
+        ed.ISearch.useCase = false
         ed.ISearch.On = false
-        ed.ISearch.Pos = -1
+        ed.ISearch.pos = -1
         ed.ISearch.Matches = nil
         ed.Highlights = nil
         ed.SavePosHistory(ed.CursorPos)
         ed.SelectReset()
-        ed.ISearchSig()
+        ed.iSearchEvent()
         ed.NeedsRender()</span>
 }
-
-///////////////////////////////////////////////////////////////////////////////
-//    Query-Replace
 
 // QReplace holds all the query-replace data
 type QReplace struct {
@@ -141238,35 +141232,32 @@ type QReplace struct {
         Replace string `json:"-" xml:"-"`
 
         // pay attention to case in isearch -- triggered by typing an upper-case letter
-        UseCase bool `json:"-" xml:"-"`
+        useCase bool
 
         // search only as entire lexically tagged item boundaries -- key for replacing short local variables like i
-        LexItems bool `json:"-" xml:"-"`
+        lexItems bool
 
         // current search matches
         Matches []textbuf.Match `json:"-" xml:"-"`
 
         // position within isearch matches
-        Pos int `json:"-" xml:"-"`
-
-        // position in search list from previous search
-        PrevPos int `json:"-" xml:"-"`
+        pos int `json:"-" xml:"-"`
 
         // starting position for search -- returns there after on cancel
-        StartPos lexer.Pos `json:"-" xml:"-"`
+        startPos lexer.Pos
 }
 
 var (
-        // PrevQReplaceFinds are the previous QReplace strings
-        PrevQReplaceFinds []string
+        // prevQReplaceFinds are the previous QReplace strings
+        prevQReplaceFinds []string
 
-        // PrevQReplaceRepls are the previous QReplace strings
-        PrevQReplaceRepls []string
+        // prevQReplaceRepls are the previous QReplace strings
+        prevQReplaceRepls []string
 )
 
-// QReplaceSig sends the signal that QReplace is updated
-func (ed *Editor) QReplaceSig() <span class="cov0" title="0">{
-        ed.Send(events.Input, nil)
+// qReplaceEvent sends the event that QReplace is updated
+func (ed *Editor) qReplaceEvent() <span class="cov0" title="0">{
+        ed.Send(events.Input)
 }</span>
 
 // QReplacePrompt is an emacs-style query-replace mode -- this starts the process, prompting
@@ -141277,13 +141268,13 @@ func (ed *Editor) QReplacePrompt() <span class="cov0" title="0">{
                 find = string(ed.Selection().ToBytes())
         }</span>
         <span class="cov0" title="0">d := core.NewBody().AddTitle("Query-Replace").
-                AddText("Enter strings for find and replace, then select Query-Replace -- with dialog dismissed press &lt;b&gt;y&lt;/b&gt; to replace current match, &lt;b&gt;n&lt;/b&gt; to skip, &lt;b&gt;Enter&lt;/b&gt; or &lt;b&gt;q&lt;/b&gt; to quit, &lt;b&gt;!&lt;/b&gt; to replace-all remaining")
+                AddText("Enter strings for find and replace, then select Query-Replace; with dialog dismissed press &lt;b&gt;y&lt;/b&gt; to replace current match, &lt;b&gt;n&lt;/b&gt; to skip, &lt;b&gt;Enter&lt;/b&gt; or &lt;b&gt;q&lt;/b&gt; to quit, &lt;b&gt;!&lt;/b&gt; to replace-all remaining")
         fc := core.NewChooser(d).SetEditable(true).SetDefaultNew(true)
         fc.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(1, 0)
                 s.Min.X.Ch(80)
         }</span>)
-        <span class="cov0" title="0">fc.SetStrings(PrevQReplaceFinds...).SetCurrentIndex(0)
+        <span class="cov0" title="0">fc.SetStrings(prevQReplaceFinds...).SetCurrentIndex(0)
         if find != "" </span><span class="cov0" title="0">{
                 fc.SetCurrentValue(find)
         }</span>
@@ -141293,9 +141284,9 @@ func (ed *Editor) QReplacePrompt() <span class="cov0" title="0">{
                 s.Grow.Set(1, 0)
                 s.Min.X.Ch(80)
         }</span>)
-        <span class="cov0" title="0">rc.SetStrings(PrevQReplaceRepls...).SetCurrentIndex(0)
+        <span class="cov0" title="0">rc.SetStrings(prevQReplaceRepls...).SetCurrentIndex(0)
 
-        lexitems := ed.QReplace.LexItems
+        lexitems := ed.QReplace.lexItems
         lxi := core.NewSwitch(d).SetText("Lexical Items").SetChecked(lexitems)
         lxi.SetTooltip("search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything")
 
@@ -141321,44 +141312,44 @@ func (ed *Editor) QReplaceStart(find, repl string, lexItems bool) <span class="c
         ed.QReplace.On = true
         ed.QReplace.Find = find
         ed.QReplace.Replace = repl
-        ed.QReplace.LexItems = lexItems
-        ed.QReplace.StartPos = ed.CursorPos
-        ed.QReplace.UseCase = lexer.HasUpperCase(find)
+        ed.QReplace.lexItems = lexItems
+        ed.QReplace.startPos = ed.CursorPos
+        ed.QReplace.useCase = lexer.HasUpperCase(find)
         ed.QReplace.Matches = nil
-        ed.QReplace.Pos = -1
+        ed.QReplace.pos = -1
 
-        stringsx.InsertFirstUnique(&amp;PrevQReplaceFinds, find, core.SystemSettings.SavedPathsMax)
-        stringsx.InsertFirstUnique(&amp;PrevQReplaceRepls, repl, core.SystemSettings.SavedPathsMax)
+        stringsx.InsertFirstUnique(&amp;prevQReplaceFinds, find, core.SystemSettings.SavedPathsMax)
+        stringsx.InsertFirstUnique(&amp;prevQReplaceRepls, repl, core.SystemSettings.SavedPathsMax)
 
-        ed.QReplaceMatches()
-        ed.QReplace.Pos, _ = ed.MatchFromPos(ed.QReplace.Matches, ed.CursorPos)
-        ed.QReplaceSelectMatch(ed.QReplace.Pos)
-        ed.QReplaceSig()
+        ed.qReplaceMatches()
+        ed.QReplace.pos, _ = ed.matchFromPos(ed.QReplace.Matches, ed.CursorPos)
+        ed.qReplaceSelectMatch(ed.QReplace.pos)
+        ed.qReplaceEvent()
 }</span>
 
-// QReplaceMatches finds QReplace matches -- returns true if there are any
-func (ed *Editor) QReplaceMatches() bool <span class="cov0" title="0">{
+// qReplaceMatches finds QReplace matches -- returns true if there are any
+func (ed *Editor) qReplaceMatches() bool <span class="cov0" title="0">{
         got := false
-        ed.QReplace.Matches, got = ed.FindMatches(ed.QReplace.Find, ed.QReplace.UseCase, ed.QReplace.LexItems)
+        ed.QReplace.Matches, got = ed.findMatches(ed.QReplace.Find, ed.QReplace.useCase, ed.QReplace.lexItems)
         return got
 }</span>
 
-// QReplaceNextMatch finds next match using, QReplace.Pos and highlights it, etc
-func (ed *Editor) QReplaceNextMatch() bool <span class="cov0" title="0">{
+// qReplaceNextMatch finds next match using, QReplace.Pos and highlights it, etc
+func (ed *Editor) qReplaceNextMatch() bool <span class="cov0" title="0">{
         nm := len(ed.QReplace.Matches)
         if nm == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">ed.QReplace.Pos++
-        if ed.QReplace.Pos &gt;= nm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">ed.QReplace.pos++
+        if ed.QReplace.pos &gt;= nm </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">ed.QReplaceSelectMatch(ed.QReplace.Pos)
+        <span class="cov0" title="0">ed.qReplaceSelectMatch(ed.QReplace.pos)
         return true</span>
 }
 
-// QReplaceSelectMatch selects match at given match index (e.g., ed.QReplace.Pos)
-func (ed *Editor) QReplaceSelectMatch(midx int) <span class="cov0" title="0">{
+// qReplaceSelectMatch selects match at given match index (e.g., ed.QReplace.Pos)
+func (ed *Editor) qReplaceSelectMatch(midx int) <span class="cov0" title="0">{
         nm := len(ed.QReplace.Matches)
         if midx &gt;= nm </span><span class="cov0" title="0">{
                 return
@@ -141370,11 +141361,11 @@ func (ed *Editor) QReplaceSelectMatch(midx int) <span class="cov0" title="0">{
         ed.SetCursor(pos)
         ed.SavePosHistory(ed.CursorPos)
         ed.ScrollCursorToCenterIfHidden()
-        ed.QReplaceSig()</span>
+        ed.qReplaceEvent()</span>
 }
 
-// QReplaceReplace replaces at given match index (e.g., ed.QReplace.Pos)
-func (ed *Editor) QReplaceReplace(midx int) <span class="cov0" title="0">{
+// qReplaceReplace replaces at given match index (e.g., ed.QReplace.Pos)
+func (ed *Editor) qReplaceReplace(midx int) <span class="cov0" title="0">{
         nm := len(ed.QReplace.Matches)
         if midx &gt;= nm </span><span class="cov0" title="0">{
                 return
@@ -141384,13 +141375,13 @@ func (ed *Editor) QReplaceReplace(midx int) <span class="cov0" title="0">{
         reg := ed.Buffer.AdjustRegion(m.Reg)
         pos := reg.Start
         // last arg is matchCase, only if not using case to match and rep is also lower case
-        matchCase := !ed.QReplace.UseCase &amp;&amp; !lexer.HasUpperCase(rep)
+        matchCase := !ed.QReplace.useCase &amp;&amp; !lexer.HasUpperCase(rep)
         ed.Buffer.ReplaceText(reg.Start, reg.End, pos, rep, EditSignal, matchCase)
         ed.Highlights[midx] = textbuf.RegionNil
         ed.SetCursor(pos)
         ed.SavePosHistory(ed.CursorPos)
         ed.ScrollCursorToCenterIfHidden()
-        ed.QReplaceSig()</span>
+        ed.qReplaceEvent()</span>
 }
 
 // QReplaceReplaceAll replaces all remaining from index
@@ -141400,58 +141391,58 @@ func (ed *Editor) QReplaceReplaceAll(midx int) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">for mi := midx; mi &lt; nm; mi++ </span><span class="cov0" title="0">{
-                ed.QReplaceReplace(mi)
+                ed.qReplaceReplace(mi)
         }</span>
 }
 
-// QReplaceKeyInput is an emacs-style interactive search mode -- this is called
+// qReplaceKeyInput is an emacs-style interactive search mode -- this is called
 // when keys are typed while in search mode
-func (ed *Editor) QReplaceKeyInput(kt events.Event) <span class="cov0" title="0">{
+func (ed *Editor) qReplaceKeyInput(kt events.Event) <span class="cov0" title="0">{
         kt.SetHandled()
         switch </span>{
         case kt.KeyRune() == 'y':<span class="cov0" title="0">
-                ed.QReplaceReplace(ed.QReplace.Pos)
-                if !ed.QReplaceNextMatch() </span><span class="cov0" title="0">{
-                        ed.QReplaceCancel()
+                ed.qReplaceReplace(ed.QReplace.pos)
+                if !ed.qReplaceNextMatch() </span><span class="cov0" title="0">{
+                        ed.qReplaceCancel()
                 }</span>
         case kt.KeyRune() == 'n':<span class="cov0" title="0">
-                if !ed.QReplaceNextMatch() </span><span class="cov0" title="0">{
-                        ed.QReplaceCancel()
+                if !ed.qReplaceNextMatch() </span><span class="cov0" title="0">{
+                        ed.qReplaceCancel()
                 }</span>
         case kt.KeyRune() == 'q' || kt.KeyChord() == "ReturnEnter":<span class="cov0" title="0">
-                ed.QReplaceCancel()</span>
+                ed.qReplaceCancel()</span>
         case kt.KeyRune() == '!':<span class="cov0" title="0">
-                ed.QReplaceReplaceAll(ed.QReplace.Pos)
-                ed.QReplaceCancel()</span>
+                ed.QReplaceReplaceAll(ed.QReplace.pos)
+                ed.qReplaceCancel()</span>
         }
         <span class="cov0" title="0">ed.NeedsRender()</span>
 }
 
-// QReplaceCancel cancels QReplace mode
-func (ed *Editor) QReplaceCancel() <span class="cov8" title="1">{
+// qReplaceCancel cancels QReplace mode
+func (ed *Editor) qReplaceCancel() <span class="cov8" title="1">{
         if !ed.QReplace.On </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov0" title="0">ed.QReplace.On = false
-        ed.QReplace.Pos = -1
+        ed.QReplace.pos = -1
         ed.QReplace.Matches = nil
         ed.Highlights = nil
         ed.SavePosHistory(ed.CursorPos)
         ed.SelectReset()
-        ed.QReplaceSig()
+        ed.qReplaceEvent()
         ed.NeedsRender()</span>
 }
 
-// EscPressed emitted for [keymap.Abort] or [keymap.CancelSelect];
+// escPressed emitted for [keymap.Abort] or [keymap.CancelSelect];
 // effect depends on state.
-func (ed *Editor) EscPressed() <span class="cov0" title="0">{
+func (ed *Editor) escPressed() <span class="cov0" title="0">{
         switch </span>{
         case ed.ISearch.On:<span class="cov0" title="0">
-                ed.ISearchCancel()
-                ed.SetCursorShow(ed.ISearch.StartPos)</span>
+                ed.iSearchCancel()
+                ed.SetCursorShow(ed.ISearch.startPos)</span>
         case ed.QReplace.On:<span class="cov0" title="0">
-                ed.QReplaceCancel()
-                ed.SetCursorShow(ed.ISearch.StartPos)</span>
+                ed.qReplaceCancel()
+                ed.SetCursorShow(ed.ISearch.startPos)</span>
         case ed.HasSelection():<span class="cov0" title="0">
                 ed.SelectReset()</span>
         default:<span class="cov0" title="0">
@@ -158003,8 +157994,6 @@ func init() <span class="cov8" title="1">{
                 "NewEditor":                reflect.ValueOf(texteditor.NewEditor),
                 "NewTwinEditors":           reflect.ValueOf(texteditor.NewTwinEditors),
                 "PrevISearchString":        reflect.ValueOf(&amp;texteditor.PrevISearchString).Elem(),
-                "PrevQReplaceFinds":        reflect.ValueOf(&amp;texteditor.PrevQReplaceFinds).Elem(),
-                "PrevQReplaceRepls":        reflect.ValueOf(&amp;texteditor.PrevQReplaceRepls).Elem(),
                 "ReplaceMatchCase":         reflect.ValueOf(texteditor.ReplaceMatchCase),
                 "ReplaceNoMatchCase":       reflect.ValueOf(texteditor.ReplaceNoMatchCase),
                 "TextDialog":               reflect.ValueOf(texteditor.TextDialog),
@@ -158014,7 +158003,6 @@ func init() <span class="cov8" title="1">{
                 "ViewClipHistory":          reflect.ValueOf(&amp;texteditor.ViewClipHistory).Elem(),
                 "ViewClipRect":             reflect.ValueOf(&amp;texteditor.ViewClipRect).Elem(),
                 "ViewDepthColors":          reflect.ValueOf(&amp;texteditor.ViewDepthColors).Elem(),
-                "ViewMaxFindHighlights":    reflect.ValueOf(&amp;texteditor.ViewMaxFindHighlights).Elem(),
 
                 // type definitions
                 "Buffer":                 reflect.ValueOf((*texteditor.Buffer)(nil)),
