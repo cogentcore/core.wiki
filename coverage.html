@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (67.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (78.4%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (46.1%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (45.5%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (10.1%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.8%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (45.3%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (44.5%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -907,7 +907,7 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (21.2%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -919,7 +919,7 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (56.2%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -929,11 +929,11 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (33.6%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (15.9%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -30119,13 +30119,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
+                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov8" title="1">bl.Func()
+                <span class="cov0" title="0">bl.Func()
                 bl.mu.Unlock()</span>
         }
 
@@ -51277,16 +51277,16 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
+        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
                 w := textFieldBlinker.Widget
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov8" title="1">tf := AsTextField(w)
+                <span class="cov0" title="0">tf := AsTextField(w)
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
@@ -55822,15 +55822,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
+func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
@@ -65784,7 +65784,7 @@ func BlameDialog(ctx core.Widget, fname string, blame, fbytes []byte) *textedito
         d := core.NewBody().AddTitle(title)
         tv := texteditor.NewTwinEditors(d)
         tv.SetSplits(.3, .7)
-        tv.SetFiles(fname, fname, true)
+        tv.SetFiles(fname, fname)
         flns := bytes.Split(fbytes, []byte("\n"))
         lns := bytes.Split(blame, []byte("\n"))
         nln := min(len(lns), len(flns))
@@ -93400,30 +93400,30 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -95052,10 +95052,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -95087,10 +95087,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -96097,13 +96097,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -97150,12 +97150,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov8" title="1">sy, has := (*sm)[nm]
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has := (*sm)[nm]
+        if has </span><span class="cov0" title="0">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -97218,11 +97218,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -97241,7 +97241,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -97710,7 +97710,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -146616,10 +146616,10 @@ func (te *TwinEditors) Init() <span class="cov0" title="0">{
                                 s.Min.Y.Em(40)
                         }</span>)
                         <span class="cov0" title="0">w.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
-                                te.SyncViews(events.Scroll, e, name)
+                                te.syncEditors(events.Scroll, e, name)
                         }</span>)
                         <span class="cov0" title="0">w.On(events.Input, func(e events.Event) </span><span class="cov0" title="0">{
-                                te.SyncViews(events.Input, e, name)
+                                te.syncEditors(events.Input, e, name)
                         }</span>)
                 })
         }
@@ -146627,18 +146627,16 @@ func (te *TwinEditors) Init() <span class="cov0" title="0">{
         f("text-b", te.BufferB)</span>
 }
 
-// SetFiles sets files for each text [Buffer].
-func (te *TwinEditors) SetFiles(fileA, fileB string, lineNumbers bool) <span class="cov0" title="0">{
+// SetFiles sets the files for each [Buffer].
+func (te *TwinEditors) SetFiles(fileA, fileB string) <span class="cov0" title="0">{
         te.BufferA.Filename = core.Filename(fileA)
-        te.BufferA.Options.LineNumbers = lineNumbers
         te.BufferA.Stat() // update markup
         te.BufferB.Filename = core.Filename(fileB)
-        te.BufferB.Options.LineNumbers = lineNumbers
         te.BufferB.Stat() // update markup
 }</span>
 
-// SyncViews synchronizes the text view scrolling and cursor positions
-func (te *TwinEditors) SyncViews(typ events.Types, e events.Event, name string) <span class="cov0" title="0">{
+// syncEditors synchronizes the [Editor] scrolling and cursor positions
+func (te *TwinEditors) syncEditors(typ events.Types, e events.Event, name string) <span class="cov0" title="0">{
         tva, tvb := te.Editors()
         me, other := tva, tvb
         if name == "text-b" </span><span class="cov0" title="0">{
