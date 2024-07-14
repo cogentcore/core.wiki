@@ -493,7 +493,7 @@
 				
 				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.9%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (85.8%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,7 +907,7 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -933,7 +933,7 @@
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1295,7 +1295,7 @@
 				
 				<option value="file619">cogentcore.org/core/texteditor/difflib/tester/tester.go (0.0%)</option>
 				
-				<option value="file620">cogentcore.org/core/texteditor/editor.go (64.1%)</option>
+				<option value="file620">cogentcore.org/core/texteditor/editor.go (64.3%)</option>
 				
 				<option value="file621">cogentcore.org/core/texteditor/enumgen.go (0.0%)</option>
 				
@@ -43126,7 +43126,7 @@ func (rs *renderScenes) add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.sceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov8" title="1">{
+                if prvIndex != idx </span><span class="cov0" title="0">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -83733,7 +83733,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83742,15 +83742,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93425,7 +93425,7 @@ func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -97714,8 +97714,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -112203,9 +112203,8 @@ type Text struct { //types:add
         Align Aligns
 
         // vertical alignment of text (inherited).
-        // This is only applicable for SVG styling, not regular CSS / Cogent Core,
-        // which uses the global Align.Y.  It *only* applies to the text within
-        // its containing element: if that element does not have a specified size
+        // This *only* applies to the text within its containing element:
+        // if that element does not have a specified size
         // that is different from the text size, then this has *no effect*.
         AlignV Aligns
 
@@ -139941,6 +139940,7 @@ func (ed *Editor) Init() <span class="cov8" title="1">{
                 s.Align.Content = styles.Start
                 s.Align.Items = styles.Start
                 s.Text.Align = styles.Start
+                s.Text.AlignV = styles.Start
                 s.Text.TabSize = core.SystemSettings.Editor.TabSize
                 s.Color = colors.Scheme.OnSurface
                 s.Min.X.Em(10)
