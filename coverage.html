@@ -491,9 +491,9 @@
 				
 				<option value="file217">cogentcore.org/core/core/recover.go (7.1%)</option>
 				
-				<option value="file218">cogentcore.org/core/core/render.go (73.2%)</option>
+				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (53.5%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (85.8%)</option>
 				
@@ -519,7 +519,7 @@
 				
 				<option value="file231">cogentcore.org/core/core/stage.go (75.8%)</option>
 				
-				<option value="file232">cogentcore.org/core/core/stages.go (67.6%)</option>
+				<option value="file232">cogentcore.org/core/core/stages.go (71.2%)</option>
 				
 				<option value="file233">cogentcore.org/core/core/style.go (93.3%)</option>
 				
@@ -563,7 +563,7 @@
 				
 				<option value="file253">cogentcore.org/core/core/widgetevents.go (59.4%)</option>
 				
-				<option value="file254">cogentcore.org/core/core/windowgeometry.go (15.7%)</option>
+				<option value="file254">cogentcore.org/core/core/windowgeometry.go (48.7%)</option>
 				
 				<option value="file255">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/paint/blur.go (94.9%)</option>
 				
-				<option value="file357">cogentcore.org/core/paint/boxmodel.go (36.4%)</option>
+				<option value="file357">cogentcore.org/core/paint/boxmodel.go (70.4%)</option>
 				
 				<option value="file358">cogentcore.org/core/paint/font.go (41.0%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (39.4%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -42262,7 +42262,7 @@ func (wb *WidgetBase) PushBounds() bool <span class="cov8" title="1">{
         if pc.State == nil || pc.Image == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">if false &amp;&amp; len(pc.BoundsStack) == 0 &amp;&amp; wb.Parent != nil </span><span class="cov0" title="0">{ // TODO: fix firstRender for [Tree]
+        <span class="cov8" title="1">if len(pc.BoundsStack) == 0 &amp;&amp; wb.Parent != nil </span><span class="cov8" title="1">{
                 wb.firstRender = true
                 // push our parent's bounds if we are the first to render
                 pw := wb.parentWidget()
@@ -42319,7 +42319,7 @@ func (wb *WidgetBase) PopBounds() <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">pc.PopBounds()
-        if wb.firstRender </span><span class="cov0" title="0">{
+        if wb.firstRender </span><span class="cov8" title="1">{
                 pc.PopBounds()
                 wb.firstRender = false
         }</span>
@@ -42682,7 +42682,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -42690,7 +42690,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -42747,22 +42747,22 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov0" title="0">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov8" title="1">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(system.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -42770,7 +42770,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -47337,10 +47337,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.fitInWindow(rg)
@@ -57980,14 +57980,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -58014,7 +58014,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -58047,7 +58047,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -58089,24 +58089,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.MarshalIndent(ws.geometries, "", "\t")
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -58135,25 +58135,25 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wsz := win.SystemWindow.Size()
+        <span class="cov8" title="1">wsz := win.SystemWindow.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing null size for win: %v\n", win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">ws.mu.Lock()
+        <span class="cov8" title="1">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -58161,7 +58161,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">ws.init()
+        <span class="cov8" title="1">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -58169,44 +58169,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
+        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov8" title="1">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">ws.mu.Unlock()</span>
+        <span class="cov8" title="1">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">ws.resetCache()
+        <span class="cov8" title="1">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -58299,7 +58299,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -58308,7 +58308,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -75978,13 +75978,16 @@ func (pc *Context) DrawStandardBox(st *styles.Style, pos math32.Vector2, size ma
                 return
         }</span>
 
-        <span class="cov8" title="1">pos, size = pc.fixBounds(pos, size)
+        <span class="cov8" title="1">encroach, pr := pc.boundsEncroachParent(pos, size)
         tm := st.TotalMargin().Round()
         mpos := pos.Add(tm.Pos())
         msize := size.Sub(tm.Size())
         radius := st.Border.Radius.Dots()
+        if encroach </span><span class="cov0" title="0">{
+                radius = radius.Max(pr)
+        }</span>
 
-        if st.ActualBackground == nil </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if st.ActualBackground == nil </span><span class="cov8" title="1">{
                 // we need to do this to prevent
                 // elements from rendering over themselves
                 // (see https://github.com/cogentcore/core/issues/565)
@@ -76006,8 +76009,14 @@ func (pc *Context) DrawStandardBox(st *styles.Style, pos math32.Vector2, size ma
                 // so TODO: maybe come up with a better solution for this.
                 // We need to use raw geom data because we need to clear
                 // any box shadow that may have gone in margin.
-                pc.BlitBox(pos, size, pabg)
-        }</span>
+                if encroach </span><span class="cov0" title="0">{
+                        pc.FillStyle.Color = pabg
+                        pc.DrawRoundedRectangle(pos.X, pos.Y, size.X, size.Y, radius)
+                        pc.Fill()
+                }</span> else<span class="cov8" title="1"> {
+                        pc.BlitBox(pos, size, pabg)
+                }</span>
+        }
 
         <span class="cov8" title="1">pc.StrokeStyle.Opacity = st.Opacity
         pc.FontStyle.Opacity = st.Opacity
@@ -76061,20 +76070,16 @@ func (pc *Context) DrawStandardBox(st *styles.Style, pos math32.Vector2, size ma
         pc.DrawBorder(mpos.X, mpos.Y, msize.X, msize.Y, st.Border)</span>
 }
 
-// fixBounds returns a version of the given position and size such that they
-// do not go outside of the parent effective bounds based on their border radius.
-// For each corner, if our corner is outside of the inset effective
-// border radius corner of our parent, we ensure that our border radius is at
-// least as large as that of our parent, thereby ensuring that we do not go
-// outside of our parent effective bounds.
-func (pc *Context) fixBounds(pos, size math32.Vector2) (math32.Vector2, math32.Vector2) <span class="cov8" title="1">{
+// boundsEncroachParent returns whether the current box encroaches on the
+// parent bounds, taking into account the parent radius, which is also returned.
+func (pc *Context) boundsEncroachParent(pos, size math32.Vector2) (bool, styles.SideFloats) <span class="cov8" title="1">{
         if len(pc.BoundsStack) == 0 </span><span class="cov0" title="0">{
-                return pos, size
+                return false, styles.SideFloats{}
         }</span>
 
         <span class="cov8" title="1">pr := pc.RadiusStack[len(pc.RadiusStack)-1]
         if styles.SidesAreZero(pr.Sides) </span><span class="cov8" title="1">{
-                return pos, size
+                return false, pr
         }</span>
 
         <span class="cov0" title="0">pbox := pc.BoundsStack[len(pc.BoundsStack)-1]
@@ -76083,36 +76088,8 @@ func (pc *Context) fixBounds(pos, size math32.Vector2) (math32.Vector2, math32.V
 
         rect := math32.Box2{Min: pos, Max: pos.Add(size)}
 
-        horizFit := func(width, radius float32) (x, y float32) </span><span class="cov0" title="0">{
-                norm := width / radius
-                if norm &lt; .5 </span><span class="cov0" title="0">{
-                        ang := math32.Acos(norm)
-                        x = width
-                        y = radius * math32.Sin(ang)
-                }</span> else<span class="cov0" title="0"> {
-                        x = radius * (math32.Sqrt2 / 2)
-                        y = x
-                }</span>
-                <span class="cov0" title="0">return</span>
-        }
-        <span class="cov0" title="0">vertFit := func(height, radius float32) (x, y float32) </span><span class="cov0" title="0">{
-                norm := height / radius
-                if norm &lt; .5 </span><span class="cov0" title="0">{
-                        ang := math32.Asin(norm)
-                        x = radius * math32.Cos(ang)
-                        y = height
-                }</span> else<span class="cov0" title="0"> {
-                        x = radius * (math32.Sqrt2 / 2)
-                        y = x
-                }</span>
-                <span class="cov0" title="0">return</span>
-        }
-
         // logic is currently based on consistent radius for all corners
-        <span class="cov0" title="0">radius := max(pr.Top, pr.Left, pr.Right, pr.Bottom)
-
-        // todo: should this be based on anything?
-        extra := float32(2)
+        radius := max(pr.Top, pr.Left, pr.Right, pr.Bottom)
 
         // each of these is how much the element is encroaching into each
         // side of the bounding rectangle, within the radius curve.
@@ -76123,52 +76100,7 @@ func (pc *Context) fixBounds(pos, size math32.Vector2) (math32.Vector2, math32.V
         right := radius - (float32(pbox.Max.X) - rect.Max.X)
         bottom := radius - (float32(pbox.Max.Y) - rect.Max.Y)
 
-        if top &gt; 0 &amp;&amp; left &gt; 0 </span><span class="cov0" title="0">{
-                if left &lt; top </span><span class="cov0" title="0">{
-                        x, y := horizFit(left, radius)
-                        rect.Min.X = max(rect.Min.X, pos.X-(extra+(left-x)))
-                        rect.Min.Y = max(rect.Min.Y, pos.Y+extra+radius-y)
-                }</span> else<span class="cov0" title="0"> {
-                        x, y := vertFit(top, radius)
-                        rect.Min.X = max(rect.Min.X, pos.X+extra+radius-x)
-                        rect.Min.Y = max(rect.Min.Y, pos.Y+extra+(top-y))
-                }</span>
-        }
-        <span class="cov0" title="0">if top &gt; 0 &amp;&amp; right &gt; 0 </span><span class="cov0" title="0">{
-                if right &lt; top </span><span class="cov0" title="0">{
-                        x, y := horizFit(right, radius)
-                        rect.Max.X = min(rect.Max.X, pos.X+size.X-(extra+(right-x)))
-                        rect.Min.Y = max(rect.Min.Y, pos.Y+extra+radius-y)
-                }</span> else<span class="cov0" title="0"> {
-                        x, y := vertFit(top, radius)
-                        rect.Max.X = min(rect.Max.X, pos.X+size.X-(extra+radius-x))
-                        rect.Min.Y = max(rect.Min.Y, pos.Y+extra+(top-y))
-                }</span>
-        }
-        <span class="cov0" title="0">if bottom &gt; 0 &amp;&amp; right &gt; 0 </span><span class="cov0" title="0">{
-                if right &lt; bottom </span><span class="cov0" title="0">{
-                        x, y := horizFit(right, radius)
-                        rect.Max.X = min(rect.Max.X, pos.X+size.X-(extra+(right-x)))
-                        rect.Max.Y = min(rect.Max.Y, pos.Y+size.Y+(extra+radius-y))
-                }</span> else<span class="cov0" title="0"> {
-                        x, y := vertFit(bottom, radius)
-                        rect.Max.X = min(rect.Max.X, pos.X+size.X-(extra+radius-x))
-                        rect.Max.Y = min(rect.Max.Y, pos.Y+size.Y-(extra+(bottom-y)))
-                }</span>
-        }
-        <span class="cov0" title="0">if bottom &gt; 0 &amp;&amp; left &gt; 0 </span><span class="cov0" title="0">{
-                if left &lt; bottom </span><span class="cov0" title="0">{
-                        x, y := horizFit(left, radius)
-                        rect.Min.X = max(rect.Min.X, pos.X-(extra+(left-x)))
-                        rect.Max.Y = min(rect.Max.Y, pos.Y+size.Y-(extra+radius-y))
-                }</span> else<span class="cov0" title="0"> {
-                        x, y := vertFit(bottom, radius)
-                        rect.Min.X = max(rect.Min.X, pos.X+(extra+radius-x))
-                        rect.Max.Y = min(rect.Max.Y, pos.Y+size.Y-(extra+(bottom-y)))
-                }</span>
-        }
-
-        <span class="cov0" title="0">return rect.Min, rect.Max.Sub(rect.Min)</span>
+        return top &gt; 0 || left &gt; 0 || right &gt; 0 || bottom &gt; 0, pr</span>
 }
 </pre>
 		
@@ -93462,24 +93394,24 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
@@ -95114,10 +95046,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
