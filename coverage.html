@@ -907,7 +907,7 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (30.3%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -919,17 +919,17 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (65.6%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.3%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -66295,14 +66295,12 @@ import (
 // Context contains context information about the current state of a htmlcore
 // reader and its surrounding context. It should be created with [NewContext].
 type Context struct {
+
         // Node is the node that is currently being read.
         Node *html.Node
 
-        // Styles are the CSS styling rules for each node.
-        Styles map[*html.Node][]*css.Rule
-
-        // Widgets are the core widgets for each node.
-        Widgets map[*html.Node]core.Widget
+        // styles are the CSS styling rules for each node.
+        styles map[*html.Node][]*css.Rule
 
         // NewParent is the current parent widget that children of
         // the previously read element should be added to, if any.
@@ -66312,11 +66310,11 @@ type Context struct {
         // should be added to.
         BlockParent core.Widget
 
-        // InlinePw is the current parent widget that inline
+        // inlineParent is the current parent widget that inline
         // elements should be added to; it must be got through
         // [Context.InlineParent], as it may need to be constructed
         // on the fly. However, it can be set directly.
-        InlinePw core.Widget
+        inlineParent core.Widget
 
         // PageURL, if not "", is the URL of the current page.
         // Otherwise, there is no current page.
@@ -66332,8 +66330,7 @@ type Context struct {
 // NewContext returns a new [Context] with basic defaults.
 func NewContext() *Context <span class="cov8" title="1">{
         return &amp;Context{
-                Styles:  map[*html.Node][]*css.Rule{},
-                Widgets: map[*html.Node]core.Widget{},
+                styles:  map[*html.Node][]*css.Rule{},
                 OpenURL: system.TheApp.OpenURL,
         }
 }</span>
@@ -66343,7 +66340,7 @@ func NewContext() *Context <span class="cov8" title="1">{
 // It may make changes to the widget tree, so the widget
 // must be added to the resulting parent immediately.
 func (c *Context) Parent() core.Widget <span class="cov8" title="1">{
-        rules := c.Styles[c.Node]
+        rules := c.styles[c.Node]
         display := ""
         for _, rule := range rules </span><span class="cov8" title="1">{
                 for _, decl := range rule.Declarations </span><span class="cov8" title="1">{
@@ -66358,15 +66355,15 @@ func (c *Context) Parent() core.Widget <span class="cov8" title="1">{
                 parent = c.InlineParent()</span>
         default:<span class="cov8" title="1">
                 parent = c.BlockParent
-                c.InlinePw = nil</span>
+                c.inlineParent = nil</span>
         }
         <span class="cov8" title="1">return parent</span>
 }
 
-// Config configures the given widget. It needs to be called
+// config configures the given widget. It needs to be called
 // on all widgets that are not configured through the [New]
 // pathway.
-func (c *Context) Config(w core.Widget) <span class="cov8" title="1">{
+func (c *Context) config(w core.Widget) <span class="cov8" title="1">{
         wb := w.AsWidget()
         for _, attr := range c.Node.Attr </span><span class="cov8" title="1">{
                 switch attr.Key </span>{
@@ -66383,16 +66380,16 @@ func (c *Context) Config(w core.Widget) <span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov0" title="0">rule := &amp;css.Rule{Declarations: decls}
-                        if c.Styles == nil </span><span class="cov0" title="0">{
-                                c.Styles = map[*html.Node][]*css.Rule{}
+                        if c.styles == nil </span><span class="cov0" title="0">{
+                                c.styles = map[*html.Node][]*css.Rule{}
                         }</span>
-                        <span class="cov0" title="0">c.Styles[c.Node] = append(c.Styles[c.Node], rule)</span>
+                        <span class="cov0" title="0">c.styles[c.Node] = append(c.styles[c.Node], rule)</span>
                 default:<span class="cov8" title="1">
                         wb.SetProperty(attr.Key, attr.Val)</span>
                 }
         }
         <span class="cov8" title="1">wb.SetProperty("tag", c.Node.Data)
-        rules := c.Styles[c.Node]
+        rules := c.styles[c.Node]
         wb.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 for _, rule := range rules </span><span class="cov8" title="1">{
                         for _, decl := range rule.Declarations </span><span class="cov8" title="1">{
@@ -66406,20 +66403,20 @@ func (c *Context) Config(w core.Widget) <span class="cov8" title="1">{
 // InlineParent returns the current parent widget that inline
 // elements should be added to.
 func (c *Context) InlineParent() core.Widget <span class="cov8" title="1">{
-        if c.InlinePw != nil </span><span class="cov0" title="0">{
-                return c.InlinePw
+        if c.inlineParent != nil </span><span class="cov0" title="0">{
+                return c.inlineParent
         }</span>
-        <span class="cov8" title="1">c.InlinePw = core.NewFrame(c.BlockParent)
-        c.InlinePw.AsTree().SetName("inline-container")
-        tree.SetUniqueName(c.InlinePw)
-        c.InlinePw.AsWidget().Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">c.inlineParent = core.NewFrame(c.BlockParent)
+        c.inlineParent.AsTree().SetName("inline-container")
+        tree.SetUniqueName(c.inlineParent)
+        c.inlineParent.AsWidget().Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Grow.Set(1, 0)
         }</span>)
-        <span class="cov8" title="1">return c.InlinePw</span>
+        <span class="cov8" title="1">return c.inlineParent</span>
 }
 
-// AddStyle adds the given CSS style string to the page's compiled styles.
-func (c *Context) AddStyle(style string) <span class="cov8" title="1">{
+// addStyle adds the given CSS style string to the page's compiled styles.
+func (c *Context) addStyle(style string) <span class="cov8" title="1">{
         ss, err := parser.Parse(style)
         if errors.Log(err) != nil </span><span class="cov0" title="0">{
                 return
@@ -66441,7 +66438,7 @@ func (c *Context) AddStyle(style string) <span class="cov8" title="1">{
 
                 <span class="cov8" title="1">matches := sel.Select(root)
                 for _, match := range matches </span><span class="cov8" title="1">{
-                        c.Styles[match] = append(c.Styles[match], rule)
+                        c.styles[match] = append(c.styles[match], rule)
                 }</span>
         }
 }
@@ -66536,11 +66533,11 @@ var ElementHandlers = map[string]func(ctx *Context) bool{}
 var BindTextEditor func(ed *texteditor.Editor, parent core.Widget)
 
 // New adds a new widget of the given type to the context parent.
-// It automatically calls [Context.Config] on the resulting widget.
+// It automatically calls [Context.config] on the resulting widget.
 func New[T tree.NodeValue](ctx *Context) *T <span class="cov8" title="1">{
         parent := ctx.Parent()
         w := tree.New[T](parent)
-        ctx.Config(any(w).(core.Widget)) // TODO(config): better htmlcore structure with new config paradigm?
+        ctx.config(any(w).(core.Widget)) // TODO(config): better htmlcore structure with new config paradigm?
         return w
 }</span>
 
@@ -66583,9 +66580,9 @@ func HandleElement(ctx *Context) <span class="cov8" title="1">{
                 if errors.Log(err) != nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">ctx.AddStyle(string(b))</span>
+                <span class="cov0" title="0">ctx.addStyle(string(b))</span>
         case "style":<span class="cov0" title="0">
-                ctx.AddStyle(ExtractText(ctx))</span>
+                ctx.addStyle(ExtractText(ctx))</span>
         case "body", "main", "div", "section", "nav", "footer", "header", "ol", "ul":<span class="cov8" title="1">
                 w := New[core.Frame](ctx)
                 ctx.NewParent = w
@@ -66868,7 +66865,7 @@ func ReadHTMLNode(ctx *Context, parent core.Widget, n *html.Node) error <span cl
         // nil parent means we are root, so we add user agent styles here
         if n.Parent == nil </span><span class="cov8" title="1">{
                 ctx.Node = n
-                ctx.AddStyle(UserAgentStyles)
+                ctx.addStyle(UserAgentStyles)
         }</span>
 
         <span class="cov8" title="1">switch n.Type </span>{
@@ -93459,33 +93456,33 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
+        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return pn.(*Ast)</span>
+        <span class="cov8" title="1">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
-func (ast *Ast) NextAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
         nxti := tree.Next(ast)
         if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*Ast)</span>
+        <span class="cov8" title="1">return nxti.(*Ast)</span>
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*Ast)</span>
+        <span class="cov8" title="1">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -94917,12 +94914,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAst, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov0" title="0"> {
+                                } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94991,7 +94988,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -95111,10 +95108,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -96156,13 +96153,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -96237,7 +96234,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov0" title="0">sy := &amp;Symbol{}
+        <span class="cov8" title="1">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -96357,7 +96354,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -96378,7 +96375,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file435" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -96978,12 +96975,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
+        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -97210,21 +97207,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97277,11 +97274,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -97300,7 +97297,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -135095,7 +135092,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
