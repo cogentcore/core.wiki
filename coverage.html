@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -911,29 +911,29 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
 				
-				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
+				<option value="file429">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
 				<option value="file430">cogentcore.org/core/parse/parser/trace.go (7.1%)</option>
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (0.0%)</option>
 				
-				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
+				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (63.2%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (33.6%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
 				
-				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
+				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (10.0%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1321,7 +1321,7 @@
 				
 				<option value="file632">cogentcore.org/core/texteditor/render.go (37.8%)</option>
 				
-				<option value="file633">cogentcore.org/core/texteditor/select.go (6.2%)</option>
+				<option value="file633">cogentcore.org/core/texteditor/select.go (6.7%)</option>
 				
 				<option value="file634">cogentcore.org/core/texteditor/spell.go (5.6%)</option>
 				
@@ -83625,7 +83625,7 @@ func (fs *FileState) ClearAst() <span class="cov8" title="1">{
         fs.ExtSyms.ClearAst()
 }</span>
 
-func (fs *FileState) Destroy() <span class="cov8" title="1">{
+func (fs *FileState) Destroy() <span class="cov0" title="0">{
         fs.ClearAst()
         fs.Syms = nil
         fs.ExtSyms = nil
@@ -93387,7 +93387,7 @@ type Ast struct {
         Syms syms.SymStack `set:"-"`
 }
 
-func (ast *Ast) Destroy() <span class="cov8" title="1">{
+func (ast *Ast) Destroy() <span class="cov0" title="0">{
         ast.Syms.ClearAst()
         ast.Syms = nil
         ast.NodeBase.Destroy()
@@ -93421,9 +93421,9 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov0" title="0">{
+        if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov0" title="0">return nxti.(*Ast)</span>
@@ -94861,9 +94861,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94932,7 +94932,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -95087,10 +95087,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -95433,19 +95433,19 @@ func (ps *State) ClearAst() <span class="cov8" title="1">{
         ps.Scopes.ClearAst()
 }</span>
 
-func (ps *State) Destroy() <span class="cov8" title="1">{
+func (ps *State) Destroy() <span class="cov0" title="0">{
         if ps.Ast != nil &amp;&amp; ps.Ast.This != nil </span><span class="cov0" title="0">{
                 ps.Ast.DeleteChildren()
         }</span>
-        <span class="cov8" title="1">ps.Ast = nil
+        <span class="cov0" title="0">ps.Ast = nil
         ps.ClearAst()
         ps.Syms.Reset()
         ps.Scopes.Reset()
         ps.Stack.Reset()
-        if ps.Src != nil </span><span class="cov8" title="1">{
+        if ps.Src != nil </span><span class="cov0" title="0">{
                 ps.Pos, _ = ps.Src.ValidTokenPos(lexer.PosZero)
         }</span>
-        <span class="cov8" title="1">ps.Errs.Reset()
+        <span class="cov0" title="0">ps.Errs.Reset()
         ps.Trace.Init()</span>
 }
 
@@ -96143,12 +96143,12 @@ func CacheFilename(lang fileinfo.Known, filename string) (string, error) <span c
 // SaveSymCache saves cache of symbols starting with given symbol
 // (typically a package, module, library), which is at given
 // filename
-func SaveSymCache(sy *Symbol, lang fileinfo.Known, filename string) error <span class="cov8" title="1">{
+func SaveSymCache(sy *Symbol, lang fileinfo.Known, filename string) error <span class="cov0" title="0">{
         cfile, err := CacheFilename(lang, filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return sy.SaveJSON(cfile)</span>
+        <span class="cov0" title="0">return sy.SaveJSON(cfile)</span>
 }
 
 // SaveSymDoc saves doc file of syms -- for double-checking contents etc
@@ -96294,7 +96294,7 @@ var _KindsDescMap = map[Kinds]string{0: `Unknown is the nil kind -- kinds should
 var _KindsMap = map[Kinds]string{0: `Unknown`, 1: `Primitive`, 2: `Numeric`, 3: `Integer`, 4: `Signed`, 5: `Int`, 6: `Int8`, 7: `Int16`, 8: `Int32`, 9: `Int64`, 10: `Unsigned`, 11: `Uint`, 12: `Uint8`, 13: `Uint16`, 14: `Uint32`, 15: `Uint64`, 16: `Uintptr`, 17: `Ptr`, 18: `Ref`, 19: `UnsafePtr`, 20: `Fixed`, 21: `Fixed26_6`, 22: `Fixed16_6`, 23: `Fixed0_32`, 24: `Float`, 25: `Float16`, 26: `Float32`, 27: `Float64`, 28: `Complex`, 29: `Complex64`, 30: `Complex128`, 31: `Bool`, 32: `Composite`, 33: `Tuple`, 34: `Range`, 35: `Array`, 36: `List`, 37: `String`, 38: `Matrix`, 39: `Tensor`, 40: `Map`, 41: `Set`, 42: `FrozenSet`, 43: `Struct`, 44: `Class`, 45: `Object`, 46: `Chan`, 47: `Function`, 48: `Func`, 49: `Method`, 50: `Interface`}
 
 // String returns the string representation of this Kinds value.
-func (i Kinds) String() string <span class="cov8" title="1">{ return enums.String(i, _KindsMap) }</span>
+func (i Kinds) String() string <span class="cov0" title="0">{ return enums.String(i, _KindsMap) }</span>
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
@@ -96316,7 +96316,7 @@ func KindsValues() []Kinds <span class="cov0" title="0">{ return _KindsValues }<
 func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_KindsValues) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
+func (i Kinds) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
@@ -96357,12 +96357,12 @@ func init() <span class="cov8" title="1">{
 }</span>
 
 // Cat returns the category that a given kind lives in, using CatMap
-func (tk Kinds) Cat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) Cat() Kinds <span class="cov0" title="0">{
         return CatMap[tk]
 }</span>
 
 // SubCat returns the sub-category that a given kind lives in, using SubCatMap
-func (tk Kinds) SubCat() Kinds <span class="cov8" title="1">{
+func (tk Kinds) SubCat() Kinds <span class="cov0" title="0">{
         return SubCatMap[tk]
 }</span>
 
@@ -96928,12 +96928,12 @@ func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
 }
 
 // SaveJSON saves to a JSON-formatted file.
-func (sy *Symbol) SaveJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) SaveJSON(filename string) error <span class="cov0" title="0">{
         b, err := json.MarshalIndent(sy, "", "  ")
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">err = os.WriteFile(filename, b, 0644)
+        <span class="cov0" title="0">err = os.WriteFile(filename, b, 0644)
         return err</span>
 }
 
@@ -96976,7 +96976,7 @@ func (sm *SymMap) ClearAst() <span class="cov8" title="1">{
 
 // ClearAst sets the Ast pointers to nil for all symbols in this one.
 // otherwise the Ast memory is never freed and can get quite large.
-func (ty *Type) ClearAst() <span class="cov8" title="1">{
+func (ty *Type) ClearAst() <span class="cov0" title="0">{
         ty.Ast = nil
         ty.Meths.ClearAst()
 }</span>
@@ -96984,7 +96984,7 @@ func (ty *Type) ClearAst() <span class="cov8" title="1">{
 // ClearAst sets the Ast pointers to nil for all symbols.
 // otherwise the Ast memory is never freed and can get quite large.
 func (tm *TypeMap) ClearAst() <span class="cov8" title="1">{
-        for _, ty := range *tm </span><span class="cov8" title="1">{
+        for _, ty := range *tm </span><span class="cov0" title="0">{
                 ty.ClearAst()
         }</span>
 }
@@ -97218,11 +97218,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -97241,7 +97241,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -97459,7 +97459,7 @@ func (ss *SymStack) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0"
 }
 
 func (ss *SymStack) ClearAst() <span class="cov8" title="1">{
-        for _, sy := range *ss </span><span class="cov8" title="1">{
+        for _, sy := range *ss </span><span class="cov0" title="0">{
                 sy.ClearAst()
         }</span>
 }
@@ -97603,32 +97603,32 @@ func (ty *Type) String() string <span class="cov0" title="0">{
 }
 
 // ArgString() returns string of args to function if it is a function type
-func (ty *Type) ArgString() string <span class="cov8" title="1">{
+func (ty *Type) ArgString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 return ty.Els.StringRange(0, npars)
         }</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
-func (ty *Type) ReturnString() string <span class="cov8" title="1">{
+func (ty *Type) ReturnString() string <span class="cov0" title="0">{
         if ty.Kind.Cat() != Function || len(ty.Size) != 2 </span><span class="cov0" title="0">{
                 return ""
         }</span>
-        <span class="cov8" title="1">npars := ty.Size[0]
+        <span class="cov0" title="0">npars := ty.Size[0]
         nrets := ty.Size[1]
         if nrets == 1 </span><span class="cov0" title="0">{
                 tel := ty.Els[npars]
                 return tel.Type
-        }</span> else<span class="cov8" title="1"> if nrets &gt; 1 </span><span class="cov0" title="0">{
+        }</span> else<span class="cov0" title="0"> if nrets &gt; 1 </span><span class="cov0" title="0">{
                 return "(" + ty.Els.StringRange(npars, nrets) + ")"
         }</span>
-        <span class="cov8" title="1">return ""</span>
+        <span class="cov0" title="0">return ""</span>
 }
 
 // NonPtrType returns the non-pointer name of this type, if it is a pointer type
@@ -97749,7 +97749,7 @@ func (te *TypeEls) String() string <span class="cov0" title="0">{
 }</span>
 
 // StringRange() returns a string rep of range of items
-func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
+func (te *TypeEls) StringRange(st, n int) string <span class="cov0" title="0">{
         n = min(n, len(*te))
         str := ""
         for i := 0; i &lt; n; i++ </span><span class="cov0" title="0">{
@@ -97759,7 +97759,7 @@ func (te *TypeEls) StringRange(st, n int) string <span class="cov8" title="1">{
                         str += ", "
                 }</span>
         }
-        <span class="cov8" title="1">return str</span>
+        <span class="cov0" title="0">return str</span>
 }
 </pre>
 		
@@ -139977,7 +139977,7 @@ func (ed *Editor) editDone() <span class="cov8" title="1">{
         if ed.Buffer != nil </span><span class="cov8" title="1">{
                 ed.Buffer.editDone()
         }</span>
-        <span class="cov8" title="1">ed.ClearSelected()
+        <span class="cov8" title="1">ed.clearSelected()
         ed.clearCursor()
         ed.SendChange()</span>
 }
@@ -140336,7 +140336,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         // cancelAll cancels search, completer, and..
         <span class="cov8" title="1">cancelAll := func() </span><span class="cov8" title="1">{
                 ed.CancelComplete()
-                ed.CancelCorrect()
+                ed.cancelCorrect()
                 ed.iSearchCancel()
                 ed.qReplaceCancel()
                 ed.lastAutoInsert = 0
@@ -140361,7 +140361,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 ed.shiftSelect(e)
                 ed.cursorForward(1)
                 ed.shiftSelectExtend(e)
-                ed.ISpellKeyInput(e)</span>
+                ed.iSpellKeyInput(e)</span>
         case keymap.WordRight:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
@@ -140386,14 +140386,14 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 ed.shiftSelect(e)
                 ed.cursorUp(1)
                 ed.shiftSelectExtend(e)
-                ed.ISpellKeyInput(e)</span>
+                ed.iSpellKeyInput(e)</span>
         case keymap.MoveDown:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
                 ed.shiftSelect(e)
                 ed.cursorDown(1)
                 ed.shiftSelectExtend(e)
-                ed.ISpellKeyInput(e)</span>
+                ed.iSpellKeyInput(e)</span>
         case keymap.PageUp:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
@@ -140438,7 +140438,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         case keymap.SelectMode:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
-                ed.SelectModeToggle()</span>
+                ed.selectModeToggle()</span>
         case keymap.CancelSelect:<span class="cov0" title="0">
                 ed.CancelComplete()
                 e.SetHandled()
@@ -140446,7 +140446,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         case keymap.SelectAll:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
-                ed.SelectAll()</span>
+                ed.selectAll()</span>
         case keymap.Copy:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
@@ -140514,8 +140514,8 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 }</span> else<span class="cov0" title="0"> {
                         e.SetHandled()
                         ed.cursorBackspace(1)
-                        ed.ISpellKeyInput(e)
-                        ed.OfferComplete()
+                        ed.iSpellKeyInput(e)
+                        ed.offerComplete()
                 }</span>
         case keymap.Kill:<span class="cov0" title="0">
                 cancelAll()
@@ -140525,7 +140525,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 cancelAll()
                 e.SetHandled()
                 ed.cursorDelete(1)
-                ed.ISpellKeyInput(e)</span>
+                ed.iSpellKeyInput(e)</span>
         case keymap.BackspaceWord:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
@@ -140553,7 +140553,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
         case keymap.PasteHist:<span class="cov0" title="0">
                 cancelAll()
                 e.SetHandled()
-                ed.PasteHist()</span>
+                ed.pasteHistory()</span>
         case keymap.Accept:<span class="cov8" title="1">
                 cancelAll()
                 e.SetHandled()
@@ -140571,9 +140571,9 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                 ed.iSearchCancel()
                 e.SetHandled()
                 if ed.Buffer.isSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
-                        ed.OfferCorrect()
+                        ed.offerCorrect()
                 }</span> else<span class="cov0" title="0"> {
-                        ed.OfferComplete()
+                        ed.offerComplete()
                 }</span>
         case keymap.Enter:<span class="cov8" title="1">
                 cancelAll()
@@ -140598,7 +140598,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                         } else<span class="cov0" title="0"> {
                                 ed.InsertAtCursor([]byte("\n"))
                         }</span>
-                        <span class="cov8" title="1">ed.ISpellKeyInput(e)</span>
+                        <span class="cov8" title="1">ed.iSpellKeyInput(e)</span>
                 }
                 // todo: KeFunFocusPrev -- unindent
         case keymap.FocusNext:<span class="cov0" title="0"> // tab
@@ -140615,7 +140615,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                                 ed.InsertAtCursor(indent.Bytes(ed.Buffer.Options.IndentChar(), 1, ed.Styles.Text.TabSize))
                         }</span>
                         <span class="cov0" title="0">ed.NeedsRender()
-                        ed.ISpellKeyInput(e)</span>
+                        ed.iSpellKeyInput(e)</span>
                 }
         case keymap.FocusPrev:<span class="cov0" title="0"> // shift-tab
                 cancelAll()
@@ -140630,7 +140630,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                                         ed.SetCursorShow(npos)
                                 }</span>
                         }
-                        <span class="cov0" title="0">ed.ISpellKeyInput(e)</span>
+                        <span class="cov0" title="0">ed.iSpellKeyInput(e)</span>
                 }
         case keymap.None:<span class="cov8" title="1">
                 if unicode.IsPrint(e.KeyRune()) </span><span class="cov8" title="1">{
@@ -140638,7 +140638,7 @@ func (ed *Editor) keyInput(e events.Event) <span class="cov8" title="1">{
                                 ed.keyInputInsertRune(e)
                         }</span>
                 }
-                <span class="cov8" title="1">ed.ISpellKeyInput(e)</span>
+                <span class="cov8" title="1">ed.iSpellKeyInput(e)</span>
         }
         <span class="cov8" title="1">ed.lastWasTabAI = gotTabAI</span>
 }
@@ -140722,7 +140722,7 @@ func (ed *Editor) keyInputInsertRune(kt events.Event) <span class="cov8" title="
                         if kt.KeyRune() == ' ' </span><span class="cov0" title="0">{
                                 ed.CancelComplete()
                         }</span> else<span class="cov8" title="1"> {
-                                ed.OfferComplete()
+                                ed.offerComplete()
                         }</span>
                 }
                 <span class="cov8" title="1">if kt.KeyRune() == '}' || kt.KeyRune() == ')' || kt.KeyRune() == ']' </span><span class="cov0" title="0">{
@@ -140827,7 +140827,7 @@ func (ed *Editor) handleMouse() <span class="cov8" title="1">{
                         ed.Send(events.Focus, e) // sets focused flag
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
-                if ed.SelectWord() </span><span class="cov0" title="0">{
+                if ed.selectWord() </span><span class="cov0" title="0">{
                         ed.CursorPos = ed.SelectRegion.Start
                 }</span>
                 <span class="cov0" title="0">ed.NeedsRender()</span>
@@ -140850,7 +140850,7 @@ func (ed *Editor) handleMouse() <span class="cov8" title="1">{
         <span class="cov8" title="1">ed.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
                 e.SetHandled()
                 if !ed.selectMode </span><span class="cov0" title="0">{
-                        ed.SelectModeToggle()
+                        ed.selectModeToggle()
                 }</span>
                 <span class="cov0" title="0">pt := ed.PointToRelPos(e.Pos())
                 newPos := ed.PixelToCursor(pt)
@@ -140945,7 +140945,7 @@ func (ed *Editor) setCursorFromMouse(pt image.Point, newPos lexer.Pos, selMode e
 func (ed *Editor) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
         if ed.Buffer.spell != nil &amp;&amp; !ed.HasSelection() &amp;&amp; ed.Buffer.isSpellEnabled(ed.CursorPos) </span><span class="cov0" title="0">{
                 if ed.Buffer.spell != nil </span><span class="cov0" title="0">{
-                        if ed.OfferCorrect() </span><span class="cov0" title="0">{
+                        if ed.offerCorrect() </span><span class="cov0" title="0">{
                                 return
                         }</span>
                 }
@@ -142828,7 +142828,7 @@ func (ed *Editor) setCursor(pos lexer.Pos) <span class="cov8" title="1">{
                 return
         }</span>
 
-        <span class="cov8" title="1">ed.ClearScopelights()
+        <span class="cov8" title="1">ed.clearScopelights()
         ed.CursorPos = ed.Buffer.validPos(pos)
         ed.cursorMovedEvent()
         txt := ed.Buffer.line(ed.CursorPos.Ln)
@@ -143352,7 +143352,7 @@ func (ed *Editor) cursorBackspace(steps int) <span class="cov0" title="0">{
         org := ed.CursorPos
         if ed.HasSelection() </span><span class="cov0" title="0">{
                 org = ed.SelectRegion.Start
-                ed.DeleteSelection()
+                ed.deleteSelection()
                 ed.SetCursorShow(org)
                 return
         }</span>
@@ -143368,7 +143368,7 @@ func (ed *Editor) cursorBackspace(steps int) <span class="cov0" title="0">{
 func (ed *Editor) cursorDelete(steps int) <span class="cov0" title="0">{
         ed.validateCursor()
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                ed.DeleteSelection()
+                ed.deleteSelection()
                 return
         }</span>
         // note: no update b/c signal from buf will drive update
@@ -143384,7 +143384,7 @@ func (ed *Editor) cursorBackspaceWord(steps int) <span class="cov0" title="0">{
         ed.validateCursor()
         org := ed.CursorPos
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                ed.DeleteSelection()
+                ed.deleteSelection()
                 ed.SetCursorShow(org)
                 return
         }</span>
@@ -143400,7 +143400,7 @@ func (ed *Editor) cursorBackspaceWord(steps int) <span class="cov0" title="0">{
 func (ed *Editor) cursorDeleteWord(steps int) <span class="cov0" title="0">{
         ed.validateCursor()
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                ed.DeleteSelection()
+                ed.deleteSelection()
                 return
         }</span>
         // note: no update b/c signal from buf will drive update
@@ -144479,8 +144479,8 @@ func (ed *Editor) ClearHighlights() <span class="cov0" title="0">{
         ed.NeedsRender()</span>
 }
 
-// ClearScopelights clears the Highlights slice of all regions
-func (ed *Editor) ClearScopelights() <span class="cov8" title="1">{
+// clearScopelights clears the scopelights slice of all regions
+func (ed *Editor) clearScopelights() <span class="cov8" title="1">{
         if len(ed.scopelights) == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -144493,8 +144493,8 @@ func (ed *Editor) ClearScopelights() <span class="cov8" title="1">{
 //////////////////////////////////////////////////////////
 //         Selection
 
-// ClearSelected resets both the global selected flag and any current selection
-func (ed *Editor) ClearSelected() <span class="cov8" title="1">{
+// clearSelected resets both the global selected flag and any current selection
+func (ed *Editor) clearSelected() <span class="cov8" title="1">{
         // ed.WidgetBase.ClearSelected()
         ed.SelectReset()
 }</span>
@@ -144513,8 +144513,8 @@ func (ed *Editor) Selection() *textbuf.Edit <span class="cov0" title="0">{
         <span class="cov0" title="0">return nil</span>
 }
 
-// SelectModeToggle toggles the SelectMode, updating selection with cursor movement
-func (ed *Editor) SelectModeToggle() <span class="cov0" title="0">{
+// selectModeToggle toggles the SelectMode, updating selection with cursor movement
+func (ed *Editor) selectModeToggle() <span class="cov0" title="0">{
         if ed.selectMode </span><span class="cov0" title="0">{
                 ed.selectMode = false
         }</span> else<span class="cov0" title="0"> {
@@ -144525,16 +144525,16 @@ func (ed *Editor) SelectModeToggle() <span class="cov0" title="0">{
         <span class="cov0" title="0">ed.savePosHistory(ed.CursorPos)</span>
 }
 
-// SelectAll selects all the text
-func (ed *Editor) SelectAll() <span class="cov0" title="0">{
+// selectAll selects all the text
+func (ed *Editor) selectAll() <span class="cov0" title="0">{
         ed.SelectRegion.Start = lexer.PosZero
         ed.SelectRegion.End = ed.Buffer.endPos()
         ed.NeedsRender()
 }</span>
 
-// WordBefore returns the word before the lexer.Pos
+// wordBefore returns the word before the lexer.Pos
 // uses IsWordBreak to determine the bounds of the word
-func (ed *Editor) WordBefore(tp lexer.Pos) *textbuf.Edit <span class="cov0" title="0">{
+func (ed *Editor) wordBefore(tp lexer.Pos) *textbuf.Edit <span class="cov0" title="0">{
         txt := ed.Buffer.line(tp.Ln)
         ch := tp.Ch
         ch = min(ch, len(txt))
@@ -144557,32 +144557,9 @@ func (ed *Editor) WordBefore(tp lexer.Pos) *textbuf.Edit <span class="cov0" titl
         <span class="cov0" title="0">return nil</span>
 }
 
-// IsWordStart returns true if the cursor is just before the start of a word
+// isWordEnd returns true if the cursor is just past the last letter of a word
 // word is a string of characters none of which are classified as a word break
-func (ed *Editor) IsWordStart(tp lexer.Pos) bool <span class="cov0" title="0">{
-        txt := ed.Buffer.line(ed.CursorPos.Ln)
-        sz := len(txt)
-        if sz == 0 </span><span class="cov0" title="0">{
-                return false
-        }</span>
-        <span class="cov0" title="0">if tp.Ch &gt;= len(txt) </span><span class="cov0" title="0">{ // end of line
-                return false
-        }</span>
-        <span class="cov0" title="0">if tp.Ch == 0 </span><span class="cov0" title="0">{ // start of line
-                r := txt[0]
-                if core.IsWordBreak(r, rune(-1)) </span><span class="cov0" title="0">{
-                        return false
-                }</span>
-                <span class="cov0" title="0">return true</span>
-        }
-        <span class="cov0" title="0">r1 := txt[tp.Ch-1]
-        r2 := txt[tp.Ch]
-        return core.IsWordBreak(r1, rune(-1)) &amp;&amp; !core.IsWordBreak(r2, rune(-1))</span>
-}
-
-// IsWordEnd returns true if the cursor is just past the last letter of a word
-// word is a string of characters none of which are classified as a word break
-func (ed *Editor) IsWordEnd(tp lexer.Pos) bool <span class="cov0" title="0">{
+func (ed *Editor) isWordEnd(tp lexer.Pos) bool <span class="cov0" title="0">{
         txt := ed.Buffer.line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz == 0 </span><span class="cov0" title="0">{
@@ -144590,27 +144567,21 @@ func (ed *Editor) IsWordEnd(tp lexer.Pos) bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">if tp.Ch &gt;= len(txt) </span><span class="cov0" title="0">{ // end of line
                 r := txt[len(txt)-1]
-                if core.IsWordBreak(r, rune(-1)) </span><span class="cov0" title="0">{
-                        return true
-                }</span>
-                <span class="cov0" title="0">return false</span>
-        }
+                return core.IsWordBreak(r, -1)
+        }</span>
         <span class="cov0" title="0">if tp.Ch == 0 </span><span class="cov0" title="0">{ // start of line
                 r := txt[0]
-                if core.IsWordBreak(r, rune(-1)) </span><span class="cov0" title="0">{
-                        return false
-                }</span>
-                <span class="cov0" title="0">return true</span>
-        }
+                return !core.IsWordBreak(r, -1)
+        }</span>
         <span class="cov0" title="0">r1 := txt[tp.Ch-1]
         r2 := txt[tp.Ch]
         return !core.IsWordBreak(r1, rune(-1)) &amp;&amp; core.IsWordBreak(r2, rune(-1))</span>
 }
 
-// IsWordMiddle - returns true if the cursor is anywhere inside a word,
+// isWordMiddle - returns true if the cursor is anywhere inside a word,
 // i.e. the character before the cursor and the one after the cursor
 // are not classified as word break characters
-func (ed *Editor) IsWordMiddle(tp lexer.Pos) bool <span class="cov0" title="0">{
+func (ed *Editor) isWordMiddle(tp lexer.Pos) bool <span class="cov0" title="0">{
         txt := ed.Buffer.line(ed.CursorPos.Ln)
         sz := len(txt)
         if sz &lt; 2 </span><span class="cov0" title="0">{
@@ -144627,9 +144598,9 @@ func (ed *Editor) IsWordMiddle(tp lexer.Pos) bool <span class="cov0" title="0">{
         return !core.IsWordBreak(r1, rune(-1)) &amp;&amp; !core.IsWordBreak(r2, rune(-1))</span>
 }
 
-// SelectWord selects the word (whitespace, punctuation delimited) that the cursor is on
+// selectWord selects the word (whitespace, punctuation delimited) that the cursor is on
 // returns true if word selected
-func (ed *Editor) SelectWord() bool <span class="cov0" title="0">{
+func (ed *Editor) selectWord() bool <span class="cov0" title="0">{
         if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -144638,14 +144609,14 @@ func (ed *Editor) SelectWord() bool <span class="cov0" title="0">{
         if sz == 0 </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">reg := ed.WordAt()
+        <span class="cov0" title="0">reg := ed.wordAt()
         ed.SelectRegion = reg
         ed.selectStart = ed.SelectRegion.Start
         return true</span>
 }
 
-// WordAt finds the region of the word at the current cursor position
-func (ed *Editor) WordAt() (reg textbuf.Region) <span class="cov0" title="0">{
+// wordAt finds the region of the word at the current cursor position
+func (ed *Editor) wordAt() (reg textbuf.Region) <span class="cov0" title="0">{
         reg.Start = ed.CursorPos
         reg.End = ed.CursorPos
         txt := ed.Buffer.line(ed.CursorPos.Ln)
@@ -144711,25 +144682,20 @@ func (ed *Editor) SelectReset() <span class="cov8" title="1">{
         ed.previousSelectRegion = textbuf.RegionNil</span>
 }
 
-// RenderSelectLines renders the lines within the current selection region
-func (ed *Editor) RenderSelectLines() <span class="cov0" title="0">{
-        ed.previousSelectRegion = ed.SelectRegion
-}</span>
-
 ///////////////////////////////////////////////////////////////////////////////
 //    Cut / Copy / Paste
 
-// ViewClipHistory is the text view clipboard history -- everything that has been copied
-var ViewClipHistory [][]byte
+// editorClipboardHistory is the [Editor] clipboard history; everything that has been copied
+var editorClipboardHistory [][]byte
 
-// ViewClipHistAdd adds the given clipboard bytes to top of history stack
-func ViewClipHistAdd(clip []byte) <span class="cov0" title="0">{
+// addEditorClipboardHistory adds the given clipboard bytes to top of history stack
+func addEditorClipboardHistory(clip []byte) <span class="cov0" title="0">{
         max := clipboardHistoryMax
-        if ViewClipHistory == nil </span><span class="cov0" title="0">{
-                ViewClipHistory = make([][]byte, 0, max)
+        if editorClipboardHistory == nil </span><span class="cov0" title="0">{
+                editorClipboardHistory = make([][]byte, 0, max)
         }</span>
 
-        <span class="cov0" title="0">ch := &amp;ViewClipHistory
+        <span class="cov0" title="0">ch := &amp;editorClipboardHistory
 
         sz := len(*ch)
         if sz &gt; max </span><span class="cov0" title="0">{
@@ -144747,16 +144713,16 @@ func ViewClipHistAdd(clip []byte) <span class="cov0" title="0">{
         }
 }
 
-// ViewClipHistChooseLen is the max length of clip history to show in chooser
-var ViewClipHistChooseLen = 40
+// editorClipHistoryChooserLength is the max length of clip history to show in chooser
+var editorClipHistoryChooserLength = 40
 
-// ViewClipHistChooseList returns a string slice of length-limited clip history, for chooser
-func ViewClipHistChooseList() []string <span class="cov0" title="0">{
-        cl := make([]string, len(ViewClipHistory))
-        for i, hc := range ViewClipHistory </span><span class="cov0" title="0">{
+// editorClipHistoryChooserList returns a string slice of length-limited clip history, for chooser
+func editorClipHistoryChooserList() []string <span class="cov0" title="0">{
+        cl := make([]string, len(editorClipboardHistory))
+        for i, hc := range editorClipboardHistory </span><span class="cov0" title="0">{
                 szl := len(hc)
-                if szl &gt; ViewClipHistChooseLen </span><span class="cov0" title="0">{
-                        cl[i] = string(hc[:ViewClipHistChooseLen])
+                if szl &gt; editorClipHistoryChooserLength </span><span class="cov0" title="0">{
+                        cl[i] = string(hc[:editorClipHistoryChooserLength])
                 }</span> else<span class="cov0" title="0"> {
                         cl[i] = string(hc)
                 }</span>
@@ -144764,14 +144730,14 @@ func ViewClipHistChooseList() []string <span class="cov0" title="0">{
         <span class="cov0" title="0">return cl</span>
 }
 
-// PasteHist presents a chooser of clip history items, pastes into text if selected
-func (ed *Editor) PasteHist() <span class="cov0" title="0">{
-        if ViewClipHistory == nil </span><span class="cov0" title="0">{
+// pasteHistory presents a chooser of clip history items, pastes into text if selected
+func (ed *Editor) pasteHistory() <span class="cov0" title="0">{
+        if editorClipboardHistory == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">cl := ViewClipHistChooseList()
+        <span class="cov0" title="0">cl := editorClipHistoryChooserList()
         m := core.NewMenuFromStrings(cl, "", func(idx int) </span><span class="cov0" title="0">{
-                clip := ViewClipHistory[idx]
+                clip := editorClipboardHistory[idx]
                 if clip != nil </span><span class="cov0" title="0">{
                         ed.Clipboard().Write(mimedata.NewTextBytes(clip))
                         ed.InsertAtCursor(clip)
@@ -144788,11 +144754,11 @@ func (ed *Editor) Cut() *textbuf.Edit <span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">org := ed.SelectRegion.Start
-        cut := ed.DeleteSelection()
+        cut := ed.deleteSelection()
         if cut != nil </span><span class="cov0" title="0">{
                 cb := cut.ToBytes()
                 ed.Clipboard().Write(mimedata.NewTextBytes(cb))
-                ViewClipHistAdd(cb)
+                addEditorClipboardHistory(cb)
         }</span>
         <span class="cov0" title="0">ed.SetCursorShow(org)
         ed.savePosHistory(ed.CursorPos)
@@ -144800,9 +144766,9 @@ func (ed *Editor) Cut() *textbuf.Edit <span class="cov0" title="0">{
         return cut</span>
 }
 
-// DeleteSelection deletes any selected text, without adding to clipboard --
+// deleteSelection deletes any selected text, without adding to clipboard --
 // returns text deleted as textbuf.Edit (nil if none)
-func (ed *Editor) DeleteSelection() *textbuf.Edit <span class="cov0" title="0">{
+func (ed *Editor) deleteSelection() *textbuf.Edit <span class="cov0" title="0">{
         tbe := ed.Buffer.DeleteText(ed.SelectRegion.Start, ed.SelectRegion.End, EditSignal)
         ed.SelectReset()
         return tbe
@@ -144816,7 +144782,7 @@ func (ed *Editor) Copy(reset bool) *textbuf.Edit <span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">cb := tbe.ToBytes()
-        ViewClipHistAdd(cb)
+        addEditorClipboardHistory(cb)
         ed.Clipboard().Write(mimedata.NewTextBytes(cb))
         if reset </span><span class="cov0" title="0">{
                 ed.SelectReset()
@@ -144839,7 +144805,7 @@ func (ed *Editor) Paste() <span class="cov0" title="0">{
 // InsertAtCursor inserts given text at current cursor position
 func (ed *Editor) InsertAtCursor(txt []byte) <span class="cov8" title="1">{
         if ed.HasSelection() </span><span class="cov0" title="0">{
-                tbe := ed.DeleteSelection()
+                tbe := ed.deleteSelection()
                 ed.CursorPos = tbe.AdjustPos(ed.CursorPos, textbuf.AdjustPosDelStart) // move to start if in reg
         }</span>
         <span class="cov8" title="1">tbe := ed.Buffer.insertText(ed.CursorPos, txt, EditSignal)
@@ -144858,10 +144824,10 @@ func (ed *Editor) InsertAtCursor(txt []byte) <span class="cov8" title="1">{
 ///////////////////////////////////////////////////////////
 //  Rectangular regions
 
-// ViewClipRect is the internal clipboard for Rect rectangle-based
+// editorClipboardRect is the internal clipboard for Rect rectangle-based
 // regions -- the raw text is posted on the system clipboard but the
 // rect information is in a special format.
-var ViewClipRect *textbuf.Edit
+var editorClipboardRect *textbuf.Edit
 
 // CutRect cuts rectangle defined by selected text (upper left to lower right)
 // and adds it to the clipboard, also returns cut text.
@@ -144874,7 +144840,7 @@ func (ed *Editor) CutRect() *textbuf.Edit <span class="cov0" title="0">{
         if cut != nil </span><span class="cov0" title="0">{
                 cb := cut.ToBytes()
                 ed.Clipboard().Write(mimedata.NewTextBytes(cb))
-                ViewClipRect = cut
+                editorClipboardRect = cut
         }</span>
         <span class="cov0" title="0">ed.SetCursorShow(npos)
         ed.savePosHistory(ed.CursorPos)
@@ -144891,7 +144857,7 @@ func (ed *Editor) CopyRect(reset bool) *textbuf.Edit <span class="cov0" title="0
         }</span>
         <span class="cov0" title="0">cb := tbe.ToBytes()
         ed.Clipboard().Write(mimedata.NewTextBytes(cb))
-        ViewClipRect = tbe
+        editorClipboardRect = tbe
         if reset </span><span class="cov0" title="0">{
                 ed.SelectReset()
         }</span>
@@ -144902,10 +144868,10 @@ func (ed *Editor) CopyRect(reset bool) *textbuf.Edit <span class="cov0" title="0
 
 // PasteRect inserts text from the clipboard at current cursor position
 func (ed *Editor) PasteRect() <span class="cov0" title="0">{
-        if ViewClipRect == nil </span><span class="cov0" title="0">{
+        if editorClipboardRect == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ce := ViewClipRect.Clone()
+        <span class="cov0" title="0">ce := editorClipboardRect.Clone()
         nl := ce.Reg.End.Ln - ce.Reg.Start.Ln
         nch := ce.Reg.End.Ch - ce.Reg.Start.Ch
         ce.Reg.Start.Ln = ed.CursorPos.Ln
@@ -144922,7 +144888,7 @@ func (ed *Editor) PasteRect() <span class="cov0" title="0">{
 }
 
 // ReCaseSelection changes the case of the currently selected text.
-// Returns the new text -- empty if nothing selected.
+// Returns the new text; empty if nothing selected.
 func (ed *Editor) ReCaseSelection(c strcase.Cases) string <span class="cov0" title="0">{
         if !ed.HasSelection() </span><span class="cov0" title="0">{
                 return ""
@@ -144956,8 +144922,8 @@ import (
 ///////////////////////////////////////////////////////////////////////////////
 //    Complete and Spell
 
-// OfferComplete pops up a menu of possible completions
-func (ed *Editor) OfferComplete() <span class="cov8" title="1">{
+// offerComplete pops up a menu of possible completions
+func (ed *Editor) offerComplete() <span class="cov8" title="1">{
         if ed.Buffer.Complete == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -145022,10 +144988,10 @@ func (ed *Editor) Lookup() <span class="cov0" title="0">{ //types:add
                 <span class="cov0" title="0">ch = ed.SelectRegion.End.Ch</span>
         } else<span class="cov0" title="0"> {
                 ln = ed.CursorPos.Ln
-                if ed.IsWordEnd(ed.CursorPos) </span><span class="cov0" title="0">{
+                if ed.isWordEnd(ed.CursorPos) </span><span class="cov0" title="0">{
                         ch = ed.CursorPos.Ch
                 }</span> else<span class="cov0" title="0"> {
-                        ch = ed.WordAt().End.Ch
+                        ch = ed.wordAt().End.Ch
                 }</span>
         }
         <span class="cov0" title="0">ed.Buffer.Complete.SrcLn = ln
@@ -145049,9 +145015,9 @@ func (ed *Editor) Lookup() <span class="cov0" title="0">{ //types:add
         ed.Buffer.Complete.Lookup(s, ed.CursorPos.Ln, ed.CursorPos.Ch, ed.Scene, cpos)</span>
 }
 
-// ISpellKeyInput locates the word to spell check based on cursor position and
+// iSpellKeyInput locates the word to spell check based on cursor position and
 // the key input, then passes the text region to SpellCheck
-func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov8" title="1">{
+func (ed *Editor) iSpellKeyInput(kt events.Event) <span class="cov8" title="1">{
         if !ed.Buffer.isSpellEnabled(ed.CursorPos) </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -145070,9 +145036,9 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov8" title="1">{
                         ed.Buffer.spellCheckLineTag(tp.Ln)
                 }</span>
         case keymap.MoveRight:<span class="cov0" title="0">
-                if ed.IsWordEnd(tp) </span><span class="cov0" title="0">{
-                        reg := ed.WordBefore(tp)
-                        ed.SpellCheck(reg)
+                if ed.isWordEnd(tp) </span><span class="cov0" title="0">{
+                        reg := ed.wordBefore(tp)
+                        ed.spellCheck(reg)
                         break</span>
                 }
                 <span class="cov0" title="0">if tp.Ch == 0 </span><span class="cov0" title="0">{ // end of line
@@ -145081,8 +145047,8 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov8" title="1">{
                                 ed.Buffer.spellCheckLineTag(tp.Ln) // redo prior line
                         }</span>
                         <span class="cov0" title="0">tp.Ch = ed.Buffer.lineLen(tp.Ln)
-                        reg := ed.WordBefore(tp)
-                        ed.SpellCheck(reg)
+                        reg := ed.wordBefore(tp)
+                        ed.spellCheck(reg)
                         break</span>
                 }
                 <span class="cov0" title="0">txt := ed.Buffer.line(tp.Ln)
@@ -145096,8 +145062,8 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">if atend || core.IsWordBreak(r, rune(-1)) </span><span class="cov0" title="0">{
                         tp.Ch-- // we are one past the end of word
-                        reg := ed.WordBefore(tp)
-                        ed.SpellCheck(reg)
+                        reg := ed.wordBefore(tp)
+                        ed.spellCheck(reg)
                 }</span>
         case keymap.Enter:<span class="cov0" title="0">
                 tp.Ln--
@@ -145105,37 +145071,37 @@ func (ed *Editor) ISpellKeyInput(kt events.Event) <span class="cov8" title="1">{
                         ed.Buffer.spellCheckLineTag(tp.Ln) // redo prior line
                 }</span>
                 <span class="cov0" title="0">tp.Ch = ed.Buffer.lineLen(tp.Ln)
-                reg := ed.WordBefore(tp)
-                ed.SpellCheck(reg)</span>
+                reg := ed.wordBefore(tp)
+                ed.spellCheck(reg)</span>
         case keymap.FocusNext:<span class="cov0" title="0">
                 tp.Ch-- // we are one past the end of word
-                reg := ed.WordBefore(tp)
-                ed.SpellCheck(reg)</span>
+                reg := ed.wordBefore(tp)
+                ed.spellCheck(reg)</span>
         case keymap.Backspace, keymap.Delete:<span class="cov0" title="0">
-                if ed.IsWordMiddle(ed.CursorPos) </span><span class="cov0" title="0">{
-                        reg := ed.WordAt()
-                        ed.SpellCheck(ed.Buffer.Region(reg.Start, reg.End))
+                if ed.isWordMiddle(ed.CursorPos) </span><span class="cov0" title="0">{
+                        reg := ed.wordAt()
+                        ed.spellCheck(ed.Buffer.Region(reg.Start, reg.End))
                 }</span> else<span class="cov0" title="0"> {
-                        reg := ed.WordBefore(tp)
-                        ed.SpellCheck(reg)
+                        reg := ed.wordBefore(tp)
+                        ed.spellCheck(reg)
                 }</span>
         case keymap.None:<span class="cov0" title="0">
                 if unicode.IsSpace(kt.KeyRune()) || unicode.IsPunct(kt.KeyRune()) &amp;&amp; kt.KeyRune() != '\'' </span><span class="cov0" title="0">{ // contractions!
                         tp.Ch-- // we are one past the end of word
-                        reg := ed.WordBefore(tp)
-                        ed.SpellCheck(reg)
+                        reg := ed.wordBefore(tp)
+                        ed.spellCheck(reg)
                 }</span> else<span class="cov0" title="0"> {
-                        if ed.IsWordMiddle(ed.CursorPos) </span><span class="cov0" title="0">{
-                                reg := ed.WordAt()
-                                ed.SpellCheck(ed.Buffer.Region(reg.Start, reg.End))
+                        if ed.isWordMiddle(ed.CursorPos) </span><span class="cov0" title="0">{
+                                reg := ed.wordAt()
+                                ed.spellCheck(ed.Buffer.Region(reg.Start, reg.End))
                         }</span>
                 }
         }
 }
 
-// SpellCheck offers spelling corrections if we are at a word break or other word termination
+// spellCheck offers spelling corrections if we are at a word break or other word termination
 // and the word before the break is unknown -- returns true if misspelled word found
-func (ed *Editor) SpellCheck(reg *textbuf.Edit) bool <span class="cov0" title="0">{
+func (ed *Editor) spellCheck(reg *textbuf.Edit) bool <span class="cov0" title="0">{
         if ed.Buffer.spell == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -145161,15 +145127,15 @@ func (ed *Editor) SpellCheck(reg *textbuf.Edit) bool <span class="cov0" title="0
         return true</span>
 }
 
-// OfferCorrect pops up a menu of possible spelling corrections for word at
+// offerCorrect pops up a menu of possible spelling corrections for word at
 // current CursorPos. If no misspelling there or not in spellcorrect mode
 // returns false
-func (ed *Editor) OfferCorrect() bool <span class="cov0" title="0">{
+func (ed *Editor) offerCorrect() bool <span class="cov0" title="0">{
         if ed.Buffer.spell == nil || ed.ISearch.On || ed.QReplace.On || ed.IsDisabled() </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">sel := ed.SelectRegion
-        if !ed.SelectWord() </span><span class="cov0" title="0">{
+        if !ed.selectWord() </span><span class="cov0" title="0">{
                 ed.SelectRegion = sel
                 return false
         }</span>
@@ -145198,9 +145164,9 @@ func (ed *Editor) OfferCorrect() bool <span class="cov0" title="0">{
         return true</span>
 }
 
-// CancelCorrect cancels any pending spell correction.
+// cancelCorrect cancels any pending spell correction.
 // Call this when new events have moved beyond any prior correction scenario.
-func (ed *Editor) CancelCorrect() <span class="cov8" title="1">{
+func (ed *Editor) cancelCorrect() <span class="cov8" title="1">{
         if ed.Buffer.spell == nil || ed.ISearch.On || ed.QReplace.On </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -157918,11 +157884,6 @@ func init() <span class="cov8" title="1">{
                 "ReplaceMatchCase":         reflect.ValueOf(texteditor.ReplaceMatchCase),
                 "ReplaceNoMatchCase":       reflect.ValueOf(texteditor.ReplaceNoMatchCase),
                 "TextDialog":               reflect.ValueOf(texteditor.TextDialog),
-                "ViewClipHistAdd":          reflect.ValueOf(texteditor.ViewClipHistAdd),
-                "ViewClipHistChooseLen":    reflect.ValueOf(&amp;texteditor.ViewClipHistChooseLen).Elem(),
-                "ViewClipHistChooseList":   reflect.ValueOf(texteditor.ViewClipHistChooseList),
-                "ViewClipHistory":          reflect.ValueOf(&amp;texteditor.ViewClipHistory).Elem(),
-                "ViewClipRect":             reflect.ValueOf(&amp;texteditor.ViewClipRect).Elem(),
 
                 // type definitions
                 "Buffer":                 reflect.ValueOf((*texteditor.Buffer)(nil)),
