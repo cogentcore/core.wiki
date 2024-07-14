@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -933,7 +933,7 @@
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.3%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.4%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -1303,7 +1303,7 @@
 				
 				<option value="file623">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
-				<option value="file624">cogentcore.org/core/texteditor/highlighting.go (46.8%)</option>
+				<option value="file624">cogentcore.org/core/texteditor/highlighting.go (46.4%)</option>
 				
 				<option value="file625">cogentcore.org/core/texteditor/highlighting/enumgen.go (22.2%)</option>
 				
@@ -83174,7 +83174,7 @@ func DoGoPath(path string) <span class="cov0" title="0">{
         pr := lp.Lang.Parser()
         pr.ReportErrs = true
         fs := parse.NewFileState()
-        pkgsym := lp.Lang.ParseDir(fs, path, parse.LangDirOpts{Rebuild: true})
+        pkgsym := lp.Lang.ParseDir(fs, path, parse.LanguageDirOptions{Rebuild: true})
         if pkgsym != nil </span><span class="cov0" title="0">{
                 syms.SaveSymDoc(pkgsym, fileinfo.Go, path)
         }</span>
@@ -87087,7 +87087,7 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov8" title="1">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
@@ -87125,7 +87125,7 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov8" title="1">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -87134,7 +87134,7 @@ func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirO
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov8" title="1">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
@@ -87410,7 +87410,7 @@ func (gl *GoLang) AddImportsToExts(fss *parse.FileStates, pfs *parse.FileState, 
 // assumed to be called as a separate goroutine
 func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <span class="cov0" title="0">{
         im, _, pkg := gl.ImportPathPkg(im)
-        psym := gl.ParseDir(fs, im, parse.LangDirOpts{})
+        psym := gl.ParseDir(fs, im, parse.LanguageDirOptions{})
         if psym != nil </span><span class="cov0" title="0">{
                 psym.Name = pkg
                 if lock </span><span class="cov0" title="0">{
@@ -87429,7 +87429,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
 func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
-        psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
+        psym := gl.ParseDir(fs, path, parse.LanguageDirOptions{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
         }</span>
@@ -87459,7 +87459,7 @@ func (gl *GoLang) AddPkgToSyms(fs *parse.FileState, pkg *syms.Symbol) bool <span
 // AddPathToExts adds given path into parse.FileState.ExtSyms list
 // assumed to be called as a separate goroutine
 func (gl *GoLang) AddPathToExts(fs *parse.FileState, path string) <span class="cov0" title="0">{
-        psym := gl.ParseDir(fs, path, parse.LangDirOpts{})
+        psym := gl.ParseDir(fs, path, parse.LanguageDirOptions{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToExts(fs, psym)
         }</span>
@@ -88645,7 +88645,7 @@ func (ml *MarkdownLang) CompleteEdit(fs *parse.FileStates, text string, cp int, 
         return ed</span>
 }
 
-func (ml *MarkdownLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (ml *MarkdownLang) ParseDir(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov0" title="0">{
         // n/a
         return nil
 }</span>
@@ -89042,7 +89042,7 @@ func (tl *TexLang) HiLine(fss *parse.FileStates, line int, txt []rune) lexer.Lin
         return tl.LexLine(fs, line, txt)
 }</span>
 
-func (tl *TexLang) ParseDir(fs *parse.FileState, path string, opts parse.LangDirOpts) *syms.Symbol <span class="cov0" title="0">{
+func (tl *TexLang) ParseDir(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov0" title="0">{
         // n/a
         return nil
 }</span>
@@ -89172,7 +89172,7 @@ type LangProperties struct {
         Flags []LangFlags
 
         // Lang interface for this language
-        Lang Lang `json:"-" xml:"-"`
+        Lang Language `json:"-" xml:"-"`
 
         // parser for this language -- initialized in OpenStandard
         Parser *Parser `json:"-" xml:"-"`
@@ -94228,7 +94228,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAst *Ast, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -94863,7 +94863,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94932,7 +94932,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -97722,10 +97722,10 @@ func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
@@ -133704,7 +133704,7 @@ func (tb *Buffer) setTextLines(lns [][]byte, cpy bool) <span class="cov0" title=
                 }</span> else<span class="cov0" title="0"> {
                         tb.lineBytes[ln] = txt
                 }</span>
-                <span class="cov0" title="0">tb.Markup[ln] = HTMLEscapeRunes(tb.Lines[ln])
+                <span class="cov0" title="0">tb.Markup[ln] = htmlEscapeRunes(tb.Lines[ln])
                 bo += len(txt) + 1</span> // lf
         }
         <span class="cov0" title="0">tb.totalBytes = bo
@@ -133796,7 +133796,7 @@ func (tb *Buffer) SetLanguage(language string) *Buffer <span class="cov8" title=
 // SetHighlighting sets the highlighting style of the buffer.
 func (tb *Buffer) SetHighlighting(style core.HighlightingName) *Buffer <span class="cov8" title="1">{
         tb.markupMu.Lock()
-        tb.Highlighting.SetHiStyle(style)
+        tb.Highlighting.setStyle(style)
         tb.markupMu.Unlock()
         return tb
 }</span>
@@ -133818,7 +133818,7 @@ func (tb *Buffer) SetReadOnly(readonly bool) *Buffer <span class="cov8" title="1
 func (tb *Buffer) SetFilename(fn string) *Buffer <span class="cov8" title="1">{
         tb.Filename = core.Filename(fn)
         tb.Stat()
-        tb.Highlighting.Init(&amp;tb.Info, &amp;tb.ParseState)
+        tb.Highlighting.init(&amp;tb.Info, &amp;tb.ParseState)
         return tb
 }</span>
 
@@ -133853,7 +133853,7 @@ func (tb *Buffer) NewBuffer(nlines int) <span class="cov8" title="1">{
         <span class="cov8" title="1">tb.NumLines = nlines
 
         tb.ParseState.SetSrc(string(tb.Filename), "", tb.Info.Known)
-        tb.Highlighting.Init(&amp;tb.Info, &amp;tb.ParseState)
+        tb.Highlighting.init(&amp;tb.Info, &amp;tb.ParseState)
 
         tb.markupMu.Unlock()
         tb.LinesMu.Unlock()
@@ -134402,7 +134402,7 @@ func (tb *Buffer) bytesToLines() <span class="cov8" title="1">{
                 tb.Lines[ln] = bytes.Runes(txt)
                 tb.lineBytes[ln] = make([]byte, len(txt))
                 copy(tb.lineBytes[ln], txt)
-                tb.Markup[ln] = HTMLEscapeRunes(tb.Lines[ln])
+                tb.Markup[ln] = htmlEscapeRunes(tb.Lines[ln])
                 bo += len(txt) + 1 // lf
         }</span>
         <span class="cov8" title="1">tb.totalBytes = bo
@@ -134933,7 +134933,7 @@ func (tb *Buffer) linesEdited(tbe *textbuf.Edit) <span class="cov8" title="1">{
         st, ed := tbe.Reg.Start.Ln, tbe.Reg.End.Ln
         for ln := st; ln &lt;= ed; ln++ </span><span class="cov8" title="1">{
                 tb.lineBytes[ln] = []byte(string(tb.Lines[ln]))
-                tb.Markup[ln] = HTMLEscapeRunes(tb.Lines[ln])
+                tb.Markup[ln] = htmlEscapeRunes(tb.Lines[ln])
         }</span>
         <span class="cov8" title="1">tb.markupLines(st, ed)
         tb.markupMu.Unlock()
@@ -134994,7 +134994,7 @@ func (tb *Buffer) linesInserted(tbe *textbuf.Edit) <span class="cov8" title="1">
         bo := tb.byteOffsets[st]
         for ln := st; ln &lt;= ed; ln++ </span><span class="cov8" title="1">{
                 tb.lineBytes[ln] = []byte(string(tb.Lines[ln]))
-                tb.Markup[ln] = HTMLEscapeRunes(tb.Lines[ln])
+                tb.Markup[ln] = htmlEscapeRunes(tb.Lines[ln])
                 tb.byteOffsets[ln] = bo
                 bo += len(tb.lineBytes[ln]) + 1
         }</span>
@@ -135027,7 +135027,7 @@ func (tb *Buffer) linesDeleted(tbe *textbuf.Edit) <span class="cov0" title="0">{
 
         <span class="cov0" title="0">st := tbe.Reg.Start.Ln
         tb.lineBytes[st] = []byte(string(tb.Lines[st]))
-        tb.Markup[st] = HTMLEscapeRunes(tb.Lines[st])
+        tb.Markup[st] = htmlEscapeRunes(tb.Lines[st])
         tb.markupLines(st, st)
         tb.markupMu.Unlock()
         tb.StartDelayedReMarkup()</span>
@@ -135050,7 +135050,7 @@ func (tb *Buffer) initialMarkup() <span class="cov8" title="1">{
 func (tb *Buffer) StartDelayedReMarkup() <span class="cov8" title="1">{
         tb.markupDelayMu.Lock()
         defer tb.markupDelayMu.Unlock()
-        if !tb.Highlighting.HasHi() || tb.NumLines == 0 </span><span class="cov8" title="1">{
+        if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov0" title="0">if tb.markupDelayTimer != nil </span><span class="cov0" title="0">{
@@ -135087,10 +135087,10 @@ func (tb *Buffer) stopDelayedReMarkup() <span class="cov0" title="0">{
 
 // reMarkup runs re-markup on text in background
 func (tb *Buffer) reMarkup() <span class="cov8" title="1">{
-        if !tb.Highlighting.HasHi() || tb.NumLines == 0 </span><span class="cov8" title="1">{
+        if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">go tb.markupAllLines(-1)</span>
@@ -135127,7 +135127,7 @@ func (tb *Buffer) AdjustedTagsImpl(tags lexer.Line, ln int) lexer.Line <span cla
 // designed to be called in a separate goroutine.
 // if maxLines &gt; 0 then it specifies a maximum number of lines (for InitialMarkup)
 func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
-        if !tb.Highlighting.HasHi() || tb.NumLines == 0 </span><span class="cov8" title="1">{
+        if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
@@ -135149,7 +135149,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         }</span> else<span class="cov8" title="1"> {
                 txt = tb.linesToBytesCopy()
         }</span>
-        <span class="cov8" title="1">mtags, err := tb.Highlighting.MarkupTagsAll(txt) // does full parse, outside of markup lock
+        <span class="cov8" title="1">mtags, err := tb.Highlighting.markupTagsAll(txt) // does full parse, outside of markup lock
         if err != nil </span><span class="cov0" title="0">{
                 tb.markingUp = false
                 return
@@ -135213,7 +135213,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">for ln := 0; ln &lt; maxln; ln++ </span><span class="cov8" title="1">{
                 tb.tags[ln] = tb.adjustedTags(ln)
-                tb.Markup[ln] = tb.Highlighting.MarkupLine(tb.Lines[ln], tb.hiTags[ln], tb.tags[ln])
+                tb.Markup[ln] = tb.Highlighting.markupLine(tb.Lines[ln], tb.hiTags[ln], tb.tags[ln])
         }</span>
         <span class="cov8" title="1">tb.markupMu.Unlock()
         tb.LinesMu.Unlock()
@@ -135225,7 +135225,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
 // line.  returns true if all lines were marked up successfully.  This does
 // NOT lock the MarkupMu mutex (done at outer loop)
 func (tb *Buffer) markupLines(st, ed int) bool <span class="cov8" title="1">{
-        if !tb.Highlighting.HasHi() || tb.NumLines == 0 </span><span class="cov8" title="1">{
+        if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return false
         }</span>
         <span class="cov0" title="0">if ed &gt;= tb.NumLines </span><span class="cov0" title="0">{
@@ -135235,12 +135235,12 @@ func (tb *Buffer) markupLines(st, ed int) bool <span class="cov8" title="1">{
         <span class="cov0" title="0">allgood := true
         for ln := st; ln &lt;= ed; ln++ </span><span class="cov0" title="0">{
                 ltxt := tb.Lines[ln]
-                mt, err := tb.Highlighting.MarkupTagsLine(ln, ltxt)
+                mt, err := tb.Highlighting.markupTagsLine(ln, ltxt)
                 if err == nil </span><span class="cov0" title="0">{
                         tb.hiTags[ln] = mt
-                        tb.Markup[ln] = tb.Highlighting.MarkupLine(ltxt, mt, tb.adjustedTags(ln))
+                        tb.Markup[ln] = tb.Highlighting.markupLine(ltxt, mt, tb.adjustedTags(ln))
                 }</span> else<span class="cov0" title="0"> {
-                        tb.Markup[ln] = HTMLEscapeRunes(ltxt)
+                        tb.Markup[ln] = htmlEscapeRunes(ltxt)
                         allgood = false
                 }</span>
         }
@@ -141487,139 +141487,135 @@ type Highlighting struct {
         Style core.HighlightingName
 
         // chroma-based language name for syntax highlighting the code
-        Lang string
+        language string
 
-        // true if both lang and style are set
+        // Has is whether there are highlighting parameters set
+        // (only valid after [Highlighting.init] has been called).
         Has bool
 
         // tab size, in chars
-        TabSize int
+        tabSize int
 
         // Commpiled CSS properties for given highlighting style
-        CSSProperties map[string]any `json:"-" xml:"-"`
+        cssProperties map[string]any
 
         // parser state info
-        ParseState *parse.FileStates
+        parseState *parse.FileStates
 
-        // if supported, this is the [parse.Lang] support for parsing
-        ParseLang parse.Lang
+        // if supported, this is the [parse.Language] support for parsing
+        parseLanguage parse.Language
 
         // current highlighting style
         style *highlighting.Style
 
         // external toggle to turn off automatic highlighting
-        Off       bool
-        lastLang  string
-        lastStyle core.HighlightingName
-        lexer     chroma.Lexer
-        formatter *html.Formatter
+        off          bool
+        lastLanguage string
+        lastStyle    core.HighlightingName
+        lexer        chroma.Lexer
+        formatter    *html.Formatter
 }
-
-// HasHi returns true if there are highlighting parameters set (only valid after Init)
-func (hm *Highlighting) HasHi() bool <span class="cov8" title="1">{
-        return hm.Has
-}</span>
 
 // UsingParse returns true if markup is using parse lexer / parser, which affects
 // use of results
-func (hm *Highlighting) UsingParse() bool <span class="cov8" title="1">{
-        return hm.ParseLang != nil
+func (hi *Highlighting) UsingParse() bool <span class="cov8" title="1">{
+        return hi.parseLanguage != nil
 }</span>
 
-// Init initializes the syntax highlighting for current params
-func (hm *Highlighting) Init(info *fileinfo.FileInfo, pist *parse.FileStates) <span class="cov8" title="1">{
-        hm.info = info
-        hm.ParseState = pist
+// init initializes the syntax highlighting for current params
+func (hi *Highlighting) init(info *fileinfo.FileInfo, pist *parse.FileStates) <span class="cov8" title="1">{
+        hi.info = info
+        hi.parseState = pist
 
-        if hm.info.Known != fileinfo.Unknown </span><span class="cov8" title="1">{
-                if lp, err := parse.LangSupport.Properties(hm.info.Known); err == nil </span><span class="cov8" title="1">{
+        if hi.info.Known != fileinfo.Unknown </span><span class="cov8" title="1">{
+                if lp, err := parse.LangSupport.Properties(hi.info.Known); err == nil </span><span class="cov8" title="1">{
                         if lp.Lang != nil </span><span class="cov8" title="1">{
-                                hm.lexer = nil
-                                hm.ParseLang = lp.Lang
+                                hi.lexer = nil
+                                hi.parseLanguage = lp.Lang
                         }</span> else<span class="cov0" title="0"> {
-                                hm.ParseLang = nil
+                                hi.parseLanguage = nil
                         }</span>
                 }
         }
 
-        <span class="cov8" title="1">if hm.ParseLang == nil </span><span class="cov8" title="1">{
-                lexer := lexers.MatchMimeType(hm.info.Mime)
+        <span class="cov8" title="1">if hi.parseLanguage == nil </span><span class="cov8" title="1">{
+                lexer := lexers.MatchMimeType(hi.info.Mime)
                 if lexer == nil </span><span class="cov8" title="1">{
-                        lexer = lexers.Match(hm.info.Name)
+                        lexer = lexers.Match(hi.info.Name)
                 }</span>
                 <span class="cov8" title="1">if lexer != nil </span><span class="cov0" title="0">{
-                        hm.Lang = lexer.Config().Name
-                        hm.lexer = lexer
+                        hi.language = lexer.Config().Name
+                        hi.lexer = lexer
                 }</span>
         }
 
-        <span class="cov8" title="1">if hm.Style == "" || (hm.ParseLang == nil &amp;&amp; hm.lexer == nil) </span><span class="cov8" title="1">{
-                hm.Has = false
+        <span class="cov8" title="1">if hi.Style == "" || (hi.parseLanguage == nil &amp;&amp; hi.lexer == nil) </span><span class="cov8" title="1">{
+                hi.Has = false
                 return
         }</span>
-        <span class="cov8" title="1">hm.Has = true
+        <span class="cov8" title="1">hi.Has = true
 
-        if hm.Style != hm.lastStyle </span><span class="cov0" title="0">{
-                hm.style = highlighting.AvailableStyle(hm.Style)
-                hm.CSSProperties = hm.style.ToProperties()
-                hm.lastStyle = hm.Style
+        if hi.Style != hi.lastStyle </span><span class="cov0" title="0">{
+                hi.style = highlighting.AvailableStyle(hi.Style)
+                hi.cssProperties = hi.style.ToProperties()
+                hi.lastStyle = hi.Style
         }</span>
 
-        <span class="cov8" title="1">if hm.lexer != nil &amp;&amp; hm.Lang != hm.lastLang </span><span class="cov0" title="0">{
-                hm.lexer = chroma.Coalesce(lexers.Get(hm.Lang))
-                hm.formatter = html.New(html.WithClasses(true), html.TabWidth(hm.TabSize))
-                hm.lastLang = hm.Lang
+        <span class="cov8" title="1">if hi.lexer != nil &amp;&amp; hi.language != hi.lastLanguage </span><span class="cov0" title="0">{
+                hi.lexer = chroma.Coalesce(lexers.Get(hi.language))
+                hi.formatter = html.New(html.WithClasses(true), html.TabWidth(hi.tabSize))
+                hi.lastLanguage = hi.language
         }</span>
 }
 
-// SetHiStyle sets the highlighting style and updates corresponding settings
-func (hm *Highlighting) SetHiStyle(style core.HighlightingName) <span class="cov8" title="1">{
+// setStyle sets the highlighting style and updates corresponding settings
+func (hi *Highlighting) setStyle(style core.HighlightingName) <span class="cov8" title="1">{
         if style == "" </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">st := highlighting.AvailableStyle(hm.Style)
+        <span class="cov8" title="1">st := highlighting.AvailableStyle(hi.Style)
         if st == nil </span><span class="cov0" title="0">{
                 slog.Error("Highlighting Style not found:", "style", style)
                 return
         }</span>
-        <span class="cov8" title="1">hm.Style = style
-        hm.style = st
-        hm.CSSProperties = hm.style.ToProperties()
-        hm.lastStyle = hm.Style</span>
+        <span class="cov8" title="1">hi.Style = style
+        hi.style = st
+        hi.cssProperties = hi.style.ToProperties()
+        hi.lastStyle = hi.Style</span>
 }
 
-// MarkupTagsAll returns all the markup tags according to current
+// markupTagsAll returns all the markup tags according to current
 // syntax highlighting settings
-func (hm *Highlighting) MarkupTagsAll(txt []byte) ([]lexer.Line, error) <span class="cov8" title="1">{
-        if hm.Off </span><span class="cov0" title="0">{
+func (hi *Highlighting) markupTagsAll(txt []byte) ([]lexer.Line, error) <span class="cov8" title="1">{
+        if hi.off </span><span class="cov0" title="0">{
                 return nil, nil
         }</span>
-        <span class="cov8" title="1">if hm.ParseLang != nil </span><span class="cov8" title="1">{
-                hm.ParseLang.ParseFile(hm.ParseState, txt) // processes in Proc(), does Switch()
-                return hm.ParseState.Done().Src.Lexs, nil  // Done() is previous Proc() -- still has type info coming in later, but lexs are good
-        }</span> else<span class="cov0" title="0"> if hm.lexer != nil </span><span class="cov0" title="0">{
-                return hm.ChromaTagsAll(txt)
+        <span class="cov8" title="1">if hi.parseLanguage != nil </span><span class="cov8" title="1">{
+                hi.parseLanguage.ParseFile(hi.parseState, txt) // processes in Proc(), does Switch()
+                return hi.parseState.Done().Src.Lexs, nil      // Done() is previous Proc() -- still has type info coming in later, but lexs are good
+        }</span> else<span class="cov0" title="0"> if hi.lexer != nil </span><span class="cov0" title="0">{
+                return hi.chromaTagsAll(txt)
         }</span>
         <span class="cov0" title="0">return nil, nil</span>
 }
 
-// MarkupTagsLine returns tags for one line according to current
+// markupTagsLine returns tags for one line according to current
 // syntax highlighting settings
-func (hm *Highlighting) MarkupTagsLine(ln int, txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
-        if hm.Off </span><span class="cov0" title="0">{
+func (hi *Highlighting) markupTagsLine(ln int, txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
+        if hi.off </span><span class="cov0" title="0">{
                 return nil, nil
         }</span>
-        <span class="cov0" title="0">if hm.ParseLang != nil </span><span class="cov0" title="0">{
-                ll := hm.ParseLang.HiLine(hm.ParseState, ln, txt)
+        <span class="cov0" title="0">if hi.parseLanguage != nil </span><span class="cov0" title="0">{
+                ll := hi.parseLanguage.HiLine(hi.parseState, ln, txt)
                 return ll, nil
-        }</span> else<span class="cov0" title="0"> if hm.lexer != nil </span><span class="cov0" title="0">{
-                return hm.ChromaTagsLine(txt)
+        }</span> else<span class="cov0" title="0"> if hi.lexer != nil </span><span class="cov0" title="0">{
+                return hi.chromaTagsLine(txt)
         }</span>
         <span class="cov0" title="0">return nil, nil</span>
 }
 
-// ChromaTagsForLine generates the chroma tags for one line of chroma tokens
-func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov0" title="0">{
+// chromaTagsForLine generates the chroma tags for one line of chroma tokens
+func chromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov0" title="0">{
         cp := 0
         for _, tok := range toks </span><span class="cov0" title="0">{
                 str := []rune(strings.TrimSuffix(tok.Value, "\n"))
@@ -141640,11 +141636,11 @@ func ChromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov0"
         }
 }
 
-// ChromaTagsAll returns all the markup tags according to current
+// chromaTagsAll returns all the markup tags according to current
 // syntax highlighting settings
-func (hm *Highlighting) ChromaTagsAll(txt []byte) ([]lexer.Line, error) <span class="cov0" title="0">{
+func (hi *Highlighting) chromaTagsAll(txt []byte) ([]lexer.Line, error) <span class="cov0" title="0">{
         txtstr := string(txt) // expensive!
-        iterator, err := hm.lexer.Tokenise(nil, txtstr)
+        iterator, err := hi.lexer.Tokenise(nil, txtstr)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return nil, err
@@ -141653,20 +141649,20 @@ func (hm *Highlighting) ChromaTagsAll(txt []byte) ([]lexer.Line, error) <span cl
         sz := len(lines)
         tags := make([]lexer.Line, sz)
         for li, lt := range lines </span><span class="cov0" title="0">{
-                ChromaTagsForLine(&amp;tags[li], lt)
+                chromaTagsForLine(&amp;tags[li], lt)
         }</span>
         <span class="cov0" title="0">return tags, nil</span>
 }
 
-// ChromaTagsLine returns tags for one line according to current
+// chromaTagsLine returns tags for one line according to current
 // syntax highlighting settings
-func (hm *Highlighting) ChromaTagsLine(txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
-        return ChromaTagsLine(hm.lexer, txt)
+func (hi *Highlighting) chromaTagsLine(txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
+        return chromaTagsLine(hi.lexer, txt)
 }</span>
 
-// ChromaTagsLine returns tags for one line according to current
+// chromaTagsLine returns tags for one line according to current
 // syntax highlighting settings
-func ChromaTagsLine(clex chroma.Lexer, txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
+func chromaTagsLine(clex chroma.Lexer, txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
         txtstr := string(txt) + "\n"
         iterator, err := clex.Tokenise(nil, txtstr)
         if err != nil </span><span class="cov0" title="0">{
@@ -141675,21 +141671,21 @@ func ChromaTagsLine(clex chroma.Lexer, txt []rune) (lexer.Line, error) <span cla
         }</span>
         <span class="cov0" title="0">var tags lexer.Line
         toks := iterator.Tokens()
-        ChromaTagsForLine(&amp;tags, toks)
+        chromaTagsForLine(&amp;tags, toks)
         return tags, nil</span>
 }
 
-// MaxLineLen prevents overflow in allocating line length
+// maxLineLen prevents overflow in allocating line length
 const (
-        MaxLineLen = 64 * 1024 * 1024
-        MaxNTags   = 1024
+        maxLineLen = 64 * 1024 * 1024
+        maxNumTags = 1024
 )
 
-// MarkupLine returns the line with html class tags added for each tag
+// markupLine returns the line with html class tags added for each tag
 // takes both the hi tags and extra tags.  Only fully nested tags are supported --
 // any dangling ends are truncated.
-func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" title="1">{
-        if len(txt) &gt; MaxLineLen </span><span class="cov0" title="0">{ // avoid overflow
+func (hi *Highlighting) markupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" title="1">{
+        if len(txt) &gt; maxLineLen </span><span class="cov0" title="0">{ // avoid overflow
                 return nil
         }</span>
         <span class="cov8" title="1">sz := len(txt)
@@ -141698,8 +141694,8 @@ func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <
         }</span>
         <span class="cov8" title="1">ttags := lexer.MergeLines(hitags, tags) // ensures that inner-tags are *after* outer tags
         nt := len(ttags)
-        if nt == 0 || nt &gt; MaxNTags </span><span class="cov8" title="1">{
-                return HTMLEscapeRunes(txt)
+        if nt == 0 || nt &gt; maxNumTags </span><span class="cov8" title="1">{
+                return htmlEscapeRunes(txt)
         }</span>
         <span class="cov8" title="1">sps := []byte(`&lt;span class="`)
         sps2 := []byte(`"&gt;`)
@@ -141720,7 +141716,7 @@ func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <
                         if ts.Ed &lt;= tr.St </span><span class="cov0" title="0">{
                                 ep := min(sz, ts.Ed)
                                 if cp &lt; ep </span><span class="cov0" title="0">{
-                                        mu = append(mu, HTMLEscapeRunes(txt[cp:ep])...)
+                                        mu = append(mu, htmlEscapeRunes(txt[cp:ep])...)
                                         cp = ep
                                 }</span>
                                 <span class="cov0" title="0">mu = append(mu, spe...)
@@ -141731,7 +141727,7 @@ func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <
                         break</span>
                 }
                 <span class="cov8" title="1">if tr.St &gt; cp </span><span class="cov8" title="1">{
-                        mu = append(mu, HTMLEscapeRunes(txt[cp:tr.St])...)
+                        mu = append(mu, htmlEscapeRunes(txt[cp:tr.St])...)
                 }</span>
                 <span class="cov8" title="1">mu = append(mu, sps...)
                 clsnm := tr.Token.Token.StyleName()
@@ -141760,7 +141756,7 @@ func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <
                 }
                 <span class="cov8" title="1">ep = min(len(txt), ep)
                 if tr.St &lt; ep </span><span class="cov8" title="1">{
-                        mu = append(mu, HTMLEscapeRunes(txt[tr.St:ep])...)
+                        mu = append(mu, htmlEscapeRunes(txt[tr.St:ep])...)
                 }</span>
                 <span class="cov8" title="1">if addEnd </span><span class="cov8" title="1">{
                         mu = append(mu, spe...)
@@ -141768,7 +141764,7 @@ func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <
                 <span class="cov8" title="1">cp = ep</span>
         }
         <span class="cov8" title="1">if sz &gt; cp </span><span class="cov0" title="0">{
-                mu = append(mu, HTMLEscapeRunes(txt[cp:sz])...)
+                mu = append(mu, htmlEscapeRunes(txt[cp:sz])...)
         }</span>
         // pop any left on stack..
         <span class="cov8" title="1">for si := len(tstack) - 1; si &gt;= 0; si-- </span><span class="cov0" title="0">{
@@ -141777,19 +141773,19 @@ func (hm *Highlighting) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <
         <span class="cov8" title="1">return mu</span>
 }
 
-// HTMLEscapeBytes escapes special characters like "&lt;" to become "&amp;lt;". It
+// htmlEscapeBytes escapes special characters like "&lt;" to become "&amp;lt;". It
 // escapes only five such characters: &lt;, &gt;, &amp;, ' and ".
 // It operates on a *copy* of the byte string and does not modify the input!
 // otherwise it causes major problems..
-func HTMLEscapeBytes(b []byte) []byte <span class="cov0" title="0">{
+func htmlEscapeBytes(b []byte) []byte <span class="cov0" title="0">{
         return []byte(stdhtml.EscapeString(string(b)))
 }</span>
 
-// HTMLEscapeRunes escapes special characters like "&lt;" to become "&amp;lt;". It
+// htmlEscapeRunes escapes special characters like "&lt;" to become "&amp;lt;". It
 // escapes only five such characters: &lt;, &gt;, &amp;, ' and ".
 // It operates on a *copy* of the byte string and does not modify the input!
 // otherwise it causes major problems..
-func HTMLEscapeRunes(r []rune) []byte <span class="cov8" title="1">{
+func htmlEscapeRunes(r []rune) []byte <span class="cov8" title="1">{
         return []byte(stdhtml.EscapeString(string(r)))
 }</span>
 </pre>
@@ -142604,7 +142600,7 @@ func (ed *Editor) LayoutAllLines() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">ed.lastFilename = ed.Buffer.Filename
 
-        ed.Buffer.Highlighting.TabSize = ed.Styles.Text.TabSize
+        ed.Buffer.Highlighting.tabSize = ed.Styles.Text.TabSize
         ed.NumLines = ed.Buffer.numLines()
         buf := ed.Buffer
         buf.markupMu.RLock()
@@ -143844,7 +143840,7 @@ func (ob *OutputBuffer) MonitorOutput() <span class="cov0" title="0">{
         for outscan.Scan() </span><span class="cov0" title="0">{
                 b := outscan.Bytes()
                 bc := slices.Clone(b) // outscan bytes are temp
-                bec := HTMLEscapeBytes(bc)
+                bec := htmlEscapeBytes(bc)
 
                 ob.Mu.Lock()
                 if ob.AfterTimer != nil </span><span class="cov0" title="0">{
@@ -143960,10 +143956,10 @@ func (ed *Editor) RenderWidget() <span class="cov8" title="1">{
 
 // TextStyleProperties returns the styling properties for text based on HiStyle Markup
 func (ed *Editor) TextStyleProperties() map[string]any <span class="cov8" title="1">{
-        if ed.Buffer == nil || !ed.Buffer.Highlighting.HasHi() </span><span class="cov8" title="1">{
+        if ed.Buffer == nil || !ed.Buffer.Highlighting.Has </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return ed.Buffer.Highlighting.CSSProperties</span>
+        <span class="cov8" title="1">return ed.Buffer.Highlighting.cssProperties</span>
 }
 
 // RenderStartPos is absolute rendering start position from our content pos with scroll
@@ -157961,15 +157957,11 @@ func init() <span class="cov8" title="1">{
                 "AsEditor":                 reflect.ValueOf(texteditor.AsEditor),
                 "BufferSignalsN":           reflect.ValueOf(texteditor.BufferSignalsN),
                 "BufferSignalsValues":      reflect.ValueOf(texteditor.BufferSignalsValues),
-                "ChromaTagsForLine":        reflect.ValueOf(texteditor.ChromaTagsForLine),
-                "ChromaTagsLine":           reflect.ValueOf(texteditor.ChromaTagsLine),
                 "DiffEditorDialog":         reflect.ValueOf(texteditor.DiffEditorDialog),
                 "DiffEditorDialogFromRevs": reflect.ValueOf(texteditor.DiffEditorDialogFromRevs),
                 "DiffFiles":                reflect.ValueOf(texteditor.DiffFiles),
                 "EditNoSignal":             reflect.ValueOf(texteditor.EditNoSignal),
                 "EditSignal":               reflect.ValueOf(texteditor.EditSignal),
-                "HTMLEscapeBytes":          reflect.ValueOf(texteditor.HTMLEscapeBytes),
-                "HTMLEscapeRunes":          reflect.ValueOf(texteditor.HTMLEscapeRunes),
                 "MaxLineLen":               reflect.ValueOf(constant.MakeFromLiteral("67108864", token.INT, 0)),
                 "MaxNTags":                 reflect.ValueOf(constant.MakeFromLiteral("1024", token.INT, 0)),
                 "NewBuffer":                reflect.ValueOf(texteditor.NewBuffer),
