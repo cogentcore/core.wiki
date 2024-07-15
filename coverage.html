@@ -651,7 +651,7 @@
 				
 				<option value="file297">cogentcore.org/core/filetree/menu.go (0.0%)</option>
 				
-				<option value="file298">cogentcore.org/core/filetree/node.go (38.9%)</option>
+				<option value="file298">cogentcore.org/core/filetree/node.go (39.1%)</option>
 				
 				<option value="file299">cogentcore.org/core/filetree/search.go (0.0%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (46.3%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -919,23 +919,23 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (32.7%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -63342,7 +63342,7 @@ func (fn *Node) pasteFiles(md mimedata.Mimes, externalDrop bool, dropFinal func(
         if len(md) == 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">if fn == nil || fn.IsExternal() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if fn == nil || fn.isExternal() </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -63446,7 +63446,7 @@ func (fn *Node) pasteFiles(md mimedata.Mimes, externalDrop bool, dropFinal func(
 func (fn *Node) DropDeleteSource(e events.Event) <span class="cov0" title="0">{
         de := e.(*events.DragDrop)
         froot := fn.FileRoot
-        if froot == nil || fn.IsExternal() </span><span class="cov0" title="0">{
+        if froot == nil || fn.isExternal() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">md := de.Data.(mimedata.Mimes)
@@ -63775,7 +63775,7 @@ func (fn *Node) deleteFilesImpl() <span class="cov0" title="0">{
                                 continue</span>
                         }
                         <span class="cov0" title="0">if sn.Buffer != nil </span><span class="cov0" title="0">{
-                                sn.CloseBuf()
+                                sn.closeBuf()
                         }</span>
                 }
                 <span class="cov0" title="0">sn.deleteFile()</span>
@@ -63784,7 +63784,7 @@ func (fn *Node) deleteFilesImpl() <span class="cov0" title="0">{
 
 // deleteFile deletes this file
 func (fn *Node) deleteFile() error <span class="cov0" title="0">{
-        if fn.IsExternal() </span><span class="cov0" title="0">{
+        if fn.isExternal() </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">pari := fn.Parent
@@ -63792,7 +63792,7 @@ func (fn *Node) deleteFile() error <span class="cov0" title="0">{
         if pari != nil </span><span class="cov0" title="0">{
                 parent = AsNode(pari)
         }</span>
-        <span class="cov0" title="0">fn.CloseBuf()
+        <span class="cov0" title="0">fn.closeBuf()
         repo, _ := fn.Repo()
         var err error
         if !fn.Info.IsDir() &amp;&amp; repo != nil &amp;&amp; fn.Info.VCS &gt;= vcs.Stored </span><span class="cov0" title="0">{
@@ -63823,12 +63823,12 @@ func (fn *Node) RenameFiles() <span class="cov0" title="0">{ //types:add
 
 // RenameFile renames file to new name
 func (fn *Node) RenameFile(newpath string) error <span class="cov0" title="0">{ //types:add
-        if fn.IsExternal() </span><span class="cov0" title="0">{
+        if fn.isExternal() </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">root := fn.FileRoot
         var err error
-        fn.CloseBuf() // invalid after this point
+        fn.closeBuf() // invalid after this point
         orgpath := fn.Filepath
         newpath, err = fn.Info.Rename(newpath)
         if len(newpath) == 0 || err != nil </span><span class="cov0" title="0">{
@@ -63884,7 +63884,7 @@ func (fn *Node) newFiles(filename string, addToVCS bool) <span class="cov0" titl
 
 // newFile makes a new file in this directory node
 func (fn *Node) newFile(filename string, addToVCS bool) <span class="cov0" title="0">{ //types:add
-        if fn.IsExternal() </span><span class="cov0" title="0">{
+        if fn.isExternal() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">ppath := string(fn.Filepath)
@@ -63922,7 +63922,7 @@ func (fn *Node) newFolders(foldername string) <span class="cov0" title="0">{ //t
 
 // newFolder makes a new folder (directory) in this directory node
 func (fn *Node) newFolder(foldername string) <span class="cov0" title="0">{ //types:add
-        if fn.IsExternal() </span><span class="cov0" title="0">{
+        if fn.isExternal() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">ppath := string(fn.Filepath)
@@ -63941,7 +63941,7 @@ func (fn *Node) newFolder(foldername string) <span class="cov0" title="0">{ //ty
 // copyFileToDir copies given file path into node that is a directory.
 // This does NOT check for overwriting -- that must be done at higher level!
 func (fn *Node) copyFileToDir(filename string, perm os.FileMode) <span class="cov0" title="0">{
-        if fn.IsExternal() </span><span class="cov0" title="0">{
+        if fn.isExternal() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">ppath := string(fn.Filepath)
@@ -63994,7 +63994,7 @@ import (
 // findDirNode finds directory node by given path.
 // Must be a relative path already rooted at tree, or absolute path within tree.
 func (fn *Node) findDirNode(path string) (*Node, error) <span class="cov0" title="0">{
-        rp := fn.RelPath(core.Filename(path))
+        rp := fn.RelativePathFrom(core.Filename(path))
         if rp == "" </span><span class="cov0" title="0">{
                 return nil, fmt.Errorf("FindDirNode: path: %s is not relative to this node's path: %s", path, fn.Filepath)
         }</span>
@@ -64042,7 +64042,7 @@ func (fn *Node) FindFile(fnm string) (*Node, bool) <span class="cov0" title="0">
         }</span>
 
         <span class="cov0" title="0">if strings.HasPrefix(fneff, string(fn.Filepath)) </span><span class="cov0" title="0">{ // full path
-                ffn, err := fn.DirsTo(fneff)
+                ffn, err := fn.dirsTo(fneff)
                 if err == nil </span><span class="cov0" title="0">{
                         return ffn, true
                 }</span>
@@ -64212,9 +64212,9 @@ func (fn *Node) contextMenu(m *core.Scene) <span class="cov0" title="0">{
         core.NewFuncButton(m).SetFunc(fn.This.(Filer).RenameFiles).SetText("Rename").SetIcon(icons.NewLabel).SetEnabled(fn.HasSelection())
         core.NewSeparator(m)
 
-        core.NewFuncButton(m).SetFunc(fn.OpenAll).SetText("Open all").SetIcon(icons.KeyboardArrowDown).SetEnabled(fn.HasSelection() &amp;&amp; fn.IsDir())
+        core.NewFuncButton(m).SetFunc(fn.openAll).SetText("Open all").SetIcon(icons.KeyboardArrowDown).SetEnabled(fn.HasSelection() &amp;&amp; fn.IsDir())
         core.NewFuncButton(m).SetFunc(fn.CloseAll).SetIcon(icons.KeyboardArrowRight).SetEnabled(fn.HasSelection() &amp;&amp; fn.IsDir())
-        core.NewFuncButton(m).SetFunc(fn.SortBys).SetText("Sort by").SetIcon(icons.Sort).SetEnabled(fn.HasSelection() &amp;&amp; fn.IsDir())
+        core.NewFuncButton(m).SetFunc(fn.sortBys).SetText("Sort by").SetIcon(icons.Sort).SetEnabled(fn.HasSelection() &amp;&amp; fn.IsDir())
         core.NewSeparator(m)
 
         core.NewFuncButton(m).SetFunc(fn.newFiles).SetText("New file").SetIcon(icons.OpenInNew).SetEnabled(fn.HasSelection())
@@ -64224,7 +64224,7 @@ func (fn *Node) contextMenu(m *core.Scene) <span class="cov0" title="0">{
         fn.VCSContextMenu(m)
         core.NewSeparator(m)
 
-        core.NewFuncButton(m).SetFunc(fn.RemoveFromExterns).SetIcon(icons.Delete).SetEnabled(fn.HasSelection())
+        core.NewFuncButton(m).SetFunc(fn.removeFromExterns).SetIcon(icons.Delete).SetEnabled(fn.HasSelection())
 
         core.NewSeparator(m)
         core.NewFuncButton(m).SetFunc(fn.Copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(fn.HasSelection())
@@ -64272,9 +64272,9 @@ import (
         "cogentcore.org/core/tree"
 )
 
-// NodeHiStyle is the default style for syntax highlighting to use for
+// NodeHighlighting is the default style for syntax highlighting to use for
 // file node buffers
-var NodeHiStyle = highlighting.StyleDefault
+var NodeHighlighting = highlighting.StyleDefault
 
 // Node represents a file in the file system, as a [core.Tree] node.
 // The name of the node is the name of the file.
@@ -64298,10 +64298,10 @@ type Node struct { //core:embedder
         // only non-nil if this is the highest-level directory in the tree under vcs control.
         DirRepo vcs.Repo `edit:"-" set:"-" json:"-" xml:"-" copier:"-"`
 
-        // RepoFiles has the version control system repository file status,
+        // repoFiles has the version control system repository file status,
         // providing a much faster way to get file status, vs. the repo.Status
         // call which is exceptionally slow.
-        RepoFiles vcs.Files `edit:"-" set:"-" json:"-" xml:"-" copier:"-"`
+        repoFiles vcs.Files
 }
 
 func (fn *Node) AsFileNode() *Node <span class="cov8" title="1">{
@@ -64408,14 +64408,14 @@ func (fn *Node) Init() <span class="cov8" title="1">{
         })
 
         <span class="cov8" title="1">fn.Updater(func() </span><span class="cov8" title="1">{
-                fn.SetFileIcon()
+                fn.setFileIcon()
                 if fn.IsDir() </span><span class="cov8" title="1">{
                         repo, rnode := fn.Repo()
                         if repo != nil &amp;&amp; rnode.This == fn.This </span><span class="cov0" title="0">{
                                 go rnode.UpdateRepoFiles()
                         }</span>
                 } else<span class="cov8" title="1"> {
-                        fn.InitFileInfo()
+                        fn.initFileInfo()
                 }</span>
                 <span class="cov8" title="1">fn.Text = fn.Info.Name</span>
         })
@@ -64447,7 +64447,7 @@ func (fn *Node) Init() <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">repo, _ := fn.Repo()
-                files := fn.DirFileList()
+                files := fn.dirFileList()
                 for _, fi := range files </span><span class="cov8" title="1">{
                         tree.AddNew(p, fi.Name(), func() Filer </span><span class="cov8" title="1">{
                                 return tree.NewOfType(fn.FileRoot.FileNodeType).(Filer)
@@ -64456,7 +64456,7 @@ func (fn *Node) Init() <span class="cov8" title="1">{
                                 w.NeedsLayout()
                                 w.FileRoot = fn.FileRoot
                                 w.Filepath = core.Filename(filepath.Join(string(fn.Filepath), fi.Name()))
-                                w.InitFileInfo()
+                                w.initFileInfo()
                                 if w.IsDir() &amp;&amp; repo == nil </span><span class="cov8" title="1">{
                                         w.DetectVCSRepo(true) // update files
                                 }</span>
@@ -64475,8 +64475,8 @@ func (fn *Node) IsIrregular() bool <span class="cov8" title="1">{
         return (fn.Info.Mode &amp; os.ModeIrregular) != 0
 }</span>
 
-// IsExternal returns true if file is external to main file tree
-func (fn *Node) IsExternal() bool <span class="cov8" title="1">{
+// isExternal returns true if file is external to main file tree
+func (fn *Node) isExternal() bool <span class="cov8" title="1">{
         isExt := false
         fn.WalkUp(func(k tree.Node) bool </span><span class="cov8" title="1">{
                 sfn := AsNode(k)
@@ -64497,14 +64497,9 @@ func (fn *Node) IsExec() bool <span class="cov8" title="1">{
         return fn.Info.IsExec()
 }</span>
 
-// IsOpen returns true if file is flagged as open
-func (fn *Node) IsOpen() bool <span class="cov0" title="0">{
+// isOpen returns true if file is flagged as open
+func (fn *Node) isOpen() bool <span class="cov0" title="0">{
         return !fn.Closed
-}</span>
-
-// IsChanged returns true if the file is open and has been changed (edited) since last EditDone
-func (fn *Node) IsChanged() bool <span class="cov0" title="0">{
-        return fn.Buffer != nil &amp;&amp; fn.Buffer.Changed
 }</span>
 
 // IsNotSaved returns true if the file is open and has been changed (edited) since last Save
@@ -64512,22 +64507,22 @@ func (fn *Node) IsNotSaved() bool <span class="cov0" title="0">{
         return fn.Buffer != nil &amp;&amp; fn.Buffer.NotSaved
 }</span>
 
-// IsAutoSave returns true if file is an auto-save file (starts and ends with #)
-func (fn *Node) IsAutoSave() bool <span class="cov0" title="0">{
+// isAutoSave returns true if file is an auto-save file (starts and ends with #)
+func (fn *Node) isAutoSave() bool <span class="cov0" title="0">{
         return strings.HasPrefix(fn.Info.Name, "#") &amp;&amp; strings.HasSuffix(fn.Info.Name, "#")
 }</span>
 
-// MyRelPath returns the relative path from root for this node
-func (fn *Node) MyRelPath() string <span class="cov0" title="0">{
+// RelativePath returns the relative path from root for this node
+func (fn *Node) RelativePath() string <span class="cov0" title="0">{
         if fn.IsIrregular() || fn.FileRoot == nil </span><span class="cov0" title="0">{
                 return fn.Name
         }</span>
         <span class="cov0" title="0">return fsx.RelativeFilePath(string(fn.Filepath), string(fn.FileRoot.Filepath))</span>
 }
 
-// DirFileList returns the list of files in this directory,
+// dirFileList returns the list of files in this directory,
 // sorted according to DirsOnTop and SortByModTime options
-func (fn *Node) DirFileList() []os.FileInfo <span class="cov8" title="1">{
+func (fn *Node) dirFileList() []os.FileInfo <span class="cov8" title="1">{
         path := string(fn.Filepath)
         var files []os.FileInfo
         var dirs []os.FileInfo // for DirsOnTop mode
@@ -64580,7 +64575,7 @@ func sortByModTime(files []os.FileInfo) <span class="cov0" title="0">{
         })
 }
 
-func (fn *Node) SetFileIcon() <span class="cov8" title="1">{
+func (fn *Node) setFileIcon() <span class="cov8" title="1">{
         ic, hasic := fn.Info.FindIcon()
         if !hasic </span><span class="cov0" title="0">{
                 ic = icons.Blank
@@ -64594,8 +64589,8 @@ func (fn *Node) SetFileIcon() <span class="cov8" title="1">{
         }
 }
 
-// InitFileInfo initializes file info
-func (fn *Node) InitFileInfo() error <span class="cov8" title="1">{
+// initFileInfo initializes file info
+func (fn *Node) initFileInfo() error <span class="cov8" title="1">{
         ls, err := os.Lstat(string(fn.Filepath))
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -64621,7 +64616,7 @@ func (fn *Node) InitFileInfo() error <span class="cov8" title="1">{
                 if fn.IsDir() </span><span class="cov0" title="0">{
                         fn.Info.VCS = vcs.Stored // always
                 }</span> else<span class="cov0" title="0"> {
-                        rstat := rnode.RepoFiles.Status(repo, string(fn.Filepath))
+                        rstat := rnode.repoFiles.Status(repo, string(fn.Filepath))
                         if rstat != fn.Info.VCS </span><span class="cov0" title="0">{
                                 fn.Info.VCS = rstat
                                 fn.NeedsRender()
@@ -64646,7 +64641,7 @@ func (fn *Node) SelectedFunc(fun func(n *Node)) <span class="cov0" title="0">{
 }
 
 func (fn *Node) OnOpen() <span class="cov0" title="0">{
-        fn.OpenDir()
+        fn.openDir()
 }</span>
 
 func (fn *Node) OnClose() <span class="cov0" title="0">{
@@ -64660,8 +64655,8 @@ func (fn *Node) CanOpen() bool <span class="cov8" title="1">{
         return fn.HasChildren() || fn.IsDir()
 }</span>
 
-// OpenDir opens given directory node
-func (fn *Node) OpenDir() <span class="cov0" title="0">{
+// openDir opens given directory node
+func (fn *Node) openDir() <span class="cov0" title="0">{
         if !fn.IsDir() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -64669,23 +64664,23 @@ func (fn *Node) OpenDir() <span class="cov0" title="0">{
         fn.Update()</span>
 }
 
-// SortBys determines how to sort the selected files in the directory.
+// sortBys determines how to sort the selected files in the directory.
 // Default is alpha by name, optionally can be sorted by modification time.
-func (fn *Node) SortBys(modTime bool) <span class="cov0" title="0">{ //types:add
+func (fn *Node) sortBys(modTime bool) <span class="cov0" title="0">{ //types:add
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
-                sn.SortBy(modTime)
+                sn.sortBy(modTime)
         }</span>)
 }
 
-// SortBy determines how to sort the files in the directory -- default is alpha by name,
+// sortBy determines how to sort the files in the directory -- default is alpha by name,
 // optionally can be sorted by modification time.
-func (fn *Node) SortBy(modTime bool) <span class="cov0" title="0">{
+func (fn *Node) sortBy(modTime bool) <span class="cov0" title="0">{
         fn.FileRoot.SetDirSortBy(fn.Filepath, modTime)
         fn.NeedsLayout()
 }</span>
 
-// OpenAll opens all directories under this one
-func (fn *Node) OpenAll() <span class="cov0" title="0">{ //types:add
+// openAll opens all directories under this one
+func (fn *Node) openAll() <span class="cov0" title="0">{ //types:add
         fn.FileRoot.inOpenAll = true // causes chaining of opening
         fn.Tree.OpenAll()
         fn.FileRoot.inOpenAll = false
@@ -64711,25 +64706,25 @@ func (fn *Node) OpenBuf() (bool, error) <span class="cov0" title="0">{
                         }</span>
                 })
         }
-        <span class="cov0" title="0">fn.Buffer.Highlighting.Style = NodeHiStyle
+        <span class="cov0" title="0">fn.Buffer.Highlighting.Style = NodeHighlighting
         return true, fn.Buffer.Open(fn.Filepath)</span>
 }
 
-// RemoveFromExterns removes file from list of external files
-func (fn *Node) RemoveFromExterns() <span class="cov0" title="0">{ //types:add
+// removeFromExterns removes file from list of external files
+func (fn *Node) removeFromExterns() <span class="cov0" title="0">{ //types:add
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
-                if !sn.IsExternal() </span><span class="cov0" title="0">{
+                if !sn.isExternal() </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">sn.FileRoot.RemoveExternalFile(string(sn.Filepath))
-                sn.CloseBuf()
+                sn.closeBuf()
                 sn.Delete()</span>
         })
 }
 
-// CloseBuf closes the file in its buffer if it is open.
+// closeBuf closes the file in its buffer if it is open.
 // returns true if closed.
-func (fn *Node) CloseBuf() bool <span class="cov0" title="0">{
+func (fn *Node) closeBuf() bool <span class="cov0" title="0">{
         if fn.Buffer == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -64738,20 +64733,20 @@ func (fn *Node) CloseBuf() bool <span class="cov0" title="0">{
         return true</span>
 }
 
-// RelPath returns the relative path from node for given full path
-func (fn *Node) RelPath(fpath core.Filename) string <span class="cov8" title="1">{
+// RelativePathFrom returns the relative path from node for given full path
+func (fn *Node) RelativePathFrom(fpath core.Filename) string <span class="cov8" title="1">{
         return fsx.RelativeFilePath(string(fpath), string(fn.Filepath))
 }</span>
 
-// DirsTo opens all the directories above the given filename, and returns the node
+// dirsTo opens all the directories above the given filename, and returns the node
 // for element at given path (can be a file or directory itself -- not opened -- just returned)
-func (fn *Node) DirsTo(path string) (*Node, error) <span class="cov0" title="0">{
+func (fn *Node) dirsTo(path string) (*Node, error) <span class="cov0" title="0">{
         pth, err := filepath.Abs(path)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("filetree.Node DirsTo path %v could not be turned into an absolute path: %v\n", path, err)
                 return nil, err
         }</span>
-        <span class="cov0" title="0">rpath := fn.RelPath(core.Filename(pth))
+        <span class="cov0" title="0">rpath := fn.RelativePathFrom(core.Filename(pth))
         if rpath == "." </span><span class="cov0" title="0">{
                 return fn, nil
         }</span>
@@ -64772,8 +64767,8 @@ func (fn *Node) DirsTo(path string) (*Node, error) <span class="cov0" title="0">
                 }
                 <span class="cov0" title="0">sfn := AsNode(sfni)
                 if sfn.IsDir() || i == sz-1 </span><span class="cov0" title="0">{
-                        if i &lt; sz-1 &amp;&amp; !sfn.IsOpen() </span><span class="cov0" title="0">{
-                                sfn.OpenDir()
+                        if i &lt; sz-1 &amp;&amp; !sfn.isOpen() </span><span class="cov0" title="0">{
+                                sfn.openDir()
                         }</span> else<span class="cov0" title="0"> {
                                 cfn = sfn
                         }</span>
@@ -64863,11 +64858,11 @@ func Search(start *Node, find string, ignoreCase, regExp bool, loc FindLoc, acti
                 if sfn == nil </span><span class="cov0" title="0">{
                         return tree.Continue
                 }</span>
-                <span class="cov0" title="0">if sfn.IsDir() &amp;&amp; !sfn.IsOpen() </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if sfn.IsDir() &amp;&amp; !sfn.isOpen() </span><span class="cov0" title="0">{
                         // fmt.Printf("dir: %v closed\n", sfn.FPath)
                         return tree.Break // don't go down into closed directories!
                 }</span>
-                <span class="cov0" title="0">if sfn.IsDir() || sfn.IsExec() || sfn.Info.Kind == "octet-stream" || sfn.IsAutoSave() </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if sfn.IsDir() || sfn.IsExec() || sfn.Info.Kind == "octet-stream" || sfn.isAutoSave() </span><span class="cov0" title="0">{
                         // fmt.Printf("dir: %v opened\n", sfn.Nm)
                         return tree.Continue
                 }</span>
@@ -64892,7 +64887,7 @@ func Search(start *Node, find string, ignoreCase, regExp bool, loc FindLoc, acti
                 }</span>
                 <span class="cov0" title="0">var cnt int
                 var matches []textbuf.Match
-                if sfn.IsOpen() &amp;&amp; sfn.Buffer != nil </span><span class="cov0" title="0">{
+                if sfn.isOpen() &amp;&amp; sfn.Buffer != nil </span><span class="cov0" title="0">{
                         if regExp </span><span class="cov0" title="0">{
                                 cnt, matches = sfn.Buffer.SearchRegexp(re)
                         }</span> else<span class="cov0" title="0"> {
@@ -65115,7 +65110,7 @@ func (ft *Tree) OpenPath(path string) *Tree <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">ft.Filepath = core.Filename(abs)
         ft.SetDirOpen(core.Filename(abs))
-        ft.InitFileInfo()
+        ft.initFileInfo()
         ft.Open()
         ft.Update()
         return ft</span>
@@ -65128,7 +65123,7 @@ func (ft *Tree) OpenPath(path string) *Tree <span class="cov8" title="1">{
 func (ft *Tree) UpdatePath(path string) <span class="cov0" title="0">{
         ft.NeedsRender()
         path = filepath.Clean(path)
-        ft.DirsTo(path)
+        ft.dirsTo(path)
         if fn, ok := ft.FindFile(path); ok </span><span class="cov0" title="0">{
                 if fn.IsDir() </span><span class="cov0" title="0">{
                         fn.Update()
@@ -65193,7 +65188,7 @@ func (ft *Tree) WatchUpdate(path string) <span class="cov0" title="0">{
         // fmt.Println(path)
 
         dir, _ := filepath.Split(path)
-        rp := ft.RelPath(core.Filename(dir))
+        rp := ft.RelativePathFrom(core.Filename(dir))
         if rp == ft.lastWatchUpdate </span><span class="cov0" title="0">{
                 now := time.Now()
                 lagMs := int(now.Sub(ft.lastWatchTime) / time.Millisecond)
@@ -65209,7 +65204,7 @@ func (ft *Tree) WatchUpdate(path string) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">ft.lastWatchUpdate = rp
         ft.lastWatchTime = time.Now()
-        if !fn.IsOpen() </span><span class="cov0" title="0">{
+        if !fn.isOpen() </span><span class="cov0" title="0">{
                 // fmt.Printf("warning: watcher updating closed node: %s\n", rp)
                 return // shouldn't happen
         }</span>
@@ -65222,7 +65217,7 @@ func (ft *Tree) WatchPath(path core.Filename) error <span class="cov8" title="1"
         if core.TheApp.Platform() == system.MacOS </span><span class="cov0" title="0">{
                 return nil // mac is not supported in a high-capacity fashion at this point
         }</span>
-        <span class="cov0" title="0">rp := ft.RelPath(path)
+        <span class="cov0" title="0">rp := ft.RelativePathFrom(path)
         on, has := ft.watchedPaths[rp]
         if on || has </span><span class="cov0" title="0">{
                 return nil
@@ -65241,7 +65236,7 @@ func (ft *Tree) WatchPath(path core.Filename) error <span class="cov8" title="1"
 
 // UnWatchPath removes given path from those watched
 func (ft *Tree) UnWatchPath(path core.Filename) <span class="cov0" title="0">{
-        rp := ft.RelPath(path)
+        rp := ft.RelativePathFrom(path)
         on, has := ft.watchedPaths[rp]
         if !on || !has </span><span class="cov0" title="0">{
                 return
@@ -65257,12 +65252,12 @@ func (ft *Tree) IsDirOpen(fpath core.Filename) bool <span class="cov8" title="1"
         if fpath == ft.Filepath </span><span class="cov8" title="1">{ // we are always open
                 return true
         }</span>
-        <span class="cov8" title="1">return ft.Dirs.isOpen(ft.RelPath(fpath))</span>
+        <span class="cov8" title="1">return ft.Dirs.isOpen(ft.RelativePathFrom(fpath))</span>
 }
 
 // SetDirOpen sets the given directory path to be open
 func (ft *Tree) SetDirOpen(fpath core.Filename) <span class="cov8" title="1">{
-        rp := ft.RelPath(fpath)
+        rp := ft.RelativePathFrom(fpath)
         // fmt.Printf("setdiropen: %s\n", rp)
         ft.Dirs.setOpen(rp, true)
         ft.WatchPath(fpath)
@@ -65270,24 +65265,24 @@ func (ft *Tree) SetDirOpen(fpath core.Filename) <span class="cov8" title="1">{
 
 // SetDirClosed sets the given directory path to be closed
 func (ft *Tree) SetDirClosed(fpath core.Filename) <span class="cov0" title="0">{
-        rp := ft.RelPath(fpath)
+        rp := ft.RelativePathFrom(fpath)
         ft.Dirs.setOpen(rp, false)
         ft.UnWatchPath(fpath)
 }</span>
 
 // SetDirSortBy sets the given directory path sort by option
 func (ft *Tree) SetDirSortBy(fpath core.Filename, modTime bool) <span class="cov0" title="0">{
-        ft.Dirs.setSortBy(ft.RelPath(fpath), modTime)
+        ft.Dirs.setSortBy(ft.RelativePathFrom(fpath), modTime)
 }</span>
 
 // DirSortByName returns true if dir is sorted by name
 func (ft *Tree) DirSortByName(fpath core.Filename) bool <span class="cov0" title="0">{
-        return ft.Dirs.sortByName(ft.RelPath(fpath))
+        return ft.Dirs.sortByName(ft.RelativePathFrom(fpath))
 }</span>
 
 // DirSortByModTime returns true if dir is sorted by mod time
 func (ft *Tree) DirSortByModTime(fpath core.Filename) bool <span class="cov8" title="1">{
-        return ft.Dirs.sortByModTime(ft.RelPath(fpath))
+        return ft.Dirs.sortByModTime(ft.RelativePathFrom(fpath))
 }</span>
 
 // AddExternalFile adds an external file outside of root of file tree
@@ -65502,7 +65497,7 @@ func (fn *Node) DetectVCSRepo(updateFiles bool) bool <span class="cov8" title="1
 // and the node for the directory where the repo is based.
 // Goes up the tree until a repository is found.
 func (fn *Node) Repo() (vcs.Repo, *Node) <span class="cov8" title="1">{
-        if fn.IsExternal() </span><span class="cov0" title="0">{
+        if fn.isExternal() </span><span class="cov0" title="0">{
                 return nil, nil
         }</span>
         <span class="cov8" title="1">if fn.DirRepo != nil </span><span class="cov0" title="0">{
@@ -65532,7 +65527,7 @@ func (fn *Node) UpdateRepoFiles() <span class="cov0" title="0">{
         if fn.DirRepo == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">fn.RepoFiles, _ = fn.DirRepo.Files()</span>
+        <span class="cov0" title="0">fn.repoFiles, _ = fn.DirRepo.Files()</span>
 }
 
 // AddToVCSSel adds selected files to version control system
@@ -65792,7 +65787,7 @@ func (fn *Node) UpdateAllVCS() <span class="cov0" title="0">{
                         }</span>
                 }
                 <span class="cov0" title="0">repo := sfn.DirRepo
-                fmt.Printf("Updating %v repository: %s from: %s\n", repo.Vcs(), sfn.MyRelPath(), repo.Remote())
+                fmt.Printf("Updating %v repository: %s from: %s\n", repo.Vcs(), sfn.RelativePath(), repo.Remote())
                 err := repo.Update()
                 if err != nil </span><span class="cov0" title="0">{
                         fmt.Printf("error: %v\n", err)
@@ -83634,7 +83629,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83643,15 +83638,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -83721,14 +83716,14 @@ func (fs *FileState) FindNamePrefixScoped(seed string, scope syms.SymMap, matche
 
 // NextAnonName returns the next anonymous name for this file, using counter here
 // and given context name (e.g., package name)
-func (fs *FileState) NextAnonName(ctxt string) string <span class="cov8" title="1">{
+func (fs *FileState) NextAnonName(ctxt string) string <span class="cov0" title="0">{
         fs.AnonCtr++
         fn := filepath.Base(fs.Src.Filename)
         ext := filepath.Ext(fn)
-        if ext != "" </span><span class="cov8" title="1">{
+        if ext != "" </span><span class="cov0" title="0">{
                 fn = strings.TrimSuffix(fn, ext)
         }</span>
-        <span class="cov8" title="1">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
+        <span class="cov0" title="0">return fmt.Sprintf("anon_%s_%d", ctxt, fs.AnonCtr)</span>
 }
 
 // PathMapLoad does a mutex-protected load of PathMap for given string,
@@ -93321,12 +93316,12 @@ func (ast *Ast) NextAst() *Ast <span class="cov8" title="1">{
 }
 
 // NextSiblingAst returns the next sibling node in the Ast tree, or nil if none
-func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) NextSiblingAst() *Ast <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -94952,10 +94947,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAst, parentAst *Ast) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov8" title="1">{
+        if act.Act == PushStack </span><span class="cov0" title="0">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -96078,7 +96073,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -96198,7 +96193,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -96219,7 +96214,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file435" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -96819,12 +96814,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -97051,21 +97046,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97118,11 +97113,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -97141,7 +97136,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -97439,10 +97434,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.Ast != nil </span><span class="cov8" title="1">{
+        if cp.Ast != nil </span><span class="cov0" title="0">{
                 ty.Ast = cp.Ast
         }</span>
 }
@@ -97615,21 +97610,21 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // ByType returns type el with given type, nil if not there
@@ -97704,16 +97699,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -152087,7 +152082,7 @@ func init() <span class="cov8" title="1">{
                 "NewNode":                  reflect.ValueOf(filetree.NewNode),
                 "NewTree":                  reflect.ValueOf(filetree.NewTree),
                 "NewVCSLog":                reflect.ValueOf(filetree.NewVCSLog),
-                "NodeHiStyle":              reflect.ValueOf(&amp;filetree.NodeHiStyle).Elem(),
+                "NodeHiStyle":              reflect.ValueOf(&amp;filetree.NodeHighlighting).Elem(),
                 "NodeNameCountSort":        reflect.ValueOf(filetree.NodeNameCountSort),
                 "Search":                   reflect.ValueOf(filetree.Search),
                 "VCSLogDialog":             reflect.ValueOf(filetree.VCSLogDialog),
