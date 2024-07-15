@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,33 +907,33 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.2%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
 				
-				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
+				<option value="file429">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
 				<option value="file430">cogentcore.org/core/parse/parser/trace.go (7.1%)</option>
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (0.0%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (33.6%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
 				
-				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
+				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -63497,22 +63497,22 @@ package filetree
 
 import "sync"
 
-// DirFlags are flags on directories: Open, SortBy, etc.
+// dirFlags are flags on directories: Open, SortBy, etc.
 // These flags are stored in the DirFlagMap for persistence.
 // This map is saved to a file, so these flags must be stored
 // as bit flags instead of a struct to ensure efficient serialization.
-type DirFlags int64 //enums:bitflag -trim-prefix Dir
+type dirFlags int64 //enums:bitflag -trim-prefix dir
 
 const (
-        // DirIsOpen means directory is open -- else closed
-        DirIsOpen DirFlags = iota
+        // dirIsOpen means directory is open -- else closed
+        dirIsOpen dirFlags = iota
 
-        // DirSortByName means sort the directory entries by name.
+        // dirSortByName means sort the directory entries by name.
         // this is mutex with other sorts -- keeping option open for non-binary sort choices.
-        DirSortByName
+        dirSortByName
 
-        // DirSortByModTime means sort the directory entries by modification time
-        DirSortByModTime
+        // dirSortByModTime means sort the directory entries by modification time
+        dirSortByModTime
 )
 
 // DirFlagMap is a map for encoding directories that are open in the file
@@ -63522,70 +63522,70 @@ const (
 type DirFlagMap struct {
 
         // map of paths and associated flags
-        Map map[string]DirFlags
+        Map map[string]dirFlags
 
         // mutex for accessing map
-        Mu sync.Mutex `display:"-" json:"-" xml:"-" toml:"-"`
+        mu sync.Mutex
 }
 
-// Init initializes the map, and sets the Mutex lock -- must unlock manually
-func (dm *DirFlagMap) Init() <span class="cov8" title="1">{
-        dm.Mu.Lock()
+// init initializes the map, and sets the Mutex lock -- must unlock manually
+func (dm *DirFlagMap) init() <span class="cov8" title="1">{
+        dm.mu.Lock()
         if dm.Map == nil </span><span class="cov8" title="1">{
-                dm.Map = make(map[string]DirFlags)
+                dm.Map = make(map[string]dirFlags)
         }</span>
 }
 
-// IsOpen returns true if path has IsOpen bit flag set
-func (dm *DirFlagMap) IsOpen(path string) bool <span class="cov8" title="1">{
-        dm.Init()
-        defer dm.Mu.Unlock()
+// isOpen returns true if path has isOpen bit flag set
+func (dm *DirFlagMap) isOpen(path string) bool <span class="cov8" title="1">{
+        dm.init()
+        defer dm.mu.Unlock()
         if df, ok := dm.Map[path]; ok </span><span class="cov0" title="0">{
-                return df.HasFlag(DirIsOpen)
+                return df.HasFlag(dirIsOpen)
         }</span>
         <span class="cov8" title="1">return false</span>
 }
 
 // SetOpenState sets the given directory's open flag
-func (dm *DirFlagMap) SetOpen(path string, open bool) <span class="cov8" title="1">{
-        dm.Init()
-        defer dm.Mu.Unlock()
+func (dm *DirFlagMap) setOpen(path string, open bool) <span class="cov8" title="1">{
+        dm.init()
+        defer dm.mu.Unlock()
         df := dm.Map[path]
-        df.SetFlag(open, DirIsOpen)
+        df.SetFlag(open, dirIsOpen)
         dm.Map[path] = df
 }</span>
 
-// SortByName returns true if path is sorted by name (default if not in map)
-func (dm *DirFlagMap) SortByName(path string) bool <span class="cov0" title="0">{
-        dm.Init()
-        defer dm.Mu.Unlock()
+// sortByName returns true if path is sorted by name (default if not in map)
+func (dm *DirFlagMap) sortByName(path string) bool <span class="cov0" title="0">{
+        dm.init()
+        defer dm.mu.Unlock()
         if df, ok := dm.Map[path]; ok </span><span class="cov0" title="0">{
-                return df.HasFlag(DirSortByName)
+                return df.HasFlag(dirSortByName)
         }</span>
         <span class="cov0" title="0">return true</span>
 }
 
-// SortByModTime returns true if path is sorted by mod time
-func (dm *DirFlagMap) SortByModTime(path string) bool <span class="cov8" title="1">{
-        dm.Init()
-        defer dm.Mu.Unlock()
+// sortByModTime returns true if path is sorted by mod time
+func (dm *DirFlagMap) sortByModTime(path string) bool <span class="cov8" title="1">{
+        dm.init()
+        defer dm.mu.Unlock()
         if df, ok := dm.Map[path]; ok </span><span class="cov8" title="1">{
-                return df.HasFlag(DirSortByModTime)
+                return df.HasFlag(dirSortByModTime)
         }</span>
         <span class="cov0" title="0">return false</span>
 }
 
-// SetSortBy sets the given directory's sort by option
-func (dm *DirFlagMap) SetSortBy(path string, modTime bool) <span class="cov0" title="0">{
-        dm.Init()
-        defer dm.Mu.Unlock()
+// setSortBy sets the given directory's sort by option
+func (dm *DirFlagMap) setSortBy(path string, modTime bool) <span class="cov0" title="0">{
+        dm.init()
+        defer dm.mu.Unlock()
         df := dm.Map[path]
         if modTime </span><span class="cov0" title="0">{
-                df.SetFlag(true, DirSortByModTime)
-                df.SetFlag(false, DirSortByName)
+                df.SetFlag(true, dirSortByModTime)
+                df.SetFlag(false, dirSortByName)
         }</span> else<span class="cov0" title="0"> {
-                df.SetFlag(false, DirSortByModTime)
-                df.SetFlag(true, DirSortByName)
+                df.SetFlag(false, dirSortByModTime)
+                df.SetFlag(true, dirSortByName)
         }</span>
         <span class="cov0" title="0">dm.Map[path] = df</span>
 }
@@ -63599,62 +63599,62 @@ import (
         "cogentcore.org/core/enums"
 )
 
-var _DirFlagsValues = []DirFlags{0, 1, 2}
+var _DirFlagsValues = []dirFlags{0, 1, 2}
 
 // DirFlagsN is the highest valid value for type DirFlags, plus one.
-const DirFlagsN DirFlags = 3
+const DirFlagsN dirFlags = 3
 
-var _DirFlagsValueMap = map[string]DirFlags{`IsOpen`: 0, `SortByName`: 1, `SortByModTime`: 2}
+var _DirFlagsValueMap = map[string]dirFlags{`IsOpen`: 0, `SortByName`: 1, `SortByModTime`: 2}
 
-var _DirFlagsDescMap = map[DirFlags]string{0: `DirIsOpen means directory is open -- else closed`, 1: `DirSortByName means sort the directory entries by name. this is mutex with other sorts -- keeping option open for non-binary sort choices.`, 2: `DirSortByModTime means sort the directory entries by modification time`}
+var _DirFlagsDescMap = map[dirFlags]string{0: `DirIsOpen means directory is open -- else closed`, 1: `DirSortByName means sort the directory entries by name. this is mutex with other sorts -- keeping option open for non-binary sort choices.`, 2: `DirSortByModTime means sort the directory entries by modification time`}
 
-var _DirFlagsMap = map[DirFlags]string{0: `IsOpen`, 1: `SortByName`, 2: `SortByModTime`}
+var _DirFlagsMap = map[dirFlags]string{0: `IsOpen`, 1: `SortByName`, 2: `SortByModTime`}
 
 // String returns the string representation of this DirFlags value.
-func (i DirFlags) String() string <span class="cov0" title="0">{ return enums.BitFlagString(i, _DirFlagsValues) }</span>
+func (i dirFlags) String() string <span class="cov0" title="0">{ return enums.BitFlagString(i, _DirFlagsValues) }</span>
 
 // BitIndexString returns the string representation of this DirFlags value
 // if it is a bit index value (typically an enum constant), and
 // not an actual bit flag value.
-func (i DirFlags) BitIndexString() string <span class="cov0" title="0">{ return enums.String(i, _DirFlagsMap) }</span>
+func (i dirFlags) BitIndexString() string <span class="cov0" title="0">{ return enums.String(i, _DirFlagsMap) }</span>
 
 // SetString sets the DirFlags value from its string representation,
 // and returns an error if the string is invalid.
-func (i *DirFlags) SetString(s string) error <span class="cov0" title="0">{ *i = 0; return i.SetStringOr(s) }</span>
+func (i *dirFlags) SetString(s string) error <span class="cov0" title="0">{ *i = 0; return i.SetStringOr(s) }</span>
 
 // SetStringOr sets the DirFlags value from its string representation
 // while preserving any bit flags already set, and returns an
 // error if the string is invalid.
-func (i *DirFlags) SetStringOr(s string) error <span class="cov0" title="0">{
+func (i *dirFlags) SetStringOr(s string) error <span class="cov0" title="0">{
         return enums.SetStringOr(i, s, _DirFlagsValueMap, "DirFlags")
 }</span>
 
 // Int64 returns the DirFlags value as an int64.
-func (i DirFlags) Int64() int64 <span class="cov8" title="1">{ return int64(i) }</span>
+func (i dirFlags) Int64() int64 <span class="cov8" title="1">{ return int64(i) }</span>
 
 // SetInt64 sets the DirFlags value from an int64.
-func (i *DirFlags) SetInt64(in int64) <span class="cov0" title="0">{ *i = DirFlags(in) }</span>
+func (i *dirFlags) SetInt64(in int64) <span class="cov0" title="0">{ *i = dirFlags(in) }</span>
 
 // Desc returns the description of the DirFlags value.
-func (i DirFlags) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _DirFlagsDescMap) }</span>
+func (i dirFlags) Desc() string <span class="cov0" title="0">{ return enums.Desc(i, _DirFlagsDescMap) }</span>
 
 // DirFlagsValues returns all possible values for the type DirFlags.
-func DirFlagsValues() []DirFlags <span class="cov0" title="0">{ return _DirFlagsValues }</span>
+func DirFlagsValues() []dirFlags <span class="cov0" title="0">{ return _DirFlagsValues }</span>
 
 // Values returns all possible values for the type DirFlags.
-func (i DirFlags) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_DirFlagsValues) }</span>
+func (i dirFlags) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_DirFlagsValues) }</span>
 
 // HasFlag returns whether these bit flags have the given bit flag set.
-func (i DirFlags) HasFlag(f enums.BitFlag) bool <span class="cov8" title="1">{ return enums.HasFlag((*int64)(&amp;i), f) }</span>
+func (i dirFlags) HasFlag(f enums.BitFlag) bool <span class="cov8" title="1">{ return enums.HasFlag((*int64)(&amp;i), f) }</span>
 
 // SetFlag sets the value of the given flags in these flags to the given value.
-func (i *DirFlags) SetFlag(on bool, f ...enums.BitFlag) <span class="cov8" title="1">{ enums.SetFlag((*int64)(i), on, f...) }</span>
+func (i *dirFlags) SetFlag(on bool, f ...enums.BitFlag) <span class="cov8" title="1">{ enums.SetFlag((*int64)(i), on, f...) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i DirFlags) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
+func (i dirFlags) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *DirFlags) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "DirFlags") }</span>
+func (i *dirFlags) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "DirFlags") }</span>
 
 var _FindLocValues = []FindLoc{0, 1, 2, 3, 4}
 
@@ -65384,37 +65384,37 @@ func (ft *Tree) IsDirOpen(fpath core.Filename) bool <span class="cov8" title="1"
         if fpath == ft.Filepath </span><span class="cov8" title="1">{ // we are always open
                 return true
         }</span>
-        <span class="cov8" title="1">return ft.Dirs.IsOpen(ft.RelPath(fpath))</span>
+        <span class="cov8" title="1">return ft.Dirs.isOpen(ft.RelPath(fpath))</span>
 }
 
 // SetDirOpen sets the given directory path to be open
 func (ft *Tree) SetDirOpen(fpath core.Filename) <span class="cov8" title="1">{
         rp := ft.RelPath(fpath)
         // fmt.Printf("setdiropen: %s\n", rp)
-        ft.Dirs.SetOpen(rp, true)
+        ft.Dirs.setOpen(rp, true)
         ft.WatchPath(fpath)
 }</span>
 
 // SetDirClosed sets the given directory path to be closed
 func (ft *Tree) SetDirClosed(fpath core.Filename) <span class="cov0" title="0">{
         rp := ft.RelPath(fpath)
-        ft.Dirs.SetOpen(rp, false)
+        ft.Dirs.setOpen(rp, false)
         ft.UnWatchPath(fpath)
 }</span>
 
 // SetDirSortBy sets the given directory path sort by option
 func (ft *Tree) SetDirSortBy(fpath core.Filename, modTime bool) <span class="cov0" title="0">{
-        ft.Dirs.SetSortBy(ft.RelPath(fpath), modTime)
+        ft.Dirs.setSortBy(ft.RelPath(fpath), modTime)
 }</span>
 
 // DirSortByName returns true if dir is sorted by name
 func (ft *Tree) DirSortByName(fpath core.Filename) bool <span class="cov0" title="0">{
-        return ft.Dirs.SortByName(ft.RelPath(fpath))
+        return ft.Dirs.sortByName(ft.RelPath(fpath))
 }</span>
 
 // DirSortByModTime returns true if dir is sorted by mod time
 func (ft *Tree) DirSortByModTime(fpath core.Filename) bool <span class="cov8" title="1">{
-        return ft.Dirs.SortByModTime(ft.RelPath(fpath))
+        return ft.Dirs.sortByModTime(ft.RelPath(fpath))
 }</span>
 
 // AddExternalFile adds an external file outside of root of file tree
@@ -83652,7 +83652,7 @@ func (fs *FileState) ClearAst() <span class="cov8" title="1">{
         fs.ExtSyms.ClearAst()
 }</span>
 
-func (fs *FileState) Destroy() <span class="cov8" title="1">{
+func (fs *FileState) Destroy() <span class="cov0" title="0">{
         fs.ClearAst()
         fs.Syms = nil
         fs.ExtSyms = nil
@@ -83761,7 +83761,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83770,15 +83770,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93414,7 +93414,7 @@ type Ast struct {
         Syms syms.SymStack `set:"-"`
 }
 
-func (ast *Ast) Destroy() <span class="cov8" title="1">{
+func (ast *Ast) Destroy() <span class="cov0" title="0">{
         ast.Syms.ClearAst()
         ast.Syms = nil
         ast.NodeBase.Destroy()
@@ -93453,7 +93453,7 @@ func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -94890,7 +94890,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94959,7 +94959,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAst, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -95114,10 +95114,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -95460,19 +95460,19 @@ func (ps *State) ClearAst() <span class="cov8" title="1">{
         ps.Scopes.ClearAst()
 }</span>
 
-func (ps *State) Destroy() <span class="cov8" title="1">{
+func (ps *State) Destroy() <span class="cov0" title="0">{
         if ps.Ast != nil &amp;&amp; ps.Ast.This != nil </span><span class="cov0" title="0">{
                 ps.Ast.DeleteChildren()
         }</span>
-        <span class="cov8" title="1">ps.Ast = nil
+        <span class="cov0" title="0">ps.Ast = nil
         ps.ClearAst()
         ps.Syms.Reset()
         ps.Scopes.Reset()
         ps.Stack.Reset()
-        if ps.Src != nil </span><span class="cov8" title="1">{
+        if ps.Src != nil </span><span class="cov0" title="0">{
                 ps.Pos, _ = ps.Src.ValidTokenPos(lexer.PosZero)
         }</span>
-        <span class="cov8" title="1">ps.Errs.Reset()
+        <span class="cov0" title="0">ps.Errs.Reset()
         ps.Trace.Init()</span>
 }
 
@@ -96170,12 +96170,12 @@ func CacheFilename(lang fileinfo.Known, filename string) (string, error) <span c
 // SaveSymCache saves cache of symbols starting with given symbol
 // (typically a package, module, library), which is at given
 // filename
-func SaveSymCache(sy *Symbol, lang fileinfo.Known, filename string) error <span class="cov8" title="1">{
+func SaveSymCache(sy *Symbol, lang fileinfo.Known, filename string) error <span class="cov0" title="0">{
         cfile, err := CacheFilename(lang, filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return sy.SaveJSON(cfile)</span>
+        <span class="cov0" title="0">return sy.SaveJSON(cfile)</span>
 }
 
 // SaveSymDoc saves doc file of syms -- for double-checking contents etc
@@ -96321,7 +96321,7 @@ var _KindsDescMap = map[Kinds]string{0: `Unknown is the nil kind -- kinds should
 var _KindsMap = map[Kinds]string{0: `Unknown`, 1: `Primitive`, 2: `Numeric`, 3: `Integer`, 4: `Signed`, 5: `Int`, 6: `Int8`, 7: `Int16`, 8: `Int32`, 9: `Int64`, 10: `Unsigned`, 11: `Uint`, 12: `Uint8`, 13: `Uint16`, 14: `Uint32`, 15: `Uint64`, 16: `Uintptr`, 17: `Ptr`, 18: `Ref`, 19: `UnsafePtr`, 20: `Fixed`, 21: `Fixed26_6`, 22: `Fixed16_6`, 23: `Fixed0_32`, 24: `Float`, 25: `Float16`, 26: `Float32`, 27: `Float64`, 28: `Complex`, 29: `Complex64`, 30: `Complex128`, 31: `Bool`, 32: `Composite`, 33: `Tuple`, 34: `Range`, 35: `Array`, 36: `List`, 37: `String`, 38: `Matrix`, 39: `Tensor`, 40: `Map`, 41: `Set`, 42: `FrozenSet`, 43: `Struct`, 44: `Class`, 45: `Object`, 46: `Chan`, 47: `Function`, 48: `Func`, 49: `Method`, 50: `Interface`}
 
 // String returns the string representation of this Kinds value.
-func (i Kinds) String() string <span class="cov8" title="1">{ return enums.String(i, _KindsMap) }</span>
+func (i Kinds) String() string <span class="cov0" title="0">{ return enums.String(i, _KindsMap) }</span>
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
@@ -96343,7 +96343,7 @@ func KindsValues() []Kinds <span class="cov0" title="0">{ return _KindsValues }<
 func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_KindsValues) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
+func (i Kinds) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
@@ -96955,12 +96955,12 @@ func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
 }
 
 // SaveJSON saves to a JSON-formatted file.
-func (sy *Symbol) SaveJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) SaveJSON(filename string) error <span class="cov0" title="0">{
         b, err := json.MarshalIndent(sy, "", "  ")
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">err = os.WriteFile(filename, b, 0644)
+        <span class="cov0" title="0">err = os.WriteFile(filename, b, 0644)
         return err</span>
 }
 
@@ -97003,7 +97003,7 @@ func (sm *SymMap) ClearAst() <span class="cov8" title="1">{
 
 // ClearAst sets the Ast pointers to nil for all symbols in this one.
 // otherwise the Ast memory is never freed and can get quite large.
-func (ty *Type) ClearAst() <span class="cov8" title="1">{
+func (ty *Type) ClearAst() <span class="cov0" title="0">{
         ty.Ast = nil
         ty.Meths.ClearAst()
 }</span>
@@ -97011,7 +97011,7 @@ func (ty *Type) ClearAst() <span class="cov8" title="1">{
 // ClearAst sets the Ast pointers to nil for all symbols.
 // otherwise the Ast memory is never freed and can get quite large.
 func (tm *TypeMap) ClearAst() <span class="cov8" title="1">{
-        for _, ty := range *tm </span><span class="cov8" title="1">{
+        for _, ty := range *tm </span><span class="cov0" title="0">{
                 ty.ClearAst()
         }</span>
 }
@@ -97178,21 +97178,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97486,7 +97486,7 @@ func (ss *SymStack) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0"
 }
 
 func (ss *SymStack) ClearAst() <span class="cov8" title="1">{
-        for _, sy := range *ss </span><span class="cov8" title="1">{
+        for _, sy := range *ss </span><span class="cov0" title="0">{
                 sy.ClearAst()
         }</span>
 }
@@ -97742,17 +97742,17 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
-        for i := range *te </span><span class="cov8" title="1">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
+        for i := range *te </span><span class="cov0" title="0">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov8" title="1">{
+                if el.Name == nm </span><span class="cov0" title="0">{
                         return el
                 }</span>
         }
@@ -152200,9 +152200,6 @@ func init() <span class="cov8" title="1">{
                 "BlameDialog":              reflect.ValueOf(filetree.BlameDialog),
                 "DirFlagsN":                reflect.ValueOf(filetree.DirFlagsN),
                 "DirFlagsValues":           reflect.ValueOf(filetree.DirFlagsValues),
-                "DirIsOpen":                reflect.ValueOf(filetree.DirIsOpen),
-                "DirSortByModTime":         reflect.ValueOf(filetree.DirSortByModTime),
-                "DirSortByName":            reflect.ValueOf(filetree.DirSortByName),
                 "ExternalFilesName":        reflect.ValueOf(constant.MakeFromLiteral("\"[external files]\"", token.STRING, 0)),
                 "FileAtRevDialog":          reflect.ValueOf(filetree.FileAtRevDialog),
                 "FindAll":                  reflect.ValueOf(filetree.FindAll),
@@ -152227,7 +152224,6 @@ func init() <span class="cov8" title="1">{
 
                 // type definitions
                 "DirFlagMap":         reflect.ValueOf((*filetree.DirFlagMap)(nil)),
-                "DirFlags":           reflect.ValueOf((*filetree.DirFlags)(nil)),
                 "Filer":              reflect.ValueOf((*filetree.Filer)(nil)),
                 "FindLoc":            reflect.ValueOf((*filetree.FindLoc)(nil)),
                 "Node":               reflect.ValueOf((*filetree.Node)(nil)),
