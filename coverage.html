@@ -491,7 +491,7 @@
 				
 				<option value="file217">cogentcore.org/core/core/recover.go (7.1%)</option>
 				
-				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
+				<option value="file218">cogentcore.org/core/core/render.go (75.6%)</option>
 				
 				<option value="file219">cogentcore.org/core/core/renderwindow.go (53.5%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,7 +907,7 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
@@ -933,9 +933,9 @@
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (31.8%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -963,7 +963,7 @@
 				
 				<option value="file453">cogentcore.org/core/plot/plotcore/plot.go (48.5%)</option>
 				
-				<option value="file454">cogentcore.org/core/plot/plotcore/ploteditor.go (41.6%)</option>
+				<option value="file454">cogentcore.org/core/plot/plotcore/ploteditor.go (42.2%)</option>
 				
 				<option value="file455">cogentcore.org/core/plot/plotcore/tablexy.go (50.9%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.3%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -42023,6 +42023,18 @@ import (
 // * ScNeedsLayout: does GetSize, DoLayout, then Render -- after Config.
 //
 
+// Async calls the given function after [WidgetBase.AsyncLock] and before
+// [WidgetBase.AsyncUnlock]. It should be used when making any updates in
+// a separate goroutine outside of the main configuration, rendering, and
+// event handling structure. If those updates are not contained within a
+// single function, you should call [WidgetBase.AsyncLock] and
+// [WidgetBase.AsyncUnlock] directly instead.
+func (wb *WidgetBase) Async(f func()) <span class="cov8" title="1">{
+        wb.AsyncLock()
+        f()
+        wb.AsyncUnlock()
+}</span>
+
 // AsyncLock must be called before making any updates in a separate goroutine
 // outside of the main configuration, rendering, and event handling structure.
 // It must have a matching [WidgetBase.AsyncUnlock] after it.
@@ -49650,9 +49662,7 @@ func (b *Body) waitNoEvents() <span class="cov8" title="1">{
         &lt;-rw.noEventsChan
         rw.noEventsChan = nil
 
-        b.AsyncLock()
-        b.doNeedsRender()
-        b.AsyncUnlock()
+        b.Async(b.doNeedsRender)
 }</span>
 
 // assertPixels asserts that [Scene.Pixels] is equivalent
@@ -83576,7 +83586,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83585,15 +83595,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93268,7 +93278,7 @@ func (ast *AST) NextSiblingAST() *AST <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*AST)</span>
+        <span class="cov8" title="1">return nxti.(*AST)</span>
 }
 
 // PrevAST returns the previous node in the AST tree, or nil if none
@@ -97381,10 +97391,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.AST != nil </span><span class="cov0" title="0">{
+        if cp.AST != nil </span><span class="cov8" title="1">{
                 ty.AST = cp.AST
         }</span>
 }
@@ -97557,8 +97567,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -97646,16 +97656,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
@@ -101360,9 +101370,7 @@ func (pl *PlotEditor) makeColumns(p *tree.Plan) <span class="cov8" title="1">{
                                         d := core.NewBody().AddTitle("Column options")
                                         core.NewForm(d).SetStruct(cp).
                                                 OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                                        pl.AsyncLock()
-                                                        pl.UpdatePlot()
-                                                        pl.AsyncUnlock()
+                                                        pl.Async(pl.UpdatePlot)
                                                 }</span>)
                                         <span class="cov0" title="0">d.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
                                                 tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
@@ -101421,9 +101429,7 @@ func (pl *PlotEditor) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
                                 d := core.NewBody().AddTitle("Plot options")
                                 core.NewForm(d).SetStruct(&amp;pl.Options).
                                         OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                                pl.AsyncLock()
-                                                pl.UpdatePlot()
-                                                pl.AsyncUnlock()
+                                                pl.Async(pl.UpdatePlot)
                                         }</span>)
                                 <span class="cov0" title="0">d.RunWindowDialog(pl)</span>
                         })
@@ -131469,9 +131475,9 @@ func (tb *Table) SetTable(et *table.Table) *Table <span class="cov0" title="0">{
         return tb</span>
 }
 
-// GoUpdateView updates the display for asynchronous updating from
-// other goroutines.  Also updates indexview (calling Sequential).
-func (tb *Table) GoUpdateView() <span class="cov0" title="0">{
+// AsyncUpdateTable updates the display for asynchronous updating from
+// other goroutines. Also updates indexview (calling Sequential).
+func (tb *Table) AsyncUpdateTable() <span class="cov0" title="0">{
         tb.AsyncLock()
         tb.Table.Sequential()
         tb.ScrollToIndexNoUpdate(tb.SliceSize - 1)
@@ -134869,7 +134875,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
