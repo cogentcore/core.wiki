@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/splits.go (56.4%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/sprite.go (58.9%)</option>
+				<option value="file230">cogentcore.org/core/core/sprite.go (57.9%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/stage.go (75.8%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,7 +929,7 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.3%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -46853,7 +46853,7 @@ func (ss *Sprites) drawSprites(drw system.Drawer) <span class="cov8" title="1">{
         for gpi, ga := range sa.GpAllocs </span><span class="cov8" title="1">{
                 imgidx := spriteStart + gpi
                 for ii, spi := range ga </span><span class="cov8" title="1">{
-                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov8" title="1">{
+                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
@@ -52851,20 +52851,12 @@ type Treer interface { //types:add
 
         // The following are all tree editing functions:
 
-        DeleteNode()
-        Duplicate()
-        AddChildNode()
-        InsertBefore()
-        InsertAfter()
         MimeData(md *mimedata.Mimes)
         Cut()
         Copy()
         Paste()
-        DragStart(e events.Event)
         DragDrop(e events.Event)
-        DropFinalize(de *events.DragDrop)
         DropDeleteSource(e events.Event)
-        MakePasteMenu(m *Scene, md mimedata.Mimes, fun func())
 }
 
 // AsTree returns the given value as a value of type [Tree] if the type
@@ -53061,7 +53053,7 @@ func (tr *Tree) Init() <span class="cov8" title="1">{
                         }</span>
                 }
 
-                <span class="cov0" title="0">tvi := tr.This.(Treer)
+                <span class="cov0" title="0">tri := tr.This.(Treer)
 
                 // first all the keys that work for ReadOnly and active
                 switch kf </span>{
@@ -53103,28 +53095,28 @@ func (tr *Tree) Init() <span class="cov8" title="1">{
                         tr.ToggleClose()
                         e.SetHandled()</span>
                 case keymap.Copy:<span class="cov0" title="0">
-                        tvi.Copy()
+                        tri.Copy()
                         e.SetHandled()</span>
                 }
                 <span class="cov0" title="0">if !tr.rootIsReadOnly() &amp;&amp; !e.IsHandled() </span><span class="cov0" title="0">{
                         switch kf </span>{
                         case keymap.Delete:<span class="cov0" title="0">
-                                tvi.DeleteNode()
+                                tr.DeleteNode()
                                 e.SetHandled()</span>
                         case keymap.Duplicate:<span class="cov0" title="0">
-                                tvi.Duplicate()
+                                tr.Duplicate()
                                 e.SetHandled()</span>
                         case keymap.Insert:<span class="cov0" title="0">
-                                tvi.InsertBefore()
+                                tr.InsertBefore()
                                 e.SetHandled()</span>
                         case keymap.InsertAfter:<span class="cov0" title="0">
-                                tvi.InsertAfter()
+                                tr.InsertAfter()
                                 e.SetHandled()</span>
                         case keymap.Cut:<span class="cov0" title="0">
-                                tvi.Cut()
+                                tri.Cut()
                                 e.SetHandled()</span>
                         case keymap.Paste:<span class="cov0" title="0">
-                                tvi.Paste()
+                                tri.Paste()
                                 e.SetHandled()</span>
                         }
                 }
@@ -53184,7 +53176,7 @@ func (tr *Tree) Init() <span class="cov8" title="1">{
                 }</span>
         })
         <span class="cov8" title="1">parts.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
-                tri.DragStart(e)
+                tr.DragStart(e)
         }</span>)
         <span class="cov8" title="1">parts.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
                 tr.SetState(true, states.DragHovered)
@@ -54011,11 +54003,11 @@ func (tr *Tree) contextMenu(m *Scene) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">tri := tr.This.(Treer)
-        NewFuncButton(m).SetFunc(tri.AddChildNode).SetText("Add child").SetIcon(icons.Add).SetEnabled(tr.HasSelection())
-        NewFuncButton(m).SetFunc(tri.InsertBefore).SetIcon(icons.Add).SetEnabled(tr.HasSelection())
-        NewFuncButton(m).SetFunc(tri.InsertAfter).SetIcon(icons.Add).SetEnabled(tr.HasSelection())
-        NewFuncButton(m).SetFunc(tri.Duplicate).SetIcon(icons.ContentCopy).SetEnabled(tr.HasSelection())
-        NewFuncButton(m).SetFunc(tri.DeleteNode).SetText("Delete").SetIcon(icons.Delete).
+        NewFuncButton(m).SetFunc(tr.AddChildNode).SetText("Add child").SetIcon(icons.Add).SetEnabled(tr.HasSelection())
+        NewFuncButton(m).SetFunc(tr.InsertBefore).SetIcon(icons.Add).SetEnabled(tr.HasSelection())
+        NewFuncButton(m).SetFunc(tr.InsertAfter).SetIcon(icons.Add).SetEnabled(tr.HasSelection())
+        NewFuncButton(m).SetFunc(tr.Duplicate).SetIcon(icons.ContentCopy).SetEnabled(tr.HasSelection())
+        NewFuncButton(m).SetFunc(tr.DeleteNode).SetText("Delete").SetIcon(icons.Delete).
                 SetEnabled(tr.HasSelection())
         NewSeparator(m)
         NewFuncButton(m).SetFunc(tri.Copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(tr.HasSelection())
@@ -54135,16 +54127,16 @@ func (tr *Tree) Paste() <span class="cov0" title="0">{ //types:add
 func (tr *Tree) pasteMenu(md mimedata.Mimes) <span class="cov0" title="0">{
         tr.UnselectAll()
         mf := func(m *Scene) </span><span class="cov0" title="0">{
-                tr.This.(Treer).MakePasteMenu(m, md, nil)
+                tr.makePasteMenu(m, md, nil)
         }</span>
         <span class="cov0" title="0">pos := tr.ContextMenuPos(nil)
         NewMenu(mf, tr.This.(Widget), pos).Run()</span>
 }
 
-// MakePasteMenu makes the menu of options for paste events
+// makePasteMenu makes the menu of options for paste events
 // Optional function is typically the DropFinalize but could also be other actions
 // to take after each optional action.
-func (tr *Tree) MakePasteMenu(m *Scene, md mimedata.Mimes, fun func()) <span class="cov0" title="0">{
+func (tr *Tree) makePasteMenu(m *Scene, md mimedata.Mimes, fun func()) <span class="cov0" title="0">{
         NewButton(m).SetText("Assign To").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 tr.pasteAssign(md)
                 if fun != nil </span><span class="cov0" title="0">{
@@ -54321,7 +54313,6 @@ func (tr *Tree) dragClearStates() <span class="cov0" title="0">{
 // DragDrop handles drag drop event
 func (tr *Tree) DragDrop(e events.Event) <span class="cov0" title="0">{
         // todo: some kind of validation for source
-        tvi := tr.This.(Treer)
         tr.UnselectAll()
         de := e.(*events.DragDrop)
         stv := AsTree(de.Source.(Widget))
@@ -54331,8 +54322,8 @@ func (tr *Tree) DragDrop(e events.Event) <span class="cov0" title="0">{
         <span class="cov0" title="0">md := de.Data.(mimedata.Mimes)
         mf := func(m *Scene) </span><span class="cov0" title="0">{
                 tr.Scene.Events.dragMenuAddModText(m, de.DropMod)
-                tvi.MakePasteMenu(m, md, func() </span><span class="cov0" title="0">{
-                        tvi.DropFinalize(de)
+                tr.makePasteMenu(m, md, func() </span><span class="cov0" title="0">{
+                        tr.DropFinalize(de)
                 }</span>)
         }
         <span class="cov0" title="0">pos := tr.ContextMenuPos(nil)
@@ -63252,7 +63243,7 @@ func (fn *Node) DragDrop(e events.Event) <span class="cov0" title="0">{
         de := e.(*events.DragDrop)
         md := de.Data.(mimedata.Mimes)
         fn.pasteFiles(md, de.Source == nil, func() </span><span class="cov0" title="0">{
-                fn.This.(core.Treer).DropFinalize(de)
+                fn.DropFinalize(de)
         }</span>)
 }
 
@@ -93349,15 +93340,15 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
+func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
+        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return pn.(*Ast)</span>
+        <span class="cov8" title="1">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
@@ -94812,7 +94803,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -97108,7 +97099,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -134985,7 +134976,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
