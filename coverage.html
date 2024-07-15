@@ -479,7 +479,7 @@
 				
 				<option value="file211">cogentcore.org/core/core/layout.go (85.6%)</option>
 				
-				<option value="file212">cogentcore.org/core/core/list.go (27.0%)</option>
+				<option value="file212">cogentcore.org/core/core/list.go (26.9%)</option>
 				
 				<option value="file213">cogentcore.org/core/core/mainstage.go (64.6%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.5%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,11 +929,11 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -38945,10 +38945,6 @@ type Lister interface {
         // StyleRow calls a custom style function on given row (and field)
         StyleRow(w Widget, idx, fidx int)
 
-        // RowFirstWidget returns the first widget for given row
-        // (could be index or not) -- false if out of range
-        RowFirstWidget(row int) (*WidgetBase, bool)
-
         // RowGrabFocus grabs the focus for the first focusable
         // widget in given row.
         // returns that element or nil if not successful
@@ -38975,12 +38971,6 @@ type Lister interface {
         // PasteAtIndex inserts object(s) from mime data at
         // (before) given slice index
         PasteAtIndex(md mimedata.Mimes, idx int)
-
-        MakePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func())
-        DragStart(e events.Event)
-        DragDrop(e events.Event)
-        DropFinalize(de *events.DragDrop)
-        DropDeleteSource(e events.Event)
 }
 
 var _ Lister = &amp;List{}
@@ -39093,7 +39083,6 @@ func (lb *ListBase) Init() <span class="cov8" title="1">{
         lb.hoverRow = -1
         lb.MinRows = 4
         lb.ReadOnlyKeyNav = true
-        svi := lb.This.(Lister)
 
         lb.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.SetAbilities(true, abilities.Clickable, abilities.DoubleClickable, abilities.TripleClickable)
@@ -39106,7 +39095,7 @@ func (lb *ListBase) Init() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">if !lb.IsReadOnly() </span><span class="cov8" title="1">{
                 lb.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
-                        svi.DragStart(e)
+                        lb.dragStart(e)
                 }</span>)
                 <span class="cov8" title="1">lb.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
                         e.SetHandled()
@@ -39115,10 +39104,10 @@ func (lb *ListBase) Init() <span class="cov8" title="1">{
                         e.SetHandled()
                 }</span>)
                 <span class="cov8" title="1">lb.On(events.Drop, func(e events.Event) </span><span class="cov0" title="0">{
-                        svi.DragDrop(e)
+                        lb.dragDrop(e)
                 }</span>)
                 <span class="cov8" title="1">lb.On(events.DropDeleteSource, func(e events.Event) </span><span class="cov0" title="0">{
-                        svi.DropDeleteSource(e)
+                        lb.dropDeleteSource(e)
                 }</span>)
         }
         <span class="cov8" title="1">lb.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -39470,7 +39459,7 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) <span class="cov8" title="1">{
 }
 
 func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bool) <span class="cov0" title="0">{
-        svi := lb.This.(Lister)
+        ls := lb.This.(Lister)
         tree.AddAt(p, "index-"+itxt, func(w *Text) </span><span class="cov0" title="0">{
                 w.SetProperty(ListRowProperty, i)
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -39494,7 +39483,7 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
                 w.On(events.ContextMenu, lb.HandleEvent)
                 if !lb.IsReadOnly() </span><span class="cov0" title="0">{
                         w.On(events.DragStart, func(e events.Event) </span><span class="cov0" title="0">{
-                                svi.DragStart(e)
+                                lb.dragStart(e)
                         }</span>)
                         <span class="cov0" title="0">w.On(events.DragEnter, func(e events.Event) </span><span class="cov0" title="0">{
                                 e.SetHandled()
@@ -39503,14 +39492,14 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
                                 e.SetHandled()
                         }</span>)
                         <span class="cov0" title="0">w.On(events.Drop, func(e events.Event) </span><span class="cov0" title="0">{
-                                svi.DragDrop(e)
+                                lb.dragDrop(e)
                         }</span>)
                         <span class="cov0" title="0">w.On(events.DropDeleteSource, func(e events.Event) </span><span class="cov0" title="0">{
-                                svi.DropDeleteSource(e)
+                                lb.dropDeleteSource(e)
                         }</span>)
                 }
                 <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
-                        si, _, invis := svi.SliceIndex(i)
+                        si, _, invis := ls.SliceIndex(i)
                         sitxt := strconv.Itoa(si)
                         w.SetText(sitxt)
                         w.SetReadOnly(lb.IsReadOnly())
@@ -39700,9 +39689,9 @@ func (lb *ListBase) IsRowInBounds(row int) bool <span class="cov0" title="0">{
         return row &gt;= 0 &amp;&amp; row &lt; lb.VisibleRows
 }</span>
 
-// RowFirstWidget returns the first widget for given row (could be index or
+// rowFirstWidget returns the first widget for given row (could be index or
 // not) -- false if out of range
-func (lb *ListBase) RowFirstWidget(row int) (*WidgetBase, bool) <span class="cov0" title="0">{
+func (lb *ListBase) rowFirstWidget(row int) (*WidgetBase, bool) <span class="cov0" title="0">{
         if !lb.ShowIndexes </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
@@ -39752,7 +39741,7 @@ func (lb *ListBase) indexPos(idx int) image.Point <span class="cov0" title="0">{
                 row = lb.VisibleRows - 1
         }</span>
         <span class="cov0" title="0">var pos image.Point
-        w, ok := lb.This.(Lister).RowFirstWidget(row)
+        w, ok := lb.rowFirstWidget(row)
         if ok </span><span class="cov0" title="0">{
                 pos = w.ContextMenuPos(nil)
         }</span>
@@ -39763,7 +39752,7 @@ func (lb *ListBase) indexPos(idx int) image.Point <span class="cov0" title="0">{
 func (lb *ListBase) rowFromPos(posY int) (int, bool) <span class="cov0" title="0">{
         // todo: could optimize search to approx loc, and search up / down from there
         for rw := 0; rw &lt; lb.VisibleRows; rw++ </span><span class="cov0" title="0">{
-                w, ok := lb.This.(Lister).RowFirstWidget(rw)
+                w, ok := lb.rowFirstWidget(rw)
                 if ok </span><span class="cov0" title="0">{
                         if w.Geom.TotalBBox.Min.Y &lt; posY &amp;&amp; posY &lt; w.Geom.TotalBBox.Max.Y </span><span class="cov0" title="0">{
                                 return rw, true
@@ -40208,8 +40197,8 @@ func (lb *ListBase) pasteIndex(idx int) <span class="cov0" title="0">{ //types:a
         }</span>
 }
 
-// MakePasteMenu makes the menu of options for paste events
-func (lb *ListBase) MakePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) <span class="cov0" title="0">{
+// makePasteMenu makes the menu of options for paste events
+func (lb *ListBase) makePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) <span class="cov0" title="0">{
         svi := lb.This.(Lister)
         if mod == events.DropCopy </span><span class="cov0" title="0">{
                 NewButton(m).SetText("Assign to").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -40239,7 +40228,7 @@ func (lb *ListBase) MakePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod even
 func (lb *ListBase) pasteMenu(md mimedata.Mimes, idx int) <span class="cov0" title="0">{
         lb.unselectAllIndexes()
         mf := func(m *Scene) </span><span class="cov0" title="0">{
-                lb.MakePasteMenu(m, md, idx, events.DropCopy, nil)
+                lb.makePasteMenu(m, md, idx, events.DropCopy, nil)
         }</span>
         <span class="cov0" title="0">pos := lb.indexPos(idx)
         NewMenu(mf, lb.This.(Widget), pos).Run()</span>
@@ -40324,7 +40313,7 @@ func (lb *ListBase) mousePosInGrid(e events.Event) bool <span class="cov0" title
         return lb.ListGrid.mousePosInGrid(e.Pos())
 }</span>
 
-func (lb *ListBase) DragStart(e events.Event) <span class="cov0" title="0">{
+func (lb *ListBase) dragStart(e events.Event) <span class="cov0" title="0">{
         if !lb.selectRowIfNone(e) || !lb.mousePosInGrid(e) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -40333,7 +40322,7 @@ func (lb *ListBase) DragStart(e events.Event) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">md := lb.This.(Lister).CopySelectToMime()
-        w, ok := lb.This.(Lister).RowFirstWidget(ixs[0] - lb.StartIndex)
+        w, ok := lb.rowFirstWidget(ixs[0] - lb.StartIndex)
         if ok </span><span class="cov0" title="0">{
                 lb.Scene.Events.dragStart(w, md, e)
                 e.SetHandled()
@@ -40342,13 +40331,12 @@ func (lb *ListBase) DragStart(e events.Event) <span class="cov0" title="0">{
         }</span>
 }
 
-func (lb *ListBase) DragDrop(e events.Event) <span class="cov0" title="0">{
+func (lb *ListBase) dragDrop(e events.Event) <span class="cov0" title="0">{
         de := e.(*events.DragDrop)
         if de.Data == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">svi := lb.This.(Lister)
-        pos := de.Pos()
+        <span class="cov0" title="0">pos := de.Pos()
         idx, ok := lb.indexFromPos(pos.Y)
         if ok </span><span class="cov0" title="0">{
                 // sv.DraggedIndexes = nil
@@ -40357,8 +40345,8 @@ func (lb *ListBase) DragDrop(e events.Event) <span class="cov0" title="0">{
                 md := de.Data.(mimedata.Mimes)
                 mf := func(m *Scene) </span><span class="cov0" title="0">{
                         lb.Scene.Events.dragMenuAddModText(m, de.DropMod)
-                        svi.MakePasteMenu(m, md, idx, de.DropMod, func() </span><span class="cov0" title="0">{
-                                svi.DropFinalize(de)
+                        lb.makePasteMenu(m, md, idx, de.DropMod, func() </span><span class="cov0" title="0">{
+                                lb.dropFinalize(de)
                         }</span>)
                 }
                 <span class="cov0" title="0">pos := lb.indexPos(lb.tmpIndex)
@@ -40366,16 +40354,16 @@ func (lb *ListBase) DragDrop(e events.Event) <span class="cov0" title="0">{
         }
 }
 
-// DropFinalize is called to finalize Drop actions on the Source node.
+// dropFinalize is called to finalize Drop actions on the Source node.
 // Only relevant for DropMod == DropMove.
-func (lb *ListBase) DropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
+func (lb *ListBase) dropFinalize(de *events.DragDrop) <span class="cov0" title="0">{
         lb.NeedsLayout()
         lb.unselectAllIndexes()
         lb.Scene.Events.dropFinalize(de) // sends DropDeleteSource to Source
 }</span>
 
-// DropDeleteSource handles delete source event for DropMove case
-func (lb *ListBase) DropDeleteSource(e events.Event) <span class="cov0" title="0">{
+// dropDeleteSource handles delete source event for DropMove case
+func (lb *ListBase) dropDeleteSource(e events.Event) <span class="cov0" title="0">{
         sort.Slice(lb.draggedIndexes, func(i, j int) bool </span><span class="cov0" title="0">{
                 return lb.draggedIndexes[i] &gt; lb.draggedIndexes[j]
         }</span>)
@@ -83674,7 +83662,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83683,15 +83671,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93366,7 +93354,7 @@ func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*Ast)</span>
+        <span class="cov0" title="0">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -94803,7 +94791,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAst *Ast, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -97099,7 +97087,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -97655,8 +97643,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
