@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/splits.go (56.4%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/sprite.go (57.9%)</option>
+				<option value="file230">cogentcore.org/core/core/sprite.go (58.9%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/stage.go (75.8%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -911,29 +911,29 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
-				<option value="file429">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
+				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
 				<option value="file430">cogentcore.org/core/parse/parser/trace.go (7.1%)</option>
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (62.5%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (0.0%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (33.6%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
-				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
+				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -46853,7 +46853,7 @@ func (ss *Sprites) drawSprites(drw system.Drawer) <span class="cov8" title="1">{
         for gpi, ga := range sa.GpAllocs </span><span class="cov8" title="1">{
                 imgidx := spriteStart + gpi
                 for ii, spi := range ga </span><span class="cov8" title="1">{
-                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov0" title="0">{
+                        if ss.Names.IndexIsValid(spi) != nil </span><span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
@@ -63707,9 +63707,7 @@ package filetree
 import (
         "errors"
         "fmt"
-        "log/slog"
         "os"
-        "os/exec"
         "path/filepath"
         "syscall"
 
@@ -63724,65 +63722,11 @@ import (
 type Filer interface { //types:add
         core.Treer
 
-        // AsFileNode returns the filetree.Node
+        // AsFileNode returns the [Node]
         AsFileNode() *Node
 
-        // OpenFilesDefault opens selected files with default app for that file type (os defined).
-        // It runs open on Mac, xdg-open on Linux, and start on Windows.
-        OpenFilesDefault()
-
-        // OpenFileDefault opens file with default app for that file type (os defined)
-        // It runs open on Mac, xdg-open on Linux, and start on Windows.
-        OpenFileDefault() error
-
-        // OpenFilesWith opens selected files with user-specified command.
-        OpenFilesWith()
-
-        // OpenFileWith opens file with given command.
-        // does not wait for command to finish in this routine (separate routine Waits)
-        OpenFileWith(command string) error
-
-        // DuplicateFiles makes a copy of selected files
-        DuplicateFiles()
-
-        // DuplicateFile creates a copy of given file -- only works for regular files, not
-        // directories
-        DuplicateFile() error
-
-        // DeleteFiles deletes any selected files or directories. If any directory is selected,
-        // all files and subdirectories in that directory are also deleted.
-        DeleteFiles()
-
-        // DeleteFilesImpl does the actual deletion, no prompts
-        DeleteFilesImpl()
-
-        // DeleteFile deletes this file
-        DeleteFile() error
-
-        // RenameFiles renames any selected files
+        // RenameFiles renames any selected files.
         RenameFiles()
-
-        // RenameFile renames file to new name
-        RenameFile(newpath string) error
-
-        // NewFiles makes a new file in selected directory
-        NewFiles(filename string, addToVCS bool)
-
-        // NewFile makes a new file in this directory node
-        NewFile(filename string, addToVCS bool)
-
-        // NewFolders makes a new folder in the given selected directory
-        NewFolders(foldername string)
-
-        // NewFolder makes a new folder (directory) in this directory node
-        NewFolder(foldername string)
-
-        // CopyFileToDir copies given file path into node that is a directory.
-        // This does NOT check for overwriting -- that must be done at higher level!
-        CopyFileToDir(filename string, perm os.FileMode)
-
-        // Shows file information about selected file(s)
-        ShowFileInfo()
 }
 
 // check for interface impl
@@ -63792,7 +63736,7 @@ var _ Filer = (*Node)(nil)
 // runs open on Mac, xdg-open on Linux, and start on Windows
 func (fn *Node) OpenFilesDefault() <span class="cov0" title="0">{ //types:add
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
-                sn.This.(Filer).OpenFileDefault()
+                sn.OpenFileDefault()
         }</span>)
 }
 
@@ -63803,32 +63747,11 @@ func (fn *Node) OpenFileDefault() error <span class="cov0" title="0">{
         return nil
 }</span>
 
-// OpenFilesWith opens selected files with user-specified command.
-func (fn *Node) OpenFilesWith() <span class="cov0" title="0">{
-        fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
-                core.CallFunc(sn, sn.OpenFileWith) // todo: not using interface?
-        }</span>)
-}
-
-// OpenFileWith opens file with given command.
-// does not wait for command to finish in this routine (separate routine Waits)
-func (fn *Node) OpenFileWith(command string) error <span class="cov0" title="0">{
-        cmd := exec.Command(command, string(fn.Filepath))
-        err := cmd.Start()
-        go func() </span><span class="cov0" title="0">{
-                err := cmd.Wait()
-                if err != nil </span><span class="cov0" title="0">{
-                        slog.Error(err.Error())
-                }</span>
-        }()
-        <span class="cov0" title="0">return err</span>
-}
-
 // DuplicateFiles makes a copy of selected files
 func (fn *Node) DuplicateFiles() <span class="cov0" title="0">{ //types:add
         fn.FileRoot.NeedsLayout()
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
-                sn.This.(Filer).DuplicateFile()
+                sn.DuplicateFile()
         }</span>)
 }
 
@@ -63851,7 +63774,7 @@ func (fn *Node) DeleteFiles() <span class="cov0" title="0">{ //types:add
         d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(parent)
                 d.AddOK(parent).SetText("Delete Files").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        fn.This.(Filer).DeleteFilesImpl()
+                        fn.DeleteFilesImpl()
                 }</span>)
         })
         <span class="cov0" title="0">d.RunDialog(fn)</span>
@@ -63877,7 +63800,7 @@ func (fn *Node) DeleteFilesImpl() <span class="cov0" title="0">{
                                 sn.CloseBuf()
                         }</span>
                 }
-                <span class="cov0" title="0">sn.This.(Filer).DeleteFile()</span>
+                <span class="cov0" title="0">sn.DeleteFile()</span>
         })
 }
 
@@ -63975,7 +63898,7 @@ func (fn *Node) NewFiles(filename string, addToVCS bool) <span class="cov0" titl
         done := false
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
                 if !done </span><span class="cov0" title="0">{
-                        sn.This.(Filer).NewFile(filename, addToVCS)
+                        sn.NewFile(filename, addToVCS)
                         done = true
                 }</span>
         })
@@ -64013,7 +63936,7 @@ func (fn *Node) NewFolders(foldername string) <span class="cov0" title="0">{ //t
         done := false
         fn.SelectedFunc(func(sn *Node) </span><span class="cov0" title="0">{
                 if !done </span><span class="cov0" title="0">{
-                        sn.This.(Filer).NewFolder(foldername)
+                        sn.NewFolder(foldername)
                         done = true
                 }</span>
         })
@@ -64325,18 +64248,17 @@ func (fn *Node) VCSContextMenu(m *core.Scene) <span class="cov0" title="0">{
 }
 
 func (fn *Node) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
-        fl := fn.This.(Filer)
-        core.NewFuncButton(m).SetFunc(fl.ShowFileInfo).SetText("Info").SetIcon(icons.Info).SetEnabled(fn.HasSelection())
-        open := core.NewFuncButton(m).SetFunc(fl.OpenFilesDefault).SetText("Open").SetIcon(icons.Open)
+        core.NewFuncButton(m).SetFunc(fn.ShowFileInfo).SetText("Info").SetIcon(icons.Info).SetEnabled(fn.HasSelection())
+        open := core.NewFuncButton(m).SetFunc(fn.OpenFilesDefault).SetText("Open").SetIcon(icons.Open)
         open.SetEnabled(fn.HasSelection())
         if core.TheApp.Platform() == system.Web </span><span class="cov0" title="0">{
                 open.SetText("Download").SetIcon(icons.Download).SetTooltip("Download this file to your device")
         }</span>
         <span class="cov0" title="0">core.NewSeparator(m)
 
-        core.NewFuncButton(m).SetFunc(fl.DuplicateFiles).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate).SetEnabled(fn.HasSelection())
-        core.NewFuncButton(m).SetFunc(fl.DeleteFiles).SetText("Delete").SetIcon(icons.Delete).SetKey(keymap.Delete).SetEnabled(fn.HasSelection())
-        core.NewFuncButton(m).SetFunc(fl.RenameFiles).SetText("Rename").SetIcon(icons.NewLabel).SetEnabled(fn.HasSelection())
+        core.NewFuncButton(m).SetFunc(fn.DuplicateFiles).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate).SetEnabled(fn.HasSelection())
+        core.NewFuncButton(m).SetFunc(fn.DeleteFiles).SetText("Delete").SetIcon(icons.Delete).SetKey(keymap.Delete).SetEnabled(fn.HasSelection())
+        core.NewFuncButton(m).SetFunc(fn.This.(Filer).RenameFiles).SetText("Rename").SetIcon(icons.NewLabel).SetEnabled(fn.HasSelection())
         core.NewSeparator(m)
 
         core.NewFuncButton(m).SetFunc(fn.OpenAll).SetText("Open all").SetIcon(icons.KeyboardArrowDown).SetEnabled(fn.HasSelection() &amp;&amp; fn.IsDir())
@@ -83652,7 +83574,7 @@ func (fs *FileState) ClearAst() <span class="cov8" title="1">{
         fs.ExtSyms.ClearAst()
 }</span>
 
-func (fs *FileState) Destroy() <span class="cov0" title="0">{
+func (fs *FileState) Destroy() <span class="cov8" title="1">{
         fs.ClearAst()
         fs.Syms = nil
         fs.ExtSyms = nil
@@ -83761,7 +83683,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83770,15 +83692,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93414,7 +93336,7 @@ type Ast struct {
         Syms syms.SymStack `set:"-"`
 }
 
-func (ast *Ast) Destroy() <span class="cov0" title="0">{
+func (ast *Ast) Destroy() <span class="cov8" title="1">{
         ast.Syms.ClearAst()
         ast.Syms = nil
         ast.NodeBase.Destroy()
@@ -93427,15 +93349,15 @@ func (ast *Ast) ChildAst(idx int) *Ast <span class="cov8" title="1">{
 }</span>
 
 // ParentAst returns the Parent as an Ast.
-func (ast *Ast) ParentAst() *Ast <span class="cov8" title="1">{
+func (ast *Ast) ParentAst() *Ast <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*Ast)</span>
+        <span class="cov0" title="0">return pn.(*Ast)</span>
 }
 
 // NextAst returns the next node in the Ast tree, or nil if none
@@ -93453,7 +93375,7 @@ func (ast *Ast) NextSiblingAst() *Ast <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*Ast)</span>
+        <span class="cov8" title="1">return nxti.(*Ast)</span>
 }
 
 // PrevAst returns the previous node in the Ast tree, or nil if none
@@ -95114,10 +95036,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAst, parAst *Ast) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -95460,19 +95382,19 @@ func (ps *State) ClearAst() <span class="cov8" title="1">{
         ps.Scopes.ClearAst()
 }</span>
 
-func (ps *State) Destroy() <span class="cov0" title="0">{
+func (ps *State) Destroy() <span class="cov8" title="1">{
         if ps.Ast != nil &amp;&amp; ps.Ast.This != nil </span><span class="cov0" title="0">{
                 ps.Ast.DeleteChildren()
         }</span>
-        <span class="cov0" title="0">ps.Ast = nil
+        <span class="cov8" title="1">ps.Ast = nil
         ps.ClearAst()
         ps.Syms.Reset()
         ps.Scopes.Reset()
         ps.Stack.Reset()
-        if ps.Src != nil </span><span class="cov0" title="0">{
+        if ps.Src != nil </span><span class="cov8" title="1">{
                 ps.Pos, _ = ps.Src.ValidTokenPos(lexer.PosZero)
         }</span>
-        <span class="cov0" title="0">ps.Errs.Reset()
+        <span class="cov8" title="1">ps.Errs.Reset()
         ps.Trace.Init()</span>
 }
 
@@ -96170,12 +96092,12 @@ func CacheFilename(lang fileinfo.Known, filename string) (string, error) <span c
 // SaveSymCache saves cache of symbols starting with given symbol
 // (typically a package, module, library), which is at given
 // filename
-func SaveSymCache(sy *Symbol, lang fileinfo.Known, filename string) error <span class="cov0" title="0">{
+func SaveSymCache(sy *Symbol, lang fileinfo.Known, filename string) error <span class="cov8" title="1">{
         cfile, err := CacheFilename(lang, filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return sy.SaveJSON(cfile)</span>
+        <span class="cov8" title="1">return sy.SaveJSON(cfile)</span>
 }
 
 // SaveSymDoc saves doc file of syms -- for double-checking contents etc
@@ -96321,7 +96243,7 @@ var _KindsDescMap = map[Kinds]string{0: `Unknown is the nil kind -- kinds should
 var _KindsMap = map[Kinds]string{0: `Unknown`, 1: `Primitive`, 2: `Numeric`, 3: `Integer`, 4: `Signed`, 5: `Int`, 6: `Int8`, 7: `Int16`, 8: `Int32`, 9: `Int64`, 10: `Unsigned`, 11: `Uint`, 12: `Uint8`, 13: `Uint16`, 14: `Uint32`, 15: `Uint64`, 16: `Uintptr`, 17: `Ptr`, 18: `Ref`, 19: `UnsafePtr`, 20: `Fixed`, 21: `Fixed26_6`, 22: `Fixed16_6`, 23: `Fixed0_32`, 24: `Float`, 25: `Float16`, 26: `Float32`, 27: `Float64`, 28: `Complex`, 29: `Complex64`, 30: `Complex128`, 31: `Bool`, 32: `Composite`, 33: `Tuple`, 34: `Range`, 35: `Array`, 36: `List`, 37: `String`, 38: `Matrix`, 39: `Tensor`, 40: `Map`, 41: `Set`, 42: `FrozenSet`, 43: `Struct`, 44: `Class`, 45: `Object`, 46: `Chan`, 47: `Function`, 48: `Func`, 49: `Method`, 50: `Interface`}
 
 // String returns the string representation of this Kinds value.
-func (i Kinds) String() string <span class="cov0" title="0">{ return enums.String(i, _KindsMap) }</span>
+func (i Kinds) String() string <span class="cov8" title="1">{ return enums.String(i, _KindsMap) }</span>
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
@@ -96343,7 +96265,7 @@ func KindsValues() []Kinds <span class="cov0" title="0">{ return _KindsValues }<
 func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums.Values(_KindsValues) }</span>
 
 // MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Kinds) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
+func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
@@ -96955,12 +96877,12 @@ func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
 }
 
 // SaveJSON saves to a JSON-formatted file.
-func (sy *Symbol) SaveJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) SaveJSON(filename string) error <span class="cov8" title="1">{
         b, err := json.MarshalIndent(sy, "", "  ")
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(filename, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(filename, b, 0644)
         return err</span>
 }
 
@@ -97003,7 +96925,7 @@ func (sm *SymMap) ClearAst() <span class="cov8" title="1">{
 
 // ClearAst sets the Ast pointers to nil for all symbols in this one.
 // otherwise the Ast memory is never freed and can get quite large.
-func (ty *Type) ClearAst() <span class="cov0" title="0">{
+func (ty *Type) ClearAst() <span class="cov8" title="1">{
         ty.Ast = nil
         ty.Meths.ClearAst()
 }</span>
@@ -97011,7 +96933,7 @@ func (ty *Type) ClearAst() <span class="cov0" title="0">{
 // ClearAst sets the Ast pointers to nil for all symbols.
 // otherwise the Ast memory is never freed and can get quite large.
 func (tm *TypeMap) ClearAst() <span class="cov8" title="1">{
-        for _, ty := range *tm </span><span class="cov0" title="0">{
+        for _, ty := range *tm </span><span class="cov8" title="1">{
                 ty.ClearAst()
         }</span>
 }
@@ -97178,21 +97100,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov0" title="0">{
+        if *sm == nil </span><span class="cov8" title="1">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97486,7 +97408,7 @@ func (ss *SymStack) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0"
 }
 
 func (ss *SymStack) ClearAst() <span class="cov8" title="1">{
-        for _, sy := range *ss </span><span class="cov0" title="0">{
+        for _, sy := range *ss </span><span class="cov8" title="1">{
                 sy.ClearAst()
         }</span>
 }
@@ -97742,17 +97664,17 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
