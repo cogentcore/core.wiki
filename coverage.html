@@ -559,7 +559,7 @@
 				
 				<option value="file251">cogentcore.org/core/core/values.go (10.8%)</option>
 				
-				<option value="file252">cogentcore.org/core/core/widget.go (80.5%)</option>
+				<option value="file252">cogentcore.org/core/core/widget.go (80.4%)</option>
 				
 				<option value="file253">cogentcore.org/core/core/widgetevents.go (58.9%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.2%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -919,7 +919,7 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (60.9%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
@@ -929,11 +929,11 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (18.3%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -35103,7 +35103,7 @@ func (fr *Frame) RenderChildren() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov8" title="1">fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwi.RenderWidget()
                 return tree.Continue
         }</span>)
@@ -35129,7 +35129,7 @@ func (fr *Frame) childWithFocus() (Widget, int) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">var foc Widget
         focIndex := -1
-        fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov0" title="0">{
+        fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov0" title="0">{
                 if kwb.ContainsFocus() </span><span class="cov0" title="0">{
                         foc = kwi
                         focIndex = i
@@ -37789,13 +37789,13 @@ func (fr *Frame) LayoutSpace() <span class="cov8" title="1">{
 // sizeUpChildren calls SizeUp on all the children of this node
 func (fr *Frame) sizeUpChildren() <span class="cov8" title="1">{
         if fr.Styles.Display == styles.Stacked &amp;&amp; !fr.LayoutStackTopOnly </span><span class="cov8" title="1">{
-                fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         kwi.SizeUp()
                         return tree.Continue
                 }</span>)
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov8" title="1">fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwi.SizeUp()
                 return tree.Continue
         }</span>)
@@ -37839,7 +37839,7 @@ func (fr *Frame) setInitCellsFlex() <span class="cov8" title="1">{
         ca := li.MainAxis.Other()
         li.Wraps = nil
         idx := 0
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 math32.SetPointDim(&amp;kwb.Geom.Cell, li.MainAxis, idx)
                 math32.SetPointDim(&amp;kwb.Geom.Cell, ca, 0)
                 idx++
@@ -37858,7 +37858,7 @@ func (fr *Frame) setInitCellsWrap() <span class="cov8" title="1">{
         li := &amp;fr.layout
         li.MainAxis = math32.Dims(fr.Styles.Direction)
         ni := 0
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 ni++
                 return tree.Continue
         }</span>)
@@ -37892,7 +37892,7 @@ func (fr *Frame) setWrapIndexes() <span class="cov8" title="1">{
         li := &amp;fr.layout
         idx := 0
         var maxc image.Point
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 ic := li.wrapIndexToCoord(idx)
                 kwb.Geom.Cell = ic
                 if ic.X &gt; maxc.X </span><span class="cov8" title="1">{
@@ -37912,7 +37912,7 @@ func (fr *Frame) setWrapIndexes() <span class="cov8" title="1">{
 // UpdateStackedVisibility updates the visibility for Stacked layouts
 // so the StackTop widget is visible, and others are Invisible.
 func (fr *Frame) UpdateStackedVisibility() <span class="cov8" title="1">{
-        fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwb.SetState(i != fr.StackTop, states.Invisible)
                 kwb.Geom.Cell = image.Point{0, 0}
                 return tree.Continue
@@ -37940,7 +37940,7 @@ func (fr *Frame) setInitCellsGrid() <span class="cov8" title="1">{
         <span class="cov8" title="1">fr.layout.Shape = image.Point{max(cols, 1), max(rows, 1)}
         ci := 0
         ri := 0
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwb.Geom.Cell = image.Point{ci, ri}
                 ci++
                 cs := kwb.Styles.ColSpan
@@ -37990,7 +37990,7 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
         //   +--+--+
         li := &amp;fr.layout
         li.initCells()
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 cidx := kwb.Geom.Cell
                 sz := kwb.Geom.Size.Actual.Total
                 grw := kwb.Styles.Grow
@@ -38091,7 +38091,7 @@ func (wb *WidgetBase) sizeDownParts(iter int) bool <span class="cov8" title="1">
 // do custom layout and call this too.
 func (wb *WidgetBase) sizeDownChildren(iter int) bool <span class="cov8" title="1">{
         redo := false
-        wb.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        wb.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 re := kwi.SizeDown(iter)
                 if re &amp;&amp; DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                         fmt.Println(wb, "SizeDownChildren child:", kwb.Name, "triggered redo")
@@ -38109,7 +38109,7 @@ func (wb *WidgetBase) sizeDownChildren(iter int) bool <span class="cov8" title="
 func (fr *Frame) sizeDownChildren(iter int) bool <span class="cov8" title="1">{
         if fr.Styles.Display == styles.Stacked &amp;&amp; !fr.LayoutStackTopOnly </span><span class="cov8" title="1">{
                 redo := false
-                fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         re := kwi.SizeDown(iter)
                         if i == fr.StackTop </span><span class="cov8" title="1">{
                                 redo = redo || re
@@ -38284,7 +38284,7 @@ func (fr *Frame) sizeDownGrowCells(iter int, extra math32.Vector2) bool <span cl
                 slog.Error("unexpected error: layout has not been initialized", "layout", fr.String())
                 return false
         }</span>
-        <span class="cov8" title="1">fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 cidx := kwb.Geom.Cell
                 ksz := &amp;kwb.Geom.Size
                 grw := kwb.Styles.Grow
@@ -38352,7 +38352,7 @@ func (fr *Frame) sizeDownWrap(iter int) bool <span class="cov8" title="1">{
         var sum float32
         var n int
         var wraps []int
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 ksz := kwb.Geom.Size.Actual.Total
                 if first </span><span class="cov8" title="1">{
                         n = 1
@@ -38420,7 +38420,7 @@ func (fr *Frame) sizeDownGrowStacked(iter int, extra math32.Vector2) bool <span 
         }
         // note: allocate everyone in case they are flipped to top
         // need a new layout if size is actually different
-        <span class="cov8" title="1">fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 ksz := &amp;kwb.Geom.Size
                 if ksz.Alloc.Total != asz </span><span class="cov8" title="1">{
                         chg = true
@@ -38446,7 +38446,7 @@ func (fr *Frame) sizeDownAllocActual(iter int) <span class="cov8" title="1">{
 // Note however that due to max sizing for row / column,
 // this size can actually be different than original actual.
 func (fr *Frame) sizeDownAllocActualCells(iter int) <span class="cov8" title="1">{
-        fr.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 ksz := &amp;kwb.Geom.Size
                 cidx := kwb.Geom.Cell
                 for ma := math32.X; ma &lt;= math32.Y; ma++ </span><span class="cov8" title="1">{ // main axis = X then Y
@@ -38477,7 +38477,7 @@ func (fr *Frame) sizeDownAllocActualStacked(iter int) <span class="cov8" title="
         }
         // note: allocate everyone in case they are flipped to top
         // need a new layout if size is actually different
-        <span class="cov8" title="1">fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 ksz := &amp;kwb.Geom.Size
                 ksz.Alloc.Total = asz
                 ksz.setContentFromTotal(&amp;ksz.Alloc)
@@ -38558,7 +38558,7 @@ func (fr *Frame) SizeFinal() <span class="cov8" title="1">{
 
 // sizeFinalChildren calls SizeFinal on all the children of this node
 func (wb *WidgetBase) sizeFinalChildren() <span class="cov8" title="1">{
-        wb.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        wb.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwi.SizeFinal()
                 return tree.Continue
         }</span>)
@@ -38567,7 +38567,7 @@ func (wb *WidgetBase) sizeFinalChildren() <span class="cov8" title="1">{
 // sizeFinalChildren calls SizeFinal on all the children of this node
 func (fr *Frame) sizeFinalChildren() <span class="cov8" title="1">{
         if fr.Styles.Display == styles.Stacked &amp;&amp; !fr.LayoutStackTopOnly </span><span class="cov8" title="1">{
-                fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         kwi.SizeFinal()
                         return tree.Continue
                 }</span>)
@@ -38638,7 +38638,7 @@ func (wb *WidgetBase) positionParts() <span class="cov8" title="1">{
 
 // positionChildren runs Position on the children
 func (wb *WidgetBase) positionChildren() <span class="cov8" title="1">{
-        wb.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        wb.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwi.Position()
                 return tree.Continue
         }</span>)
@@ -38686,7 +38686,7 @@ func (ly *Frame) positionCellsMainX() <span class="cov8" title="1">{
         pos := stPos
         var lastSz math32.Vector2
         idx := 0
-        ly.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        ly.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 cidx := kwb.Geom.Cell
                 if cidx.X == 0 &amp;&amp; idx &gt; 0 </span><span class="cov8" title="1">{
                         pos.X = stPos.X
@@ -38714,7 +38714,7 @@ func (ly *Frame) positionCellsMainY() <span class="cov8" title="1">{
         stPos.X = styles.AlignPos(ly.Styles.Align.Content, sz.Internal.X, sz.Actual.Content.X)
         pos := stPos
         idx := 0
-        ly.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        ly.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 cidx := kwb.Geom.Cell
                 if cidx.Y == 0 &amp;&amp; idx &gt; 0 </span><span class="cov8" title="1">{
                         pos.Y = stPos.Y
@@ -38730,7 +38730,7 @@ func (ly *Frame) positionCellsMainY() <span class="cov8" title="1">{
 }
 
 func (ly *Frame) positionStacked() <span class="cov8" title="1">{
-        ly.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        ly.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwb.Geom.RelPos.SetZero()
                 if !ly.LayoutStackTopOnly || i == ly.StackTop </span><span class="cov8" title="1">{
                         kwi.Position()
@@ -38814,7 +38814,7 @@ func (wb *WidgetBase) applyScenePosParts() <span class="cov8" title="1">{
 
 // applyScenePosChildren runs ApplyScenePos on the children
 func (wb *WidgetBase) applyScenePosChildren() <span class="cov8" title="1">{
-        wb.VisibleKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        wb.forVisibleChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwi.ApplyScenePos()
                 return tree.Continue
         }</span>)
@@ -38823,7 +38823,7 @@ func (wb *WidgetBase) applyScenePosChildren() <span class="cov8" title="1">{
 // applyScenePosChildren runs ScenePos on the children
 func (fr *Frame) applyScenePosChildren() <span class="cov8" title="1">{
         if fr.Styles.Display == styles.Stacked &amp;&amp; !fr.LayoutStackTopOnly </span><span class="cov8" title="1">{
-                fr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                fr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         kwi.ApplyScenePos()
                         return tree.Continue
                 }</span>)
@@ -42444,7 +42444,7 @@ func (wb *WidgetBase) renderParts() <span class="cov8" title="1">{
 
 // renderChildren renders all of the widget's children.
 func (wb *WidgetBase) renderChildren() <span class="cov8" title="1">{
-        wb.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        wb.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwi.RenderWidget()
                 return tree.Continue
         }</span>)
@@ -46548,7 +46548,7 @@ func (sl *Splits) SizeDownSetAllocs(iter int) <span class="cov8" title="1">{
         hand := sl.Parts.Child(0).(*Handle)
         hwd := hand.Geom.Size.Actual.Total.Dim(dim)
         cszd -= float32(len(sl.Splits)-1) * hwd
-        sl.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        sl.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 sw := math32.Round(sl.Splits[i] * cszd)
                 ksz := &amp;kwb.Geom.Size
                 ksz.Alloc.Total.SetDim(dim, sw)
@@ -46588,7 +46588,7 @@ func (sl *Splits) positionSplits() <span class="cov8" title="1">{
         hht := hand.Geom.Size.Actual.Total.Dim(od)
         mid := (csz.Dim(od) - hht) / 2
 
-        sl.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        sl.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 kwb.Geom.RelPos.SetZero()
                 if i == 0 </span><span class="cov8" title="1">{
                         return tree.Continue
@@ -46608,7 +46608,7 @@ func (sl *Splits) positionSplits() <span class="cov8" title="1">{
 
 func (sl *Splits) RenderWidget() <span class="cov8" title="1">{
         if sl.PushBounds() </span><span class="cov8" title="1">{
-                sl.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                sl.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         sp := sl.Splits[i]
                         if sp &lt;= 0.01 </span><span class="cov0" title="0">{
                                 kwb.SetState(true, states.Invisible)
@@ -49061,7 +49061,7 @@ func (tb *Table) SizeFinal() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">sh := tb.header
-        sh.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        sh.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 _, sgb := AsWidget(sg.Child(i))
                 gsz := &amp;sgb.Geom.Size
                 ksz := &amp;kwb.Geom.Size
@@ -52664,7 +52664,7 @@ func (tb *Toolbar) moveToOverflow() <span class="cov8" title="1">{
         ovidx := n - 1
         hasOv := false
         szsum := float32(0)
-        tb.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+        tb.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 if i &gt;= n-1 </span><span class="cov8" title="1">{
                         return tree.Break
                 }</span>
@@ -53365,7 +53365,7 @@ func (tr *Tree) SizeUp() <span class="cov8" title="1">{
 
         <span class="cov8" title="1">if !tr.Closed </span><span class="cov8" title="1">{
                 // we layout children under us
-                tr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                tr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         kwi.SizeUp()
                         h += kwb.Geom.Size.Actual.Total.Y
                         kw := kwb.Geom.Size.Actual.Total.X
@@ -53407,7 +53407,7 @@ func (tr *Tree) Position() <span class="cov8" title="1">{
 
         if !tr.Closed </span><span class="cov8" title="1">{
                 h := tr.widgetSize.Y
-                tr.WidgetKidsIter(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                tr.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
                         kwb.Geom.RelPos.Y = h
                         kwb.Geom.RelPos.X = tr.Indent.Dots
                         h += kwb.Geom.Size.Actual.Total.Y
@@ -57240,23 +57240,22 @@ func (wb *WidgetBase) NodeWalkDown(fun func(tree.Node) bool) <span class="cov8" 
         <span class="cov8" title="1">wb.Parts.WalkDown(fun)</span>
 }
 
-// WidgetKidsIter iterates through the Kids, as widgets, calling the given function.
+// ForWidgetChildren iterates through the children as widgets, calling the given function.
 // Return [tree.Continue] (true) to continue, and [tree.Break] (false) to terminate.
-func (wb *WidgetBase) WidgetKidsIter(fun func(i int, w Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
+func (wb *WidgetBase) ForWidgetChildren(fun func(i int, w Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
         for i, k := range wb.Children </span><span class="cov8" title="1">{
                 w, cwb := AsWidget(k)
-                cont := fun(i, w, cwb)
-                if !cont </span><span class="cov8" title="1">{
+                if !fun(i, w, cwb) </span><span class="cov8" title="1">{
                         break</span>
                 }
         }
 }
 
-// VisibleKidsIter iterates through the Kids, as widgets, calling the given function,
+// forVisibleChildren iterates through the children,as widgets, calling the given function,
 // excluding any with the *local* states.Invisible flag set (does not check parents).
 // This is used e.g., for layout functions to exclude non-visible direct children.
 // Return [tree.Continue] (true) to continue, and [tree.Break] (false) to terminate.
-func (wb *WidgetBase) VisibleKidsIter(fun func(i int, w Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
+func (wb *WidgetBase) forVisibleChildren(fun func(i int, w Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
         for i, k := range wb.Children </span><span class="cov8" title="1">{
                 w, cwb := AsWidget(k)
                 if cwb.StateIs(states.Invisible) </span><span class="cov8" title="1">{
@@ -57269,8 +57268,7 @@ func (wb *WidgetBase) VisibleKidsIter(fun func(i int, w Widget, cwb *WidgetBase)
         }
 }
 
-// WidgetWalkDown is a version of [tree.Node.WalkDown] that automatically filters
-// nil or deleted items and operates on [Widget] types.
+// WidgetWalkDown is a version of [tree.NodeBase.WalkDown] that operates on [Widget] types.
 // Return [tree.Continue] to continue and [tree.Break] to terminate.
 func (wb *WidgetBase) WidgetWalkDown(fun func(kwi Widget, kwb *WidgetBase) bool) <span class="cov8" title="1">{
         wb.WalkDown(func(k tree.Node) bool </span><span class="cov8" title="1">{
@@ -83640,7 +83638,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83649,15 +83647,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93327,12 +93325,12 @@ func (ast *AST) NextAST() *AST <span class="cov8" title="1">{
 }
 
 // NextSiblingAST returns the next sibling node in the AST tree, or nil if none
-func (ast *AST) NextSiblingAST() *AST <span class="cov8" title="1">{
+func (ast *AST) NextSiblingAST() *AST <span class="cov0" title="0">{
         nxti := tree.NextSibling(ast)
-        if nxti == nil </span><span class="cov8" title="1">{
+        if nxti == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*AST)</span>
+        <span class="cov0" title="0">return nxti.(*AST)</span>
 }
 
 // PrevAST returns the previous node in the AST tree, or nil if none
@@ -94769,7 +94767,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov0" title="0"> {
+                        }</span> else<span class="cov8" title="1"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94838,7 +94836,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAST, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov8" title="1">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -94993,10 +94991,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAST, parAST *AST) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -96003,13 +96001,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -97057,21 +97055,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97124,11 +97122,11 @@ func (sm *SymMap) FindKindScoped(kind token.Tokens, matches *SymMap) <span class
 // in that group.  if you specify kind = token.None then all tokens that contain
 // region will be returned.  extraLns are extra lines added to the symbol region
 // for purposes of matching.
-func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov8" title="1">{
+func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, kind token.Tokens, matches *SymMap) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">for _, sy := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, sy := range *sm </span><span class="cov0" title="0">{
                 fp, _ := filepath.Abs(sy.Filename)
                 if fp != fpath </span><span class="cov0" title="0">{
                         continue</span>
@@ -97147,7 +97145,7 @@ func (sm *SymMap) FindContainsRegion(fpath string, pos lexer.Pos, extraLns int, 
                         <span class="cov0" title="0">(*matches)[sy.Name] = sy</span>
                 }
         }
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
                 ss.Children.FindContainsRegion(fpath, pos, extraLns, kind, matches)
         }</span>
 }
@@ -97621,8 +97619,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -131971,7 +131969,7 @@ func (tb *Table) SizeFinal() <span class="cov0" title="0">{
         tb.ListBase.SizeFinal()
         lg := tb.ListGrid
         sh := tb.SliceHeader()
-        sh.WidgetKidsIter(func(i int, kwi core.Widget, kwb *core.WidgetBase) bool </span><span class="cov0" title="0">{
+        sh.ForWidgetChildren(func(i int, kwi core.Widget, kwb *core.WidgetBase) bool </span><span class="cov0" title="0">{
                 _, sgb := core.AsWidget(lg.Child(i))
                 gsz := &amp;sgb.Geom.Size
                 if gsz.Actual.Total.X == 0 </span><span class="cov0" title="0">{
