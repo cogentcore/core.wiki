@@ -491,7 +491,7 @@
 				
 				<option value="file217">cogentcore.org/core/core/recover.go (7.1%)</option>
 				
-				<option value="file218">cogentcore.org/core/core/render.go (75.6%)</option>
+				<option value="file218">cogentcore.org/core/core/render.go (76.1%)</option>
 				
 				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
 				
@@ -553,7 +553,7 @@
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
-				<option value="file249">cogentcore.org/core/core/value.go (46.3%)</option>
+				<option value="file249">cogentcore.org/core/core/value.go (48.1%)</option>
 				
 				<option value="file250">cogentcore.org/core/core/valuer.go (61.4%)</option>
 				
@@ -933,9 +933,9 @@
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (9.1%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (13.6%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -42199,7 +42199,7 @@ var sceneShowIters = 2
 // returns false if already updating.
 // This is the main update call made by the RenderWindow at FPS frequency.
 func (sc *Scene) doUpdate() bool <span class="cov8" title="1">{
-        if sc.updating </span><span class="cov0" title="0">{
+        if sc.updating </span><span class="cov8" title="1">{
                 return false
         }</span>
         <span class="cov8" title="1">sc.updating = true // prevent rendering
@@ -56336,7 +56336,7 @@ func Bind[T Value](value any, vw T, tags ...reflect.StructTag) T <span class="co
         <span class="cov8" title="1">wb.ValueTitle = labels.FriendlyTypeName(reflectx.NonPointerType(reflect.TypeOf(value)))
         if ob, ok := any(vw).(OnBinder); ok </span><span class="cov8" title="1">{
                 tag := reflect.StructTag("")
-                if len(tags) &gt; 0 </span><span class="cov0" title="0">{
+                if len(tags) &gt; 0 </span><span class="cov8" title="1">{
                         tag = tags[0]
                 }</span>
                 <span class="cov8" title="1">ob.OnBind(value, tag)</span>
@@ -56500,7 +56500,7 @@ func NewValue(value any, tags reflect.StructTag, parent ...tree.Node) Value <spa
         if tags != "" </span><span class="cov8" title="1">{
                 styleFromTags(vw, tags)
         }</span>
-        <span class="cov8" title="1">Bind(value, vw)
+        <span class="cov8" title="1">Bind(value, vw, tags)
         if len(parent) &gt; 0 </span><span class="cov8" title="1">{
                 parent[0].AsTree().AddChild(vw)
         }</span>
@@ -97443,10 +97443,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.AST != nil </span><span class="cov0" title="0">{
+        if cp.AST != nil </span><span class="cov8" title="1">{
                 ty.AST = cp.AST
         }</span>
 }
@@ -97614,7 +97614,7 @@ func (tel *TypeEl) Clone() *TypeEl <span class="cov0" title="0">{
 type TypeEls []TypeEl
 
 // Add adds a new type element
-func (te *TypeEls) Add(nm, typ string) <span class="cov0" title="0">{
+func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
         (*te) = append(*te, TypeEl{Name: nm, Type: typ})
 }</span>
 
@@ -97708,16 +97708,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
