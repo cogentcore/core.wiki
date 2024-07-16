@@ -493,7 +493,7 @@
 				
 				<option value="file218">cogentcore.org/core/core/render.go (75.6%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.9%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/pages/examples/basic/basic.go (0.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/pages/page.go (51.9%)</option>
+				<option value="file353">cogentcore.org/core/pages/page.go (50.9%)</option>
 				
 				<option value="file354">cogentcore.org/core/pages/typegen.go (100.0%)</option>
 				
@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.9%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,13 +929,13 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (30.0%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -43217,7 +43217,7 @@ func (rs *renderScenes) add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.sceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov0" title="0">{
+                if prvIndex != idx </span><span class="cov8" title="1">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -75415,15 +75415,6 @@ func (pg *Page) Init() <span class="cov8" title="1">{
                 s.Grow.Set(1, 1)
         }</span>)
 
-        <span class="cov8" title="1">pg.OnShow(func(e events.Event) </span><span class="cov8" title="1">{
-                if pg.PagePath == "" </span><span class="cov8" title="1">{
-                        if getWebURL != nil </span><span class="cov0" title="0">{
-                                pg.OpenURL(getWebURL(), true)
-                        }</span> else<span class="cov8" title="1"> {
-                                pg.OpenURL("/", true)
-                        }</span>
-                }
-        })
         // must be done after the default title is set elsewhere in normal OnShow
         <span class="cov8" title="1">pg.OnFinal(events.Show, func(e events.Event) </span><span class="cov8" title="1">{
                 pg.setStageTitle()
@@ -75497,6 +75488,16 @@ func (pg *Page) Init() <span class="cov8" title="1">{
                                         <span class="cov8" title="1">pg.URLToPagePath[tv.PathFrom(w)] = fpath
                                         return nil</span>
                                 }))
+                                // open the default page if there is no currently open page
+                                <span class="cov8" title="1">if pg.PagePath == "" </span><span class="cov8" title="1">{
+                                        if getWebURL != nil </span><span class="cov0" title="0">{
+                                                u := getWebURL()
+                                                getWebURL = nil // we only call this once for the first page
+                                                pg.OpenURL(u, true)
+                                        }</span> else<span class="cov8" title="1"> {
+                                                pg.OpenURL("/", true)
+                                        }</span>
+                                }
                         })
                 })
                 <span class="cov8" title="1">tree.AddChild(w, func(w *core.Frame) </span><span class="cov8" title="1">{
@@ -94135,7 +94136,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAST *AST, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -97058,21 +97059,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97446,10 +97447,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.AST != nil </span><span class="cov8" title="1">{
+        if cp.AST != nil </span><span class="cov0" title="0">{
                 ty.AST = cp.AST
         }</span>
 }
@@ -97711,16 +97712,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
