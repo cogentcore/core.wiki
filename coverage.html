@@ -553,7 +553,7 @@
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
-				<option value="file249">cogentcore.org/core/core/value.go (45.1%)</option>
+				<option value="file249">cogentcore.org/core/core/value.go (46.3%)</option>
 				
 				<option value="file250">cogentcore.org/core/core/valuer.go (61.3%)</option>
 				
@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.2%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -30844,7 +30844,7 @@ func (ch *Chooser) SetWidgetValue(value any) error <span class="cov8" title="1">
         return nil
 }</span>
 
-func (ch *Chooser) OnBind(value any) <span class="cov8" title="1">{
+func (ch *Chooser) OnBind(value any, tags reflect.StructTag) <span class="cov8" title="1">{
         if e, ok := value.(enums.Enum); ok </span><span class="cov8" title="1">{
                 ch.SetEnum(e)
         }</span>
@@ -35496,7 +35496,7 @@ func (fb *FuncButton) SetWidgetValue(value any) error <span class="cov0" title="
         return nil
 }</span>
 
-func (fb *FuncButton) OnBind(value any) <span class="cov0" title="0">{
+func (fb *FuncButton) OnBind(value any, tags reflect.StructTag) <span class="cov0" title="0">{
         // If someone is viewing a function value, there is a good chance
         // that it is not added to types (and that is out of their control)
         // (eg: in the inspector), so we do not warn on unadded functions.
@@ -36998,7 +36998,7 @@ func bindMapKey[T Value](mapv reflect.Value, key reflect.Value, vw T) T <span cl
                 ResetWidgetValue(vw)
         }</span>
         <span class="cov8" title="1">if ob, ok := any(vw).(OnBinder); ok </span><span class="cov8" title="1">{
-                ob.OnBind(key.Interface())
+                ob.OnBind(key.Interface(), reflect.StructTag(""))
         }</span>
         <span class="cov8" title="1">wb.ValueUpdate() // we update it with the initial value immediately
         return vw</span>
@@ -37026,7 +37026,7 @@ func bindMapValue[T Value](mapv reflect.Value, key reflect.Value, vw T) T <span 
         }</span>
         <span class="cov8" title="1">if ob, ok := any(vw).(OnBinder); ok </span><span class="cov8" title="1">{
                 value := mapv.MapIndex(key).Interface()
-                ob.OnBind(value)
+                ob.OnBind(value, reflect.StructTag(""))
         }</span>
         <span class="cov8" title="1">wb.ValueUpdate() // we update it with the initial value immediately
         return vw</span>
@@ -45419,7 +45419,7 @@ const (
 
 func (sr *Slider) WidgetValue() any <span class="cov8" title="1">{ return &amp;sr.Value }</span>
 
-func (sr *Slider) OnBind(value any) <span class="cov8" title="1">{
+func (sr *Slider) OnBind(value any, tags reflect.StructTag) <span class="cov8" title="1">{
         kind := reflectx.NonPointerType(reflect.TypeOf(value)).Kind()
         if kind &gt;= reflect.Int &amp;&amp; kind &lt;= reflect.Uintptr </span><span class="cov0" title="0">{
                 sr.SetStep(1).SetEnforceStep(true).SetMax(100)
@@ -46077,7 +46077,7 @@ func (sp *Spinner) SetWidgetValue(value any) error <span class="cov8" title="1">
         return nil</span>
 }
 
-func (sp *Spinner) OnBind(value any) <span class="cov8" title="1">{
+func (sp *Spinner) OnBind(value any, tags reflect.StructTag) <span class="cov8" title="1">{
         kind := reflectx.NonPointerType(reflect.TypeOf(value)).Kind()
         if kind &gt;= reflect.Int &amp;&amp; kind &lt;= reflect.Uintptr </span><span class="cov8" title="1">{
                 sp.SetStep(1).SetEnforceStep(true)
@@ -48332,7 +48332,7 @@ func (sw *Switches) SetWidgetValue(value any) error <span class="cov0" title="0"
         <span class="cov0" title="0">return sw.SelectValue(value)</span>
 }
 
-func (sw *Switches) OnBind(value any) <span class="cov0" title="0">{
+func (sw *Switches) OnBind(value any, tags reflect.StructTag) <span class="cov0" title="0">{
         if e, ok := value.(enums.Enum); ok </span><span class="cov0" title="0">{
                 sw.SetEnum(e).SetType(SwitchSegmentedButton).SetMutex(true)
         }</span>
@@ -50133,6 +50133,7 @@ import (
         "fmt"
         "image"
         "log/slog"
+        "reflect"
         "slices"
         "sync"
         "time"
@@ -50323,7 +50324,7 @@ type Validator interface {
 
 func (tf *TextField) WidgetValue() any <span class="cov8" title="1">{ return &amp;tf.text }</span>
 
-func (tf *TextField) OnBind(value any) <span class="cov8" title="1">{
+func (tf *TextField) OnBind(value any, tags reflect.StructTag) <span class="cov8" title="1">{
         if vd, ok := value.(Validator); ok </span><span class="cov8" title="1">{
                 tf.Validator = vd.Validate
         }</span>
@@ -56345,14 +56346,17 @@ type ValueSetter interface {
 // do something when the widget is bound to the given value.
 type OnBinder interface {
 
-        // OnBind is called when the widget is bound to the given value.
-        OnBind(value any)
+        // OnBind is called when the widget is bound to the given value
+        // with the given optional struct tags.
+        OnBind(value any, tags reflect.StructTag)
 }
 
 // Bind binds the given value to the given [Value] such that the values of
 // the two will be linked and updated appropriately after [events.Change] events
 // and during [WidgetBase.UpdateWidget]. It returns the widget to enable method chaining.
-func Bind[T Value](value any, vw T) T <span class="cov8" title="1">{ //yaegi:add
+// It also accepts an optional [reflect.StructTag], which is used to set properties
+// of certain value widgets.
+func Bind[T Value](value any, vw T, tags ...reflect.StructTag) T <span class="cov8" title="1">{ //yaegi:add
         wb := vw.AsWidget()
         alreadyBound := wb.ValueUpdate != nil
         wb.ValueUpdate = func() </span><span class="cov8" title="1">{
@@ -56370,8 +56374,12 @@ func Bind[T Value](value any, vw T) T <span class="cov8" title="1">{ //yaegi:add
         }</span>
         <span class="cov8" title="1">wb.ValueTitle = labels.FriendlyTypeName(reflectx.NonPointerType(reflect.TypeOf(value)))
         if ob, ok := any(vw).(OnBinder); ok </span><span class="cov8" title="1">{
-                ob.OnBind(value)
-        }</span>
+                tag := reflect.StructTag("")
+                if len(tags) &gt; 0 </span><span class="cov0" title="0">{
+                        tag = tags[0]
+                }</span>
+                <span class="cov8" title="1">ob.OnBind(value, tag)</span>
+        }
         <span class="cov8" title="1">wb.ValueUpdate() // we update it with the initial value immediately
         return vw</span>
 }
@@ -94800,7 +94808,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94869,7 +94877,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAST, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -136734,9 +136742,11 @@ func DiffEditorDialog(ctx core.Widget, title string, astr, bstr []string, afile,
 // TextDialog opens a dialog for displaying text string
 func TextDialog(ctx core.Widget, title, text string) *Editor <span class="cov0" title="0">{
         d := core.NewBody().AddTitle(title)
-        buf := NewBuffer()
-        ed := NewEditor(d).SetBuffer(buf)
-        buf.SetText([]byte(text))
+        ed := NewEditor(d)
+        ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Grow.Set(1, 1)
+        }</span>)
+        <span class="cov0" title="0">ed.Buffer.SetText([]byte(text))
         d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
                 core.NewButton(parent).SetText("Copy to clipboard").SetIcon(icons.ContentCopy).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
