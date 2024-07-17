@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (67.5%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -455,7 +455,7 @@
 				
 				<option value="file199">cogentcore.org/core/core/flags.go (59.1%)</option>
 				
-				<option value="file200">cogentcore.org/core/core/form.go (60.2%)</option>
+				<option value="file200">cogentcore.org/core/core/form.go (59.1%)</option>
 				
 				<option value="file201">cogentcore.org/core/core/frame.go (26.0%)</option>
 				
@@ -493,7 +493,7 @@
 				
 				<option value="file218">cogentcore.org/core/core/render.go (75.6%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (53.5%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (53.8%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (45.4%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (46.0%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (10.1%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.8%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (45.6%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (46.4%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -919,15 +919,15 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/syms/cache.go (71.9%)</option>
+				<option value="file432">cogentcore.org/core/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (44.4%)</option>
+				<option value="file434">cogentcore.org/core/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file435">cogentcore.org/core/parse/syms/kinds.go (68.4%)</option>
 				
-				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (43.0%)</option>
+				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
 				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.3%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -30158,13 +30158,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
+                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">bl.Func()
+                <span class="cov8" title="1">bl.Func()
                 bl.mu.Unlock()</span>
         }
 
@@ -34793,8 +34793,12 @@ func (fm *Form) getStructFields() <span class="cov8" title="1">{
                                                 return shouldShow(parent, sfield)
                                         }</span>,
                                         func(parent reflect.Value, parentField *reflect.StructField, sfield reflect.StructField, value reflect.Value) <span class="cov0" title="0">{
-                                                fields = append(fields, &amp;structField{path: field.Name + " • " + sfield.Name, field: sfield, value: value, parent: parent})
-                                        }</span>)
+                                                // if our parent field is read only, we must also be
+                                                if field.Tag.Get("edit") == "-" &amp;&amp; sfield.Tag.Get("edit") == "" </span><span class="cov0" title="0">{
+                                                        sfield.Tag += ` edit:"-"`
+                                                }</span>
+                                                <span class="cov0" title="0">fields = append(fields, &amp;structField{path: field.Name + " • " + sfield.Name, field: sfield, value: value, parent: parent})</span>
+                                        })
                         } else<span class="cov8" title="1"> {
                                 fields = append(fields, &amp;structField{path: field.Name, field: field, value: value, parent: parent})
                         }</span>
@@ -43196,7 +43200,7 @@ func (rs *renderScenes) add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.sceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov0" title="0">{
+                if prvIndex != idx </span><span class="cov8" title="1">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -51386,16 +51390,16 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
+        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
                 w := textFieldBlinker.Widget
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">tf := AsTextField(w)
+                <span class="cov8" title="1">tf := AsTextField(w)
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
@@ -55919,15 +55923,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
+func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
@@ -96108,7 +96112,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov8" title="1">sy := &amp;Symbol{}
+        <span class="cov0" title="0">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -96228,7 +96232,7 @@ func (i Kinds) String() string <span class="cov8" title="1">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -96249,7 +96253,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov8" title="1">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file435" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -96849,12 +96853,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -134985,7 +134989,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
