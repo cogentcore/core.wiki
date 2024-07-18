@@ -451,7 +451,7 @@
 				
 				<option value="file197">cogentcore.org/core/core/events.go (39.9%)</option>
 				
-				<option value="file198">cogentcore.org/core/core/filepicker.go (37.3%)</option>
+				<option value="file198">cogentcore.org/core/core/filepicker.go (37.0%)</option>
 				
 				<option value="file199">cogentcore.org/core/core/flags.go (59.1%)</option>
 				
@@ -761,7 +761,7 @@
 				
 				<option value="file352">cogentcore.org/core/pages/examples/basic/basic.go (0.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/pages/page.go (51.5%)</option>
+				<option value="file353">cogentcore.org/core/pages/page.go (47.5%)</option>
 				
 				<option value="file354">cogentcore.org/core/pages/typegen.go (100.0%)</option>
 				
@@ -34355,7 +34355,7 @@ func (fp *FilePicker) watchWatcher() <span class="cov8" title="1">{
                         select </span>{
                         case &lt;-done:<span class="cov8" title="1">
                                 return</span>
-                        case event := &lt;-watch.Events:<span class="cov8" title="1">
+                        case event := &lt;-watch.Events:<span class="cov0" title="0">
                                 switch </span>{
                                 case event.Op&amp;fsnotify.Create == fsnotify.Create ||
                                         event.Op&amp;fsnotify.Remove == fsnotify.Remove ||
@@ -75454,6 +75454,7 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/pages/wpath"
         "cogentcore.org/core/styles"
@@ -75723,9 +75724,9 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
         <span class="cov8" title="1">NumExamples[pg.Context.PageURL] = 0
 
         pg.nav.UnselectAll()
-        utv := pg.nav.FindPath(rawURL).(*core.Tree)
-        utv.Select()
-        utv.ScrollToThis()
+        curNav := pg.nav.FindPath(rawURL).(*core.Tree)
+        curNav.Select()
+        curNav.ScrollToThis()
 
         pg.body.DeleteChildren()
         if wpath.Draft(pg.PagePath) </span><span class="cov0" title="0">{
@@ -75735,8 +75736,8 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
                         s.Font.Weight = styles.WeightBold
                 }</span>)
         }
-        <span class="cov8" title="1">if utv != pg.nav </span><span class="cov0" title="0">{
-                core.NewText(pg.body).SetType(core.TextDisplaySmall).SetText(utv.Text)
+        <span class="cov8" title="1">if curNav != pg.nav </span><span class="cov0" title="0">{
+                core.NewText(pg.body).SetType(core.TextDisplaySmall).SetText(curNav.Text)
         }</span>
         <span class="cov8" title="1">if author := frontMatter["author"]; author != nil </span><span class="cov0" title="0">{
                 author := slicesx.As[any, string](author.([]any))
@@ -75754,6 +75755,30 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
                 core.ErrorSnackbar(pg, err, "Error loading page")
                 return
         }</span>
+
+        <span class="cov8" title="1">if curNav != pg.nav </span><span class="cov0" title="0">{
+                buttons := core.NewFrame(pg.body)
+                buttons.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Align.Items = styles.Center
+                        s.Grow.Set(1, 0)
+                }</span>)
+                <span class="cov0" title="0">if previous, ok := tree.Previous(curNav).(*core.Tree); ok </span><span class="cov0" title="0">{
+                        bt := core.NewButton(buttons).SetText("Previous").SetIcon(icons.ArrowBack).SetType(core.ButtonTonal)
+                        bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                curNav.Unselect()
+                                previous.SelectEvent(events.SelectOne)
+                        }</span>)
+                }
+                <span class="cov0" title="0">if next, ok := tree.Next(curNav).(*core.Tree); ok </span><span class="cov0" title="0">{
+                        core.NewStretch(buttons)
+                        bt := core.NewButton(buttons).SetText("Next").SetIcon(icons.ArrowForward).SetType(core.ButtonTonal)
+                        bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                curNav.Unselect()
+                                next.SelectEvent(events.SelectOne)
+                        }</span>)
+                }
+        }
+
         <span class="cov8" title="1">pg.body.Update()
         pg.body.ScrollDimToContentStart(math32.Y)</span>
 }
