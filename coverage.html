@@ -479,7 +479,7 @@
 				
 				<option value="file211">cogentcore.org/core/core/layout.go (85.6%)</option>
 				
-				<option value="file212">cogentcore.org/core/core/list.go (26.9%)</option>
+				<option value="file212">cogentcore.org/core/core/list.go (27.3%)</option>
 				
 				<option value="file213">cogentcore.org/core/core/mainstage.go (64.5%)</option>
 				
@@ -493,7 +493,7 @@
 				
 				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.9%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
@@ -761,11 +761,11 @@
 				
 				<option value="file352">cogentcore.org/core/pages/examples/basic/basic.go (0.0%)</option>
 				
-				<option value="file353">cogentcore.org/core/pages/page.go (49.2%)</option>
+				<option value="file353">cogentcore.org/core/pages/page.go (48.7%)</option>
 				
 				<option value="file354">cogentcore.org/core/pages/typegen.go (100.0%)</option>
 				
-				<option value="file355">cogentcore.org/core/pages/wpath/wpath.go (64.7%)</option>
+				<option value="file355">cogentcore.org/core/pages/wpath/wpath.go (31.2%)</option>
 				
 				<option value="file356">cogentcore.org/core/paint/blur.go (94.9%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (51.5%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.9%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,11 +929,11 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (22.6%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (22.7%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.1%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -1351,7 +1351,7 @@
 				
 				<option value="file647">cogentcore.org/core/tree/node.go (0.0%)</option>
 				
-				<option value="file648">cogentcore.org/core/tree/nodebase.go (67.9%)</option>
+				<option value="file648">cogentcore.org/core/tree/nodebase.go (67.7%)</option>
 				
 				<option value="file649">cogentcore.org/core/tree/plan.go (0.0%)</option>
 				
@@ -39509,7 +39509,10 @@ func (lb *ListBase) MakeValue(w Value, i int) <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">wb.OnDoubleClick(lb.HandleEvent)
         wb.On(events.ContextMenu, lb.HandleEvent)
-        if !lb.IsReadOnly() </span><span class="cov8" title="1">{
+        wb.OnFirst(events.ContextMenu, func(e events.Event) </span><span class="cov0" title="0">{
+                wb.Send(events.Select, e) // we must select the row for context menu actions
+        }</span>)
+        <span class="cov8" title="1">if !lb.IsReadOnly() </span><span class="cov8" title="1">{
                 wb.OnInput(lb.HandleEvent)
         }</span>
 }
@@ -39671,30 +39674,12 @@ func (lb *ListBase) NewAt(idx int) <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">lb.NewAtSelect(idx)
-
-        sltyp := reflectx.SliceElementType(lb.Slice) // has pointer if it is there
-        slptr := sltyp.Kind() == reflect.Pointer
-        sz := lb.SliceSize
-        svnp := lb.sliceUnderlying
-
-        nval := reflect.New(reflectx.NonPointerType(sltyp)) // make the concrete el
-        if !slptr </span><span class="cov0" title="0">{
-                nval = nval.Elem() // use concrete value
-        }</span>
-        <span class="cov0" title="0">svnp = reflect.Append(svnp, nval)
-        if idx &gt;= 0 &amp;&amp; idx &lt; sz </span><span class="cov0" title="0">{
-                reflect.Copy(svnp.Slice(idx+1, sz+1), svnp.Slice(idx, sz))
-                svnp.Index(idx).Set(nval)
-        }</span>
-        <span class="cov0" title="0">svnp.Set(svnp)
+        reflectx.SliceNewAt(lb.Slice, idx)
         if idx &lt; 0 </span><span class="cov0" title="0">{
-                idx = sz
+                idx = lb.SliceSize
         }</span>
 
-        <span class="cov0" title="0">lb.sliceUnderlying = reflectx.NonPointerValue(reflect.ValueOf(lb.Slice)) // need to update after changes
-
-        lb.This.(Lister).UpdateSliceSize()
-
+        <span class="cov0" title="0">lb.This.(Lister).UpdateSliceSize()
         lb.SelectIndexEvent(idx, events.SelectOne)
         lb.UpdateChange()
         lb.IndexGrabFocus(idx)</span>
@@ -43228,7 +43213,7 @@ func (rs *renderScenes) add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.sceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov8" title="1">{
+                if prvIndex != idx </span><span class="cov0" title="0">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -75457,6 +75442,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/pages/wpath"
+        "cogentcore.org/core/paint"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/units"
         "cogentcore.org/core/system"
@@ -75671,6 +75657,9 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
                 }</span>
                 <span class="cov0" title="0">rawURL = path.Join(current, rawURL)</span>
         }
+        <span class="cov8" title="1">if rawURL == ".." </span><span class="cov0" title="0">{
+                rawURL = ""
+        }</span>
 
         // the paths in the fs are never rooted, so we trim a rooted one
         <span class="cov8" title="1">rawURL = strings.TrimPrefix(rawURL, "/")
@@ -75680,7 +75669,7 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
 
         b, err := fs.ReadFile(pg.Source, pg.PagePath)
         if err != nil </span><span class="cov0" title="0">{
-                core.ErrorSnackbar(pg, err, "Error opening page")
+                core.ErrorSnackbar(pg, err, "Error opening page "+rawURL)
                 return
         }</span>
 
@@ -75692,9 +75681,8 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
         <span class="cov8" title="1">if saveWebURL != nil </span><span class="cov0" title="0">{
                 saveWebURL(pg.Context.PageURL)
         }</span>
-        <span class="cov8" title="1">pg.setStageTitle()
 
-        var frontMatter map[string]any
+        <span class="cov8" title="1">var frontMatter map[string]any
         btp := []byte("+++")
         if bytes.HasPrefix(b, btp) </span><span class="cov0" title="0">{
                 b = bytes.TrimPrefix(b, btp)
@@ -75734,6 +75722,8 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
         }
         <span class="cov8" title="1">curNav.Select()
         curNav.ScrollToThis()
+        pg.Context.PageURL = curNav.PathFrom(pg.nav)
+        pg.setStageTitle()
 
         pg.body.DeleteChildren()
         if wpath.Draft(pg.PagePath) </span><span class="cov0" title="0">{
@@ -75744,8 +75734,12 @@ func (pg *Page) OpenURL(rawURL string, addToHistory bool) <span class="cov8" tit
                 }</span>)
         }
         <span class="cov8" title="1">if curNav != pg.nav </span><span class="cov0" title="0">{
-                core.NewText(pg.body).SetType(core.TextDisplaySmall).SetText(curNav.Text)
-        }</span>
+                bc := core.NewText(pg.body).SetText(wpath.Breadcrumbs(pg.Context.PageURL, core.TheApp.Name()))
+                bc.HandleTextClick(func(tl *paint.TextLink) </span><span class="cov0" title="0">{
+                        pg.Context.OpenURL(tl.URL)
+                }</span>)
+                <span class="cov0" title="0">core.NewText(pg.body).SetType(core.TextDisplaySmall).SetText(curNav.Text)</span>
+        }
         <span class="cov8" title="1">if author := frontMatter["author"]; author != nil </span><span class="cov0" title="0">{
                 author := slicesx.As[any, string](author.([]any))
                 core.NewText(pg.body).SetType(core.TextTitleLarge).SetText("By " + strcase.FormatList(author...))
@@ -75894,7 +75888,6 @@ func Format(path string) string <span class="cov8" title="1">{
 // Label returns a user friendly label for the given page URL,
 // with the given backup name if the URL is blank.
 func Label(u string, backup string) string <span class="cov8" title="1">{
-        res := ""
         if u == "" </span><span class="cov8" title="1">{
                 return backup
         }</span>
@@ -75903,8 +75896,35 @@ func Label(u string, backup string) string <span class="cov8" title="1">{
                 parts[i] = strcase.ToSentence(part)
         }</span>
         <span class="cov0" title="0">slices.Reverse(parts)
-        res = strings.Join(parts, " • ")
-        return res</span>
+        return strings.Join(parts, " • ")</span>
+}
+
+// Breadcrumbs returns breadcrumbs (context about the parent directories
+// of the given URL). The breadcrumb parts are links. It also takes the
+// given name user-friendly name for the root directory.
+func Breadcrumbs(u string, root string) string <span class="cov0" title="0">{
+        dir := path.Dir(u)
+        if dir == "" </span><span class="cov0" title="0">{
+                return ""
+        }</span>
+        <span class="cov0" title="0">if !strings.HasPrefix(dir, ".") </span><span class="cov0" title="0">{
+                dir = "./" + dir
+        }</span>
+        <span class="cov0" title="0">parts := strings.Split(dir, "/")
+        for i, part := range parts </span><span class="cov0" title="0">{
+                n := len(parts) - i
+                pageURL := ""
+                for range n </span><span class="cov0" title="0">{
+                        pageURL = path.Join(pageURL, "..")
+                }</span>
+                <span class="cov0" title="0">pageURL = path.Join(pageURL, part)
+                s := strcase.ToSentence(part)
+                if part == "." </span><span class="cov0" title="0">{
+                        s = root
+                }</span>
+                <span class="cov0" title="0">parts[i] = `&lt;a href="` + pageURL + `"&gt;` + s + `&lt;/a&gt;`</span>
+        }
+        <span class="cov0" title="0">return strings.Join(parts, " • ")</span>
 }
 </pre>
 		
@@ -83783,7 +83803,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83792,15 +83812,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93449,15 +93469,15 @@ func (ast *AST) ChildAST(idx int) *AST <span class="cov8" title="1">{
 }</span>
 
 // ParentAST returns the Parent as an AST.
-func (ast *AST) ParentAST() *AST <span class="cov8" title="1">{
+func (ast *AST) ParentAST() *AST <span class="cov0" title="0">{
         if ast.Parent == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pn := ast.Parent.AsTree().This
+        <span class="cov0" title="0">pn := ast.Parent.AsTree().This
         if pn == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return pn.(*AST)</span>
+        <span class="cov0" title="0">return pn.(*AST)</span>
 }
 
 // NextAST returns the next node in the AST tree, or nil if none
@@ -93475,7 +93495,7 @@ func (ast *AST) NextSiblingAST() *AST <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*AST)</span>
+        <span class="cov8" title="1">return nxti.(*AST)</span>
 }
 
 // PrevAST returns the previous node in the AST tree, or nil if none
@@ -94277,7 +94297,7 @@ func (pr *Rule) Parse(ps *State, parent *Rule, parAST *AST, scope lexer.Reg, opt
                 return nil
         }</span>
 
-        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if depth &gt;= DepthLimit </span><span class="cov0" title="0">{
                 ps.Error(scope.St, "depth limit exceeded -- parser rules error -- look for recursive cases", pr)
                 return nil
         }</span>
@@ -97208,7 +97228,7 @@ func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" t
                 return sy, has
         }</span>
         <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
@@ -97764,17 +97784,17 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
 
 // ByName returns type el with given name, nil if not there
-func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov0" title="0">{
-        for i := range *te </span><span class="cov0" title="0">{
+func (te *TypeEls) ByName(nm string) *TypeEl <span class="cov8" title="1">{
+        for i := range *te </span><span class="cov8" title="1">{
                 el := &amp;(*te)[i]
-                if el.Name == nm </span><span class="cov0" title="0">{
+                if el.Name == nm </span><span class="cov8" title="1">{
                         return el
                 }</span>
         }
@@ -135069,7 +135089,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
@@ -147414,19 +147434,17 @@ func (n *NodeBase) Path() string <span class="cov8" title="1">{
 // automatically gets the [NodeBase.This] version of the given parent,
 // so a base type can be passed in without manually accessing [NodeBase.This].
 func (n *NodeBase) PathFrom(parent Node) string <span class="cov8" title="1">{
+        if n.This == parent </span><span class="cov0" title="0">{
+                return ""
+        }</span>
         // critical to get `This`
-        parent = parent.AsTree().This
+        <span class="cov8" title="1">parent = parent.AsTree().This
         // we bail a level below the parent so it isn't in the path
         if n.Parent == nil || n.Parent == parent </span><span class="cov8" title="1">{
                 return EscapePathName(n.Name)
         }</span>
-        <span class="cov8" title="1">ppath := ""
-        if n.Parent == parent </span><span class="cov0" title="0">{
-                ppath = "/" + EscapePathName(parent.AsTree().Name)
-        }</span> else<span class="cov8" title="1"> {
-                ppath = n.Parent.AsTree().PathFrom(parent)
-        }</span>
-        <span class="cov8" title="1">return ppath + "/" + EscapePathName(n.Name)</span>
+        <span class="cov8" title="1">ppath := n.Parent.AsTree().PathFrom(parent)
+        return ppath + "/" + EscapePathName(n.Name)</span>
 
 }
 
