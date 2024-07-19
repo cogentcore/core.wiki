@@ -513,7 +513,7 @@
 				
 				<option value="file228">cogentcore.org/core/core/spinner.go (75.7%)</option>
 				
-				<option value="file229">cogentcore.org/core/core/splits.go (56.9%)</option>
+				<option value="file229">cogentcore.org/core/core/splits.go (56.7%)</option>
 				
 				<option value="file230">cogentcore.org/core/core/sprite.go (57.9%)</option>
 				
@@ -531,7 +531,7 @@
 				
 				<option value="file237">cogentcore.org/core/core/table.go (54.7%)</option>
 				
-				<option value="file238">cogentcore.org/core/core/tabs.go (74.6%)</option>
+				<option value="file238">cogentcore.org/core/core/tabs.go (74.5%)</option>
 				
 				<option value="file239">cogentcore.org/core/core/testing.go (100.0%)</option>
 				
@@ -547,7 +547,7 @@
 				
 				<option value="file245">cogentcore.org/core/core/tree.go (23.1%)</option>
 				
-				<option value="file246">cogentcore.org/core/core/treesync.go (12.8%)</option>
+				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
 				<option value="file247">cogentcore.org/core/core/typegen.go (47.8%)</option>
 				
@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -32853,7 +32853,7 @@ func (em *Events) handleFocusEvent(e events.Event) <span class="cov0" title="0">
         }
         <span class="cov0" title="0">if em.focus != nil </span><span class="cov0" title="0">{
                 em.focus.AsTree().WalkUpParent(func(k tree.Node) bool </span><span class="cov0" title="0">{
-                        _, wb := AsWidget(k)
+                        wb := AsWidget(k)
                         if !wb.IsVisible() </span><span class="cov0" title="0">{
                                 return tree.Break
                         }</span>
@@ -32865,7 +32865,7 @@ func (em *Events) handleFocusEvent(e events.Event) <span class="cov0" title="0">
                 }</span>
                 <span class="cov0" title="0">if !e.IsHandled() </span><span class="cov0" title="0">{
                         em.focus.AsTree().WalkUpParent(func(k tree.Node) bool </span><span class="cov0" title="0">{
-                                _, wb := AsWidget(k)
+                                wb := AsWidget(k)
                                 if !wb.IsVisible() </span><span class="cov0" title="0">{
                                         return tree.Break
                                 }</span>
@@ -33624,7 +33624,7 @@ func (em *Events) focusOnOrNext(foc Widget) bool <span class="cov0" title="0">{
         if cfoc == foc </span><span class="cov0" title="0">{
                 return true
         }</span>
-        <span class="cov0" title="0">_, wb := AsWidget(foc)
+        <span class="cov0" title="0">wb := AsWidget(foc)
         if !wb.IsVisible() </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -33642,7 +33642,7 @@ func (em *Events) focusOnOrPrev(foc Widget) bool <span class="cov0" title="0">{
         if cfoc == foc </span><span class="cov0" title="0">{
                 return true
         }</span>
-        <span class="cov0" title="0">_, wb := AsWidget(foc)
+        <span class="cov0" title="0">wb := AsWidget(foc)
         if !wb.IsVisible() </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -35201,9 +35201,9 @@ func (fr *Frame) deleteScroll(d math32.Dims) <span class="cov8" title="1">{
 
 func (fr *Frame) RenderChildren() <span class="cov8" title="1">{
         if fr.Styles.Display == styles.Stacked </span><span class="cov8" title="1">{
-                kwi, _ := fr.StackTopWidget()
-                if kwi != nil </span><span class="cov8" title="1">{
-                        kwi.RenderWidget()
+                wb := fr.StackTopWidget()
+                if wb != nil </span><span class="cov8" title="1">{
+                        wb.This.(Widget).RenderWidget()
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
@@ -35374,7 +35374,7 @@ func childByLabelCanFocus(fr *Frame, name string, after tree.Node) tree.Node <sp
                 if n == fr.This </span><span class="cov0" title="0">{ // skip us
                         return tree.Continue
                 }</span>
-                <span class="cov0" title="0">_, wb := AsWidget(n)
+                <span class="cov0" title="0">wb := AsWidget(n)
                 if wb == nil || !wb.CanFocus() </span><span class="cov0" title="0">{ // don't go any further
                         return tree.Continue
                 }</span>
@@ -36529,9 +36529,9 @@ func (is *Inspector) Init() <span class="cov0" title="0">{
                                         if !ok </span><span class="cov0" title="0">{
                                                 return
                                         }</span>
-                                        <span class="cov0" title="0">if w, wb := AsWidget(sn); w != nil </span><span class="cov0" title="0">{
+                                        <span class="cov0" title="0">if wb := AsWidget(sn); wb != nil </span><span class="cov0" title="0">{
                                                 pselw := sc.selectedWidget
-                                                sc.selectedWidget = w
+                                                sc.selectedWidget = sn.(Widget)
                                                 wb.NeedsRender()
                                                 if pselw != nil </span><span class="cov0" title="0">{
                                                         pselw.AsWidget().NeedsRender()
@@ -37730,8 +37730,8 @@ func (ls *layoutState) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return s</span>
 }
 
-// StackTopWidget returns the [Frame.StackTop] element as a widget.
-func (fr *Frame) StackTopWidget() (Widget, *WidgetBase) <span class="cov8" title="1">{
+// StackTopWidget returns the [Frame.StackTop] element as a [WidgetBase].
+func (fr *Frame) StackTopWidget() *WidgetBase <span class="cov8" title="1">{
         n := fr.Child(fr.StackTop)
         return AsWidget(n)
 }</span>
@@ -38140,7 +38140,7 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 // sizeFromChildrenStacked for stacked case
 func (fr *Frame) sizeFromChildrenStacked() math32.Vector2 <span class="cov8" title="1">{
         fr.layout.initCells()
-        _, kwb := fr.StackTopWidget()
+        kwb := fr.StackTopWidget()
         li := &amp;fr.layout
         var ksz math32.Vector2
         if kwb != nil </span><span class="cov8" title="1">{
@@ -38509,7 +38509,7 @@ func (fr *Frame) sizeDownGrowStacked(iter int, extra math32.Vector2) bool <span 
         asz := fr.Geom.Size.Alloc.Content
         // todo: could actually use the grow factors to decide if growing here?
         if fr.LayoutStackTopOnly </span><span class="cov8" title="1">{
-                _, kwb := fr.StackTopWidget()
+                kwb := fr.StackTopWidget()
                 if kwb != nil </span><span class="cov8" title="1">{
                         ksz := &amp;kwb.Geom.Size
                         if ksz.Alloc.Total != asz </span><span class="cov8" title="1">{
@@ -38569,7 +38569,7 @@ func (fr *Frame) sizeDownAllocActualStacked(iter int) <span class="cov8" title="
         asz := fr.Geom.Size.Actual.Content
         // todo: could actually use the grow factors to decide if growing here?
         if fr.LayoutStackTopOnly </span><span class="cov0" title="0">{
-                _, kwb := fr.StackTopWidget()
+                kwb := fr.StackTopWidget()
                 if kwb != nil </span><span class="cov0" title="0">{
                         ksz := &amp;kwb.Geom.Size
                         ksz.Alloc.Total = asz
@@ -46408,8 +46408,7 @@ func (sl *Splits) Init() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">sl.SetOnChildAdded(func(n tree.Node) </span><span class="cov8" title="1">{
                 if n != sl.Parts </span><span class="cov8" title="1">{
-                        _, wb := AsWidget(n)
-                        wb.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        AsWidget(n).Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                                 // splits elements must scroll independently and grow
                                 s.Overflow.Set(styles.OverflowAuto)
                                 s.Grow.Set(1, 1)
@@ -49143,7 +49142,7 @@ func (tb *Table) SizeFinal() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">sh := tb.header
         sh.ForWidgetChildren(func(i int, kwi Widget, kwb *WidgetBase) bool </span><span class="cov8" title="1">{
-                _, sgb := AsWidget(sg.Child(i))
+                sgb := AsWidget(sg.Child(i))
                 gsz := &amp;sgb.Geom.Size
                 ksz := &amp;kwb.Geom.Size
                 ksz.Actual.Total.X = gsz.Actual.Total.X
@@ -49319,8 +49318,7 @@ func (ts *Tabs) Init() <span class="cov8" title="1">{
                                 s.Grow.Set(1, 1)
                         }</span>)
                         <span class="cov8" title="1">w.SetOnChildAdded(func(n tree.Node) </span><span class="cov8" title="1">{
-                                _, wb := AsWidget(n)
-                                wb.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                                AsWidget(n).Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                                         // tab frames must scroll independently and grow
                                         s.Overflow.Set(styles.OverflowAuto)
                                         s.Grow.Set(1, 1)
@@ -54363,7 +54361,7 @@ func (tr *Tree) pasteAt(md mimedata.Mimes, mod events.DropMods, rel int, actNm s
                         }</span>
                 }
                 <span class="cov0" title="0">parent.InsertChild(ns, myidx+i)
-                _, nwb := AsWidget(ns)
+                nwb := AsWidget(ns)
                 ntv := AsTree(ns)
                 ntv.root = tr.root
                 nwb.setScene(tr.Scene)
@@ -54394,7 +54392,7 @@ func (tr *Tree) pasteChildren(md mimedata.Mimes, mod events.DropMods) <span clas
 
         for _, ns := range sl </span><span class="cov0" title="0">{
                 tr.AddChild(ns)
-                _, nwb := AsWidget(ns)
+                nwb := AsWidget(ns)
                 ntv := AsTree(ns)
                 ntv.root = tr.root
                 nwb.setScene(tr.Scene)
@@ -54489,8 +54487,7 @@ func (tr *Tree) DropDeleteSource(e events.Event) <span class="cov0" title="0">{
                         psplt := strings.Split(path, "/")
                         orgnm := psplt[len(psplt)-1]
                         sn.AsTree().SetName(orgnm)
-                        _, swb := AsWidget(sn)
-                        swb.NeedsRender()
+                        AsWidget(sn).NeedsRender()
                 }</span>
         }
 }
@@ -54999,8 +54996,7 @@ func (tr *Tree) dropDeleteSourceSync(de *events.DragDrop) <span class="cov0" tit
                         psplt := strings.Split(path, "/")
                         orgnm := psplt[len(psplt)-1]
                         sn.AsTree().SetName(orgnm)
-                        _, swb := AsWidget(sn)
-                        swb.NeedsRender()
+                        AsWidget(sn).NeedsRender()
                 }</span>
         }
         <span class="cov0" title="0">tr.sendChangeEventReSync(nil)</span>
@@ -57217,13 +57213,12 @@ func (wb *WidgetBase) setScene(sc *Scene) <span class="cov0" title="0">{
         }</span>)
 }
 
-// AsWidget returns the given [tree.Node]
-// as a [Widget] interface and a [WidgetBase].
-func AsWidget(n tree.Node) (Widget, *WidgetBase) <span class="cov8" title="1">{
+// AsWidget returns the given [tree.Node] as a [WidgetBase] or nil.
+func AsWidget(n tree.Node) *WidgetBase <span class="cov8" title="1">{
         if w, ok := n.(Widget); ok </span><span class="cov8" title="1">{
-                return w, w.AsWidget()
+                return w.AsWidget()
         }</span>
-        <span class="cov8" title="1">return nil, nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 func (wb *WidgetBase) AsWidget() *WidgetBase <span class="cov8" title="1">{
@@ -57232,7 +57227,7 @@ func (wb *WidgetBase) AsWidget() *WidgetBase <span class="cov8" title="1">{
 
 func (wb *WidgetBase) CopyFieldsFrom(from tree.Node) <span class="cov0" title="0">{
         wb.NodeBase.CopyFieldsFrom(from)
-        _, frm := AsWidget(from)
+        frm := AsWidget(from)
 
         n := len(wb.ContextMenus)
         if len(frm.ContextMenus) &gt; n </span><span class="cov0" title="0">{
@@ -57335,8 +57330,8 @@ func (wb *WidgetBase) NodeWalkDown(fun func(tree.Node) bool) <span class="cov8" 
 // ForWidgetChildren iterates through the children as widgets, calling the given function.
 // Return [tree.Continue] (true) to continue, and [tree.Break] (false) to terminate.
 func (wb *WidgetBase) ForWidgetChildren(fun func(i int, w Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
-        for i, k := range wb.Children </span><span class="cov8" title="1">{
-                w, cwb := AsWidget(k)
+        for i, c := range wb.Children </span><span class="cov8" title="1">{
+                w, cwb := c.(Widget), AsWidget(c)
                 if !fun(i, w, cwb) </span><span class="cov8" title="1">{
                         break</span>
                 }
@@ -57349,7 +57344,7 @@ func (wb *WidgetBase) ForWidgetChildren(fun func(i int, w Widget, cwb *WidgetBas
 // Return [tree.Continue] (true) to continue, and [tree.Break] (false) to terminate.
 func (wb *WidgetBase) forVisibleChildren(fun func(i int, w Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
         for i, k := range wb.Children </span><span class="cov8" title="1">{
-                w, cwb := AsWidget(k)
+                w, cwb := k.(Widget), AsWidget(k)
                 if cwb.StateIs(states.Invisible) </span><span class="cov8" title="1">{
                         continue</span>
                 }
@@ -57363,9 +57358,9 @@ func (wb *WidgetBase) forVisibleChildren(fun func(i int, w Widget, cwb *WidgetBa
 // WidgetWalkDown is a version of [tree.NodeBase.WalkDown] that operates on [Widget] types.
 // Return [tree.Continue] to continue and [tree.Break] to terminate.
 func (wb *WidgetBase) WidgetWalkDown(fun func(kwi Widget, kwb *WidgetBase) bool) <span class="cov8" title="1">{
-        wb.WalkDown(func(k tree.Node) bool </span><span class="cov8" title="1">{
-                kwi, kwb := AsWidget(k)
-                return fun(kwi, kwb)
+        wb.WalkDown(func(n tree.Node) bool </span><span class="cov8" title="1">{
+                cw, cwb := n.(Widget), AsWidget(n)
+                return fun(cw, cwb)
         }</span>)
 }
 
@@ -62755,15 +62750,13 @@ func inputs(ts *core.Tabs) <span class="cov0" title="0">{
         core.NewSwitches(tab).SetType(core.SwitchCheckbox).SetStrings("Checkbox 1", "Checkbox 2", "Checkbox 3")
         cs := core.NewSwitches(tab).SetType(core.SwitchCheckbox).SetStrings("Indeterminate 1", "Indeterminate 2", "Indeterminate 3")
         cs.SetOnChildAdded(func(n tree.Node) </span><span class="cov0" title="0">{
-                _, wb := core.AsWidget(n)
-                wb.SetState(true, states.Indeterminate)
+                core.AsWidget(n).SetState(true, states.Indeterminate)
         }</span>)
 
         <span class="cov0" title="0">core.NewSwitches(tab).SetType(core.SwitchRadioButton).SetMutex(true).SetStrings("Radio Button 1", "Radio Button 2", "Radio Button 3")
         rs := core.NewSwitches(tab).SetType(core.SwitchRadioButton).SetMutex(true).SetStrings("Indeterminate 1", "Indeterminate 2", "Indeterminate 3")
         rs.SetOnChildAdded(func(n tree.Node) </span><span class="cov0" title="0">{
-                _, wb := core.AsWidget(n)
-                wb.SetState(true, states.Indeterminate)
+                core.AsWidget(n).SetState(true, states.Indeterminate)
         }</span>)
 
         <span class="cov0" title="0">core.NewSwitches(tab).SetType(core.SwitchSegmentedButton).SetMutex(true).SetStrings("Segmented Button 1", "Segmented Button 2", "Segmented Button 3")</span>
@@ -66579,7 +66572,7 @@ func handleElement(ctx *Context) <span class="cov8" title="1">{
                                         if _, ok := n.(*core.Body); ok </span><span class="cov0" title="0">{ // Body should not grow
                                                 return
                                         }</span>
-                                        <span class="cov0" title="0">_, wb := core.AsWidget(n)
+                                        <span class="cov0" title="0">wb := core.AsWidget(n)
                                         if wb.IndexInParent() != 0 </span><span class="cov0" title="0">{
                                                 return
                                         }</span>
@@ -95151,10 +95144,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAST, parentAST *AST) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAST, parAST *AST) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -132165,7 +132158,7 @@ func (tb *Table) SizeFinal() <span class="cov0" title="0">{
         lg := tb.ListGrid
         sh := tb.SliceHeader()
         sh.ForWidgetChildren(func(i int, kwi core.Widget, kwb *core.WidgetBase) bool </span><span class="cov0" title="0">{
-                _, sgb := core.AsWidget(lg.Child(i))
+                sgb := core.AsWidget(lg.Child(i))
                 gsz := &amp;sgb.Geom.Size
                 if gsz.Actual.Total.X == 0 </span><span class="cov0" title="0">{
                         return tree.Continue
