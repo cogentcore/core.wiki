@@ -545,11 +545,11 @@
 				
 				<option value="file244">cogentcore.org/core/core/tooltip.go (100.0%)</option>
 				
-				<option value="file245">cogentcore.org/core/core/tree.go (23.0%)</option>
+				<option value="file245">cogentcore.org/core/core/tree.go (23.1%)</option>
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.8%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (48.1%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (47.8%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.0%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -929,11 +929,11 @@
 				
 				<option value="file436">cogentcore.org/core/parse/syms/symbol.go (40.2%)</option>
 				
-				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (23.2%)</option>
+				<option value="file437">cogentcore.org/core/parse/syms/symmap.go (20.1%)</option>
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.1%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (29.2%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -36444,14 +36444,6 @@ func (is *Inspector) Init() <span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
                 s.Direction = styles.Column
         }</span>)
-        <span class="cov0" title="0">is.SetOnChildAdded(func(n tree.Node) </span><span class="cov0" title="0">{
-                // TODO(config)
-                if tw, ok := n.(*Tree); ok </span><span class="cov0" title="0">{
-                        tw.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Max.X.Em(20)
-                        }</span>)
-                }
-        })
 
         <span class="cov0" title="0">var titleWidget *Text
         tree.AddChildAt(is, "title", func(w *Text) </span><span class="cov0" title="0">{
@@ -36485,7 +36477,12 @@ func (is *Inspector) Init() <span class="cov0" title="0">{
                         }</span>)
                         <span class="cov0" title="0">tree.AddChildAt(w, "tree", func(w *Tree) </span><span class="cov0" title="0">{
                                 is.treeWidget = w
-                                w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
+                                w.SetTreeInit(func(tr *Tree) </span><span class="cov0" title="0">{
+                                        tr.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                                s.Max.X.Em(20)
+                                        }</span>)
+                                })
+                                <span class="cov0" title="0">w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                         if len(w.SelectedNodes) == 0 </span><span class="cov0" title="0">{
                                                 return
                                         }</span>
@@ -52996,7 +52993,7 @@ type Tree struct {
         // [Tree.SyncTree].
         SyncNode tree.Node `set:"-" copier:"-" json:"-" xml:"-"`
 
-        // text is the text to display for the tree item label, which automatically
+        // Text is the text to display for the tree item label, which automatically
         // defaults to the [tree.Node.Name] of the tree node. It has no effect
         // if [Tree.SyncNode] is non-nil.
         Text string
@@ -53015,6 +53012,11 @@ type Tree struct {
         // IconLeaf is the icon to use for a terminal node branch that has no children;
         // it defaults to [icons.Blank].
         IconLeaf icons.Icon
+
+        // TreeInit is a function set on the root node that is called
+        // with each child tree node when it is initialized (but not
+        // with the root node itself).
+        TreeInit func(tr *Tree)
 
         // Indent is the amount to indent children relative to this node.
         // It should be set in a Styler like all other style properties.
@@ -53372,8 +53374,10 @@ func (tr *Tree) OnAdd() <span class="cov8" title="1">{
                 tr.IconClosed = ptv.IconClosed
                 tr.IconLeaf = ptv.IconLeaf
         }</span> else<span class="cov8" title="1"> {
-                // fmt.Println("set root to:", tv, &amp;tv)
                 tr.root = tr
+        }</span>
+        <span class="cov8" title="1">if tr.root.TreeInit != nil </span><span class="cov0" title="0">{
+                tr.root.TreeInit(tr)
         }</span>
 }
 
@@ -56095,7 +56099,7 @@ func NewToolbar(parent ...tree.Node) *Toolbar <span class="cov8" title="1">{ ret
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Treer", IDName: "treer", Doc: "Treer is an interface for [Tree] types\nproviding access to the base [Tree] and\noverridable method hooks for actions taken on the [Tree],\nincluding OnOpen, OnClose, etc.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "AsCoreTree", Doc: "AsTree returns the base [Tree] for this node.", Returns: []string{"Tree"}}, {Name: "CanOpen", Doc: "CanOpen returns true if the node is able to open.\nBy default it checks HasChildren(), but could check other properties\nto perform lazy building of the tree.", Returns: []string{"bool"}}, {Name: "OnOpen", Doc: "OnOpen is called when a node is opened.\nThe base version does nothing."}, {Name: "OnClose", Doc: "OnClose is called when a node is closed\nThe base version does nothing."}, {Name: "MimeData", Args: []string{"md"}}, {Name: "Cut"}, {Name: "Copy"}, {Name: "Paste"}, {Name: "DragDrop", Args: []string{"e"}}, {Name: "DropDeleteSource", Args: []string{"e"}}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Tree", IDName: "tree", Doc: "Tree provides a graphical representation of a tree structure,\nproviding full navigation and manipulation abilities.\n\nIt does not handle layout by itself, so if you want it to scroll\nseparately from the rest of the surrounding context, you must\nplace it in a [Frame].\n\nIf the [Tree.SyncNode] field is non-nil, typically via the\n[Tree.SyncTree] method, then the Tree mirrors another\ntree structure, and tree editing functions apply to\nthe source tree first, and then to the Tree by sync.\n\nOtherwise, data can be directly encoded in a Tree\nderived type, to represent any kind of tree structure\nand associated data.\n\nStandard [events.Event]s are sent to any listeners, including\n[events.Select], [events.Change], and [events.DoubleClick].\nThe selected nodes are in the root [Tree.SelectedNodes] list.", Methods: []types.Method{{Name: "OpenAll", Doc: "OpenAll opens the node and all of its sub-nodes.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes the node and all of its sub-nodes.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Copy", Doc: "Copy copies the tree to the clipboard.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Cut", Doc: "Cut copies to [system.Clipboard] and deletes selected items.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Paste", Doc: "Paste pastes clipboard at given node.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "InsertAfter", Doc: "InsertAfter inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "InsertBefore", Doc: "InsertBefore inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddChildNode", Doc: "AddChildNode adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DeleteNode", Doc: "DeleteNode deletes the tree node or sync node corresponding\nto this view node in the sync tree.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Duplicate", Doc: "Duplicate duplicates the sync node corresponding to this view node in\nthe tree, and inserts the duplicate after this node (as a new sibling).\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "editNode", Doc: "editNode pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "inspectNode", Doc: "inspectNode pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "SyncNode", Doc: "SyncNode, if non-nil, is the [tree.Node] that this widget is\nviewing in the tree (the source). It should be set using\n[Tree.SyncTree]."}, {Name: "Text", Doc: "text is the text to display for the tree item label, which automatically\ndefaults to the [tree.Node.Name] of the tree node. It has no effect\nif [Tree.SyncNode] is non-nil."}, {Name: "Icon", Doc: "Icon is an optional icon displayed to the the left of the text label."}, {Name: "IconOpen", Doc: "IconOpen is the icon to use for an open (expanded) branch;\nit defaults to [icons.KeyboardArrowDown]."}, {Name: "IconClosed", Doc: "IconClosed is the icon to use for a closed (collapsed) branch;\nit defaults to [icons.KeyboardArrowRight]."}, {Name: "IconLeaf", Doc: "IconLeaf is the icon to use for a terminal node branch that has no children;\nit defaults to [icons.Blank]."}, {Name: "Indent", Doc: "Indent is the amount to indent children relative to this node.\nIt should be set in a Styler like all other style properties."}, {Name: "OpenDepth", Doc: "OpenDepth is the depth for nodes be initialized as open (default 4).\nNodes beyond this depth will be initialized as closed."}, {Name: "Closed", Doc: "Closed is whether this tree node is currently toggled closed\n(children not visible)."}, {Name: "SelectMode", Doc: "SelectMode, when set on the root node, determines whether keyboard movements should update selection."}, {Name: "viewIndex", Doc: "linear index of this node within the entire tree.\nupdated on full rebuilds and may sometimes be off,\nbut close enough for expected uses"}, {Name: "widgetSize", Doc: "size of just this node widget.\nour alloc includes all of our children, but we only draw us."}, {Name: "root", Doc: "root is the cached root of the tree. It is automatically set."}, {Name: "SelectedNodes", Doc: "SelectedNodes holds the currently selected nodes.\nIt is only set on the root node. See [Tree.GetSelectedNodes]\nfor a version that also works on non-root nodes."}, {Name: "actStateLayer", Doc: "actStateLayer is the actual state layer of the tree, which\nshould be used when rendering it and its parts (but not its children).\nthe reason that it exists is so that the children of the tree\n(other trees) do not inherit its stateful background color, as\nthat does not look good."}, {Name: "inOpen", Doc: "inOpen is set in the Open method to prevent recursive opening for lazy-open nodes."}, {Name: "Branch", Doc: "Branch is the branch widget that is used to open and close the tree node."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Tree", IDName: "tree", Doc: "Tree provides a graphical representation of a tree structure,\nproviding full navigation and manipulation abilities.\n\nIt does not handle layout by itself, so if you want it to scroll\nseparately from the rest of the surrounding context, you must\nplace it in a [Frame].\n\nIf the [Tree.SyncNode] field is non-nil, typically via the\n[Tree.SyncTree] method, then the Tree mirrors another\ntree structure, and tree editing functions apply to\nthe source tree first, and then to the Tree by sync.\n\nOtherwise, data can be directly encoded in a Tree\nderived type, to represent any kind of tree structure\nand associated data.\n\nStandard [events.Event]s are sent to any listeners, including\n[events.Select], [events.Change], and [events.DoubleClick].\nThe selected nodes are in the root [Tree.SelectedNodes] list.", Methods: []types.Method{{Name: "OpenAll", Doc: "OpenAll opens the node and all of its sub-nodes.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseAll", Doc: "CloseAll closes the node and all of its sub-nodes.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Copy", Doc: "Copy copies the tree to the clipboard.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Cut", Doc: "Cut copies to [system.Clipboard] and deletes selected items.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Paste", Doc: "Paste pastes clipboard at given node.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "InsertAfter", Doc: "InsertAfter inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "InsertBefore", Doc: "InsertBefore inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddChildNode", Doc: "AddChildNode adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DeleteNode", Doc: "DeleteNode deletes the tree node or sync node corresponding\nto this view node in the sync tree.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Duplicate", Doc: "Duplicate duplicates the sync node corresponding to this view node in\nthe tree, and inserts the duplicate after this node (as a new sibling).\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "editNode", Doc: "editNode pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "inspectNode", Doc: "inspectNode pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "SyncNode", Doc: "SyncNode, if non-nil, is the [tree.Node] that this widget is\nviewing in the tree (the source). It should be set using\n[Tree.SyncTree]."}, {Name: "Text", Doc: "Text is the text to display for the tree item label, which automatically\ndefaults to the [tree.Node.Name] of the tree node. It has no effect\nif [Tree.SyncNode] is non-nil."}, {Name: "Icon", Doc: "Icon is an optional icon displayed to the the left of the text label."}, {Name: "IconOpen", Doc: "IconOpen is the icon to use for an open (expanded) branch;\nit defaults to [icons.KeyboardArrowDown]."}, {Name: "IconClosed", Doc: "IconClosed is the icon to use for a closed (collapsed) branch;\nit defaults to [icons.KeyboardArrowRight]."}, {Name: "IconLeaf", Doc: "IconLeaf is the icon to use for a terminal node branch that has no children;\nit defaults to [icons.Blank]."}, {Name: "TreeInit", Doc: "TreeInit is a function set on the root node that is called\nwith each child tree node when it is initialized (but not\nwith the root node itself)."}, {Name: "Indent", Doc: "Indent is the amount to indent children relative to this node.\nIt should be set in a Styler like all other style properties."}, {Name: "OpenDepth", Doc: "OpenDepth is the depth for nodes be initialized as open (default 4).\nNodes beyond this depth will be initialized as closed."}, {Name: "Closed", Doc: "Closed is whether this tree node is currently toggled closed\n(children not visible)."}, {Name: "SelectMode", Doc: "SelectMode, when set on the root node, determines whether keyboard movements should update selection."}, {Name: "viewIndex", Doc: "linear index of this node within the entire tree.\nupdated on full rebuilds and may sometimes be off,\nbut close enough for expected uses"}, {Name: "widgetSize", Doc: "size of just this node widget.\nour alloc includes all of our children, but we only draw us."}, {Name: "root", Doc: "root is the cached root of the tree. It is automatically set."}, {Name: "SelectedNodes", Doc: "SelectedNodes holds the currently selected nodes.\nIt is only set on the root node. See [Tree.GetSelectedNodes]\nfor a version that also works on non-root nodes."}, {Name: "actStateLayer", Doc: "actStateLayer is the actual state layer of the tree, which\nshould be used when rendering it and its parts (but not its children).\nthe reason that it exists is so that the children of the tree\n(other trees) do not inherit its stateful background color, as\nthat does not look good."}, {Name: "inOpen", Doc: "inOpen is set in the Open method to prevent recursive opening for lazy-open nodes."}, {Name: "Branch", Doc: "Branch is the branch widget that is used to open and close the tree node."}}})
 
 // NewTree returns a new [Tree] with the given optional parent:
 // Tree provides a graphical representation of a tree structure,
@@ -56120,7 +56124,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Tree", IDN
 func NewTree(parent ...tree.Node) *Tree <span class="cov8" title="1">{ return tree.New[Tree](parent...) }</span>
 
 // SetText sets the [Tree.Text]:
-// text is the text to display for the tree item label, which automatically
+// Text is the text to display for the tree item label, which automatically
 // defaults to the [tree.Node.Name] of the tree node. It has no effect
 // if [Tree.SyncNode] is non-nil.
 func (t *Tree) SetText(v string) *Tree <span class="cov0" title="0">{ t.Text = v; return t }</span>
@@ -56143,6 +56147,12 @@ func (t *Tree) SetIconClosed(v icons.Icon) *Tree <span class="cov0" title="0">{ 
 // IconLeaf is the icon to use for a terminal node branch that has no children;
 // it defaults to [icons.Blank].
 func (t *Tree) SetIconLeaf(v icons.Icon) *Tree <span class="cov0" title="0">{ t.IconLeaf = v; return t }</span>
+
+// SetTreeInit sets the [Tree.TreeInit]:
+// TreeInit is a function set on the root node that is called
+// with each child tree node when it is initialized (but not
+// with the root node itself).
+func (t *Tree) SetTreeInit(v func(tr *Tree)) *Tree <span class="cov0" title="0">{ t.TreeInit = v; return t }</span>
 
 // SetIndent sets the [Tree.Indent]:
 // Indent is the amount to indent children relative to this node.
@@ -83796,7 +83806,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -83805,15 +83815,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -93488,7 +93498,7 @@ func (ast *AST) NextSiblingAST() *AST <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return nxti.(*AST)</span>
+        <span class="cov0" title="0">return nxti.(*AST)</span>
 }
 
 // PrevAST returns the previous node in the AST tree, or nil if none
@@ -94923,9 +94933,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -94994,7 +95004,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAST, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -97213,21 +97223,21 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
 func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
-        if *sm == nil </span><span class="cov8" title="1">{
+        if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
         <span class="cov8" title="1">sy, has := (*sm)[nm]
         if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
-        <span class="cov8" title="1">for _, ss := range *sm </span><span class="cov8" title="1">{
-                if ss.Kind.SubCat() == token.NameScope </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
+                if ss.Kind.SubCat() == token.NameScope </span><span class="cov0" title="0">{
                         if sy, has = ss.Children.FindNameScoped(nm); has </span><span class="cov0" title="0">{
                                 return sy, has
                         }</span>
                 }
         }
-        <span class="cov8" title="1">return nil, false</span>
+        <span class="cov0" title="0">return nil, false</span>
 }
 
 // FindKind looks for given symbol kind within this map and any children on the map
@@ -97777,8 +97787,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
-        for _, t := range cp </span><span class="cov8" title="1">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
+        for _, t := range cp </span><span class="cov0" title="0">{
                 (*te) = append(*te, t)
         }</span>
 }
@@ -135082,7 +135092,7 @@ func (tb *Buffer) markupAllLines(maxLines int) <span class="cov8" title="1">{
         if !tb.Highlighting.Has || tb.NumLines == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">if tb.markingUp </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if tb.markingUp </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">tb.markingUp = true
