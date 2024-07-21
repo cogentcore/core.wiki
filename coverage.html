@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (67.5%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (45.4%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (46.0%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (10.1%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (47.5%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (48.4%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -933,9 +933,9 @@
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (30.0%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
 				
-				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (29.2%)</option>
+				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
 				<option value="file441">cogentcore.org/core/parse/token/enumgen.go (0.0%)</option>
 				
@@ -17918,7 +17918,37 @@ type Generate struct { //types:add
 }
 
 func (c *Config) OnConfig(cmd string) error <span class="cov8" title="1">{
-        if c.Name == "" || c.ID == "" </span><span class="cov8" title="1">{
+        // if we have no target, we assume it is our current platform,
+        // unless we are in init, in which case we do not want to set
+        // the config file to be specific to our platform
+        if len(c.Build.Target) == 0 &amp;&amp; cmd != "init" </span><span class="cov8" title="1">{
+                c.Build.Target = []Platform{{OS: runtime.GOOS, Arch: runtime.GOARCH}}
+        }</span>
+        <span class="cov8" title="1">if c.Build.Output == "" &amp;&amp; len(c.Build.Target) &gt; 0 </span><span class="cov8" title="1">{
+                t := c.Build.Target[0]
+                if cmd == "pack" || t.OS == "web" || t.OS == "android" || t.OS == "ios" </span><span class="cov0" title="0">{
+                        c.Build.Output = filepath.Join("bin", t.OS)
+                }</span>
+        }
+        // we must make the output dir absolute before changing the current directory
+        <span class="cov8" title="1">out, err := filepath.Abs(c.Build.Output)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov8" title="1">c.Build.Output = out
+        if c.Build.Dir != "" </span><span class="cov0" title="0">{
+                err := os.Chdir(c.Build.Dir)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                // re-read the config file from the new location if it exists
+                <span class="cov0" title="0">err = tomlx.Open(c, "core.toml")
+                if err != nil &amp;&amp; !errors.Is(err, fs.ErrNotExist) </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        // we must do auto-naming after we apply any directory change above
+        <span class="cov8" title="1">if c.Name == "" || c.ID == "" </span><span class="cov8" title="1">{
                 cdir, err := os.Getwd()
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("error finding current directory: %w", err)
@@ -17947,35 +17977,6 @@ func (c *Config) OnConfig(cmd string) error <span class="cov8" title="1">{
                         // to be close to "com.org.app", the intended format
                         c.ID = "com." + dir + "." + base</span>
                 }
-        }
-        // if we have no target, we assume it is our current platform,
-        // unless we are in init, in which case we do not want to set
-        // the config file to be specific to our platform
-        <span class="cov8" title="1">if len(c.Build.Target) == 0 &amp;&amp; cmd != "init" </span><span class="cov8" title="1">{
-                c.Build.Target = []Platform{{OS: runtime.GOOS, Arch: runtime.GOARCH}}
-        }</span>
-        <span class="cov8" title="1">if c.Build.Output == "" &amp;&amp; len(c.Build.Target) &gt; 0 </span><span class="cov8" title="1">{
-                t := c.Build.Target[0]
-                if cmd == "pack" || t.OS == "web" || t.OS == "android" || t.OS == "ios" </span><span class="cov0" title="0">{
-                        c.Build.Output = filepath.Join("bin", t.OS)
-                }</span>
-        }
-        // we must make the output dir absolute before changing the current directory
-        <span class="cov8" title="1">out, err := filepath.Abs(c.Build.Output)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov8" title="1">c.Build.Output = out
-        if c.Build.Dir != "" </span><span class="cov0" title="0">{
-                err := os.Chdir(c.Build.Dir)
-                if err != nil </span><span class="cov0" title="0">{
-                        return err
-                }</span>
-                // re-read the config file from the new location if it exists
-                <span class="cov0" title="0">err = tomlx.Open(c, "core.toml")
-                if err != nil &amp;&amp; !errors.Is(err, fs.ErrNotExist) </span><span class="cov0" title="0">{
-                        return err
-                }</span>
         }
         <span class="cov8" title="1">return nil</span>
 }
@@ -30227,13 +30228,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
+                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">bl.Func()
+                <span class="cov8" title="1">bl.Func()
                 bl.mu.Unlock()</span>
         }
 
@@ -52018,16 +52019,16 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
+        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
                 w := textFieldBlinker.Widget
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">tf := AsTextField(w)
+                <span class="cov8" title="1">tf := AsTextField(w)
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
@@ -56577,15 +56578,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
+func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
@@ -95548,7 +95549,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov8" title="1">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -95617,7 +95618,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAST, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -95737,10 +95738,10 @@ func (pr *Rule) DoActs(ps *State, ri int, parent *Rule, ourAST, parentAST *AST) 
 
 // DoAct performs one action after a rule executes
 func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAST, parAST *AST) bool <span class="cov8" title="1">{
-        if act.Act == PushStack </span><span class="cov0" title="0">{
+        if act.Act == PushStack </span><span class="cov8" title="1">{
                 ps.Stack.Push(act.Path)
                 return true
-        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if act.Act == PopStack </span><span class="cov8" title="1">{
                 ps.Stack.Pop()
                 return true
         }</span>
@@ -95772,10 +95773,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAST, parAST *AST) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -98224,10 +98225,10 @@ func (ty *Type) AllocScopes() <span class="cov8" title="1">{
 }
 
 // CopyFromSrc copies source-level data from given other type
-func (ty *Type) CopyFromSrc(cp *Type) <span class="cov8" title="1">{
+func (ty *Type) CopyFromSrc(cp *Type) <span class="cov0" title="0">{
         ty.Filename = cp.Filename
         ty.Region = cp.Region
-        if cp.AST != nil </span><span class="cov8" title="1">{
+        if cp.AST != nil </span><span class="cov0" title="0">{
                 ty.AST = cp.AST
         }</span>
 }
@@ -98489,16 +98490,16 @@ func (tm *TypeMap) CopyFrom(src TypeMap, srcIsNewer bool) <span class="cov8" tit
                         (*tm)[nm] = sty
                         continue</span>
                 }
-                <span class="cov8" title="1">if srcIsNewer </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if srcIsNewer </span><span class="cov0" title="0">{
                         ety.CopyFromSrc(sty)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sty.CopyFromSrc(ety)
                 }</span>
-                <span class="cov8" title="1">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
+                <span class="cov0" title="0">if ety.Kind != Unknown </span>{<span class="cov0" title="0">
                         // if len(sty.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v existing kind: %v els: %v new els: %v  kind: %v\n", nm, ety.Kind, len(ety.Els), len(sty.Els), sty.Kind)
                         // }
-                }</span> else<span class="cov8" title="1"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
+                }</span> else<span class="cov0" title="0"> if sty.Kind != Unknown </span><span class="cov0" title="0">{
                         // if len(ety.Els) &gt; 0 &amp;&amp; len(sty.Els) != len(ety.Els) {
                         //         fmt.Printf("TypeMap dupe type: %v new kind: %v els: %v existing els: %v\n", nm, sty.Kind, len(sty.Els), len(ety.Els))
                         // }
