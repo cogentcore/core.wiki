@@ -1305,7 +1305,7 @@
 				
 				<option value="file624">cogentcore.org/core/texteditor/highlighting/enumgen.go (22.2%)</option>
 				
-				<option value="file625">cogentcore.org/core/texteditor/highlighting/highlighter.go (42.1%)</option>
+				<option value="file625">cogentcore.org/core/texteditor/highlighting/highlighter.go (41.0%)</option>
 				
 				<option value="file626">cogentcore.org/core/texteditor/highlighting/style.go (44.6%)</option>
 				
@@ -140936,14 +140936,19 @@ func (hi *Highlighter) chromaTagsAll(txt []byte) ([]lexer.Line, error) <span cla
 // chromaTagsLine returns tags for one line according to current
 // syntax highlighting settings
 func (hi *Highlighter) chromaTagsLine(txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
-        return chromaTagsLine(hi.lexer, txt)
+        return ChromaTagsLine(hi.lexer, string(txt))
 }</span>
 
-// chromaTagsLine returns tags for one line according to current
-// syntax highlighting settings
-func chromaTagsLine(clex chroma.Lexer, txt []rune) (lexer.Line, error) <span class="cov0" title="0">{
-        txtstr := string(txt) + "\n"
-        iterator, err := clex.Tokenise(nil, txtstr)
+// ChromaTagsLine returns tags for one line according to given chroma lexer
+func ChromaTagsLine(clex chroma.Lexer, txt string) (lexer.Line, error) <span class="cov0" title="0">{
+        n := len(txt)
+        if n == 0 </span><span class="cov0" title="0">{
+                return nil, nil
+        }</span>
+        <span class="cov0" title="0">if txt[n-1] != '\n' </span><span class="cov0" title="0">{
+                txt += "\n"
+        }</span>
+        <span class="cov0" title="0">iterator, err := clex.Tokenise(nil, txt)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return nil, err
@@ -140964,7 +140969,7 @@ const (
 // takes both the hi tags and extra tags.  Only fully nested tags are supported,
 // with any dangling ends truncated. only operates on given inputs, does not
 // require any locking in terms of internal state.
-func (hi *Highlighter) MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" title="1">{
+func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" title="1">{
         if len(txt) &gt; maxLineLen </span><span class="cov0" title="0">{ // avoid overflow
                 return nil
         }</span>
@@ -145030,7 +145035,7 @@ var (
         maxScopeLines = 100 // `default:"100" min:"10" step:"10"`
 
         // amount of time to wait before starting a new background markup process, after text changes within a single line (always does after line insertion / deletion)
-        markupDelay = 1000 * time.Millisecond // `default:"1000" min:"100" step:"100"`
+        markupDelay = 500 * time.Millisecond // `default:"500" min:"100" step:"100"`
 )
 
 // Lines manages multi-line text, with original source text encoded as bytes
@@ -146363,7 +146368,7 @@ func (ls *Lines) markupApplyTags(tags []lexer.Line) <span class="cov0" title="0"
         for ln := range maxln </span><span class="cov0" title="0">{
                 ls.hiTags[ln] = tags[ln]
                 ls.tags[ln] = ls.adjustedTags(ln)
-                ls.Markup[ln] = ls.Highlighter.MarkupLine(ls.lines[ln], tags[ln], ls.tags[ln])
+                ls.Markup[ln] = highlighting.MarkupLine(ls.lines[ln], tags[ln], ls.tags[ln])
         }</span>
         <span class="cov0" title="0">if ls.MarkupDoneFunc != nil </span><span class="cov0" title="0">{
                 ls.MarkupDoneFunc()
@@ -146388,7 +146393,7 @@ func (ls *Lines) markupLines(st, ed int) bool <span class="cov0" title="0">{
                 mt, err := ls.Highlighter.MarkupTagsLine(ln, ltxt)
                 if err == nil </span><span class="cov0" title="0">{
                         ls.hiTags[ln] = mt
-                        ls.Markup[ln] = ls.Highlighter.MarkupLine(ltxt, mt, ls.adjustedTags(ln))
+                        ls.Markup[ln] = highlighting.MarkupLine(ltxt, mt, ls.adjustedTags(ln))
                 }</span> else<span class="cov0" title="0"> {
                         ls.Markup[ln] = highlighting.HtmlEscapeRunes(ltxt)
                         allgood = false
