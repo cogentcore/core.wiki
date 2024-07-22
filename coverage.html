@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (67.5%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (45.4%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (46.0%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (9.7%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (47.5%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (48.4%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (69.2%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
@@ -1305,7 +1305,7 @@
 				
 				<option value="file624">cogentcore.org/core/texteditor/highlighting/enumgen.go (22.2%)</option>
 				
-				<option value="file625">cogentcore.org/core/texteditor/highlighting/highlighter.go (41.0%)</option>
+				<option value="file625">cogentcore.org/core/texteditor/highlighting/highlighter.go (41.6%)</option>
 				
 				<option value="file626">cogentcore.org/core/texteditor/highlighting/style.go (44.6%)</option>
 				
@@ -1321,7 +1321,7 @@
 				
 				<option value="file632">cogentcore.org/core/texteditor/outputbuffer.go (0.0%)</option>
 				
-				<option value="file633">cogentcore.org/core/texteditor/render.go (37.9%)</option>
+				<option value="file633">cogentcore.org/core/texteditor/render.go (37.6%)</option>
 				
 				<option value="file634">cogentcore.org/core/texteditor/select.go (6.7%)</option>
 				
@@ -30340,13 +30340,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
+                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">bl.Func()
+                <span class="cov8" title="1">bl.Func()
                 bl.mu.Unlock()</span>
         }
 
@@ -52147,16 +52147,16 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
+        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
                 w := textFieldBlinker.Widget
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">tf := AsTextField(w)
+                <span class="cov8" title="1">tf := AsTextField(w)
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
@@ -56729,15 +56729,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
+func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
@@ -95743,9 +95743,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -95814,7 +95814,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAST, creg, optMap, depth+1)
                 if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
@@ -140991,15 +140991,16 @@ func ChromaTagsLine(clex chroma.Lexer, txt string) (lexer.Line, error) <span cla
 
 // maxLineLen prevents overflow in allocating line length
 const (
-        maxLineLen = 64 * 1024 * 1024
-        maxNumTags = 1024
+        maxLineLen   = 64 * 1024 * 1024
+        maxNumTags   = 1024
+        EscapeHTML   = true
+        NoEscapeHTML = false
 )
 
 // MarkupLine returns the line with html class tags added for each tag
 // takes both the hi tags and extra tags.  Only fully nested tags are supported,
-// with any dangling ends truncated. only operates on given inputs, does not
-// require any locking in terms of internal state.
-func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" title="1">{
+// with any dangling ends truncated.
+func MarkupLine(txt []rune, hitags, tags lexer.Line, escapeHtml bool) []byte <span class="cov8" title="1">{
         if len(txt) &gt; maxLineLen </span><span class="cov0" title="0">{ // avoid overflow
                 return nil
         }</span>
@@ -141007,10 +141008,19 @@ func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" t
         if sz == 0 </span><span class="cov8" title="1">{
                 return nil
         }</span>
+        <span class="cov8" title="1">var escf func([]rune) []byte
+        if escapeHtml </span><span class="cov8" title="1">{
+                escf = HtmlEscapeRunes
+        }</span> else<span class="cov0" title="0"> {
+                escf = func(r []rune) []byte </span><span class="cov0" title="0">{
+                        return []byte(string(r))
+                }</span>
+        }
+
         <span class="cov8" title="1">ttags := lexer.MergeLines(hitags, tags) // ensures that inner-tags are *after* outer tags
         nt := len(ttags)
         if nt == 0 || nt &gt; maxNumTags </span><span class="cov8" title="1">{
-                return HtmlEscapeRunes(txt)
+                return escf(txt)
         }</span>
         <span class="cov8" title="1">sps := []byte(`&lt;span class="`)
         sps2 := []byte(`"&gt;`)
@@ -141031,7 +141041,7 @@ func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" t
                         if ts.Ed &lt;= tr.St </span><span class="cov0" title="0">{
                                 ep := min(sz, ts.Ed)
                                 if cp &lt; ep </span><span class="cov0" title="0">{
-                                        mu = append(mu, HtmlEscapeRunes(txt[cp:ep])...)
+                                        mu = append(mu, escf(txt[cp:ep])...)
                                         cp = ep
                                 }</span>
                                 <span class="cov0" title="0">mu = append(mu, spe...)
@@ -141042,7 +141052,7 @@ func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" t
                         break</span>
                 }
                 <span class="cov8" title="1">if tr.St &gt; cp </span><span class="cov8" title="1">{
-                        mu = append(mu, HtmlEscapeRunes(txt[cp:tr.St])...)
+                        mu = append(mu, escf(txt[cp:tr.St])...)
                 }</span>
                 <span class="cov8" title="1">mu = append(mu, sps...)
                 clsnm := tr.Token.Token.StyleName()
@@ -141071,7 +141081,7 @@ func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" t
                 }
                 <span class="cov8" title="1">ep = min(len(txt), ep)
                 if tr.St &lt; ep </span><span class="cov8" title="1">{
-                        mu = append(mu, HtmlEscapeRunes(txt[tr.St:ep])...)
+                        mu = append(mu, escf(txt[tr.St:ep])...)
                 }</span>
                 <span class="cov8" title="1">if addEnd </span><span class="cov8" title="1">{
                         mu = append(mu, spe...)
@@ -141079,7 +141089,7 @@ func MarkupLine(txt []rune, hitags, tags lexer.Line) []byte <span class="cov8" t
                 <span class="cov8" title="1">cp = ep</span>
         }
         <span class="cov8" title="1">if sz &gt; cp </span><span class="cov0" title="0">{
-                mu = append(mu, HtmlEscapeRunes(txt[cp:sz])...)
+                mu = append(mu, escf(txt[cp:sz])...)
         }</span>
         // pop any left on stack..
         <span class="cov8" title="1">for si := len(tstack) - 1; si &gt;= 0; si-- </span><span class="cov0" title="0">{
@@ -141961,12 +141971,13 @@ func (ed *Editor) layoutAllLines() <span class="cov8" title="1">{
         mxwd := sz.X // always start with our render size
 
         ed.hasLinks = false
+        cssAgg := ed.textStyleProperties()
         for ln := 0; ln &lt; nln; ln++ </span><span class="cov8" title="1">{
                 if ln &gt;= len(ed.renders) || ln &gt;= len(buf.Markup) </span><span class="cov0" title="0">{
                         break</span>
                 }
                 <span class="cov8" title="1">rn := &amp;ed.renders[ln]
-                rn.SetHTMLPre(buf.Markup[ln], fst, &amp;sty.Text, &amp;sty.UnitContext, ed.textStyleProperties())
+                rn.SetHTMLPre(buf.Markup[ln], fst, &amp;sty.Text, &amp;sty.UnitContext, cssAgg)
                 rn.Layout(&amp;sty.Text, sty.FontRender(), &amp;sty.UnitContext, sz)
                 if !ed.hasLinks &amp;&amp; len(rn.Links) &gt; 0 </span><span class="cov0" title="0">{
                         ed.hasLinks = true
@@ -143236,7 +143247,7 @@ func (ed *Editor) RenderWidget() <span class="cov8" title="1">{
 
 // textStyleProperties returns the styling properties for text based on HiStyle Markup
 func (ed *Editor) textStyleProperties() map[string]any <span class="cov8" title="1">{
-        if ed.Buffer == nil || !ed.Buffer.Highlighter.Has </span><span class="cov8" title="1">{
+        if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov8" title="1">return ed.Buffer.Highlighter.CSSProperties</span>
@@ -146383,6 +146394,7 @@ func (ls *Lines) markupApplyEdits(tags []lexer.Line) []lexer.Line <span class="c
                         }</span> else<span class="cov0" title="0"> {
                                 stln := tbe.Reg.Start.Ln + 1
                                 nlns := (tbe.Reg.End.Ln - tbe.Reg.Start.Ln)
+                                stln = min(stln, len(tags))
                                 tags = slices.Insert(tags, stln, make([]lexer.Line, nlns)...)
                         }</span>
                 }
@@ -146398,7 +146410,7 @@ func (ls *Lines) markupApplyTags(tags []lexer.Line) <span class="cov0" title="0"
         for ln := range maxln </span><span class="cov0" title="0">{
                 ls.hiTags[ln] = tags[ln]
                 ls.tags[ln] = ls.adjustedTags(ln)
-                ls.Markup[ln] = highlighting.MarkupLine(ls.lines[ln], tags[ln], ls.tags[ln])
+                ls.Markup[ln] = highlighting.MarkupLine(ls.lines[ln], tags[ln], ls.tags[ln], highlighting.EscapeHTML)
         }</span>
         <span class="cov0" title="0">if ls.MarkupDoneFunc != nil </span><span class="cov0" title="0">{
                 ls.MarkupDoneFunc()
@@ -146423,7 +146435,7 @@ func (ls *Lines) markupLines(st, ed int) bool <span class="cov0" title="0">{
                 mt, err := ls.Highlighter.MarkupTagsLine(ln, ltxt)
                 if err == nil </span><span class="cov0" title="0">{
                         ls.hiTags[ln] = mt
-                        ls.Markup[ln] = highlighting.MarkupLine(ltxt, mt, ls.adjustedTags(ln))
+                        ls.Markup[ln] = highlighting.MarkupLine(ltxt, mt, ls.adjustedTags(ln), highlighting.EscapeHTML)
                 }</span> else<span class="cov0" title="0"> {
                         ls.Markup[ln] = highlighting.HtmlEscapeRunes(ltxt)
                         allgood = false
