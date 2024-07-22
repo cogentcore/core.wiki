@@ -449,7 +449,7 @@
 				
 				<option value="file196">cogentcore.org/core/core/enumgen.go (7.7%)</option>
 				
-				<option value="file197">cogentcore.org/core/core/events.go (40.1%)</option>
+				<option value="file197">cogentcore.org/core/core/events.go (39.3%)</option>
 				
 				<option value="file198">cogentcore.org/core/core/filepicker.go (39.8%)</option>
 				
@@ -465,7 +465,7 @@
 				
 				<option value="file204">cogentcore.org/core/core/icon.go (91.5%)</option>
 				
-				<option value="file205">cogentcore.org/core/core/image.go (71.4%)</option>
+				<option value="file205">cogentcore.org/core/core/image.go (76.2%)</option>
 				
 				<option value="file206">cogentcore.org/core/core/init.go (100.0%)</option>
 				
@@ -497,7 +497,7 @@
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
-				<option value="file221">cogentcore.org/core/core/scroll.go (54.6%)</option>
+				<option value="file221">cogentcore.org/core/core/scroll.go (48.2%)</option>
 				
 				<option value="file222">cogentcore.org/core/core/separator.go (76.9%)</option>
 				
@@ -507,7 +507,7 @@
 				
 				<option value="file225">cogentcore.org/core/core/sizeclasses.go (100.0%)</option>
 				
-				<option value="file226">cogentcore.org/core/core/slider.go (86.0%)</option>
+				<option value="file226">cogentcore.org/core/core/slider.go (85.7%)</option>
 				
 				<option value="file227">cogentcore.org/core/core/snackbar.go (87.5%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (23.2%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -33169,8 +33169,8 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                                 up = w
                         }</span>
                 case events.Scroll:<span class="cov8" title="1">
-                        if e.IsHandled() </span><span class="cov8" title="1">{
-                                if em.scroll == nil </span><span class="cov8" title="1">{
+                        if e.IsHandled() </span><span class="cov0" title="0">{
+                                if em.scroll == nil </span><span class="cov0" title="0">{
                                         em.scroll = w
                                         em.lastScrollTime = time.Now()
                                 }</span>
@@ -33530,7 +33530,7 @@ func (em *Events) getMouseInBBox(w Widget, pos image.Point) <span class="cov8" t
                 }</span>
                 <span class="cov8" title="1">if ly := AsFrame(cw); ly != nil </span><span class="cov8" title="1">{
                         for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] </span><span class="cov8" title="1">{
+                                if ly.HasScroll[d] </span><span class="cov0" title="0">{
                                         sb := ly.scrolls[d]
                                         em.getMouseInBBox(sb, pos)
                                 }</span>
@@ -36430,6 +36430,17 @@ func (im *Image) OpenFS(fsys fs.FS, filename string) error <span class="cov0" ti
         }</span>
         <span class="cov0" title="0">im.SetImage(img)
         return nil</span>
+}
+
+func (im *Image) SizeUp() <span class="cov8" title="1">{
+        im.WidgetBase.SizeUp()
+        if im.Image != nil </span><span class="cov8" title="1">{
+                sz := &amp;im.Geom.Size
+                obj := math32.Vector2FromPoint(im.Image.Bounds().Size())
+                osz := styles.ObjectSizeFromFit(im.Styles.ObjectFit, obj, sz.Actual.Content)
+                sz.Actual.Content = osz
+                sz.setTotalFromContent(&amp;sz.Actual)
+        }</span>
 }
 
 func (im *Image) Render() <span class="cov8" title="1">{
@@ -44153,7 +44164,7 @@ func (fr *Frame) configScroll(d math32.Dims) <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">s.Max = s.Min</span>
         })
-        <span class="cov8" title="1">sb.OnInput(func(e events.Event) </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">sb.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
                 e.SetHandled()
                 fr.This.(Layouter).ScrollChanged(d, sb)
         }</span>)
@@ -44163,7 +44174,7 @@ func (fr *Frame) configScroll(d math32.Dims) <span class="cov8" title="1">{
 // ScrollChanged is called in the OnInput event handler for updating,
 // when the scrollbar value has changed, for given dimension.
 // This is part of the Layouter interface.
-func (fr *Frame) ScrollChanged(d math32.Dims, sb *Slider) <span class="cov8" title="1">{
+func (fr *Frame) ScrollChanged(d math32.Dims, sb *Slider) <span class="cov0" title="0">{
         fr.Geom.Scroll.SetDim(d, -sb.Value)
         fr.This.(Layouter).ApplyScenePos() // computes updated positions
         fr.NeedsRender()
@@ -44263,15 +44274,15 @@ func (fr *Frame) setScrollsOff() <span class="cov8" title="1">{
 
 // scrollActionDelta moves the scrollbar in given dimension by given delta.
 // returns whether actually scrolled.
-func (fr *Frame) scrollActionDelta(d math32.Dims, delta float32) bool <span class="cov8" title="1">{
-        if fr.HasScroll[d] &amp;&amp; fr.scrolls[d] != nil </span><span class="cov8" title="1">{
+func (fr *Frame) scrollActionDelta(d math32.Dims, delta float32) bool <span class="cov0" title="0">{
+        if fr.HasScroll[d] &amp;&amp; fr.scrolls[d] != nil </span><span class="cov0" title="0">{
                 sb := fr.scrolls[d]
                 nval := sb.Value + sb.scrollScale(delta)
                 chg := sb.setValueEvent(nval)
-                if chg </span><span class="cov8" title="1">{
+                if chg </span><span class="cov0" title="0">{
                         fr.NeedsRender() // only render needed -- scroll updates pos
                 }</span>
-                <span class="cov8" title="1">return chg</span>
+                <span class="cov0" title="0">return chg</span>
         }
         <span class="cov0" title="0">return false</span>
 }
@@ -44295,10 +44306,10 @@ func (fr *Frame) scrollDelta(e events.Event) <span class="cov8" title="1">{
                 <span class="cov0" title="0">return</span>
         }
 
-        <span class="cov8" title="1">if fr.HasScroll[math32.Y] &amp;&amp; fr.HasScroll[math32.X] </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if fr.HasScroll[math32.Y] &amp;&amp; fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 ch1 := fr.scrollActionDelta(math32.Y, fdel.Y)
                 ch2 := fr.scrollActionDelta(math32.X, fdel.X)
-                if ch1 || ch2 </span><span class="cov8" title="1">{
+                if ch1 || ch2 </span><span class="cov0" title="0">{
                         e.SetHandled()
                 }</span>
         } else<span class="cov8" title="1"> if fr.HasScroll[math32.Y] </span><span class="cov0" title="0">{
@@ -45971,7 +45982,7 @@ func (sr *Slider) pointToRelPos(pt image.Point) float32 <span class="cov8" title
 
 // scrollScale returns scaled value of scroll delta
 // as a function of the step size.
-func (sr *Slider) scrollScale(del float32) float32 <span class="cov8" title="1">{
+func (sr *Slider) scrollScale(del float32) float32 <span class="cov0" title="0">{
         return del * sr.Step
 }</span>
 
@@ -84743,7 +84754,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
