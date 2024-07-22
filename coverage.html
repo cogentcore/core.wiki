@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (23.2%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -963,7 +963,7 @@
 				
 				<option value="file453">cogentcore.org/core/plot/plotcore/plot.go (48.5%)</option>
 				
-				<option value="file454">cogentcore.org/core/plot/plotcore/ploteditor.go (41.7%)</option>
+				<option value="file454">cogentcore.org/core/plot/plotcore/ploteditor.go (41.6%)</option>
 				
 				<option value="file455">cogentcore.org/core/plot/plotcore/tablexy.go (50.9%)</option>
 				
@@ -84754,7 +84754,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -102026,9 +102026,11 @@ func (pl *PlotEditor) Init() <span class="cov8" title="1">{
 
         pl.Options.defaults()
         pl.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Direction = styles.Row
                 s.Grow.Set(1, 1)
-        }</span>)
+                if pl.SizeClass() == core.SizeCompact </span><span class="cov8" title="1">{
+                        s.Direction = styles.Column
+                }</span>
+        })
 
         <span class="cov8" title="1">pl.OnShow(func(e events.Event) </span><span class="cov8" title="1">{
                 pl.UpdatePlot()
@@ -102041,10 +102043,14 @@ func (pl *PlotEditor) Init() <span class="cov8" title="1">{
                 pl.columnsFrame = w
                 w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                         s.Direction = styles.Column
-                        s.Grow.Set(0, 1)
-                        s.Overflow.Y = styles.OverflowAuto
                         s.Background = colors.Scheme.SurfaceContainerLow
-                }</span>)
+                        if w.SizeClass() == core.SizeCompact </span><span class="cov8" title="1">{
+                                s.Grow.Set(1, 0)
+                        }</span> else<span class="cov0" title="0"> {
+                                s.Grow.Set(0, 1)
+                                s.Overflow.Y = styles.OverflowAuto
+                        }</span>
+                })
                 <span class="cov8" title="1">w.Maker(pl.makeColumns)</span>
         })
         <span class="cov8" title="1">tree.AddChildAt(pl, "plot", func(w *Plot) </span><span class="cov8" title="1">{
