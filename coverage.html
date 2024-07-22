@@ -465,7 +465,7 @@
 				
 				<option value="file204">cogentcore.org/core/core/icon.go (91.5%)</option>
 				
-				<option value="file205">cogentcore.org/core/core/image.go (69.7%)</option>
+				<option value="file205">cogentcore.org/core/core/image.go (71.4%)</option>
 				
 				<option value="file206">cogentcore.org/core/core/init.go (100.0%)</option>
 				
@@ -491,7 +491,7 @@
 				
 				<option value="file217">cogentcore.org/core/core/recover.go (7.1%)</option>
 				
-				<option value="file218">cogentcore.org/core/core/render.go (75.7%)</option>
+				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
 				
 				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (31.6%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (40.0%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -907,11 +907,11 @@
 				
 				<option value="file425">cogentcore.org/core/parse/parser/actions.go (37.5%)</option>
 				
-				<option value="file426">cogentcore.org/core/parse/parser/ast.go (60.6%)</option>
+				<option value="file426">cogentcore.org/core/parse/parser/ast.go (63.6%)</option>
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.3%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.7%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (73.0%)</option>
 				
@@ -933,7 +933,7 @@
 				
 				<option value="file438">cogentcore.org/core/parse/syms/symstack.go (46.4%)</option>
 				
-				<option value="file439">cogentcore.org/core/parse/syms/type.go (26.4%)</option>
+				<option value="file439">cogentcore.org/core/parse/syms/type.go (28.2%)</option>
 				
 				<option value="file440">cogentcore.org/core/parse/syms/typemap.go (20.8%)</option>
 				
@@ -36254,6 +36254,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/tree"
         "golang.org/x/image/draw"
 )
@@ -36286,11 +36287,14 @@ func (im *Image) WidgetValue() any <span class="cov0" title="0">{ return &amp;im
 func (im *Image) Init() <span class="cov8" title="1">{
         im.WidgetBase.Init()
         im.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                s.ObjectFit = styles.FitContain
                 if im.Image != nil </span><span class="cov8" title="1">{
                         sz := im.Image.Bounds().Size()
-                        s.Min.X.Dp(float32(sz.X))
-                        s.Min.Y.Dp(float32(sz.Y))
-                }</span>
+                        s.Min.X.SetCustom(func(uc *units.Context) float32 </span><span class="cov8" title="1">{
+                                return min(uc.Dp(float32(sz.X)), uc.Pw(95))
+                        }</span>)
+                        <span class="cov8" title="1">s.Min.Y.Dp(float32(sz.Y))</span>
+                }
         })
 }
 
@@ -42317,7 +42321,7 @@ var sceneShowIters = 2
 // returns false if already updating.
 // This is the main update call made by the RenderWindow at FPS frequency.
 func (sc *Scene) doUpdate() bool <span class="cov8" title="1">{
-        if sc.updating </span><span class="cov8" title="1">{
+        if sc.updating </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov8" title="1">sc.updating = true // prevent rendering
@@ -84494,7 +84498,7 @@ func (fs *FileState) ParseRuleString(full bool) string <span class="cov0" title=
 // (if non nil) and then in fs.Syms and ExtSyms maps,
 // and any children on those global maps that are of subcategory
 // token.NameScope (i.e., namespace, module, package, library)
-func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov0" title="0">{
+func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol, bool) <span class="cov8" title="1">{
         var sy *syms.Symbol
         has := false
         if scope != nil </span><span class="cov0" title="0">{
@@ -84503,15 +84507,15 @@ func (fs *FileState) FindNameScoped(nm string, scope syms.SymMap) (*syms.Symbol,
                         return sy, true
                 }</span>
         }
-        <span class="cov0" title="0">sy, has = fs.Syms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.Syms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">sy, has = fs.ExtSyms.FindNameScoped(nm)
+        <span class="cov8" title="1">sy, has = fs.ExtSyms.FindNameScoped(nm)
         if has </span><span class="cov0" title="0">{
                 return sy, true
         }</span>
-        <span class="cov0" title="0">return nil, false</span>
+        <span class="cov8" title="1">return nil, false</span>
 }
 
 // FindChildren fills out map with direct children of given symbol
@@ -94186,7 +94190,7 @@ func (ast *AST) NextSiblingAST() *AST <span class="cov8" title="1">{
         if nxti == nil </span><span class="cov8" title="1">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return nxti.(*AST)</span>
+        <span class="cov8" title="1">return nxti.(*AST)</span>
 }
 
 // PrevAST returns the previous node in the AST tree, or nil if none
@@ -95847,10 +95851,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAST, parAST *AST) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
@@ -98475,8 +98479,8 @@ func (te *TypeEls) Add(nm, typ string) <span class="cov8" title="1">{
 }</span>
 
 // CopyFrom copies from another list
-func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov0" title="0">{
-        for _, t := range cp </span><span class="cov0" title="0">{
+func (te *TypeEls) CopyFrom(cp TypeEls) <span class="cov8" title="1">{
+        for _, t := range cp </span><span class="cov8" title="1">{
                 (*te) = append(*te, t)
         }</span>
 }
