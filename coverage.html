@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (67.5%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (45.4%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (46.0%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (9.7%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (47.5%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (48.4%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -30340,13 +30340,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
+                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">bl.Func()
+                <span class="cov8" title="1">bl.Func()
                 bl.mu.Unlock()</span>
         }
 
@@ -52147,16 +52147,16 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
+        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
                 w := textFieldBlinker.Widget
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">tf := AsTextField(w)
+                <span class="cov8" title="1">tf := AsTextField(w)
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov0" title="0"> {
+                }</span> else<span class="cov8" title="1"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
@@ -53066,19 +53066,19 @@ func (dp *DatePicker) Init() <span class="cov0" title="0">{
                         <span class="cov0" title="0">w.Styler(arrowStyle)</span>
                 })
                 <span class="cov0" title="0">tree.AddChild(w, func(w *Chooser) </span><span class="cov0" title="0">{
-                        yr := dp.Time.Year()
-                        var yrs []ChooserItem
-                        // we go 100 in each direction from the current year
-                        for i := yr - 100; i &lt;= yr+100; i++ </span><span class="cov0" title="0">{
-                                yrs = append(yrs, ChooserItem{Value: i})
-                        }</span>
-                        <span class="cov0" title="0">w.SetItems(yrs...)
                         w.Updater(func() </span><span class="cov0" title="0">{
-                                w.SetCurrentValue(yr)
-                        }</span>)
+                                yr := dp.Time.Year()
+                                var yrs []ChooserItem
+                                // we go 100 in each direction from the current year
+                                for i := yr - 100; i &lt;= yr+100; i++ </span><span class="cov0" title="0">{
+                                        yrs = append(yrs, ChooserItem{Value: i})
+                                }</span>
+                                <span class="cov0" title="0">w.SetItems(yrs...)
+                                w.SetCurrentValue(yr)</span>
+                        })
                         <span class="cov0" title="0">w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 // we are centered at current year with 100 in each direction
-                                nyr := w.CurrentIndex + yr - 100
+                                nyr := w.CurrentIndex + dp.Time.Year() - 100
                                 // set our year
                                 dp.setTime(dp.Time.AddDate(nyr-dp.Time.Year(), 0, 0))
                         }</span>)
@@ -56725,15 +56725,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
+func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
