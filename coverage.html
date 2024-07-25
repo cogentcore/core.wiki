@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (59.0%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -493,7 +493,7 @@
 				
 				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.9%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (45.4%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (45.3%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (9.7%)</option>
 				
@@ -1277,7 +1277,7 @@
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
-				<option value="file611">cogentcore.org/core/texteditor/cursor.go (62.7%)</option>
+				<option value="file611">cogentcore.org/core/texteditor/cursor.go (60.3%)</option>
 				
 				<option value="file612">cogentcore.org/core/texteditor/diffbrowser/browser.go (0.0%)</option>
 				
@@ -30296,26 +30296,30 @@ import (
         "time"
 )
 
-// Blinker manages the logistics of blinking things, such as cursors
+// Blinker manages the logistics of blinking things, such as cursors.
 type Blinker struct {
 
         // Ticker is the [time.Ticker] used to control the blinking.
         Ticker *time.Ticker
 
-        // Widget is the current widget subject to blinking
+        // Widget is the current widget subject to blinking.
         Widget Widget
 
-        // Func is the function called every tick under Mu mutex protection
+        // Func is the function called every tick.
+        // The mutex is locked at the start but must be unlocked
+        // when transitioning to locking the render context mutex.
         Func func()
 
         quit chan struct{}
-        mu   sync.Mutex
+
+        // Use Lock and Unlock on blinker directly.
+        sync.Mutex
 }
 
 // Blink sets up the blinking; does nothing if already set up.
 func (bl *Blinker) Blink(dur time.Duration) <span class="cov8" title="1">{
-        bl.mu.Lock()
-        defer bl.mu.Unlock()
+        bl.Lock()
+        defer bl.Unlock()
         if bl.Ticker != nil </span><span class="cov8" title="1">{
                 return
         }</span>
@@ -30326,15 +30330,15 @@ func (bl *Blinker) Blink(dur time.Duration) <span class="cov8" title="1">{
 
 // SetWidget sets the [Blinker.Widget] under mutex lock.
 func (bl *Blinker) SetWidget(w Widget) <span class="cov8" title="1">{
-        bl.mu.Lock()
-        defer bl.mu.Unlock()
+        bl.Lock()
+        defer bl.Unlock()
         bl.Widget = w
 }</span>
 
 // ResetWidget sets [Blinker.Widget] to nil if it is currently set to the given one.
 func (bl *Blinker) ResetWidget(w Widget) <span class="cov8" title="1">{
-        bl.mu.Lock()
-        defer bl.mu.Unlock()
+        bl.Lock()
+        defer bl.Unlock()
         if bl.Widget == w </span><span class="cov8" title="1">{
                 bl.Widget = nil
         }</span>
@@ -30343,30 +30347,29 @@ func (bl *Blinker) ResetWidget(w Widget) <span class="cov8" title="1">{
 // blinkLoop is the blinker's main control loop.
 func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
         for </span><span class="cov8" title="1">{
-                bl.mu.Lock()
+                bl.Lock()
                 if bl.Ticker == nil </span><span class="cov0" title="0">{
-                        bl.mu.Unlock()
+                        bl.Unlock()
                         return // shutdown..
                 }</span>
-                <span class="cov8" title="1">bl.mu.Unlock()
+                <span class="cov8" title="1">bl.Unlock()
                 select </span>{
                 case &lt;-bl.Ticker.C:<span class="cov8" title="1"></span>
                 case &lt;-bl.quit:<span class="cov0" title="0">
                         return</span>
                 }
-                <span class="cov8" title="1">bl.mu.Lock()
+                <span class="cov8" title="1">bl.Lock()
                 if bl.Widget == nil </span><span class="cov8" title="1">{
-                        bl.mu.Unlock()
+                        bl.Unlock()
                         continue</span>
                 }
                 <span class="cov0" title="0">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
-                        bl.mu.Unlock()
+                        bl.Unlock()
                         continue</span>
                 }
-                <span class="cov0" title="0">bl.Func()
-                bl.mu.Unlock()</span>
+                <span class="cov0" title="0">bl.Func()</span> // we enter the function locked
         }
 
 }
@@ -30374,8 +30377,8 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
 // QuitClean is a cleanup function to pass to [TheApp.AddQuitCleanFunc]
 // that breaks out of the ticker loop.
 func (bl *Blinker) QuitClean() <span class="cov0" title="0">{
-        bl.mu.Lock()
-        defer bl.mu.Unlock()
+        bl.Lock()
+        defer bl.Unlock()
         if bl.Ticker != nil </span><span class="cov0" title="0">{
                 bl.Widget = nil
                 bl.Ticker.Stop()
@@ -43462,7 +43465,7 @@ func (rs *renderScenes) add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.sceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov8" title="1">{
+                if prvIndex != idx </span><span class="cov0" title="0">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -47688,7 +47691,7 @@ func (ss *Sprites) reset() <span class="cov8" title="1">{
         ss.Modified = true
 }</span>
 
-// ActivateSprite flags the sprite as active, setting Modified if wasn't before
+// ActivateSprite flags the sprite as active, setting Modified if wasn't before.
 func (ss *Sprites) ActivateSprite(name string) <span class="cov8" title="1">{
         sp, ok := ss.SpriteByName(name)
         if !ok </span><span class="cov0" title="0">{
@@ -47700,7 +47703,7 @@ func (ss *Sprites) ActivateSprite(name string) <span class="cov8" title="1">{
         }</span>
 }
 
-// InactivateSprite flags the sprite as inactive, setting Modified if wasn't before
+// InactivateSprite flags the sprite as inactive, setting Modified if wasn't before.
 func (ss *Sprites) InactivateSprite(name string) <span class="cov8" title="1">{
         sp, ok := ss.SpriteByName(name)
         if !ok </span><span class="cov8" title="1">{
@@ -52245,10 +52248,12 @@ func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
         textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
                 w := textFieldBlinker.Widget
+                textFieldBlinker.Unlock() // comes in locked
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">tf := AsTextField(w)
+                tf.AsyncLock()
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
@@ -52256,6 +52261,7 @@ func init() <span class="cov8" title="1">{
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
+                <span class="cov0" title="0">tf.AsyncUnlock()</span>
         }
 }
 
@@ -135548,10 +135554,12 @@ func init() <span class="cov8" title="1">{
         core.TheApp.AddQuitCleanFunc(editorBlinker.QuitClean)
         editorBlinker.Func = func() </span><span class="cov0" title="0">{
                 w := editorBlinker.Widget
+                editorBlinker.Unlock() // comes in locked
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">ed := AsEditor(w)
+                ed.AsyncLock()
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         ed.blinkOn = false
                         ed.renderCursor(false)
@@ -135559,6 +135567,7 @@ func init() <span class="cov8" title="1">{
                         ed.blinkOn = !ed.blinkOn
                         ed.renderCursor(ed.blinkOn)
                 }</span>
+                <span class="cov0" title="0">ed.AsyncUnlock()</span>
         }
 }
 
