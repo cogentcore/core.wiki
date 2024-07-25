@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (67.5%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (57.5%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -513,9 +513,9 @@
 				
 				<option value="file228">cogentcore.org/core/core/spinner.go (75.7%)</option>
 				
-				<option value="file229">cogentcore.org/core/core/splits.go (66.4%)</option>
+				<option value="file229">cogentcore.org/core/core/splits.go (67.2%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/sprite.go (58.9%)</option>
+				<option value="file230">cogentcore.org/core/core/sprite.go (57.9%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/stage.go (75.8%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (46.0%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (45.4%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (9.7%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (48.4%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (47.5%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -30359,13 +30359,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
+                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.mu.Unlock()
                         continue</span>
                 }
-                <span class="cov8" title="1">bl.Func()
+                <span class="cov0" title="0">bl.Func()
                 bl.mu.Unlock()</span>
         }
 
@@ -32593,16 +32593,16 @@ func (i *SliderTypes) UnmarshalText(text []byte) error <span class="cov0" title=
         return enums.UnmarshalText(i, text, "SliderTypes")
 }</span>
 
-var _SplitsTilesValues = []SplitsTiles{0, 1, 2, 3}
+var _SplitsTilesValues = []SplitsTiles{0, 1, 2, 3, 4}
 
 // SplitsTilesN is the highest valid value for type SplitsTiles, plus one.
-const SplitsTilesN SplitsTiles = 4
+const SplitsTilesN SplitsTiles = 5
 
-var _SplitsTilesValueMap = map[string]SplitsTiles{`Span`: 0, `Split`: 1, `FirstLong`: 2, `SecondLong`: 3}
+var _SplitsTilesValueMap = map[string]SplitsTiles{`Span`: 0, `Split`: 1, `FirstLong`: 2, `SecondLong`: 3, `Plus`: 4}
 
-var _SplitsTilesDescMap = map[SplitsTiles]string{0: `Span has a single element spanning the cross dimension, i.e., a vertical span for a horizontal main axis, or a horizontal span for a vertical main axis. It is the only valid value for 1D Splits, where it specifies a single element per split. If all tiles are Span, then a 1D line is generated.`, 1: `Split has a split between elements along the cross dimension, with the first of 2 elements in the first main axis line and the second in the second line.`, 2: `FirstLong has a long span of first element along the first main axis line and a split between the next two elements along the second line, with a split between the two lines. Visually, the splits form a T shape for a horizontal main axis.`, 3: `SecondLong has the first two elements split along the first line, and the third with a long span along the second main axis line, with a split between the two lines. Visually, the splits form an inverted T shape for a horizontal main axis.`}
+var _SplitsTilesDescMap = map[SplitsTiles]string{0: `Span has a single element spanning the cross dimension, i.e., a vertical span for a horizontal main axis, or a horizontal span for a vertical main axis. It is the only valid value for 1D Splits, where it specifies a single element per split. If all tiles are Span, then a 1D line is generated.`, 1: `Split has a split between elements along the cross dimension, with the first of 2 elements in the first main axis line and the second in the second line.`, 2: `FirstLong has a long span of first element along the first main axis line and a split between the next two elements along the second line, with a split between the two lines. Visually, the splits form a T shape for a horizontal main axis.`, 3: `SecondLong has the first two elements split along the first line, and the third with a long span along the second main axis line, with a split between the two lines. Visually, the splits form an inverted T shape for a horizontal main axis.`, 4: `Plus is arranged like a plus sign + with the main split along the main axis line, and then individual cross-axis splits between the first two and next two elements.`}
 
-var _SplitsTilesMap = map[SplitsTiles]string{0: `Span`, 1: `Split`, 2: `FirstLong`, 3: `SecondLong`}
+var _SplitsTilesMap = map[SplitsTiles]string{0: `Span`, 1: `Split`, 2: `FirstLong`, 3: `SecondLong`, 4: `Plus`}
 
 // String returns the string representation of this SplitsTiles value.
 func (i SplitsTiles) String() string <span class="cov0" title="0">{ return enums.String(i, _SplitsTilesMap) }</span>
@@ -46636,17 +46636,22 @@ const (
         // with a split between the two lines.  Visually, the splits form
         // an inverted T shape for a horizontal main axis.
         TileSecondLong
+
+        // Plus is arranged like a plus sign + with the main split along
+        // the main axis line, and then individual cross-axis splits
+        // between the first two and next two elements.
+        TilePlus
 )
 
 var (
         // tileNumElements is the number of elements per tile.
         // the number of splitter handles is n-1.
-        tileNumElements = map[SplitsTiles]int{TileSpan: 1, TileSplit: 2, TileFirstLong: 3, TileSecondLong: 3}
+        tileNumElements = map[SplitsTiles]int{TileSpan: 1, TileSplit: 2, TileFirstLong: 3, TileSecondLong: 3, TilePlus: 4}
 
         // tileNumSubSplits is the number of SubSplits proportions per tile.
         // The Long cases require 2 pairs, first for the split along the cross axis
-        // and second for the split along the main axis.
-        tileNumSubSplits = map[SplitsTiles]int{TileSpan: 1, TileSplit: 2, TileFirstLong: 4, TileSecondLong: 4}
+        // and second for the split along the main axis; Plus requires 3 pairs.
+        tileNumSubSplits = map[SplitsTiles]int{TileSpan: 1, TileSplit: 2, TileFirstLong: 4, TileSecondLong: 4, TilePlus: 6}
 )
 
 // Splits allocates a certain proportion of its space to each of its children,
@@ -46657,7 +46662,7 @@ var (
 // according to normalized Splits factors.
 // If all Tiles are Span then a 1D line is generated.  Children are allocated
 // in order along the main axis, according to each of the Tiles,
-// which consume 1, 2 or 3 elements, and have 0, 1 or 2 splits internally.
+// which consume 1 to 4 elements, and have 0 to 3 splits internally.
 // The internal split proportion are stored separately in SubSplits.
 // A [Handle] widget is added to the Parts for each split, allowing the user
 // to drag the relative size of each splits region.
@@ -46794,6 +46799,11 @@ func (sl *Splits) Init() <span class="cov8" title="1">{
                                 addHand(hi)     // long
                                 addHand(hi + 1) // sub
                                 hi += 2</span>
+                        case TilePlus:<span class="cov8" title="1">
+                                addHand(hi)     // long
+                                addHand(hi + 1) // sub1
+                                addHand(hi + 2) // sub2
+                                hi += 3</span>
                         }
                 }
         })
@@ -46857,6 +46867,12 @@ func (sl *Splits) SetSplit(idx int, val float32) <span class="cov8" title="1">{
                                 sl.SubSplits[i][2+ri] = val
                                 sl.normOtherSplits(ri, sl.SubSplits[i][2:])
                         }</span>
+                case TilePlus:<span class="cov0" title="0">
+                        si := 2 + ri
+                        gi := (si / 2) * 2
+                        oi := 1 - (si % 2)
+                        sl.SubSplits[i][si] = val
+                        sl.normOtherSplits(oi, sl.SubSplits[i][gi:gi+2])</span>
                 }
                 <span class="cov8" title="1">ci += tn</span>
         }
@@ -46899,6 +46915,9 @@ func (sl *Splits) Split(idx int) float32 <span class="cov8" title="1">{
                         }</span> else<span class="cov8" title="1"> {
                                 return sl.SubSplits[i][2+ri]
                         }</span>
+                case TilePlus:<span class="cov8" title="1">
+                        si := 2 + ri
+                        return sl.SubSplits[i][si]</span>
                 }
                 <span class="cov0" title="0">ci += tn</span>
         }
@@ -46932,6 +46951,12 @@ func (sl *Splits) ChildIsCollapsed(idx int) bool <span class="cov8" title="1">{
                 case TileSecondLong:<span class="cov8" title="1">
                         if ri &lt; 2 &amp;&amp; sl.SubSplits[i][0] &lt; 0.01 </span><span class="cov0" title="0">{
                                 return true
+                        }</span>
+                case TilePlus:<span class="cov8" title="1">
+                        if ri &lt; 2 </span><span class="cov8" title="1">{
+                                return sl.SubSplits[i][0] &lt; 0.01
+                        }</span> else<span class="cov8" title="1"> {
+                                return sl.SubSplits[i][1] &lt; 0.01
                         }</span>
                 }
                 <span class="cov8" title="1">return false</span>
@@ -46986,6 +47011,10 @@ func (sl *Splits) updateSplits() *Splits <span class="cov8" title="1">{
                 case TileFirstLong, TileSecondLong:<span class="cov8" title="1">
                         sl.normSplits(ss[:2]) // first is cross-axis
                         sl.normSplits(ss[2:])</span>
+                case TilePlus:<span class="cov8" title="1">
+                        for j := range 3 </span><span class="cov8" title="1">{
+                                sl.normSplits(ss[2*j : 2*j+2])
+                        }</span>
                 }
                 <span class="cov8" title="1">sl.SubSplits[i] = ss</span>
         }
@@ -47110,9 +47139,13 @@ func (sl *Splits) setSplitIndex(idx int, val float32) <span class="cov0" title="
                                 sl.SubSplits[i][ri] = val
                         }</span>
                 case TileFirstLong, TileSecondLong:<span class="cov0" title="0">
-                        if ri &lt; 3 </span><span class="cov0" title="0">{
+                        if ri == 0 </span><span class="cov0" title="0">{
                                 sl.SubSplits[i][ri] = val
+                        }</span> else<span class="cov0" title="0"> {
+                                sl.SubSplits[i][2+ri-1] = val
                         }</span>
+                case TilePlus:<span class="cov0" title="0">
+                        sl.SubSplits[i][2+ri] = val</span>
                 }
                 <span class="cov0" title="0">ci += tn</span>
         }
@@ -47199,6 +47232,13 @@ func (sl *Splits) setHandlePos(idx int, val float32) <span class="cov0" title="0
                         }</span> else<span class="cov0" title="0"> {
                                 update(0, val, sl.SubSplits[i][2:])
                         }</span>
+                case TilePlus:<span class="cov0" title="0">
+                        if ri == 0 </span><span class="cov0" title="0">{
+                                update(0, val, sl.SubSplits[i][:2])
+                        }</span> else<span class="cov0" title="0"> {
+                                gi := ri * 2
+                                update(0, val, sl.SubSplits[i][gi:gi+2])
+                        }</span>
                 }
                 <span class="cov0" title="0">ci += tn</span>
         }
@@ -47243,6 +47283,11 @@ func (sl *Splits) styleSplits() <span class="cov8" title="1">{
                         sl.handleDirs[hi] = odir
                         sl.handleDirs[hi+1] = dir
                         hi += 2</span>
+                case TilePlus:<span class="cov8" title="1">
+                        sl.handleDirs[hi] = odir
+                        sl.handleDirs[hi+1] = dir
+                        sl.handleDirs[hi+2] = dir
+                        hi += 3</span>
                 }
         }
 }
@@ -47298,6 +47343,13 @@ func (sl *Splits) SizeDownSetAllocs(iter int) <span class="cov8" title="1">{
                         setCsz(ci, math32.Round(szs*sl.SubSplits[i][2]), scht)
                         setCsz(ci+1, math32.Round(szs*sl.SubSplits[i][3]), scht)
                         setCsz(ci+2, szt, fcht)</span>
+                case TilePlus:<span class="cov8" title="1">
+                        fcht := math32.Round(szcs * sl.SubSplits[i][0])
+                        scht := math32.Round(szcs * sl.SubSplits[i][1])
+                        setCsz(ci, math32.Round(szs*sl.SubSplits[i][2]), fcht)
+                        setCsz(ci+1, math32.Round(szs*sl.SubSplits[i][3]), fcht)
+                        setCsz(ci+2, math32.Round(szs*sl.SubSplits[i][4]), scht)
+                        setCsz(ci+3, math32.Round(szs*sl.SubSplits[i][5]), scht)</span>
                 }
                 <span class="cov8" title="1">ci += tn</span>
         }
@@ -47380,6 +47432,20 @@ func (sl *Splits) positionSplits() <span class="cov8" title="1">{
                                 setChildPos(ci+2, tpos, bot)
                         }</span>
                         <span class="cov8" title="1">hi += 2</span>
+                case TilePlus:<span class="cov8" title="1">
+                        fcht := math32.Round(szcs * sl.SubSplits[i][0])
+                        scht := math32.Round(szcs * sl.SubSplits[i][1])
+                        bot := fcht + hwd + gapo
+                        setHandlePos(hi, tpos+.5*(szt-hht), fcht+0.5*gapo, fcht, 0, szcs) // long
+                        swd1 := math32.Round(szs * sl.SubSplits[i][2])
+                        swd2 := math32.Round(szs * sl.SubSplits[i][4])
+                        setHandlePos(hi+1, tpos+swd1+0.5*gapd, 0.5*(fcht-hht), tpos+swd1, tpos, tpos+szs)
+                        setHandlePos(hi+2, tpos+swd2+0.5*gapd, bot+0.5*(scht-hht), tpos+swd2, tpos, tpos+szs)
+                        setChildPos(ci, tpos, 0)
+                        setChildPos(ci+1, tpos+swd1+hwd+gapd, 0)
+                        setChildPos(ci+2, tpos, bot)
+                        setChildPos(ci+3, tpos+swd2+hwd+gapd, bot)
+                        hi += 3</span>
                 }
                 <span class="cov8" title="1">ci += tn
                 tpos += szt + hwd + gapd</span>
@@ -47679,7 +47745,7 @@ func (ss *Sprites) drawSprites(drw system.Drawer) <span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
-                        if !sp.Active </span><span class="cov8" title="1">{
+                        if !sp.Active </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                         // fmt.Println("ds", imgidx, ii, sp.Geom.Pos)
@@ -52177,16 +52243,16 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
+        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
                 w := textFieldBlinker.Widget
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov8" title="1">tf := AsTextField(w)
+                <span class="cov0" title="0">tf := AsTextField(w)
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
@@ -56499,7 +56565,7 @@ func (t *Spinner) SetPrecision(v int) *Spinner <span class="cov8" title="1">{ t.
 // converted to decimal prior to printing.
 func (t *Spinner) SetFormat(v string) *Spinner <span class="cov8" title="1">{ t.Format = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Splits", IDName: "splits", Doc: "Splits allocates a certain proportion of its space to each of its children,\norganized along [styles.Style.Direction] as the main axis, and supporting\n[SplitsTiles] of 2D splits configurations along the cross axis.\nThere is always a split between each Tile segment along the main axis,\nwith the proportion of the total main axis space per Tile allocated\naccording to normalized Splits factors.\nIf all Tiles are Span then a 1D line is generated.  Children are allocated\nin order along the main axis, according to each of the Tiles,\nwhich consume 1, 2 or 3 elements, and have 0, 1 or 2 splits internally.\nThe internal split proportion are stored separately in SubSplits.\nA [Handle] widget is added to the Parts for each split, allowing the user\nto drag the relative size of each splits region.\nIf more complex geometries are required, use nested Splits.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Tiles", Doc: "Tiles specifies the 2D layout of elements along the [styles.Style.Direction]\nmain axis and the orthogonal cross axis.  If all Tiles are TileSpan, then\na 1D line is generated.  There is always a split between each Tile segment,\nand different tiles consume different numbers of elements in order, and\nhave different numbers of SubSplits.  Because each Tile can represent a\ndifferent number of elements, care must be taken to ensure that the full\nset of tiles corresponds to the actual number of children.  A default\n1D configuration will be imposed if there is a mismatch."}, {Name: "TileSplits", Doc: "TileSplits is the proportion (0-1 normalized, enforced) of space\nallocated to each Tile element along the main axis.\n0 indicates that an element should  be completely collapsed.\nBy default, each element gets the same amount of space."}, {Name: "SubSplits", Doc: "SubSplits contains splits proportions for each Tile element, with\na variable number depending on the Tile.  For the First and Second Long\nelements, there are 2 subsets of sub-splits, with 4 total subsplits."}, {Name: "savedSplits", Doc: "savedSplits is a saved version of the Splits that can be restored\nfor dynamic collapse/expand operations."}, {Name: "savedSubSplits", Doc: "savedSubSplits is a saved version of the SubSplits that can be restored\nfor dynamic collapse/expand operations."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Splits", IDName: "splits", Doc: "Splits allocates a certain proportion of its space to each of its children,\norganized along [styles.Style.Direction] as the main axis, and supporting\n[SplitsTiles] of 2D splits configurations along the cross axis.\nThere is always a split between each Tile segment along the main axis,\nwith the proportion of the total main axis space per Tile allocated\naccording to normalized Splits factors.\nIf all Tiles are Span then a 1D line is generated.  Children are allocated\nin order along the main axis, according to each of the Tiles,\nwhich consume 1 to 4 elements, and have 0 to 3 splits internally.\nThe internal split proportion are stored separately in SubSplits.\nA [Handle] widget is added to the Parts for each split, allowing the user\nto drag the relative size of each splits region.\nIf more complex geometries are required, use nested Splits.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Tiles", Doc: "Tiles specifies the 2D layout of elements along the [styles.Style.Direction]\nmain axis and the orthogonal cross axis.  If all Tiles are TileSpan, then\na 1D line is generated.  There is always a split between each Tile segment,\nand different tiles consume different numbers of elements in order, and\nhave different numbers of SubSplits.  Because each Tile can represent a\ndifferent number of elements, care must be taken to ensure that the full\nset of tiles corresponds to the actual number of children.  A default\n1D configuration will be imposed if there is a mismatch."}, {Name: "TileSplits", Doc: "TileSplits is the proportion (0-1 normalized, enforced) of space\nallocated to each Tile element along the main axis.\n0 indicates that an element should  be completely collapsed.\nBy default, each element gets the same amount of space."}, {Name: "SubSplits", Doc: "SubSplits contains splits proportions for each Tile element, with\na variable number depending on the Tile.  For the First and Second Long\nelements, there are 2 subsets of sub-splits, with 4 total subsplits."}, {Name: "savedSplits", Doc: "savedSplits is a saved version of the Splits that can be restored\nfor dynamic collapse/expand operations."}, {Name: "savedSubSplits", Doc: "savedSubSplits is a saved version of the SubSplits that can be restored\nfor dynamic collapse/expand operations."}, {Name: "handleDirs", Doc: "handleDirs contains the target directions for each of the handles.\nthis is set by parent split in its style function, and consumed\nby each handle in its own style function."}}})
 
 // NewSplits returns a new [Splits] with the given optional parent:
 // Splits allocates a certain proportion of its space to each of its children,
@@ -56510,7 +56576,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Splits", I
 // according to normalized Splits factors.
 // If all Tiles are Span then a 1D line is generated.  Children are allocated
 // in order along the main axis, according to each of the Tiles,
-// which consume 1, 2 or 3 elements, and have 0, 1 or 2 splits internally.
+// which consume 1 to 4 elements, and have 0 to 3 splits internally.
 // The internal split proportion are stored separately in SubSplits.
 // A [Handle] widget is added to the Parts for each split, allowing the user
 // to drag the relative size of each splits region.
@@ -56759,15 +56825,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
+func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
@@ -56842,7 +56908,7 @@ func NewTimePicker(parent ...tree.Node) *TimePicker <span class="cov0" title="0"
 // Time is the time that we are viewing.
 func (t *TimePicker) SetTime(v time.Time) *TimePicker <span class="cov0" title="0">{ t.Time = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.DatePicker", IDName: "date-picker", Doc: "DatePicker is a widget for picking a date.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Time", Doc: "Time is the time that we are viewing."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.DatePicker", IDName: "date-picker", Doc: "DatePicker is a widget for picking a date.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Time", Doc: "Time is the time that we are viewing."}, {Name: "getTime", Doc: "getTime converts the given calendar grid index to its corresponding time.\nWe must store this logic in a closure so that it can always be recomputed\ncorrectly in the inner closures of the grid maker; otherwise, the local\nvariables needed would be stale."}, {Name: "som", Doc: "som is the start of the month (must be set here to avoid stale variables)."}}})
 
 // NewDatePicker returns a new [DatePicker] with the given optional parent:
 // DatePicker is a widget for picking a date.
@@ -152800,6 +152866,7 @@ func init() <span class="cov8" title="1">{
                 "ThemesN":                       reflect.ValueOf(core.ThemesN),
                 "ThemesValues":                  reflect.ValueOf(core.ThemesValues),
                 "TileFirstLong":                 reflect.ValueOf(core.TileFirstLong),
+                "TilePlus":                      reflect.ValueOf(core.TilePlus),
                 "TileSecondLong":                reflect.ValueOf(core.TileSecondLong),
                 "TileSpan":                      reflect.ValueOf(core.TileSpan),
                 "TileSplit":                     reflect.ValueOf(core.TileSplit),
