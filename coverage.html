@@ -493,7 +493,7 @@
 				
 				<option value="file218">cogentcore.org/core/core/render.go (75.3%)</option>
 				
-				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.9%)</option>
+				<option value="file219">cogentcore.org/core/core/renderwindow.go (50.6%)</option>
 				
 				<option value="file220">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
@@ -43465,7 +43465,7 @@ func (rs *renderScenes) add(w Widget, scIndex map[Widget]int) int <span class="c
                 return -1
         }</span>
         <span class="cov8" title="1">if prvIndex, has := rs.sceneIndex[w]; has </span><span class="cov8" title="1">{
-                if prvIndex != idx </span><span class="cov8" title="1">{
+                if prvIndex != idx </span><span class="cov0" title="0">{
                         sc.imageUpdated = true // need to copy b/c cur has diff image
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -51173,12 +51173,9 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
                 tf.SelectColor = colors.Scheme.Select.Container
                 tf.PlaceholderColor = colors.Scheme.OnSurfaceVariant
                 tf.CursorColor = colors.Scheme.Primary.Base
-
+                s.Cursor = cursors.Text
                 s.VirtualKeyboard = styles.KeyboardSingleLine
-                if !tf.IsReadOnly() </span><span class="cov8" title="1">{
-                        s.Cursor = cursors.Text
-                }</span>
-                <span class="cov8" title="1">s.GrowWrap = false // note: doesn't work with Grow
+                s.GrowWrap = false // note: doesn't work with Grow
                 s.Grow.Set(1, 0)
                 s.Min.Y.Em(1.1)
                 s.Min.X.Ch(20)
@@ -58730,7 +58727,7 @@ func (wb *WidgetBase) handleWidgetStateFromFocus() <span class="cov8" title="1">
                 if wb.AbilityIs(abilities.Focusable) </span><span class="cov8" title="1">{
                         wb.ScrollToThis()
                         wb.SetState(true, states.Focused)
-                        if wb.Styles.VirtualKeyboard != styles.KeyboardNone </span><span class="cov8" title="1">{
+                        if !wb.IsReadOnly() &amp;&amp; wb.Styles.VirtualKeyboard != styles.KeyboardNone </span><span class="cov8" title="1">{
                                 TheApp.ShowVirtualKeyboard(wb.Styles.VirtualKeyboard)
                         }</span>
                 }
@@ -58738,7 +58735,7 @@ func (wb *WidgetBase) handleWidgetStateFromFocus() <span class="cov8" title="1">
         <span class="cov8" title="1">wb.OnFocusLost(func(e events.Event) </span><span class="cov8" title="1">{
                 if wb.AbilityIs(abilities.Focusable) </span><span class="cov8" title="1">{
                         wb.SetState(false, states.Focused)
-                        if wb.Styles.VirtualKeyboard != styles.KeyboardNone </span><span class="cov8" title="1">{
+                        if !wb.IsReadOnly() &amp;&amp; wb.Styles.VirtualKeyboard != styles.KeyboardNone </span><span class="cov8" title="1">{
                                 TheApp.HideVirtualKeyboard()
                         }</span>
                 }
@@ -112129,7 +112126,8 @@ type Style struct { //types:add
         ActualBackground image.Image
 
         // VirtualKeyboard is the virtual keyboard to display, if any,
-        // on mobile platforms when this element is focused.
+        // on mobile platforms when this element is focused. It is not
+        // used if the element is read only.
         VirtualKeyboard VirtualKeyboards
 
         // position is only used for Layout = Nil cases
@@ -139326,8 +139324,8 @@ func (ed *Editor) Init() <span class="cov8" title="1">{
                 ed.HighlightColor = colors.Scheme.Warn.Container
                 ed.CursorColor = colors.Scheme.Primary.Base
 
-                s.VirtualKeyboard = styles.KeyboardMultiLine
                 s.Cursor = cursors.Text
+                s.VirtualKeyboard = styles.KeyboardMultiLine
                 if core.SystemSettings.Editor.WordWrap </span><span class="cov8" title="1">{
                         s.Text.WhiteSpace = styles.WhiteSpacePreWrap
                 }</span> else<span class="cov0" title="0"> {
