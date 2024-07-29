@@ -529,7 +529,7 @@
 				
 				<option value="file236">cogentcore.org/core/core/switches.go (87.5%)</option>
 				
-				<option value="file237">cogentcore.org/core/core/table.go (54.5%)</option>
+				<option value="file237">cogentcore.org/core/core/table.go (56.1%)</option>
 				
 				<option value="file238">cogentcore.org/core/core/tabs.go (74.5%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (47.5%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (48.1%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (23.2%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -49590,13 +49590,14 @@ func (tb *Table) makeHeader(p *tree.Plan) <span class="cov8" title="1">{
         tree.AddAt(p, "header", func(w *Frame) </span><span class="cov8" title="1">{
                 tb.header = w
                 ToolbarStyles(w)
-                w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                w.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        s.Padding.Zero()
                         s.Grow.Set(0, 0)
                         s.Gap.Set(units.Em(0.5)) // matches grid default
                 }</span>)
                 <span class="cov8" title="1">w.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
                         if tb.ShowIndexes </span><span class="cov0" title="0">{
-                                tree.AddAt(p, "head-index", func(w *Text) </span><span class="cov0" title="0">{
+                                tree.AddAt(p, "_head-index", func(w *Text) </span><span class="cov0" title="0">{
                                         w.SetType(TextBodyMedium)
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                                 s.Align.Self = styles.Center
@@ -49607,8 +49608,11 @@ func (tb *Table) makeHeader(p *tree.Plan) <span class="cov8" title="1">{
                         <span class="cov8" title="1">for fli := 0; fli &lt; tb.numVisibleFields; fli++ </span><span class="cov8" title="1">{
                                 field := tb.visibleFields[fli]
                                 tree.AddAt(p, "head-"+field.Name, func(w *Button) </span><span class="cov8" title="1">{
-                                        w.SetType(ButtonMenu)
-                                        w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        w.SetType(ButtonAction)
+                                        w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                                                s.Justify.Content = styles.Start
+                                        }</span>)
+                                        <span class="cov8" title="1">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                                 tb.SortColumn(fli)
                                         }</span>)
                                         <span class="cov8" title="1">w.Updater(func() </span><span class="cov8" title="1">{
@@ -49627,11 +49631,13 @@ func (tb *Table) makeHeader(p *tree.Plan) <span class="cov8" title="1">{
                                                 <span class="cov8" title="1">tb.headerWidths[fli] = len(htxt)
                                                 if fli == tb.sortIndex </span><span class="cov0" title="0">{
                                                         if tb.sortDescending </span><span class="cov0" title="0">{
-                                                                w.SetIcon(icons.KeyboardArrowDown)
+                                                                w.SetIndicator(icons.KeyboardArrowDown)
                                                         }</span> else<span class="cov0" title="0"> {
-                                                                w.SetIcon(icons.KeyboardArrowUp)
+                                                                w.SetIndicator(icons.KeyboardArrowUp)
                                                         }</span>
-                                                }
+                                                } else<span class="cov8" title="1"> {
+                                                        w.SetIndicator(icons.Blank)
+                                                }</span>
                                         })
                                 })
                         }
@@ -49772,26 +49778,16 @@ func (tb *Table) SortColumn(fieldIndex int) <span class="cov0" title="0">{
         sgh := tb.header
         _, idxOff := tb.RowWidgetNs()
 
-        ascending := true
-
         for fli := 0; fli &lt; tb.numVisibleFields; fli++ </span><span class="cov0" title="0">{
                 hdr := sgh.Child(idxOff + fli).(*Button)
                 hdr.SetType(ButtonAction)
                 if fli == fieldIndex </span><span class="cov0" title="0">{
                         if tb.sortIndex == fli </span><span class="cov0" title="0">{
                                 tb.sortDescending = !tb.sortDescending
-                                ascending = !tb.sortDescending
                         }</span> else<span class="cov0" title="0"> {
                                 tb.sortDescending = false
                         }</span>
-                        <span class="cov0" title="0">if ascending </span><span class="cov0" title="0">{
-                                hdr.SetIcon(icons.KeyboardArrowUp)
-                        }</span> else<span class="cov0" title="0"> {
-                                hdr.SetIcon(icons.KeyboardArrowDown)
-                        }</span>
-                } else<span class="cov0" title="0"> {
-                        hdr.SetIcon("none")
-                }</span>
+                }
         }
 
         <span class="cov0" title="0">tb.sortIndex = fieldIndex
@@ -53663,10 +53659,10 @@ func ToolbarStyles(w Widget) <span class="cov8" title="1">{
         <span class="cov8" title="1">wb.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 if s.Direction == styles.Row </span><span class="cov8" title="1">{
                         s.Grow.Set(1, 0)
-                        s.Padding.SetHorizontal(units.Dp(ConstantSpacing(16)))
+                        s.Padding.SetHorizontal(units.Dp(16))
                 }</span> else<span class="cov8" title="1"> {
                         s.Grow.Set(0, 1)
-                        s.Padding.SetVertical(units.Dp(ConstantSpacing(16)))
+                        s.Padding.SetVertical(units.Dp(16))
                 }</span>
         })
         <span class="cov8" title="1">wb.SetOnChildAdded(func(n tree.Node) </span><span class="cov8" title="1">{
@@ -55920,7 +55916,7 @@ func (t *Button) SetIcon(v icons.Icon) *Button <span class="cov8" title="1">{ t.
 // It is automatically set to [icons.KeyboardArrowDown]
 // when there is a Menu elements present unless it is
 // set to [icons.None].
-func (t *Button) SetIndicator(v icons.Icon) *Button <span class="cov0" title="0">{ t.Indicator = v; return t }</span>
+func (t *Button) SetIndicator(v icons.Icon) *Button <span class="cov8" title="1">{ t.Indicator = v; return t }</span>
 
 // SetShortcut sets the [Button.Shortcut]:
 // Shortcut is an optional shortcut keyboard chord to trigger this button,
@@ -84882,7 +84878,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -132749,13 +132745,14 @@ func (tb *Table) UpdateMaxWidths() <span class="cov0" title="0">{
 func (tb *Table) MakeHeader(p *tree.Plan) <span class="cov0" title="0">{
         tree.AddAt(p, "header", func(w *core.Frame) </span><span class="cov0" title="0">{
                 core.ToolbarStyles(w)
-                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                w.FinalStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Padding.Zero()
                         s.Grow.Set(0, 0)
                         s.Gap.Set(units.Em(0.5)) // matches grid default
                 }</span>)
                 <span class="cov0" title="0">w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
                         if tb.ShowIndexes </span><span class="cov0" title="0">{
-                                tree.AddAt(p, "head-index", func(w *core.Text) </span><span class="cov0" title="0">{ // TODO: is not working
+                                tree.AddAt(p, "_head-index", func(w *core.Text) </span><span class="cov0" title="0">{ // TODO: is not working
                                         w.SetType(core.TextBodyMedium)
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                                 s.Align.Self = styles.Center
@@ -132766,9 +132763,11 @@ func (tb *Table) MakeHeader(p *tree.Plan) <span class="cov0" title="0">{
                         <span class="cov0" title="0">for fli := 0; fli &lt; tb.NCols; fli++ </span><span class="cov0" title="0">{
                                 field := tb.Table.Table.ColumnNames[fli]
                                 tree.AddAt(p, "head-"+field, func(w *core.Button) </span><span class="cov0" title="0">{
-                                        w.SetType(core.ButtonMenu)
-                                        w.SetText(field)
-                                        w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                        w.SetType(core.ButtonAction)
+                                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                                s.Justify.Content = styles.Start
+                                        }</span>)
+                                        <span class="cov0" title="0">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                                 tb.SortSliceAction(fli)
                                         }</span>)
                                         <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
@@ -132777,11 +132776,13 @@ func (tb *Table) MakeHeader(p *tree.Plan) <span class="cov0" title="0">{
                                                 tb.headerWidths[fli] = len(field)
                                                 if fli == tb.SortIndex </span><span class="cov0" title="0">{
                                                         if tb.SortDescending </span><span class="cov0" title="0">{
-                                                                w.SetIcon(icons.KeyboardArrowDown)
+                                                                w.SetIndicator(icons.KeyboardArrowDown)
                                                         }</span> else<span class="cov0" title="0"> {
-                                                                w.SetIcon(icons.KeyboardArrowUp)
+                                                                w.SetIndicator(icons.KeyboardArrowUp)
                                                         }</span>
-                                                }
+                                                } else<span class="cov0" title="0"> {
+                                                        w.SetIndicator(icons.Blank)
+                                                }</span>
                                         })
                                 })
                         }
@@ -132967,26 +132968,16 @@ func (tb *Table) SortSliceAction(fldIndex int) <span class="cov0" title="0">{
         sgh := tb.SliceHeader()
         _, idxOff := tb.RowWidgetNs()
 
-        ascending := true
-
         for fli := 0; fli &lt; tb.NCols; fli++ </span><span class="cov0" title="0">{
                 hdr := sgh.Child(idxOff + fli).(*core.Button)
                 hdr.SetType(core.ButtonAction)
                 if fli == fldIndex </span><span class="cov0" title="0">{
                         if tb.SortIndex == fli </span><span class="cov0" title="0">{
                                 tb.SortDescending = !tb.SortDescending
-                                ascending = !tb.SortDescending
                         }</span> else<span class="cov0" title="0"> {
                                 tb.SortDescending = false
                         }</span>
-                        <span class="cov0" title="0">if ascending </span><span class="cov0" title="0">{
-                                hdr.SetIcon(icons.KeyboardArrowUp)
-                        }</span> else<span class="cov0" title="0"> {
-                                hdr.SetIcon(icons.KeyboardArrowDown)
-                        }</span>
-                } else<span class="cov0" title="0"> {
-                        hdr.SetIcon("none")
-                }</span>
+                }
         }
 
         <span class="cov0" title="0">tb.SortIndex = fldIndex
