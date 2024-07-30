@@ -429,7 +429,7 @@
 				
 				<option value="file186">cogentcore.org/core/core/bars.go (23.0%)</option>
 				
-				<option value="file187">cogentcore.org/core/core/blinker.go (66.7%)</option>
+				<option value="file187">cogentcore.org/core/core/blinker.go (59.0%)</option>
 				
 				<option value="file188">cogentcore.org/core/core/body.go (79.5%)</option>
 				
@@ -437,7 +437,7 @@
 				
 				<option value="file190">cogentcore.org/core/core/canvas.go (100.0%)</option>
 				
-				<option value="file191">cogentcore.org/core/core/chooser.go (73.7%)</option>
+				<option value="file191">cogentcore.org/core/core/chooser.go (73.4%)</option>
 				
 				<option value="file192">cogentcore.org/core/core/colormapbutton.go (57.7%)</option>
 				
@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/splits.go (67.2%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/sprite.go (58.9%)</option>
+				<option value="file230">cogentcore.org/core/core/sprite.go (57.9%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/stage.go (75.8%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/text.go (76.9%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/textfield.go (46.1%)</option>
+				<option value="file241">cogentcore.org/core/core/textfield.go (45.2%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/timepicker.go (9.7%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/treesync.go (12.9%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/typegen.go (48.9%)</option>
+				<option value="file247">cogentcore.org/core/core/typegen.go (48.1%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -819,7 +819,7 @@
 				
 				<option value="file381">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file382">cogentcore.org/core/parse/filestate.go (24.2%)</option>
+				<option value="file382">cogentcore.org/core/parse/filestate.go (23.2%)</option>
 				
 				<option value="file383">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -911,7 +911,7 @@
 				
 				<option value="file427">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file428">cogentcore.org/core/parse/parser/rule.go (70.2%)</option>
+				<option value="file428">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
 				
 				<option value="file429">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
@@ -30361,13 +30361,13 @@ func (bl *Blinker) blinkLoop() <span class="cov8" title="1">{
                         bl.Unlock()
                         continue</span>
                 }
-                <span class="cov8" title="1">wb := bl.Widget.AsWidget()
+                <span class="cov0" title="0">wb := bl.Widget.AsWidget()
                 if wb.Scene == nil || wb.Scene.Stage.Main == nil </span><span class="cov0" title="0">{
                         bl.Widget = nil
                         bl.Unlock()
                         continue</span>
                 }
-                <span class="cov8" title="1">bl.Func()</span> // we enter the function locked
+                <span class="cov0" title="0">bl.Func()</span> // we enter the function locked
         }
 
 }
@@ -31212,7 +31212,10 @@ func (ch *Chooser) Init() <span class="cov8" title="1">{
                                         }
                                 })
                                 <span class="cov8" title="1">w.Updater(func() </span><span class="cov8" title="1">{
-                                        w.SetText(ch.CurrentItem.GetText()).SetLeadingIcon(ch.Icon).
+                                        if w.error != nil </span><span class="cov0" title="0">{
+                                                return // don't override anything when we have an invalid value
+                                        }</span>
+                                        <span class="cov8" title="1">w.SetText(ch.CurrentItem.GetText()).SetLeadingIcon(ch.Icon).
                                                 SetTrailingIcon(ch.Indicator, func(e events.Event) </span><span class="cov0" title="0">{
                                                         ch.openMenu(e)
                                                 }</span>)
@@ -31440,7 +31443,10 @@ func (ch *Chooser) selectItemEvent(index int) *Chooser <span class="cov8" title=
                 return ch
         }</span>
         <span class="cov8" title="1">ch.selectItem(index)
-        ch.SendChange()
+        if ch.textField != nil </span><span class="cov0" title="0">{
+                ch.textField.validate()
+        }</span>
+        <span class="cov8" title="1">ch.SendChange()
         return ch</span>
 }
 
@@ -47770,7 +47776,7 @@ func (ss *Sprites) drawSprites(drw system.Drawer) <span class="cov8" title="1">{
                                 continue</span>
                         }
                         <span class="cov8" title="1">sp := ss.Names.ValueByIndex(spi)
-                        if !sp.Active </span><span class="cov8" title="1">{
+                        if !sp.Active </span><span class="cov0" title="0">{
                                 continue</span>
                         }
                         // fmt.Println("ds", imgidx, ii, sp.Geom.Pos)
@@ -52261,22 +52267,22 @@ var (
 
 func init() <span class="cov8" title="1">{
         TheApp.AddQuitCleanFunc(textFieldBlinker.QuitClean)
-        textFieldBlinker.Func = func() </span><span class="cov8" title="1">{
+        textFieldBlinker.Func = func() </span><span class="cov0" title="0">{
                 w := textFieldBlinker.Widget
                 textFieldBlinker.Unlock() // comes in locked
                 if w == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov8" title="1">tf := AsTextField(w)
+                <span class="cov0" title="0">tf := AsTextField(w)
                 tf.AsyncLock()
                 if !w.AsWidget().StateIs(states.Focused) || !w.AsWidget().IsVisible() </span><span class="cov0" title="0">{
                         tf.blinkOn = false
                         tf.renderCursor(false)
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         tf.blinkOn = !tf.blinkOn
                         tf.renderCursor(tf.blinkOn)
                 }</span>
-                <span class="cov8" title="1">tf.AsyncUnlock()</span>
+                <span class="cov0" title="0">tf.AsyncUnlock()</span>
         }
 }
 
@@ -56846,15 +56852,15 @@ type TextFieldEmbedder interface {
 
 // AsTextField returns the given value as a value of type TextField if the type
 // of the given value embeds TextField, or nil otherwise
-func AsTextField(n tree.Node) *TextField <span class="cov8" title="1">{
-        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov8" title="1">{
+func AsTextField(n tree.Node) *TextField <span class="cov0" title="0">{
+        if t, ok := n.(TextFieldEmbedder); ok </span><span class="cov0" title="0">{
                 return t.AsTextField()
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // AsTextField satisfies the [TextFieldEmbedder] interface
-func (t *TextField) AsTextField() *TextField <span class="cov8" title="1">{ return t }</span>
+func (t *TextField) AsTextField() *TextField <span class="cov0" title="0">{ return t }</span>
 
 // SetType sets the [TextField.Type]:
 // Type is the styling type of the text field.
@@ -84879,7 +84885,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -96114,10 +96120,10 @@ func (pr *Rule) DoAct(ps *State, act *Act, parent *Rule, ourAST, parAST *AST) bo
                                 if node == nil </span><span class="cov8" title="1">{
                                         node = nd
                                 }</span>
-                                <span class="cov8" title="1">if findAll </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">if findAll </span><span class="cov0" title="0">{
                                         pn := nd.AsTree().Parent
-                                        for _, pk := range pn.AsTree().Children </span><span class="cov8" title="1">{
-                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov8" title="1">{
+                                        for _, pk := range pn.AsTree().Children </span><span class="cov0" title="0">{
+                                                if pk != nd &amp;&amp; pk.AsTree().Name == nd.AsTree().Name </span><span class="cov0" title="0">{
                                                         adnl = append(adnl, pk)
                                                 }</span>
                                         }
