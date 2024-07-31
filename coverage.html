@@ -455,7 +455,7 @@
 				
 				<option value="file199">cogentcore.org/core/core/flags.go (59.1%)</option>
 				
-				<option value="file200">cogentcore.org/core/core/form.go (64.6%)</option>
+				<option value="file200">cogentcore.org/core/core/form.go (63.2%)</option>
 				
 				<option value="file201">cogentcore.org/core/core/frame.go (30.2%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file609">cogentcore.org/core/texteditor/buffer.go (21.5%)</option>
+				<option value="file609">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file610">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -35134,7 +35134,12 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                         if !reflectx.Underlying(f.value).IsValid() </span><span class="cov8" title="1">{
                                 typnm = "invalid"
                         }</span>
-                        <span class="cov8" title="1">valnm := fmt.Sprintf("value-%s-%s", f.path, typnm)
+                        // We must have a different name for different indexes so that the index
+                        // is always guaranteed to be accurate, which is required since we use it
+                        // as the ground truth everywhere. The index could otherwise become invalid,
+                        // such as when a ShouldDisplayer condition is newly satisfied
+                        // (see https://github.com/cogentcore/core/issues/1096).
+                        <span class="cov8" title="1">valnm := fmt.Sprintf("value-%s-%s-%d", f.path, typnm, i)
                         readOnlyTag := f.field.Tag.Get("edit") == "-"
                         def, hasDef := f.field.Tag.Lookup("default")
 
@@ -35146,12 +35151,16 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                 w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                                         s.SetTextWrap(false)
                                 }</span>)
+                                // TODO: technically we should recompute doc, readOnlyTag,
+                                // def, hasDef, etc every time, as this is not fully robust
+                                // (see https://github.com/cogentcore/core/issues/1098).
                                 <span class="cov8" title="1">doc, _ := types.GetDoc(f.value, f.parent, f.field, label)
                                 w.SetTooltip(doc)
                                 if hasDef </span><span class="cov0" title="0">{
                                         w.SetTooltip("(Default: " + def + ") " + w.Tooltip)
                                         var isDef bool
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                                f := fm.structFields[i]
                                                 isDef = reflectx.ValueIsDefault(f.value, def)
                                                 dcr := "(Double click to reset to default) "
                                                 if !isDef </span><span class="cov0" title="0">{
@@ -35165,6 +35174,7 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                                 }</span>
                                         })
                                         <span class="cov0" title="0">w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                                f := fm.structFields[i]
                                                 if isDef </span><span class="cov0" title="0">{
                                                         return
                                                 }</span>
@@ -35202,6 +35212,7 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                         wb.SetTooltip("(Default: " + def + ") " + wb.Tooltip)
                                 }</span>
                                 <span class="cov8" title="1">wb.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
+                                        f := fm.structFields[i]
                                         fm.Send(events.Input, e)
                                         if f.field.Tag.Get("immediate") == "+" </span><span class="cov0" title="0">{
                                                 wb.SendChange(e)
@@ -35221,7 +35232,8 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                 <span class="cov8" title="1">wb.Updater(func() </span><span class="cov8" title="1">{
                                         wb.SetReadOnly(fm.IsReadOnly() || readOnlyTag)
                                         if i &lt; len(fm.structFields) </span><span class="cov8" title="1">{
-                                                Bind(reflectx.UnderlyingPointer(fm.structFields[i].value).Interface(), w)
+                                                f := fm.structFields[i]
+                                                Bind(reflectx.UnderlyingPointer(f.value).Interface(), w)
                                                 vc := joinValueTitle(fm.ValueTitle, label)
                                                 if vc != wb.ValueTitle </span><span class="cov8" title="1">{
                                                         wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
@@ -134543,7 +134555,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
