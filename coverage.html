@@ -495,7 +495,7 @@
 				
 				<option value="file219">cogentcore.org/core/core/render.go (75.7%)</option>
 				
-				<option value="file220">cogentcore.org/core/core/renderwindow.go (50.5%)</option>
+				<option value="file220">cogentcore.org/core/core/renderwindow.go (53.4%)</option>
 				
 				<option value="file221">cogentcore.org/core/core/scene.go (86.0%)</option>
 				
@@ -521,7 +521,7 @@
 				
 				<option value="file232">cogentcore.org/core/core/stage.go (75.8%)</option>
 				
-				<option value="file233">cogentcore.org/core/core/stages.go (65.8%)</option>
+				<option value="file233">cogentcore.org/core/core/stages.go (69.4%)</option>
 				
 				<option value="file234">cogentcore.org/core/core/style.go (93.2%)</option>
 				
@@ -565,7 +565,7 @@
 				
 				<option value="file254">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file255">cogentcore.org/core/core/windowgeometry.go (15.7%)</option>
+				<option value="file255">cogentcore.org/core/core/windowgeometry.go (48.7%)</option>
 				
 				<option value="file256">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -43301,7 +43301,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43309,7 +43309,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43366,22 +43366,22 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">return</span>
         }
-        <span class="cov0" title="0">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
+        <span class="cov8" title="1">if drw.MaxTextures() != system.MaxTexturesPerSet*3 </span><span class="cov0" title="0">{ // this is essential after hibernate
                 drw.SetMaxTextures(system.MaxTexturesPerSet * 3) // use 3 sets
         }</span>
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43389,7 +43389,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -48564,10 +48564,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.fitInWindow(rg)
@@ -59235,14 +59235,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -59269,7 +59269,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -59302,7 +59302,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -59344,24 +59344,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -59390,25 +59390,25 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">wsz := win.SystemWindow.Size()
+        <span class="cov8" title="1">wsz := win.SystemWindow.Size()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing null size for win: %v\n", win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">ws.mu.Lock()
+        <span class="cov8" title="1">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -59416,7 +59416,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">ws.init()
+        <span class="cov8" title="1">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -59424,44 +59424,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
+        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov8" title="1">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">ws.mu.Unlock()</span>
+        <span class="cov8" title="1">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">ws.resetCache()
+        <span class="cov8" title="1">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -59554,7 +59554,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -59563,7 +59563,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -77151,7 +77151,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/pages.Page", IDName: "page", Doc: "Page represents a content page with support for navigating\nto other pages within the same source content.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Source", Doc: "Source is the filesystem in which the content is located."}, {Name: "Context", Doc: "Context is the page's [htmlcore.Context]."}, {Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "HistoryIndex", Doc: "HistoryIndex is the current place we are at in the History"}, {Name: "PagePath", Doc: "PagePath is the fs path of the current page in [Page.Source]"}, {Name: "URLToPagePath", Doc: "URLToPagePath is a map between user-facing page URLs and underlying\nFS page paths."}, {Name: "nav", Doc: "nav is the navigation tree."}, {Name: "body", Doc: "body is the page body frame."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/pages.Page", IDName: "page", Doc: "Page represents a content page with support for navigating\nto other pages within the same source content.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Source", Doc: "Source is the filesystem in which the content is located."}, {Name: "Context", Doc: "Context is the page's [htmlcore.Context]."}, {Name: "history", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "historyIndex", Doc: "historyIndex is the current place we are at in the History"}, {Name: "pagePath", Doc: "pagePath is the fs path of the current page in [Page.Source]"}, {Name: "urlToPagePath", Doc: "urlToPagePath is a map between user-facing page URLs and underlying\nFS page paths."}, {Name: "nav", Doc: "nav is the navigation tree."}, {Name: "body", Doc: "body is the page body frame."}}})
 
 // NewPage returns a new [Page] with the given optional parent:
 // Page represents a content page with support for navigating
@@ -103261,7 +103261,7 @@ func NewPlot(parent ...tree.Node) *Plot <span class="cov0" title="0">{ return tr
 // documents or other cases where the overall plot size will be small.
 func (t *Plot) SetScale(v float32) *Plot <span class="cov0" title="0">{ t.Scale = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/plot/plotcore.PlotEditor", IDName: "plot-editor", Doc: "PlotEditor is a widget that provides an interactive 2D plot\nof selected columns of tabular data, represented by a [table.IndexView] into\na [table.Table]. Other types of tabular data can be converted into this format.\nThe user can change various options for the plot and also modify the underlying data.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "SaveSVG", Doc: "SaveSVG saves the plot to an svg -- first updates to ensure that plot is current", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "SavePNG", Doc: "SavePNG saves the current plot to a png, capturing current render", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "SaveCSV", Doc: "SaveCSV saves the Table data to a csv (comma-separated values) file with headers (any delim)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname", "delim"}}, {Name: "SaveAll", Doc: "SaveAll saves the current plot to a png, svg, and the data to a tsv -- full save\nAny extension is removed and appropriate extensions are added", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "OpenCSV", Doc: "OpenCSV opens the Table data from a csv (comma-separated values) file (or any delim)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "delim"}}, {Name: "setColumnsByName", Doc: "setColumnsByName turns cols On or Off if their name contains given string", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"nameContains", "on"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "table", Doc: "table is the table of data being plotted."}, {Name: "Options", Doc: "Options are the overall plot options."}, {Name: "Columns", Doc: "Columns are the options for each column of the table."}, {Name: "plot", Doc: "plot is the plot object."}, {Name: "svgFile", Doc: "current svg file"}, {Name: "dataFile", Doc: "current csv data file"}, {Name: "inPlot", Doc: "currently doing a plot"}, {Name: "columnsFrame"}, {Name: "plotWidget"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/plot/plotcore.PlotEditor", IDName: "plot-editor", Doc: "PlotEditor is a widget that provides an interactive 2D plot\nof selected columns of tabular data, represented by a [table.IndexView] into\na [table.Table]. Other types of tabular data can be converted into this format.\nThe user can change various options for the plot and also modify the underlying data.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "SaveSVG", Doc: "SaveSVG saves the plot to an svg -- first updates to ensure that plot is current", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "SavePNG", Doc: "SavePNG saves the current plot to a png, capturing current render", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "SaveCSV", Doc: "SaveCSV saves the Table data to a csv (comma-separated values) file with headers (any delim)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname", "delim"}}, {Name: "SaveAll", Doc: "SaveAll saves the current plot to a png, svg, and the data to a tsv -- full save\nAny extension is removed and appropriate extensions are added", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "OpenCSV", Doc: "OpenCSV opens the Table data from a csv (comma-separated values) file (or any delim)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "delim"}}, {Name: "setColumnsByName", Doc: "setColumnsByName turns columns on or off if their name contains\nthe given string.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"nameContains", "on"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "table", Doc: "table is the table of data being plotted."}, {Name: "Options", Doc: "Options are the overall plot options."}, {Name: "Columns", Doc: "Columns are the options for each column of the table."}, {Name: "plot", Doc: "plot is the plot object."}, {Name: "svgFile", Doc: "current svg file"}, {Name: "dataFile", Doc: "current csv data file"}, {Name: "inPlot", Doc: "currently doing a plot"}, {Name: "columnsFrame"}, {Name: "plotWidget"}}})
 
 // NewPlotEditor returns a new [PlotEditor] with the given optional parent:
 // PlotEditor is a widget that provides an interactive 2D plot
@@ -132943,6 +132943,7 @@ import (
         "strconv"
         "strings"
 
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/base/fileinfo/mimedata"
         "cogentcore.org/core/core"
@@ -133070,6 +133071,12 @@ func (tb *Table) SetTable(et *table.Table) *Table <span class="cov0" title="0">{
         tb.Update()
         return tb</span>
 }
+
+// SetSlice sets the source table to a [table.NewSliceTable]
+// from the given slice.
+func (tb *Table) SetSlice(sl any) *Table <span class="cov0" title="0">{
+        return tb.SetTable(errors.Log1(table.NewSliceTable(sl)))
+}</span>
 
 // AsyncUpdateTable updates the display for asynchronous updating from
 // other goroutines. Also updates indexview (calling Sequential).
@@ -134132,10 +134139,10 @@ func (t *TensorGrid) SetDisplay(v TensorDisplay) *TensorGrid <span class="cov0" 
 // the actual colormap
 func (t *TensorGrid) SetColorMap(v *colormap.Map) *TensorGrid <span class="cov0" title="0">{ t.ColorMap = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/tensor/tensorcore.TensorButton", IDName: "tensor-button", Doc: "TensorButton represents a Tensor with a button for making a [TensorView]\nviewer for an [tensor.Tensor].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Tensor"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/tensor/tensorcore.TensorButton", IDName: "tensor-button", Doc: "TensorButton represents a Tensor with a button for making a [TensorGrid]\nviewer for an [tensor.Tensor].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Tensor"}}})
 
 // NewTensorButton returns a new [TensorButton] with the given optional parent:
-// TensorButton represents a Tensor with a button for making a [TensorView]
+// TensorButton represents a Tensor with a button for making a [TensorGrid]
 // viewer for an [tensor.Tensor].
 func NewTensorButton(parent ...tree.Node) *TensorButton <span class="cov0" title="0">{ return tree.New[TensorButton](parent...) }</span>
 
@@ -134151,10 +134158,10 @@ func NewTableButton(parent ...tree.Node) *TableButton <span class="cov0" title="
 // SetTable sets the [TableButton.Table]
 func (t *TableButton) SetTable(v *table.Table) *TableButton <span class="cov0" title="0">{ t.Table = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/tensor/tensorcore.SimMatButton", IDName: "sim-mat-button", Doc: "SimMatValue presents a button that pulls up the [SimMatGridView] viewer for a [table.Table].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "SimMat"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/tensor/tensorcore.SimMatButton", IDName: "sim-mat-button", Doc: "SimMatValue presents a button that pulls up the [SimMatGrid] viewer for a [table.Table].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "SimMat"}}})
 
 // NewSimMatButton returns a new [SimMatButton] with the given optional parent:
-// SimMatValue presents a button that pulls up the [SimMatGridView] viewer for a [table.Table].
+// SimMatValue presents a button that pulls up the [SimMatGrid] viewer for a [table.Table].
 func NewSimMatButton(parent ...tree.Node) *SimMatButton <span class="cov0" title="0">{ return tree.New[SimMatButton](parent...) }</span>
 
 // SetSimMat sets the [SimMatButton.SimMat]
@@ -148444,7 +148451,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/texteditor.Buffer", IDName: "buffer", Doc: "Buffer is a buffer of text, which can be viewed by [Editor](s).\nIt holds the raw text lines (in original string and rune formats,\nand marked-up from syntax highlighting), and sends signals for making\nedits to the text and coordinating those edits across multiple views.\nEditors always only view a single buffer, so they directly call methods\non the buffer to drive updates, which are then broadcast.\nIt also has methods for loading and saving buffers to files.\nUnlike GUI widgets, its methods generally send events, without an\nexplicit Event suffix.\nInternally, the buffer represents new lines using \\n = LF, but saving\nand loading can deal with Windows/DOS CRLF format.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open loads the given file into the buffer.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Revert", Doc: "Revert re-opens text from the current file, if the filename is set; returns false if\nnot. It uses an optimized diff-based update to preserve existing formatting, making it\nvery fast if not very different.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "SaveAs", Doc: "SaveAs saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "Save", Doc: "Save saves the current text into the current filename associated with this buffer.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Filename", Doc: "Filename is the filename of the file that was last loaded or saved.\nIt is used when highlighting code."}, {Name: "text", Doc: "text is the current value of the entire text being edited,\nrepresented as a byte slice for efficiency."}, {Name: "Autosave", Doc: "Autosave specifies whether the file should be automatically\nsaved after changes are made."}, {Name: "Options", Doc: "Options are the options for how text editing and viewing works."}, {Name: "Info", Doc: "Info is the full information about the current file."}, {Name: "ParseState", Doc: "ParseState is the parsing state information for the file."}, {Name: "Highlighting", Doc: "Highlighting is the syntax highlighting markup parameters, such as the language and style."}, {Name: "NumLines", Doc: "NumLines is the number of lines in the buffer."}, {Name: "LineColors", Doc: "LineColors are the colors to use for rendering circles\nnext to the line numbers of certain lines."}, {Name: "Lines", Doc: "Lines are the live lines of text being edited, with the latest modifications.\nThey are encoded as runes per line, which is necessary for one-to-one rune/glyph\nrendering correspondence. All TextPos positions are in rune indexes, not byte\nindexes."}, {Name: "lineBytes", Doc: "lineBytes are the live lines of text being edited, with the latest modifications.\nThey are encoded in bytes per line, translated from Lines, and used for input to\nmarkup. It is essential to use Lines and not lineBytes when dealing with TextPos\npositions, which are in runes."}, {Name: "tags", Doc: "tags are the extra custom tagged regions for each line."}, {Name: "hiTags", Doc: "hiTags are the syntax highlighting tags, which are auto-generated."}, {Name: "Markup", Doc: "Markup is the marked-up version of the edited text lines, after being run\nthrough the syntax highlighting process. This is what is actually rendered."}, {Name: "markupEdits", Doc: "markupEdits are the edits that have been made since the last full markup."}, {Name: "byteOffsets", Doc: "byteOffsets are the offsets for the start of each line in the [Buffer.text] byte\nslice. This is not updated with edits. Call SetByteOffs to set it when needed.\nIt is used for re-generating the text in LinesToBytes and set on initial open in\nBytesToLines."}, {Name: "totalBytes", Doc: "totalBytes is the total number of bytes in the document.\nSee byteOffsets for when it is updated."}, {Name: "LinesMu", Doc: "LinesMu is the mutex for updating lines."}, {Name: "markupMu", Doc: "markupMu is the mutex for updating markup."}, {Name: "markupDelayTimer", Doc: "markupDelayTimer is the markup delay timer."}, {Name: "markupDelayMu", Doc: "markupDelayMu is the mutex for updating the markup delay timer."}, {Name: "editors", Doc: "editors are the editors that are currently viewing this buffer."}, {Name: "Undos", Doc: "Undos is the undo manager."}, {Name: "posHistory", Doc: "posHistory is the history of cursor positions.\nIt can be used to move back through them."}, {Name: "Complete", Doc: "Complete is the functions and data for text completion."}, {Name: "spell", Doc: "spell is the functions and data for spelling correction."}, {Name: "currentEditor", Doc: "currentEditor is the current text editor, such as the one that initiated the\nComplete or Correct process. The cursor position in this view is updated, and\nit is reset to nil after usage."}, {Name: "listeners", Doc: "listeners is used for sending standard system events.\nChange is sent for BufferDone, BufferInsert, and BufferDelete."}, {Name: "autoSaving", Doc: "autoSaving is used in atomically safe way to protect autosaving"}, {Name: "markingUp", Doc: "markingUp indicates current markup operation in progress -- don't redo"}, {Name: "Changed", Doc: "Changed indicates if the text has been Changed (edited) relative to the\noriginal, since last EditDone"}, {Name: "NotSaved", Doc: "NotSaved indicates if the text has been changed (edited) relative to the\noriginal, since last Save"}, {Name: "fileModOK", Doc: "fileModOK have already asked about fact that file has changed since being\nopened, user is ok"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/texteditor.Buffer", IDName: "buffer", Doc: "Buffer is a buffer of text, which can be viewed by [Editor](s).\nIt holds the raw text lines (in original string and rune formats,\nand marked-up from syntax highlighting), and sends signals for making\nedits to the text and coordinating those edits across multiple views.\nEditors always only view a single buffer, so they directly call methods\non the buffer to drive updates, which are then broadcast.\nIt also has methods for loading and saving buffers to files.\nUnlike GUI widgets, its methods generally send events, without an\nexplicit Event suffix.\nInternally, the buffer represents new lines using \\n = LF, but saving\nand loading can deal with Windows/DOS CRLF format.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open loads the given file into the buffer.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Revert", Doc: "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "SaveAs", Doc: "SaveAs saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "Save", Doc: "Save saves the current text into the current filename associated with this buffer.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "Lines"}}, Fields: []types.Field{{Name: "Filename", Doc: "Filename is the filename of the file that was last loaded or saved.\nIt is used when highlighting code."}, {Name: "Autosave", Doc: "Autosave specifies whether the file should be automatically\nsaved after changes are made."}, {Name: "Info", Doc: "Info is the full information about the current file."}, {Name: "LineColors", Doc: "LineColors are the colors to use for rendering circles\nnext to the line numbers of certain lines."}, {Name: "editors", Doc: "editors are the editors that are currently viewing this buffer."}, {Name: "posHistory", Doc: "posHistory is the history of cursor positions.\nIt can be used to move back through them."}, {Name: "Complete", Doc: "Complete is the functions and data for text completion."}, {Name: "spell", Doc: "spell is the functions and data for spelling correction."}, {Name: "currentEditor", Doc: "currentEditor is the current text editor, such as the one that initiated the\nComplete or Correct process. The cursor position in this view is updated, and\nit is reset to nil after usage."}, {Name: "listeners", Doc: "listeners is used for sending standard system events.\nChange is sent for BufferDone, BufferInsert, and BufferDelete."}, {Name: "autoSaving", Doc: "autoSaving is used in atomically safe way to protect autosaving"}, {Name: "notSaved", Doc: "notSaved indicates if the text has been changed (edited) relative to the\noriginal, since last Save.  This can be true even when changed flag is\nfalse, because changed is cleared on EditDone, e.g., when texteditor\nis being monitored for OnChange and user does Control+Enter.\nUse IsNotSaved() method to query state."}, {Name: "fileModOK", Doc: "fileModOK have already asked about fact that file has changed since being\nopened, user is ok"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/texteditor.DiffEditor", IDName: "diff-editor", Doc: "DiffEditor presents two side-by-side [Editor]s showing the differences\nbetween two files (represented as lines of strings).", Methods: []types.Method{{Name: "saveFileA", Doc: "saveFileA saves the current state of file A to given filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}, {Name: "saveFileB", Doc: "saveFileB saves the current state of file B to given filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "FileA", Doc: "first file name being compared"}, {Name: "FileB", Doc: "second file name being compared"}, {Name: "RevisionA", Doc: "revision for first file, if relevant"}, {Name: "RevisionB", Doc: "revision for second file, if relevant"}, {Name: "bufferA", Doc: "[Buffer] for A showing the aligned edit view"}, {Name: "bufferB", Doc: "[Buffer] for B showing the aligned edit view"}, {Name: "alignD", Doc: "aligned diffs records diff for aligned lines"}, {Name: "diffs", Doc: "diffs applied"}, {Name: "inInputEvent"}}})
 
@@ -153044,6 +153051,7 @@ func init() <span class="cov8" title="1">{
                 "TileSecondLong":                reflect.ValueOf(core.TileSecondLong),
                 "TileSpan":                      reflect.ValueOf(core.TileSpan),
                 "TileSplit":                     reflect.ValueOf(core.TileSplit),
+                "ToHTML":                        reflect.ValueOf(core.ToHTML),
                 "ToolbarStyles":                 reflect.ValueOf(core.ToolbarStyles),
                 "TooltipStage":                  reflect.ValueOf(core.TooltipStage),
                 "UpdateAll":                     reflect.ValueOf(core.UpdateAll),
@@ -159267,6 +159275,7 @@ func init() <span class="cov8" title="1">{
                 "SpaceEvenly":                  reflect.ValueOf(styles.SpaceEvenly),
                 "Stacked":                      reflect.ValueOf(styles.Stacked),
                 "Start":                        reflect.ValueOf(styles.Start),
+                "StyleDefault":                 reflect.ValueOf(&amp;styles.StyleDefault).Elem(),
                 "StylePropertiesXML":           reflect.ValueOf(styles.StylePropertiesXML),
                 "SubProperties":                reflect.ValueOf(styles.SubProperties),
                 "TB":                           reflect.ValueOf(styles.TB),
@@ -159277,6 +159286,7 @@ func init() <span class="cov8" title="1">{
                 "TextDecorationsValues":        reflect.ValueOf(styles.TextDecorationsValues),
                 "TextDirectionsN":              reflect.ValueOf(styles.TextDirectionsN),
                 "TextDirectionsValues":         reflect.ValueOf(styles.TextDirectionsValues),
+                "ToCSS":                        reflect.ValueOf(styles.ToCSS),
                 "Top":                          reflect.ValueOf(styles.Top),
                 "Underline":                    reflect.ValueOf(styles.Underline),
                 "UnicodeBidiN":                 reflect.ValueOf(styles.UnicodeBidiN),
