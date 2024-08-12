@@ -821,7 +821,7 @@
 				
 				<option value="file382">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file383">cogentcore.org/core/parse/filestate.go (24.2%)</option>
+				<option value="file383">cogentcore.org/core/parse/filestate.go (23.2%)</option>
 				
 				<option value="file384">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -38796,7 +38796,7 @@ func (fr *Frame) SizeDownSetAllocs(iter int) <span class="cov8" title="1">{
 // (generally should be true, but some cases not)
 func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov8" title="1">{
         sz := &amp;fr.Geom.Size
-        sbw := math32.Ceil(fr.Styles.ScrollBarWidth.Dots)
+        sbw := math32.Ceil(fr.Styles.ScrollbarWidth.Dots)
         change := false
         if iter == 0 </span><span class="cov8" title="1">{
                 fr.layout.ScrollSize.SetZero()
@@ -42342,7 +42342,7 @@ func (st *Stage) runPopup() *Stage <span class="cov8" title="1">{
         sc.sceneGeom.Size = maxSz
         sc.sceneGeom.Pos = st.Pos
         sz := sc.prefSize(maxSz)
-        scrollWd := int(sc.Styles.ScrollBarWidth.Dots)
+        scrollWd := int(sc.Styles.ScrollbarWidth.Dots)
         fontHt := 16
         if sc.Styles.Font.Face != nil </span><span class="cov8" title="1">{
                 fontHt = int(sc.Styles.Font.Face.Metrics.Height)
@@ -44402,7 +44402,7 @@ func (fr *Frame) hasAnyScroll() bool <span class="cov8" title="1">{
 
 // ScrollGeom returns the target position and size for scrollbars
 func (fr *Frame) ScrollGeom(d math32.Dims) (pos, sz math32.Vector2) <span class="cov8" title="1">{
-        sbw := math32.Ceil(fr.Styles.ScrollBarWidth.Dots)
+        sbw := math32.Ceil(fr.Styles.ScrollbarWidth.Dots)
         od := d.Other()
         bbmin := math32.Vector2FromPoint(fr.Geom.ContentBBox.Min)
         bbmax := math32.Vector2FromPoint(fr.Geom.ContentBBox.Max)
@@ -46007,9 +46007,9 @@ func (sr *Slider) Init() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">if sr.Type == SliderScrollbar </span><span class="cov8" title="1">{
                         if s.Direction == styles.Row </span><span class="cov8" title="1">{
-                                s.Min.Y = s.ScrollBarWidth
+                                s.Min.Y = s.ScrollbarWidth
                         }</span> else<span class="cov8" title="1"> {
-                                s.Min.X = s.ScrollBarWidth
+                                s.Min.X = s.ScrollbarWidth
                         }</span>
                 }
         })
@@ -46375,7 +46375,7 @@ func (sr *Slider) ApplyScenePos() <span class="cov8" title="1">{
         if !pwb.IsVisible() || pwb.Geom.TotalBBox == zr </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">sbw := math32.Ceil(sr.Styles.ScrollBarWidth.Dots)
+        <span class="cov0" title="0">sbw := math32.Ceil(sr.Styles.ScrollbarWidth.Dots)
         scmax := math32.Vector2FromPoint(sr.Scene.Geom.ContentBBox.Max).SubScalar(sbw)
         sr.Geom.Pos.Total.SetMin(scmax)
         sr.setContentPosFromPos()
@@ -85149,7 +85149,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -110982,14 +110982,14 @@ import (
 
 // IMPORTANT: any changes here must be updated in style_properties.go StyleLayoutFuncs
 
-// ScrollBarWidthDefault is the default width of a scrollbar in Dp
-var ScrollBarWidthDefault = float32(10)
+// DefaultScrollbarWidth is the default [Style.ScrollbarWidth].
+var DefaultScrollbarWidth = units.Dp(10)
 
 func (s *Style) LayoutDefaults() <span class="cov0" title="0">{
         s.Justify.Defaults()
         s.Align.Defaults()
         s.Gap.Set(units.Em(0.5))
-        s.ScrollBarWidth.Dp(ScrollBarWidthDefault)
+        s.ScrollbarWidth = DefaultScrollbarWidth
 }</span>
 
 // ToDots runs ToDots on unit values, to compile down to raw pixels
@@ -111000,7 +111000,7 @@ func (s *Style) LayoutToDots(uc *units.Context) <span class="cov0" title="0">{
         s.Padding.ToDots(uc)
         s.Margin.ToDots(uc)
         s.Gap.ToDots(uc)
-        s.ScrollBarWidth.ToDots(uc)
+        s.ScrollbarWidth.ToDots(uc)
 
         // max must be at least as much as min
         if s.Max.X.Dots &gt; 0 </span><span class="cov0" title="0">{
@@ -112561,8 +112561,9 @@ type Style struct { //types:add
         // within a grid layout
         ColSpan int
 
-        // width of a layout scrollbar
-        ScrollBarWidth units.Value
+        // ScrollbarWidth is the width of layout scrollbars. It defaults
+        // to [DefaultScrollbarWidth], and it is inherited.
+        ScrollbarWidth units.Value
 
         // font styling parameters
         Font Font
@@ -112716,6 +112717,7 @@ func (s *Style) SetAbilities(on bool, able ...abilities.Abilities) <span class="
 func (s *Style) InheritFields(parent *Style) <span class="cov0" title="0">{
         s.Color = parent.Color
         s.Opacity = parent.Opacity
+        s.ScrollbarWidth = parent.ScrollbarWidth
         s.Font.InheritFields(&amp;parent.Font)
         s.Text.InheritFields(&amp;parent.Text)
 }</span>
@@ -113233,7 +113235,7 @@ var styleLayoutFuncs = map[string]styleFunc{
         "z-index": styleFuncInt(int(0),
                 func(obj *Style) *int <span class="cov0" title="0">{ return &amp;obj.ZIndex }</span>),
         "scrollbar-width": styleFuncUnits(units.Value{},
-                func(obj *Style) *units.Value <span class="cov0" title="0">{ return &amp;obj.ScrollBarWidth }</span>),
+                func(obj *Style) *units.Value <span class="cov0" title="0">{ return &amp;obj.ScrollbarWidth }</span>),
 }
 
 /////////////////////////////////////////////////////////////////////////////////
@@ -142467,7 +142469,7 @@ func (ed *Editor) updateFromAlloc() <span class="cov8" title="1">{
         asz := ed.Geom.Size.Alloc.Content
         spsz := sty.BoxSpace().Size()
         asz.SetSub(spsz)
-        sbw := math32.Ceil(ed.Styles.ScrollBarWidth.Dots)
+        sbw := math32.Ceil(ed.Styles.ScrollbarWidth.Dots)
         asz.X -= sbw
         if ed.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 asz.Y -= sbw
@@ -159259,7 +159261,7 @@ func init() <span class="cov8" title="1">{
                 "RTL":                          reflect.ValueOf(styles.RTL),
                 "Right":                        reflect.ValueOf(styles.Right),
                 "Row":                          reflect.ValueOf(styles.Row),
-                "ScrollBarWidthDefault":        reflect.ValueOf(&amp;styles.ScrollBarWidthDefault).Elem(),
+                "DefaultScrollbarWidth":        reflect.ValueOf(&amp;styles.DefaultScrollbarWidth).Elem(),
                 "SetClampMax":                  reflect.ValueOf(styles.SetClampMax),
                 "SetClampMaxVector":            reflect.ValueOf(styles.SetClampMaxVector),
                 "SetClampMin":                  reflect.ValueOf(styles.SetClampMin),
