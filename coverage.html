@@ -695,7 +695,7 @@
 				
 				<option value="file319">cogentcore.org/core/gpu/gpipeline.go (0.0%)</option>
 				
-				<option value="file320">cogentcore.org/core/gpu/gpu.go (5.5%)</option>
+				<option value="file320">cogentcore.org/core/gpu/gpu.go (4.9%)</option>
 				
 				<option value="file321">cogentcore.org/core/gpu/gpudraw/draw.go (0.0%)</option>
 				
@@ -67272,6 +67272,7 @@ func fileAtRevisionDialog(ctx core.Widget, repo vcs.Repo, file, rev string) *cor
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+// This tool prints out information about your available WebGPU devices.
 package main
 
 import (
@@ -67287,7 +67288,8 @@ func main() <span class="cov0" title="0">{
         gpus := instance.EnumerateAdapters(nil)
         for i, a := range gpus </span><span class="cov0" title="0">{
                 props := a.GetInfo()
-                fmt.Println("\n########################\nWebGPU Adapter number:", i)
+                fmt.Println("\n#####################################################################")
+                fmt.Println("WebGPU Adapter number:", i, "  Type:", props.AdapterType.String(), "  Backend:", props.BackendType.String())
                 fmt.Println(reflectx.StringJSON(props))
                 limits := a.GetLimits()
                 fmt.Println(reflectx.StringJSON(limits))
@@ -69850,52 +69852,35 @@ func (gp *GPU) SelectGPU(gpus []*wgpu.Adapter) int <span class="cov0" title="0">
                 }</span>
         }
 
-        <span class="cov0" title="0">for gi := range n </span><span class="cov0" title="0">{
-                // note: we could potentially check for the optional features here
-                // but generally speaking the discrete device is going to be the most
-                // feature-full, so the practical benefit is unlikely to be significant.
+        // scoring system has 1 point for discrete and 1 for non-gl backend
+        <span class="cov0" title="0">hiscore := 0
+        best := 0
+        for gi := range n </span><span class="cov0" title="0">{
+                score := 0
                 props := gpus[gi].GetInfo()
                 if gpuIsBadBackend(props.BackendType) </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">if props.AdapterType == wgpu.AdapterTypeDiscreteGPU </span><span class="cov0" title="0">{
-                        // todo: pick one with best memory
-                        // var memProperties vk.PhysicalDeviceMemoryProperties
-                        // vk.GetPhysicalDeviceMemoryProperties(gpus[gi], &amp;memProperties)
-                        // memProperties.Deref()
-                        // if Debug {
-                        //         log.Printf("vgpu: %d: evaluating discrete device named: %s\n", gi, dnm)
-                        // }
-                        // for mi := uint32(0); mi &lt; memProperties.MemoryHeapCount; mi++ {
-                        //         heap := &amp;memProperties.MemoryHeaps[mi]
-                        //         heap.Deref()
-                        //         // if heap.Flags&amp;vk.MemoryHeapFlags(vk.MemoryHeapDeviceLocalBit) != 0 {
-                        //         sz := int(heap.Size)
-                        //         if sz &gt; maxSz {
-                        //                 devNm = gp.GetDeviceName(&amp;properties, gi)
-                        //                 maxSz = sz
-                        //                 maxIndex = gi
-                        //         }
-                        // }
-                        // }
-                        return gi
+                        score++
                 }</span>
-                // } else {
-                //         if Debug {
-                //                 log.Printf("vgpu: %d: skipping device named: %s -- not discrete\n", gi, dnm)
-                //         }
-                // }
+                <span class="cov0" title="0">if !gpuIsGLdBackend(props.BackendType) </span><span class="cov0" title="0">{
+                        score++
+                }</span>
+                <span class="cov0" title="0">if score &gt; hiscore </span><span class="cov0" title="0">{
+                        hiscore = score
+                        best = gi
+                }</span>
         }
-        <span class="cov0" title="0">return 0</span>
-        // gp.DeviceName = devNm
-        // if Debug {
-        //         log.Printf("vgpu: %d selected device named: %s, memory size: %d\n", maxIndex, devNm, maxSz)
-        // }
-        // return maxIndex
+        <span class="cov0" title="0">return best</span>
 }
 
+func gpuIsGLdBackend(bet wgpu.BackendType) bool <span class="cov0" title="0">{
+        return bet == wgpu.BackendTypeOpenGL || bet == wgpu.BackendTypeOpenGLES
+}</span>
+
 func gpuIsBadBackend(bet wgpu.BackendType) bool <span class="cov0" title="0">{
-        return bet == wgpu.BackendTypeOpenGL || bet == wgpu.BackendTypeOpenGLES || bet == wgpu.BackendTypeUndefined || bet == wgpu.BackendTypeNull
+        return bet == wgpu.BackendTypeUndefined || bet == wgpu.BackendTypeNull
 }</span>
 
 // Release releases GPU resources -- call after everything else has been destroyed
