@@ -881,7 +881,7 @@
 				
 				<option value="file412">cogentcore.org/core/pages/examples/basic/basic.go (0.0%)</option>
 				
-				<option value="file413">cogentcore.org/core/pages/page.go (46.0%)</option>
+				<option value="file413">cogentcore.org/core/pages/page.go (46.3%)</option>
 				
 				<option value="file414">cogentcore.org/core/pages/ppath/ppath.go (25.6%)</option>
 				
@@ -86466,11 +86466,12 @@ func (pg *Page) Init() <span class="cov8" title="1">{
                                                 fpath = needsPath
                                                 tr.SetProperty("no-index", true)
                                         }</span>
-                                        <span class="cov8" title="1">pg.urlToPagePath[tr.PathFrom(w)] = fpath
-                                        // everyone who needs a path gets our path
-                                        for u, p := range pg.urlToPagePath </span><span class="cov8" title="1">{
-                                                if p == needsPath </span><span class="cov0" title="0">{
-                                                        pg.urlToPagePath[u] = fpath
+                                        <span class="cov8" title="1">u := tr.PathFrom(w)
+                                        pg.urlToPagePath[u] = fpath
+                                        // All of our parents who needs a path get our path.
+                                        for pu, pp := range pg.urlToPagePath </span><span class="cov8" title="1">{
+                                                if pp == needsPath &amp;&amp; strings.HasPrefix(u, pu) </span><span class="cov0" title="0">{
+                                                        pg.urlToPagePath[pu] = fpath
                                                 }</span>
                                         }
                                         <span class="cov8" title="1">return nil</span>
