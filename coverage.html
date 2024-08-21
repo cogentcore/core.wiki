@@ -451,7 +451,7 @@
 				
 				<option value="file197">cogentcore.org/core/core/enumgen.go (10.3%)</option>
 				
-				<option value="file198">cogentcore.org/core/core/events.go (39.3%)</option>
+				<option value="file198">cogentcore.org/core/core/events.go (39.4%)</option>
 				
 				<option value="file199">cogentcore.org/core/core/filepicker.go (39.8%)</option>
 				
@@ -463,7 +463,7 @@
 				
 				<option value="file203">cogentcore.org/core/core/funcbutton.go (47.9%)</option>
 				
-				<option value="file204">cogentcore.org/core/core/handle.go (81.8%)</option>
+				<option value="file204">cogentcore.org/core/core/handle.go (78.3%)</option>
 				
 				<option value="file205">cogentcore.org/core/core/html.go (49.4%)</option>
 				
@@ -485,7 +485,7 @@
 				
 				<option value="file214">cogentcore.org/core/core/list.go (27.3%)</option>
 				
-				<option value="file215">cogentcore.org/core/core/mainstage.go (63.8%)</option>
+				<option value="file215">cogentcore.org/core/core/mainstage.go (61.7%)</option>
 				
 				<option value="file216">cogentcore.org/core/core/menu.go (72.2%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/stages.go (69.4%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/style.go (93.2%)</option>
+				<option value="file235">cogentcore.org/core/core/style.go (92.2%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/svg.go (46.6%)</option>
 				
@@ -557,7 +557,7 @@
 				
 				<option value="file250">cogentcore.org/core/core/update.go (94.7%)</option>
 				
-				<option value="file251">cogentcore.org/core/core/value.go (51.9%)</option>
+				<option value="file251">cogentcore.org/core/core/value.go (50.9%)</option>
 				
 				<option value="file252">cogentcore.org/core/core/valuer.go (100.0%)</option>
 				
@@ -33287,11 +33287,13 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                 if em.spriteSlide != nil </span><span class="cov0" title="0">{
                         em.spriteSlide.handleEvent(e)
                         em.spriteSlide.send(events.SlideMove, e)
+                        e.SetHandled()
                         return
                 }</span>
                 <span class="cov8" title="1">if em.slide != nil </span><span class="cov8" title="1">{
                         em.slide.AsWidget().HandleEvent(e)
                         em.slide.AsWidget().Send(events.SlideMove, e)
+                        e.SetHandled()
                         return
                 }</span>
         case events.Scroll:<span class="cov8" title="1">
@@ -33435,17 +33437,20 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                         <span class="cov0" title="0">em.dragHovers = em.updateHovers(hovs, em.dragHovers, e, events.DragEnter, events.DragLeave)
                         em.dragMove(e)                              // updates sprite position
                         em.drag.AsWidget().HandleEvent(e)           // raw drag
-                        em.drag.AsWidget().Send(events.DragMove, e)</span> // usually ignored
+                        em.drag.AsWidget().Send(events.DragMove, e) // usually ignored
+                        e.SetHandled()</span>
                 } else<span class="cov8" title="1"> {
                         if em.dragPress != nil &amp;&amp; em.dragStartCheck(e, DeviceSettings.DragStartTime, DeviceSettings.DragStartDistance) </span><span class="cov0" title="0">{
                                 em.cancelRepeatClick()
                                 em.cancelLongPress()
                                 em.dragPress.AsWidget().Send(events.DragStart, e)
+                                e.SetHandled()
                         }</span> else<span class="cov8" title="1"> if em.slidePress != nil &amp;&amp; em.dragStartCheck(e, DeviceSettings.SlideStartTime, DeviceSettings.DragStartDistance) </span><span class="cov8" title="1">{
                                 em.cancelRepeatClick()
                                 em.cancelLongPress()
                                 em.slide = em.slidePress
                                 em.slide.AsWidget().Send(events.SlideStart, e)
+                                e.SetHandled()
                         }</span>
                 }
                 // if we already have a long press widget, we update it based on our dragging movement
@@ -33456,6 +33461,7 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                 em.cancelRepeatClick()
                 if em.slide != nil </span><span class="cov8" title="1">{
                         em.slide.AsWidget().Send(events.SlideStop, e)
+                        e.SetHandled()
                         em.slide = nil
                         em.press = nil
                 }</span>
@@ -36456,6 +36462,7 @@ func (hl *Handle) Init() <span class="cov8" title="1">{
         })
 
         <span class="cov8" title="1">hl.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
                 pos := hl.parentWidget().PointToRelPos(e.Pos())
                 hl.Pos = math32.FromPoint(pos).Dim(hl.Styles.Direction.Dim())
                 hl.SendChange(e)
@@ -41776,18 +41783,25 @@ func (st *Stage) firstWindowStages() *stages <span class="cov8" title="1">{
 
 // configMainStage does main-stage configuration steps
 func (st *Stage) configMainStage() <span class="cov8" title="1">{
+        sc := st.Scene
         if st.NewWindow </span><span class="cov8" title="1">{
                 st.FullWindow = true
         }</span>
-        // if we are on mobile, we can never have new windows
         <span class="cov8" title="1">if TheApp.Platform().IsMobile() </span><span class="cov8" title="1">{
-                st.NewWindow = false
-        }</span>
+                // If we are a new window dialog on a large single-window platform,
+                // we use a modeless dialog as a substitute.
+                if st.NewWindow &amp;&amp; st.Type == DialogStage &amp;&amp; st.Context != nil &amp;&amp; st.Context.AsWidget().SizeClass() != SizeCompact </span><span class="cov0" title="0">{
+                        st.FullWindow = false
+                        st.Modal = false
+                        st.Scrim = false
+                }</span>
+                // If we are on mobile, we can never have new windows.
+                <span class="cov8" title="1">st.NewWindow = false</span>
+        }
         <span class="cov8" title="1">if st.FullWindow || st.NewWindow </span><span class="cov8" title="1">{
                 st.Scrim = false
         }</span>
-        <span class="cov8" title="1">sc := st.Scene
-        sc.makeSceneBars()
+        <span class="cov8" title="1">sc.makeSceneBars()
         sc.updateScene()</span>
 }
 
@@ -42008,6 +42022,14 @@ func (sm *stages) mainHandleEvent(e events.Event) <span class="cov8" title="1">{
                 st.mainHandleEvent(e)
                 if e.IsHandled() || st.Modal || st.Type == WindowStage || st.FullWindow </span><span class="cov8" title="1">{
                         break</span>
+                }
+                <span class="cov0" title="0">if st.Type == DialogStage </span><span class="cov0" title="0">{ // modeless dialog, by definition
+                        if e.HasPos() &amp;&amp; st.Scene != nil </span><span class="cov0" title="0">{
+                                b := st.Scene.SceneGeom.Bounds()
+                                if e.WindowPos().In(b) </span><span class="cov0" title="0">{ // don't propagate
+                                        break</span>
+                                }
+                        }
                 }
         }
 }
@@ -48746,6 +48768,9 @@ func styleFromTags(w Widget, tags reflect.StructTag) <span class="cov8" title="1
                 setFromTag(tags, "grow", func(v float32) </span><span class="cov0" title="0">{ s.Grow.X = v }</span>)
                 <span class="cov8" title="1">setFromTag(tags, "grow-y", func(v float32) </span><span class="cov0" title="0">{ s.Grow.Y = v }</span>)
         })
+        <span class="cov8" title="1">if tags.Get("new-window") == "+" </span><span class="cov0" title="0">{
+                w.AsWidget().setFlag(true, widgetValueNewWindow)
+        }</span>
 }
 </pre>
 		
@@ -57521,9 +57546,11 @@ func InitValueButton(v Value, allowReadOnly bool, make func(d *Body), after ...f
         }</span>
         <span class="cov8" title="1">wb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 if allowReadOnly || !wb.IsReadOnly() </span><span class="cov0" title="0">{
-                        wb.setFlag(e.HasAnyModifier(key.Shift), widgetValueNewWindow)
-                        openValueDialog(v, make, after...)
-                }</span>
+                        if e.HasAnyModifier(key.Shift) </span><span class="cov0" title="0">{
+                                wb.setFlag(!wb.hasFlag(widgetValueNewWindow), widgetValueNewWindow)
+                        }</span>
+                        <span class="cov0" title="0">openValueDialog(v, make, after...)</span>
+                }
         })
 }
 
