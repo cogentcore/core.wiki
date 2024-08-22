@@ -823,7 +823,7 @@
 				
 				<option value="file383">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file384">cogentcore.org/core/parse/filestate.go (23.2%)</option>
+				<option value="file384">cogentcore.org/core/parse/filestate.go (24.2%)</option>
 				
 				<option value="file385">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -849,9 +849,9 @@
 				
 				<option value="file396">cogentcore.org/core/parse/languages/golang/funcs.go (0.0%)</option>
 				
-				<option value="file397">cogentcore.org/core/parse/languages/golang/golang.go (25.7%)</option>
+				<option value="file397">cogentcore.org/core/parse/languages/golang/golang.go (23.8%)</option>
 				
-				<option value="file398">cogentcore.org/core/parse/languages/golang/parsedir.go (14.9%)</option>
+				<option value="file398">cogentcore.org/core/parse/languages/golang/parsedir.go (0.0%)</option>
 				
 				<option value="file399">cogentcore.org/core/parse/languages/golang/typeinfer.go (0.0%)</option>
 				
@@ -915,7 +915,7 @@
 				
 				<option value="file429">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file430">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
+				<option value="file430">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
 				
 				<option value="file431">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
@@ -1279,7 +1279,7 @@
 				
 				<option value="file611">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file612">cogentcore.org/core/texteditor/buffer.go (21.5%)</option>
+				<option value="file612">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file613">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -1301,7 +1301,7 @@
 				
 				<option value="file622">cogentcore.org/core/texteditor/difflib/tester/tester.go (0.0%)</option>
 				
-				<option value="file623">cogentcore.org/core/texteditor/editor.go (60.4%)</option>
+				<option value="file623">cogentcore.org/core/texteditor/editor.go (61.3%)</option>
 				
 				<option value="file624">cogentcore.org/core/texteditor/enumgen.go (0.0%)</option>
 				
@@ -85095,7 +85095,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -88148,7 +88148,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) <span class="cov8
                 // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 path = strings.TrimSuffix(path, string([]rune{filepath.Separator}))
                 pfs.WaitGp.Add(1)
-                go func() </span><span class="cov8" title="1">{
+                go func() </span><span class="cov0" title="0">{
                         gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
                         // fmt.Println("done import")
@@ -88340,21 +88340,21 @@ var TheParseDirs ParseDirLocks
 // used when integrating any external symbols back into another filestate.
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
-func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov8" title="1">{
+func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov0" title="0">{
         pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span><span class="cov0" title="0">{ // remove first alias
                 path = pfld[1]
         }</span>
-        <span class="cov8" title="1">pd.Mu.Lock()
-        if pd.Dirs == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">pd.Mu.Lock()
+        if pd.Dirs == nil </span><span class="cov0" title="0">{
                 pd.Dirs = make(map[string]*ParseDirLock)
         }</span>
-        <span class="cov8" title="1">ds, has := pd.Dirs[path]
-        if !has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        if !has </span><span class="cov0" title="0">{
                 ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
         }</span>
-        <span class="cov8" title="1">pd.Mu.Unlock()
+        <span class="cov0" title="0">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -88378,22 +88378,22 @@ var ParseDirExcludes = []string{
 }
 
 // ParseDir is the interface call for parsing a directory
-func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov0" title="0">{
         if path == "" || path == "C" || path[0] == '_' </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
-func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov8" title="1">{
+func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol <span class="cov0" title="0">{
         var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span><span class="cov0" title="0">{
                 pkgPathAbs = path
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 pkgPathAbs = path
                 if gm == "off" </span><span class="cov0" title="0">{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
@@ -88411,12 +88411,12 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
                                 return nil
                         }</span>
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
-                } else<span class="cov8" title="1"> { // modules mode
+                } else<span class="cov0" title="0"> { // modules mode
                         fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span><span class="cov0" title="0">{         // rebuild always re-paths
                                 pkgPathAbs = fabs
                                 // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 // fmt.Printf("mod: loading package: %s\n", path)
                                 // packages automatically deals with GOPATH vs. modules, etc.
                                 pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
@@ -88681,7 +88681,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) <sp
 
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
-func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov8" title="1">{
+func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) <span class="cov0" title="0">{
         psym := gl.ParseDir(fs, path, parse.LanguageDirOptions{})
         if psym != nil </span><span class="cov0" title="0">{
                 gl.AddPkgToSyms(fs, psym)
@@ -96101,7 +96101,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAST, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
@@ -96159,7 +96159,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name), pr)
+                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -134951,7 +134951,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
@@ -139859,28 +139859,34 @@ func (ed *Editor) resetState() <span class="cov8" title="1">{
 
 // SetBuffer sets the [Buffer] that this is an editor of, and interconnects their events.
 func (ed *Editor) SetBuffer(buf *Buffer) *Editor <span class="cov8" title="1">{
-        if ed == nil || buf != nil &amp;&amp; ed.Buffer == buf </span><span class="cov0" title="0">{
+        oldbuf := ed.Buffer
+        if ed == nil || buf != nil &amp;&amp; oldbuf == buf </span><span class="cov0" title="0">{
                 return ed
         }</span>
         // had := false
-        <span class="cov8" title="1">if ed.Buffer != nil </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if oldbuf != nil </span><span class="cov8" title="1">{
                 // had = true
-                ed.Buffer.deleteEditor(ed)
+                oldbuf.Lock()
+                oldbuf.deleteEditor(ed)
+                oldbuf.Unlock() // done with oldbuf now
         }</span>
         <span class="cov8" title="1">ed.Buffer = buf
         ed.resetState()
         if buf != nil </span><span class="cov8" title="1">{
+                buf.Lock()
                 buf.addEditor(ed)
                 bhl := len(buf.posHistory)
                 if bhl &gt; 0 </span><span class="cov0" title="0">{
                         cp := buf.posHistory[bhl-1]
                         ed.posHistoryIndex = bhl - 1
+                        buf.Unlock()
                         ed.SetCursorShow(cp)
                 }</span> else<span class="cov8" title="1"> {
+                        buf.Unlock()
                         ed.SetCursorShow(lexer.Pos{})
                 }</span>
         }
-        <span class="cov8" title="1">ed.layoutAllLines()
+        <span class="cov8" title="1">ed.layoutAllLines() // relocks
         ed.NeedsLayout()
         return ed</span>
 }
@@ -142551,7 +142557,7 @@ func (ed *Editor) layoutAllLines() <span class="cov8" title="1">{
                 off += lsz
                 mxwd = math32.Max(mxwd, rn.BBox.Size().X)</span>
         }
-        <span class="cov8" title="1">ed.Buffer.Unlock()
+        <span class="cov8" title="1">buf.Unlock()
         ed.linesSize = math32.Vec2(mxwd, off)
         ed.lastlineLayoutSize = ed.lineLayoutSize
         ed.internalSizeFromLines()</span>
