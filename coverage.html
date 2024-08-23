@@ -823,7 +823,7 @@
 				
 				<option value="file383">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file384">cogentcore.org/core/parse/filestate.go (23.2%)</option>
+				<option value="file384">cogentcore.org/core/parse/filestate.go (24.2%)</option>
 				
 				<option value="file385">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -945,19 +945,19 @@
 				
 				<option value="file444">cogentcore.org/core/parse/token/token.go (22.2%)</option>
 				
-				<option value="file445">cogentcore.org/core/plot/axis.go (63.2%)</option>
+				<option value="file445">cogentcore.org/core/plot/axis.go (73.7%)</option>
 				
 				<option value="file446">cogentcore.org/core/plot/data.go (0.0%)</option>
 				
 				<option value="file447">cogentcore.org/core/plot/draw.go (84.8%)</option>
 				
-				<option value="file448">cogentcore.org/core/plot/labelling.go (81.1%)</option>
+				<option value="file448">cogentcore.org/core/plot/labelling.go (80.0%)</option>
 				
 				<option value="file449">cogentcore.org/core/plot/legend.go (53.8%)</option>
 				
 				<option value="file450">cogentcore.org/core/plot/line.go (85.0%)</option>
 				
-				<option value="file451">cogentcore.org/core/plot/plot.go (29.6%)</option>
+				<option value="file451">cogentcore.org/core/plot/plot.go (37.5%)</option>
 				
 				<option value="file452">cogentcore.org/core/plot/plotcore/barplot.go (0.0%)</option>
 				
@@ -965,15 +965,15 @@
 				
 				<option value="file454">cogentcore.org/core/plot/plotcore/options.go (48.3%)</option>
 				
-				<option value="file455">cogentcore.org/core/plot/plotcore/plot.go (48.5%)</option>
+				<option value="file455">cogentcore.org/core/plot/plotcore/plot.go (50.7%)</option>
 				
-				<option value="file456">cogentcore.org/core/plot/plotcore/ploteditor.go (40.8%)</option>
+				<option value="file456">cogentcore.org/core/plot/plotcore/ploteditor.go (42.4%)</option>
 				
-				<option value="file457">cogentcore.org/core/plot/plotcore/tablexy.go (49.1%)</option>
+				<option value="file457">cogentcore.org/core/plot/plotcore/tablexy.go (49.5%)</option>
 				
 				<option value="file458">cogentcore.org/core/plot/plotcore/typegen.go (16.7%)</option>
 				
-				<option value="file459">cogentcore.org/core/plot/plotcore/xyplot.go (57.3%)</option>
+				<option value="file459">cogentcore.org/core/plot/plotcore/xyplot.go (57.8%)</option>
 				
 				<option value="file460">cogentcore.org/core/plot/plots/barchart.go (90.1%)</option>
 				
@@ -981,7 +981,7 @@
 				
 				<option value="file462">cogentcore.org/core/plot/plots/errbars.go (44.7%)</option>
 				
-				<option value="file463">cogentcore.org/core/plot/plots/labels.go (82.4%)</option>
+				<option value="file463">cogentcore.org/core/plot/plots/labels.go (86.4%)</option>
 				
 				<option value="file464">cogentcore.org/core/plot/plots/line.go (93.4%)</option>
 				
@@ -1215,7 +1215,7 @@
 				
 				<option value="file579">cogentcore.org/core/tensor/stats/pca/svd.go (77.5%)</option>
 				
-				<option value="file580">cogentcore.org/core/tensor/stats/simat/simat.go (76.7%)</option>
+				<option value="file580">cogentcore.org/core/tensor/stats/simat/simat.go (75.7%)</option>
 				
 				<option value="file581">cogentcore.org/core/tensor/stats/simat/tensor.go (0.0%)</option>
 				
@@ -85095,7 +85095,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -85293,6 +85293,7 @@ package bibtex
 import (
         "bytes"
         "fmt"
+        "slices"
         "sort"
         "strconv"
         "strings"
@@ -85437,6 +85438,13 @@ func (bib *BibTex) AddEntry(entry *BibEntry) <span class="cov0" title="0">{
 func (bib *BibTex) AddStringVar(key string, val BibString) <span class="cov0" title="0">{
         bib.StringVar[key] = &amp;BibVar{Key: key, Value: val}
 }</span>
+
+// SortEntries sorts entries by CiteName.
+func (bib *BibTex) SortEntries() <span class="cov0" title="0">{
+        slices.SortFunc(bib.Entries, func(a, b *BibEntry) int </span><span class="cov0" title="0">{
+                return strings.Compare(a.CiteName, b.CiteName)
+        }</span>)
+}
 
 // GetStringVar looks up a string by its key.
 func (bib *BibTex) GetStringVar(key string) *BibVar <span class="cov0" title="0">{
@@ -100087,16 +100095,16 @@ func (ax *Axis) Defaults(dim math32.Dims) <span class="cov8" title="1">{
 
 // SanitizeRange ensures that the range of the axis makes sense.
 func (ax *Axis) SanitizeRange() <span class="cov8" title="1">{
-        if math32.IsInf(ax.Min, 0) </span><span class="cov0" title="0">{
+        if math32.IsInf(ax.Min, 0) </span><span class="cov8" title="1">{
                 ax.Min = 0
         }</span>
-        <span class="cov8" title="1">if math32.IsInf(ax.Max, 0) </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if math32.IsInf(ax.Max, 0) </span><span class="cov8" title="1">{
                 ax.Max = 0
         }</span>
         <span class="cov8" title="1">if ax.Min &gt; ax.Max </span><span class="cov0" title="0">{
                 ax.Min, ax.Max = ax.Max, ax.Min
         }</span>
-        <span class="cov8" title="1">if ax.Min == ax.Max </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if ax.Min == ax.Max </span><span class="cov8" title="1">{
                 ax.Min--
                 ax.Max++
         }</span>
@@ -100581,7 +100589,7 @@ func (ax *Axis) sizeX(pt *Plot, axw float32) (ht, lpad, rpad int) <span class="c
         }</span>
         <span class="cov8" title="1">lw := ax.Line.Width.Dots
         lpad = int(math32.Ceil(lw)) + 2
-        rpad = int(math32.Ceil(lw)) + 2
+        rpad = int(math32.Ceil(lw)) + 10
         tht := float32(0)
         if len(ax.ticks) &gt; 0 </span><span class="cov8" title="1">{
                 if ax.drawTicks() </span><span class="cov8" title="1">{
@@ -101133,7 +101141,7 @@ func density(have, want int, dMin, dMax, lMin, lMax float32) float32 <span class
         if d := rho / rhot; d &gt;= 1 </span><span class="cov8" title="1">{
                 return 2 - d
         }</span>
-        <span class="cov8" title="1">return 2 - rhot/rho</span>
+        <span class="cov0" title="0">return 2 - rhot/rho</span>
 }
 
 // maxDensity returns the maximum density score achievable for have and want.
@@ -101429,12 +101437,8 @@ func New() *Plot <span class="cov8" title="1">{
 // When drawing the plot, Plotters are drawn in the
 // order in which they were added to the plot.
 func (pt *Plot) Add(ps ...Plotter) <span class="cov0" title="0">{
-        for _, d := range ps </span><span class="cov0" title="0">{
-                pt.UpdateRangeFromPlotter(d)
-        }</span>
-
-        <span class="cov0" title="0">pt.Plotters = append(pt.Plotters, ps...)</span>
-}
+        pt.Plotters = append(pt.Plotters, ps...)
+}</span>
 
 // SetPixels sets the backing pixels image to given image.RGBA
 func (pt *Plot) SetPixels(img *image.RGBA) <span class="cov8" title="1">{
@@ -101442,6 +101446,7 @@ func (pt *Plot) SetPixels(img *image.RGBA) <span class="cov8" title="1">{
         pt.Paint = paint.NewContextFromImage(pt.Pixels)
         pt.Paint.UnitContext.DPI = pt.DPI
         pt.Size = pt.Pixels.Bounds().Size()
+        pt.UpdateRange() // needs context, to automatically update for labels
 }</span>
 
 // Resize sets the size of the output image to given size.
@@ -101517,7 +101522,7 @@ func (pt *Plot) NominalY(names ...string) <span class="cov0" title="0">{
 // UpdateRange updates the axis range values based on current Plot values.
 // This first resets the range so any fixed additional range values should
 // be set after this point.
-func (pt *Plot) UpdateRange() <span class="cov0" title="0">{
+func (pt *Plot) UpdateRange() <span class="cov8" title="1">{
         pt.X.Min = math32.Inf(+1)
         pt.X.Max = math32.Inf(-1)
         pt.Y.Min = math32.Inf(+1)
@@ -101529,7 +101534,7 @@ func (pt *Plot) UpdateRange() <span class="cov0" title="0">{
 
 func (pt *Plot) UpdateRangeFromPlotter(d Plotter) <span class="cov0" title="0">{
         if x, ok := d.(DataRanger); ok </span><span class="cov0" title="0">{
-                xmin, xmax, ymin, ymax := x.DataRange()
+                xmin, xmax, ymin, ymax := x.DataRange(pt)
                 pt.X.Min = math32.Min(pt.X.Min, xmin)
                 pt.X.Max = math32.Max(pt.X.Max, xmax)
                 pt.Y.Min = math32.Min(pt.Y.Min, ymin)
@@ -101740,9 +101745,8 @@ func (pl *PlotEditor) genPlotBar() <span class="cov0" title="0">{
                 firstXY.table = xview
                 n := xview.Len()
                 for _, cp := range strCols </span><span class="cov0" title="0">{
-                        xy, _ := newTableXYName(xview, xi, xp.TensorIndex, cp.Column, cp.TensorIndex, firstXY.yRange)
-                        xy.labelColumn = xy.yColumn
-                        xy.yColumn = firstXY.yColumn
+                        xy, _ := newTableXY(xview, xi, xp.TensorIndex, firstXY.yColumn, cp.TensorIndex, firstXY.yRange)
+                        xy.labelColumn = xview.Table.ColumnIndex(cp.Column)
                         xy.yIndex = firstXY.yIndex
 
                         xyl := plots.XYLabels{}
@@ -102169,12 +102173,17 @@ type Plot struct {
 
         // Plot is the Plot to display in this widget
         Plot *plot.Plot `set:"-"`
+
+        // SetRangesFunc, if set, is called to adjust the data ranges
+        // after the point when these ranges are updated based on the plot data.
+        SetRangesFunc func()
 }
 
 // SetPlot sets the plot to given Plot, and calls UpdatePlot to ensure it is
 // drawn at the current size of this widget
 func (pt *Plot) SetPlot(pl *plot.Plot) <span class="cov8" title="1">{
         if pl != nil &amp;&amp; pt.Plot != nil &amp;&amp; pt.Plot.Pixels != nil </span><span class="cov8" title="1">{
+                pl.DPI = pt.Scale * pt.Styles.UnitContext.DPI
                 pl.SetPixels(pt.Plot.Pixels) // re-use the image!
         }</span>
         <span class="cov8" title="1">pt.Plot = pl
@@ -102194,7 +102203,10 @@ func (pt *Plot) updatePlot() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">pt.Plot.DPI = pt.Scale * pt.Styles.UnitContext.DPI
         pt.Plot.Resize(sz)
-        pt.Plot.Draw()
+        if pt.SetRangesFunc != nil </span><span class="cov8" title="1">{
+                pt.SetRangesFunc()
+        }</span>
+        <span class="cov8" title="1">pt.Plot.Draw()
         pt.NeedsRender()</span>
 }
 
@@ -102290,7 +102302,6 @@ package plotcore
 //go:generate core generate
 
 import (
-        "fmt"
         "io/fs"
         "log/slog"
         "path/filepath"
@@ -102387,8 +102398,10 @@ func (pl *PlotEditor) Init() <span class="cov8" title="1">{
         }</span>)
 
         <span class="cov8" title="1">pl.Updater(func() </span><span class="cov8" title="1">{
-                pl.Options.fromMeta(pl.table.Table)
-        }</span>)
+                if pl.table != nil &amp;&amp; pl.table.Table != nil </span><span class="cov8" title="1">{
+                        pl.Options.fromMeta(pl.table.Table)
+                }</span>
+        })
         <span class="cov8" title="1">tree.AddChildAt(pl, "columns", func(w *core.Frame) </span><span class="cov8" title="1">{
                 pl.columnsFrame = w
                 w.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -102620,7 +102633,31 @@ func (pl *PlotEditor) genPlot() <span class="cov8" title="1">{
                 pl.genPlotBar()</span>
         }
         <span class="cov8" title="1">pl.plotWidget.Scale = pl.Options.Scale
-        pl.plotWidget.SetPlot(pl.plot) // redraws etc
+        pl.plotWidget.SetRangesFunc = func() </span><span class="cov8" title="1">{
+                plt := pl.plotWidget.Plot
+                xi, err := pl.table.Table.ColumnIndexTry(pl.Options.XAxis)
+                if err == nil </span><span class="cov8" title="1">{
+                        xp := pl.Columns[xi]
+                        if xp.Range.FixMin </span><span class="cov0" title="0">{
+                                plt.X.Min = math32.Min(plt.X.Min, float32(xp.Range.Min))
+                        }</span>
+                        <span class="cov8" title="1">if xp.Range.FixMax </span><span class="cov0" title="0">{
+                                plt.X.Max = math32.Max(plt.X.Max, float32(xp.Range.Max))
+                        }</span>
+                }
+                <span class="cov8" title="1">for _, cp := range pl.Columns </span><span class="cov8" title="1">{ // key that this comes at the end, to actually stick
+                        if !cp.On || cp.IsString </span><span class="cov8" title="1">{
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">if cp.Range.FixMin </span><span class="cov0" title="0">{
+                                plt.Y.Min = math32.Min(plt.Y.Min, float32(cp.Range.Min))
+                        }</span>
+                        <span class="cov8" title="1">if cp.Range.FixMax </span><span class="cov0" title="0">{
+                                plt.Y.Max = math32.Max(plt.Y.Max, float32(cp.Range.Max))
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">pl.plotWidget.SetPlot(pl.plot) // redraws etc
         pl.inPlot = false</span>
 }
 
@@ -102629,22 +102666,9 @@ func (pl *PlotEditor) configPlot(plt *plot.Plot) <span class="cov8" title="1">{
         plt.Title.Text = pl.Options.Title
         plt.X.Label.Text = pl.xLabel()
         plt.Y.Label.Text = pl.yLabel()
-
-        for _, cp := range pl.Columns </span><span class="cov8" title="1">{ // key that this comes at the end, to actually stick
-                if !cp.On || cp.IsString </span><span class="cov8" title="1">{
-                        continue</span>
-                }
-                <span class="cov8" title="1">if cp.Range.FixMin </span><span class="cov0" title="0">{
-                        plt.Y.Min = math32.Min(plt.Y.Min, float32(cp.Range.Min))
-                }</span>
-                <span class="cov8" title="1">if cp.Range.FixMax </span><span class="cov0" title="0">{
-                        plt.Y.Max = math32.Max(plt.Y.Max, float32(cp.Range.Max))
-                }</span>
-        }
-
-        <span class="cov8" title="1">plt.Legend.Position = pl.Options.LegendPosition
-        plt.X.TickText.Style.Rotation = float32(pl.Options.XAxisRotation)</span>
-}
+        plt.Legend.Position = pl.Options.LegendPosition
+        plt.X.TickText.Style.Rotation = float32(pl.Options.XAxisRotation)
+}</span>
 
 // plotXAxis processes the XAxis and returns its index
 func (pl *PlotEditor) plotXAxis(plt *plot.Plot, ixvw *table.IndexView) (xi int, xview *table.IndexView, err error) <span class="cov8" title="1">{
@@ -102864,13 +102888,13 @@ func (pl *PlotEditor) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
                         pw.Restyle()
                 }</span>)
         })
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetIcon(icons.ArrowForward).
-                        SetTooltip("turn on select mode for selecting Plot elements").
-                        OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                fmt.Println("this will select select mode")
-                        }</span>)
-        })
+        // tree.Add(p, func(w *core.Button) {
+        //         w.SetIcon(icons.ArrowForward).
+        //                 SetTooltip("turn on select mode for selecting Plot elements").
+        //                 OnClick(func(e events.Event) {
+        //                         fmt.Println("this will select select mode")
+        //                 })
+        // })
         <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
@@ -102941,9 +102965,7 @@ func (pt *PlotEditor) SizeFinal() <span class="cov8" title="1">{
 package plotcore
 
 import (
-        "errors"
-        "log"
-
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/math32/minmax"
         "cogentcore.org/core/plot"
@@ -102998,8 +103020,7 @@ func newTableXY(dt *table.IndexView, xcol, xtsrIndex, ycol, ytsrIndex int, yrng 
 // Column indexes are enforced to be valid, with an error message if they are not.
 func newTableXYName(dt *table.IndexView, xi, xtsrIndex int, ycol string, ytsrIndex int, yrng minmax.Range32) (*tableXY, error) <span class="cov8" title="1">{
         yi, err := dt.Table.ColumnIndexTry(ycol)
-        if err != nil </span><span class="cov0" title="0">{
-                log.Println(err)
+        if errors.Log(err) != nil </span><span class="cov0" title="0">{
                 return nil, err
         }</span>
         <span class="cov8" title="1">txy := &amp;tableXY{table: dt.Clone(), xColumn: xi, yColumn: yi, xIndex: xtsrIndex, yIndex: ytsrIndex, yRange: yrng}
@@ -103390,9 +103411,8 @@ func (pl *PlotEditor) genPlotXY() <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">if firstXY != nil &amp;&amp; len(strCols) &gt; 0 </span><span class="cov0" title="0">{
                 for _, cp := range strCols </span><span class="cov0" title="0">{
-                        xy, _ := newTableXYName(xview, xi, xp.TensorIndex, cp.Column, cp.TensorIndex, firstXY.yRange)
-                        xy.labelColumn = xy.yColumn
-                        xy.yColumn = firstXY.yColumn
+                        xy, _ := newTableXY(xview, xi, xp.TensorIndex, firstXY.yColumn, cp.TensorIndex, firstXY.yRange)
+                        xy.labelColumn = xview.Table.ColumnIndex(cp.Column)
                         xy.yIndex = firstXY.yIndex
                         lbls, _ := plots.NewLabels(xy)
                         if lbls != nil </span><span class="cov0" title="0">{
@@ -103627,7 +103647,7 @@ func (b *BarChart) Plot(plt *plot.Plot) <span class="cov8" title="1">{
 }
 
 // DataRange implements the plot.DataRanger interface.
-func (b *BarChart) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
+func (b *BarChart) DataRange(plt *plot.Plot) (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
         catMin := b.Offset - b.Pad
         catMax := b.Offset + float32(len(b.Values)-1)*b.Stride + b.Pad
 
@@ -103887,7 +103907,7 @@ func (e *YErrorBars) Plot(plt *plot.Plot) <span class="cov8" title="1">{
 }
 
 // DataRange implements the plot.DataRanger interface.
-func (e *YErrorBars) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
+func (e *YErrorBars) DataRange(plt *plot.Plot) (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
         xmin, xmax = plot.Range(plot.XValues{e})
         ymin = math32.Inf(1)
         ymax = math32.Inf(-1)
@@ -103996,7 +104016,7 @@ func (e *XErrorBars) Plot(plt *plot.Plot) <span class="cov0" title="0">{
 }
 
 // DataRange implements the plot.DataRanger interface.
-func (e *XErrorBars) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov0" title="0">{
+func (e *XErrorBars) DataRange(plt *plot.Plot) (xmin, xmax, ymin, ymax float32) <span class="cov0" title="0">{
         ymin, ymax = plot.Range(plot.YValues{e})
         xmin = math32.Inf(1)
         xmax = math32.Inf(-1)
@@ -104019,15 +104039,12 @@ package plots
 
 import (
         "errors"
+        "image"
 
         "cogentcore.org/core/math32"
         "cogentcore.org/core/plot"
         "cogentcore.org/core/styles/units"
 )
-
-// Copyright (c) 2024, Cogent Core. All rights reserved.
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
 
 // Labels implements the Plotter interface,
 // drawing a set of labels at specified points.
@@ -104048,6 +104065,10 @@ type Labels struct {
 
         // Offset is added directly to the final label location.
         Offset units.XY
+
+        // plot size and number of TextStyle when styles last generated -- don't regen
+        styleSize image.Point
+        styleN    int
 }
 
 // NewLabels returns a new Labels using defaults
@@ -104084,23 +104105,34 @@ func (l *Labels) XYData() (data plot.XYer, pixels plot.XYer) <span class="cov0" 
         return
 }</span>
 
-// Plot implements the Plotter interface, drawing labels.
-func (l *Labels) Plot(plt *plot.Plot) <span class="cov8" title="1">{
+// updateStyles updates the text styles and dots.
+// returns true if custom styles are used per point
+func (l *Labels) updateStyles(plt *plot.Plot) bool <span class="cov8" title="1">{
+        customStyles := len(l.TextStyle) == len(l.XYs)
+        if plt.Size == l.styleSize &amp;&amp; len(l.TextStyle) == l.styleN </span><span class="cov8" title="1">{
+                return customStyles
+        }</span>
+        <span class="cov8" title="1">l.styleSize = plt.Size
+        l.styleN = len(l.TextStyle)
         pc := plt.Paint
         uc := &amp;pc.UnitContext
-        ps := plot.PlotXYs(plt, l.XYs)
-
         l.Offset.ToDots(uc)
-        np := len(l.XYs)
-        customStyles := len(l.TextStyle) == np
-
         for i := range l.TextStyle </span><span class="cov8" title="1">{
                 l.TextStyle[i].ToDots(uc)
         }</span>
+        <span class="cov8" title="1">return customStyles</span>
+}
 
-        <span class="cov8" title="1">var ltxt plot.Text
+// Plot implements the Plotter interface, drawing labels.
+func (l *Labels) Plot(plt *plot.Plot) <span class="cov8" title="1">{
+        ps := plot.PlotXYs(plt, l.XYs)
+        customStyles := l.updateStyles(plt)
+        var ltxt plot.Text
         for i, label := range l.Labels </span><span class="cov8" title="1">{
-                if customStyles </span><span class="cov0" title="0">{
+                if label == "" </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">if customStyles </span><span class="cov0" title="0">{
                         ltxt.Style = l.TextStyle[i]
                 }</span> else<span class="cov8" title="1"> {
                         ltxt.Style = l.TextStyle[0]
@@ -104113,9 +104145,38 @@ func (l *Labels) Plot(plt *plot.Plot) <span class="cov8" title="1">{
 }
 
 // DataRange returns the minimum and maximum X and Y values
-func (l *Labels) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
-        return plot.XYRange(l)
-}</span>
+func (l *Labels) DataRange(plt *plot.Plot) (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
+        xmin, xmax, ymin, ymax = plot.XYRange(l) // first get basic numerical range
+        pxToData := math32.FromPoint(plt.Size)
+        pxToData.X = (xmax - xmin) / pxToData.X
+        pxToData.Y = (ymax - ymin) / pxToData.Y
+        customStyles := l.updateStyles(plt)
+        var ltxt plot.Text
+        for i, label := range l.Labels </span><span class="cov8" title="1">{
+                if label == "" </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">if customStyles </span><span class="cov0" title="0">{
+                        ltxt.Style = l.TextStyle[i]
+                }</span> else<span class="cov8" title="1"> {
+                        ltxt.Style = l.TextStyle[0]
+                }</span>
+                <span class="cov8" title="1">ltxt.Text = label
+                ltxt.Config(plt)
+                tht := pxToData.Y * ltxt.PaintText.BBox.Size().Y
+                twd := 1.1 * pxToData.X * ltxt.PaintText.BBox.Size().X
+                x, y := l.XY(i)
+                minx := x
+                maxx := x + pxToData.X*l.Offset.X.Dots + twd
+                miny := y
+                maxy := y + pxToData.Y*l.Offset.Y.Dots + tht // y is up here
+                xmin = min(xmin, minx)
+                xmax = max(xmax, maxx)
+                ymin = min(ymin, miny)
+                ymax = max(ymax, maxy)</span>
+        }
+        <span class="cov8" title="1">return</span>
+}
 
 // XYLabeler combines the [plot.XYer] and [plot.Labeler] types.
 type XYLabeler interface {
@@ -104333,7 +104394,7 @@ func (pts *Line) Plot(plt *plot.Plot) <span class="cov8" title="1">{
 
 // DataRange returns the minimum and maximum
 // x and y values, implementing the plot.DataRanger interface.
-func (pts *Line) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
+func (pts *Line) DataRange(plt *plot.Plot) (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
         return plot.XYRange(pts)
 }</span>
 
@@ -104433,7 +104494,7 @@ func (pts *Scatter) Plot(plt *plot.Plot) <span class="cov8" title="1">{
 
 // DataRange returns the minimum and maximum
 // x and y values, implementing the plot.DataRanger interface.
-func (pts *Scatter) DataRange() (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
+func (pts *Scatter) DataRange(plt *plot.Plot) (xmin, xmax, ymin, ymax float32) <span class="cov8" title="1">{
         return plot.XYRange(pts)
 }</span>
 
@@ -104865,9 +104926,9 @@ func (DefaultTicks) Ticks(min, max float32) []Tick <span class="cov8" title="1">
         <span class="cov8" title="1">var minorDelta float32
         // See talbotLinHanrahan for the values used here.
         switch step </span>{
-        case 1, 2.5:<span class="cov0" title="0">
+        case 1, 2.5:<span class="cov8" title="1">
                 minorDelta = majorDelta / 5</span>
-        case 2, 3, 4, 5:<span class="cov8" title="1">
+        case 2, 3, 4, 5:<span class="cov0" title="0">
                 minorDelta = majorDelta / step</span>
         default:<span class="cov0" title="0">
                 if majorDelta/2 &lt; dlamchP </span><span class="cov0" title="0">{
@@ -104913,10 +104974,10 @@ func minInt(a, b int) int <span class="cov8" title="1">{
 }
 
 func maxInt(a, b int) int <span class="cov8" title="1">{
-        if a &gt; b </span><span class="cov8" title="1">{
+        if a &gt; b </span><span class="cov0" title="0">{
                 return a
         }</span>
-        <span class="cov0" title="0">return b</span>
+        <span class="cov8" title="1">return b</span>
 }
 
 // LogTicks is suitable for the Ticker field of an Axis,
@@ -126909,6 +126970,11 @@ type SimMat struct {
         // labels for the columns -- blank columns trigger generation of grouping lines
         Columns []string
 }
+
+// NewSimMat returns a new SimMat similarity matrix
+func NewSimMat() *SimMat <span class="cov0" title="0">{
+        return &amp;SimMat{}
+}</span>
 
 // Init initializes SimMat with default Matrix and nil rows, cols
 func (smat *SimMat) Init() <span class="cov8" title="1">{
@@ -158390,6 +158456,7 @@ func init() <span class="cov8" title="1">{
                 "Floor":                    reflect.ValueOf(math32.Floor),
                 "Frexp":                    reflect.ValueOf(math32.Frexp),
                 "FromFixed":                reflect.ValueOf(math32.FromFixed),
+                "FromPoint":                reflect.ValueOf(math32.FromPoint),
                 "Gamma":                    reflect.ValueOf(math32.Gamma),
                 "Hypot":                    reflect.ValueOf(math32.Hypot),
                 "Identity2":                reflect.ValueOf(math32.Identity2),
@@ -158498,7 +158565,6 @@ func init() <span class="cov8" title="1">{
                 "Vec3i":                    reflect.ValueOf(math32.Vec3i),
                 "Vec4":                     reflect.ValueOf(math32.Vec4),
                 "Vector2FromFixed":         reflect.ValueOf(math32.Vector2FromFixed),
-                "FromPoint":         reflect.ValueOf(math32.FromPoint),
                 "Vector2Scalar":            reflect.ValueOf(math32.Vector2Scalar),
                 "Vector2iScalar":           reflect.ValueOf(math32.Vector2iScalar),
                 "Vector3FromVector4":       reflect.ValueOf(math32.Vector3FromVector4),
@@ -158852,11 +158918,11 @@ func init() <span class="cov8" title="1">{
 // _cogentcore_org_core_plot_DataRanger is an interface wrapper for DataRanger type
 type _cogentcore_org_core_plot_DataRanger struct {
         IValue     interface{}
-        WDataRange func() (xmin float32, xmax float32, ymin float32, ymax float32)
+        WDataRange func(pt *plot.Plot) (xmin float32, xmax float32, ymin float32, ymax float32)
 }
 
-func (W _cogentcore_org_core_plot_DataRanger) DataRange() (xmin float32, xmax float32, ymin float32, ymax float32) <span class="cov0" title="0">{
-        return W.WDataRange()
+func (W _cogentcore_org_core_plot_DataRanger) DataRange(pt *plot.Plot) (xmin float32, xmax float32, ymin float32, ymax float32) <span class="cov0" title="0">{
+        return W.WDataRange(pt)
 }</span>
 
 // _cogentcore_org_core_plot_Labeler is an interface wrapper for Labeler type
