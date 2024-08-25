@@ -481,7 +481,7 @@
 				
 				<option value="file212">cogentcore.org/core/core/keyedlist.go (70.1%)</option>
 				
-				<option value="file213">cogentcore.org/core/core/layout.go (85.6%)</option>
+				<option value="file213">cogentcore.org/core/core/layout.go (84.4%)</option>
 				
 				<option value="file214">cogentcore.org/core/core/list.go (27.3%)</option>
 				
@@ -535,7 +535,7 @@
 				
 				<option value="file239">cogentcore.org/core/core/table.go (56.1%)</option>
 				
-				<option value="file240">cogentcore.org/core/core/tabs.go (74.2%)</option>
+				<option value="file240">cogentcore.org/core/core/tabs.go (73.9%)</option>
 				
 				<option value="file241">cogentcore.org/core/core/testing.go (100.0%)</option>
 				
@@ -1279,7 +1279,7 @@
 				
 				<option value="file611">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file612">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
+				<option value="file612">cogentcore.org/core/texteditor/buffer.go (21.5%)</option>
 				
 				<option value="file613">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -39055,11 +39055,13 @@ func (fr *Frame) sizeDownGrowCells(iter int, extra math32.Vector2) bool <span cl
                                 asz = math32.Round(mx + exd*(gr/gsum))
                                 styles.SetClampMax(&amp;asz, ksz.Max.Dim(ma))
                                 if asz &gt; math32.Ceil(alloc.Dim(ma))+1 </span><span class="cov0" title="0">{ // bug!
-                                        fmt.Println(fr, "SizeDownGrowCells error: sub alloc &gt; total to alloc:", asz, alloc.Dim(ma))
-                                        fmt.Println("ma:", ma, "mi:", mi, "ci:", ci, "mx:", mx, "gsum:", gsum, "gr:", gr, "ex:", exd, "par act:", sz.Actual.Content.Dim(ma))
-                                        fmt.Println(fr.layout.String())
-                                        fmt.Println(fr.layout.cellsSize())
-                                }</span>
+                                        if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
+                                                fmt.Println(fr, "SizeDownGrowCells error: sub alloc &gt; total to alloc:", asz, alloc.Dim(ma))
+                                                fmt.Println("ma:", ma, "mi:", mi, "ci:", ci, "mx:", mx, "gsum:", gsum, "gr:", gr, "ex:", exd, "par act:", sz.Actual.Content.Dim(ma))
+                                                fmt.Println(fr.layout.String())
+                                                fmt.Println(fr.layout.cellsSize())
+                                        }</span>
+                                }
                         }
                         <span class="cov8" title="1">if DebugSettings.LayoutTraceDetail </span><span class="cov0" title="0">{
                                 fmt.Println(cwb, ma, "alloc:", asz, "was act:", sz.Actual.Total.Dim(ma), "mx:", mx, "gsum:", gsum, "gr:", gr, "ex:", exd)
@@ -39591,6 +39593,29 @@ func (fr *Frame) scrollResetIfNone() <span class="cov8" title="1">{
                         fr.Geom.Scroll.SetDim(d, 0)
                 }</span>
         }
+}
+
+// DirectRenderDrawBBoxes returns the destination and source bounding boxes
+// for RenderDraw call for widgets that do direct rendering.
+// The destBBox.Min point can be passed as the dp destination point for Draw
+// function, and srcBBox is the source region.  Empty flag indicates if either
+// of the srcBBox dimensions are &lt;= 0.
+func (wb *WidgetBase) DirectRenderDrawBBoxes(srcFullBBox image.Rectangle) (destBBox, srcBBox image.Rectangle, empty bool) <span class="cov0" title="0">{
+        tbb := wb.Geom.TotalBBox
+        destBBox = tbb.Add(wb.Scene.SceneGeom.Pos)
+        srcBBox = srcFullBBox
+        pos := wb.Geom.Pos.Total.ToPoint()
+        if pos.X &lt; tbb.Min.X </span><span class="cov0" title="0">{ // scrolled off left
+                srcBBox.Min.X = tbb.Min.X - pos.X
+        }</span>
+        <span class="cov0" title="0">if pos.Y &lt; tbb.Min.Y </span><span class="cov0" title="0">{
+                srcBBox.Min.X = tbb.Min.Y - pos.X
+        }</span>
+        <span class="cov0" title="0">sz := srcBBox.Size()
+        if sz.X &lt;= 0 || sz.Y &lt;= 0 </span><span class="cov0" title="0">{
+                empty = true
+        }</span>
+        <span class="cov0" title="0">return</span>
 }
 </pre>
 		
@@ -45733,7 +45758,7 @@ func SettingsEditor(b *Body) <span class="cov0" title="0">{
         <span class="cov0" title="0">tabs := NewTabs(b)
 
         for _, se := range AllSettings </span><span class="cov0" title="0">{
-                fr := tabs.NewTab(se.Label())
+                fr, _ := tabs.NewTab(se.Label())
 
                 NewForm(fr).SetStruct(se).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         UpdateSettings(fr, se)
@@ -50350,20 +50375,18 @@ func (ts *Tabs) CurrentTab() (Widget, int) <span class="cov0" title="0">{
         return w, fr.StackTop</span>
 }
 
-// NewTab adds a new tab with the given label and returns the resulting tab frame.
-// It is the main end-user API for creating new tabs. An optional icon can also
-// be passed for the tab button.
-func (ts *Tabs) NewTab(label string, icon ...icons.Icon) *Frame <span class="cov8" title="1">{
+// NewTab adds a new tab with the given label and returns the resulting tab frame
+// and associated tab button, which can be further customized as needed.
+// It is the main end-user API for creating new tabs.
+func (ts *Tabs) NewTab(label string) (*Frame, *Tab) <span class="cov8" title="1">{
         fr := ts.getFrame()
         idx := len(fr.Children)
-        frame := ts.insertNewTab(label, idx, icon...)
-        return frame
+        return ts.insertNewTab(label, idx)
 }</span>
 
 // insertNewTab inserts a new tab with the given label at the given index position
-// within the list of tabs and returns the resulting tab frame. An optional icon
-// can also be passed for the tab button.
-func (ts *Tabs) insertNewTab(label string, idx int, icon ...icons.Icon) *Frame <span class="cov8" title="1">{
+// within the list of tabs and returns the resulting tab frame and button.
+func (ts *Tabs) insertNewTab(label string, idx int) (*Frame, *Tab) <span class="cov8" title="1">{
         tfr := ts.getFrame()
         alreadyExists := tfr.ChildByName(label) != nil
         frame := NewFrame()
@@ -50372,29 +50395,26 @@ func (ts *Tabs) insertNewTab(label string, idx int, icon ...icons.Icon) *Frame <
         frame.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.Direction = styles.Column
         }</span>)
-        <span class="cov8" title="1">button := ts.insertTabButtonAt(label, idx, icon...)
+        <span class="cov8" title="1">button := ts.insertTabButtonAt(label, idx)
         if alreadyExists </span><span class="cov0" title="0">{
                 tree.SetUniqueName(frame)  // prevent duplicate names
                 button.SetName(frame.Name) // must be the same name
         }</span>
         <span class="cov8" title="1">ts.Update()
-        return frame</span>
+        return frame, button</span>
 }
 
 // insertTabButtonAt inserts just the tab button at given index, after the panel has
 // already been added to the frame; assumed to be wrapped in update. Generally
-// for internal use only. An optional icon can also be passed for the tab button.
-func (ts *Tabs) insertTabButtonAt(label string, idx int, icon ...icons.Icon) *Tab <span class="cov8" title="1">{
+// for internal use only.
+func (ts *Tabs) insertTabButtonAt(label string, idx int) *Tab <span class="cov8" title="1">{
         tb := ts.getTabs()
         tab := tree.New[Tab]()
         tb.InsertChild(tab, idx)
         tab.SetName(label)
         tab.SetText(label).SetType(ts.Type).SetCloseIcon(ts.CloseIcon).SetTooltip(label)
         tab.maxChars = ts.maxChars
-        if len(icon) &gt; 0 </span><span class="cov8" title="1">{
-                tab.SetIcon(icon[0])
-        }</span>
-        <span class="cov8" title="1">tab.OnClick(func(e events.Event) </span><span class="cov8" title="1">{
+        tab.OnClick(func(e events.Event) </span><span class="cov8" title="1">{
                 ts.SelectTabByName(tab.Name)
         }</span>)
         <span class="cov8" title="1">fr := ts.getFrame()
@@ -50488,7 +50508,7 @@ func (ts *Tabs) SelectTabByName(name string) *Frame <span class="cov8" title="1"
 func (ts *Tabs) RecycleTab(name string) *Frame <span class="cov0" title="0">{
         frame := ts.TabByName(name)
         if frame == nil </span><span class="cov0" title="0">{
-                frame = ts.NewTab(name)
+                frame, _ = ts.NewTab(name)
         }</span>
         <span class="cov0" title="0">ts.SelectTabByName(name)
         return frame</span>
@@ -63739,7 +63759,7 @@ func main() <span class="cov0" title="0">{
 }</span>
 
 func home(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Home")
+        tab, _ := ts.NewTab("Home")
         tab.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.CenterAll()
         }</span>)
@@ -63762,7 +63782,7 @@ func widgets(ts *core.Tabs) <span class="cov0" title="0">{
 }</span>
 
 func text(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Text")
+        tab, _ := ts.NewTab("Text")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Text")
         core.NewText(tab).SetText("Cogent Core provides fully customizable text elements that can be styled in any way you want. Also, there are pre-configured style types for text that allow you to easily create common text types.")
@@ -63783,7 +63803,7 @@ func makeRow(parent core.Widget) *core.Frame <span class="cov0" title="0">{
 }
 
 func buttons(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Buttons")
+        tab, _ := ts.NewTab("Buttons")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Buttons")
 
@@ -63864,7 +63884,7 @@ func buttons(ts *core.Tabs) <span class="cov0" title="0">{
 }
 
 func inputs(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Inputs")
+        tab, _ := ts.NewTab("Inputs")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Inputs")
         core.NewText(tab).SetText("Cogent Core provides various customizable input widgets that cover all common uses. Various events can be bound to inputs, and their data can easily be fetched and used wherever needed. There are also pre-configured style types for most inputs that allow you to easily switch among common styling patterns.")
@@ -63919,7 +63939,7 @@ func inputs(ts *core.Tabs) <span class="cov0" title="0">{
 }
 
 func sliders(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Sliders")
+        tab, _ := ts.NewTab("Sliders")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Sliders and meters")
         core.NewText(tab).SetText("Cogent Core provides interactive sliders and customizable meters, allowing you to edit and display bounded numbers.")
@@ -63945,7 +63965,7 @@ func sliders(ts *core.Tabs) <span class="cov0" title="0">{
 }
 
 func textEditors(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Text editors")
+        tab, _ := ts.NewTab("Text editors")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Text editors")
         core.NewText(tab).SetText("Cogent Core provides powerful text editors that support advanced code editing features, like syntax highlighting, completion, undo and redo, copy and paste, rectangular selection, and word, line, and page based navigation, selection, and deletion.")
@@ -63957,7 +63977,7 @@ func textEditors(ts *core.Tabs) <span class="cov0" title="0">{
 }</span>
 
 func valueBinding(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Value binding")
+        tab, _ := ts.NewTab("Value binding")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Value binding")
         core.NewText(tab).SetText("Cogent Core provides the value binding system, which allows you to instantly bind Go values to interactive widgets with just a single simple line of code.")
@@ -64040,7 +64060,7 @@ func hello(firstName string, lastName string, age int, likesGo bool) (greeting s
 }
 
 func collections(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Collections")
+        tab, _ := ts.NewTab("Collections")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Collections")
         core.NewText(tab).SetText("Cogent Core provides powerful collection widgets that allow you to easily view and edit complex data types like structs, maps, and slices, allowing you to easily create widgets like lists, tables, and forms.")
@@ -64063,14 +64083,16 @@ func collections(ts *core.Tabs) <span class="cov0" title="0">{
                 List:  []float32{0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7},
         }
 
-        core.NewForm(vts.NewTab("Forms")).SetStruct(&amp;str)
+        ftab, _ := vts.NewTab("Forms")
+        core.NewForm(ftab).SetStruct(&amp;str)
 
         sl := make([]string, 50)
         for i := 0; i &lt; len(sl); i++ </span><span class="cov0" title="0">{
                 sl[i] = fmt.Sprintf("element %d", i)
         }</span>
         <span class="cov0" title="0">sl[10] = "this is a particularly long value"
-        core.NewList(vts.NewTab("Lists")).SetSlice(&amp;sl)
+        ltab, _ := vts.NewTab("Lists")
+        core.NewList(ltab).SetSlice(&amp;sl)
 
         mp := map[string]string{}
 
@@ -64078,7 +64100,8 @@ func collections(ts *core.Tabs) <span class="cov0" title="0">{
         mp["Python"] = "Slow and duck-typed"
         mp["C++"] = "Hard to use and slow to compile"
 
-        core.NewKeyedList(vts.NewTab("Keyed lists")).SetMap(&amp;mp)
+        ktab, _ := vts.NewTab("Keyed lists")
+        core.NewKeyedList(ktab).SetMap(&amp;mp)
 
         tbl := make([]*tableStruct, 50)
         for i := range tbl </span><span class="cov0" title="0">{
@@ -64086,7 +64109,8 @@ func collections(ts *core.Tabs) <span class="cov0" title="0">{
                 tbl[i] = ts
         }</span>
         <span class="cov0" title="0">tbl[0].Name = "this is a particularly long field"
-        core.NewTable(vts.NewTab("Tables")).SetSlice(&amp;tbl)
+        ttab, _ := vts.NewTab("Tables")
+        core.NewTable(ttab).SetSlice(&amp;tbl)
 
         sp := core.NewSplits(vts.NewTab("Trees")).SetSplits(0.3, 0.7)
         tr := core.NewTree(core.NewFrame(sp)).SetText("Root")
@@ -64219,7 +64243,7 @@ func (ts *testStruct) ShouldDisplay(field string) bool <span class="cov0" title=
 }
 
 func dialogs(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Dialogs")
+        tab, _ := ts.NewTab("Dialogs")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Dialogs, snackbars, and windows")
         core.NewText(tab).SetText("Cogent Core provides completely customizable dialogs, snackbars, and windows that allow you to easily display, obtain, and organize information.")
@@ -64318,7 +64342,7 @@ func dialogs(ts *core.Tabs) <span class="cov0" title="0">{
 }
 
 func makeStyles(ts *core.Tabs) <span class="cov0" title="0">{
-        tab := ts.NewTab("Styles")
+        tab, _ := ts.NewTab("Styles")
 
         core.NewText(tab).SetType(core.TextHeadlineLarge).SetText("Styles and layouts")
         core.NewText(tab).SetText("Cogent Core provides a fully customizable styling and layout system that allows you to easily control the position, size, and appearance of all widgets. You can edit the style properties of the outer frame below.")
@@ -122845,7 +122869,7 @@ func main() <span class="cov0" title="0">{
         b := core.NewBody("dataproc")
         tv := core.NewTabs(b)
 
-        nt := tv.NewTab("Planets Data")
+        nt, _ := tv.NewTab("Planets Data")
         tbv := tensorcore.NewTable(nt).SetTable(Planets)
         b.AddAppBar(tbv.MakeToolbar)
         b.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
@@ -122857,17 +122881,17 @@ func main() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">nt = tv.NewTab("Non-Null Rows Desc")
+        <span class="cov0" title="0">nt, _ = tv.NewTab("Non-Null Rows Desc")
         tensorcore.NewTable(nt).SetTable(PlanetsNNDesc)
-        nt = tv.NewTab("All Desc")
+        nt, _ = tv.NewTab("All Desc")
         tensorcore.NewTable(nt).SetTable(PlanetsDesc)
-        nt = tv.NewTab("By Method Orbit")
+        nt, _ = tv.NewTab("By Method Orbit")
         tensorcore.NewTable(nt).SetTable(GpMethodOrbit)
-        nt = tv.NewTab("By Method Year")
+        nt, _ = tv.NewTab("By Method Year")
         tensorcore.NewTable(nt).SetTable(GpMethodYear)
-        nt = tv.NewTab("By Method Decade")
+        nt, _ = tv.NewTab("By Method Decade")
         tensorcore.NewTable(nt).SetTable(GpMethodDecade)
-        nt = tv.NewTab("By Decade")
+        nt, _ = tv.NewTab("By Decade")
         tensorcore.NewTable(nt).SetTable(GpDecade)
 
         tv.SelectTabIndex(0)
@@ -122905,8 +122929,8 @@ func main() <span class="cov0" title="0">{
 
         tv := core.NewTabs(b)
 
-        // nt := tv.NewTab("First")
-        nt := tv.NewTab("Patterns")
+        // nt, _ := tv.NewTab("First")
+        nt, _ := tv.NewTab("Patterns")
         etv := tensorcore.NewTable(nt).SetTable(pats)
         b.AddAppBar(etv.MakeToolbar)
 
@@ -134938,7 +134962,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
@@ -151859,8 +151883,11 @@ func (v *Video) RenderDraw(drw system.Drawer, op draw.Op) <span class="cov0" tit
                 unchanged = false
         }</span>
         <span class="cov0" title="0">v.framePlayed++
-        bb := v.Geom.TotalBBox.Add(v.Scene.SceneGeom.Pos)
-        drw.Scale(bb, frame, image.Rectangle{}, v.Rotation, draw.Src, unchanged)</span>
+        bb, sbb, empty := v.DirectRenderDrawBBoxes(frame.Bounds())
+        if empty </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">drw.Scale(bb, frame, sbb, v.Rotation, draw.Src, unchanged)</span>
 }
 
 // Open opens the video specified by the given filepath.
