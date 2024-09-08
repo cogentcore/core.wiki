@@ -183,9 +183,9 @@
 				
 				<option value="file63">cogentcore.org/core/base/reflectx/maps.go (19.4%)</option>
 				
-				<option value="file64">cogentcore.org/core/base/reflectx/pointers.go (61.7%)</option>
+				<option value="file64">cogentcore.org/core/base/reflectx/pointers.go (72.3%)</option>
 				
-				<option value="file65">cogentcore.org/core/base/reflectx/slices.go (14.7%)</option>
+				<option value="file65">cogentcore.org/core/base/reflectx/slices.go (12.7%)</option>
 				
 				<option value="file66">cogentcore.org/core/base/reflectx/structs.go (38.0%)</option>
 				
@@ -1283,7 +1283,7 @@
 				
 				<option value="file613">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file614">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
+				<option value="file614">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
 				
 				<option value="file615">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -10743,19 +10743,19 @@ func UnderlyingPointer(v reflect.Value) reflect.Value <span class="cov8" title="
 // will be created in the end, so any pointers in the original type will not
 // be nil. For example, in pseudo-code, NonNilNew(**int) will return
 // &amp;(&amp;(&amp;(0))).
-func NonNilNew(typ reflect.Type) reflect.Value <span class="cov0" title="0">{
+func NonNilNew(typ reflect.Type) reflect.Value <span class="cov8" title="1">{
         n := 0
         for typ.Kind() == reflect.Pointer </span><span class="cov0" title="0">{
                 n++
                 typ = typ.Elem()
         }</span>
-        <span class="cov0" title="0">v := reflect.New(typ)
+        <span class="cov8" title="1">v := reflect.New(typ)
         for range n </span><span class="cov0" title="0">{
                 pv := reflect.New(v.Type())
                 pv.Elem().Set(v)
                 v = pv
         }</span>
-        <span class="cov0" title="0">return v</span>
+        <span class="cov8" title="1">return v</span>
 }
 </pre>
 		
@@ -10787,28 +10787,22 @@ func SliceElementType(sl any) reflect.Type <span class="cov8" title="1">{
 
 // SliceElementValue returns a new [reflect.Value] of the [SliceElementType].
 func SliceElementValue(sl any) reflect.Value <span class="cov8" title="1">{
-        typ := SliceElementType(sl)
-        isPointer := typ.Kind() == reflect.Pointer
-        val := reflect.New(NonPointerType(typ)) // make the concrete element
-        if !isPointer </span><span class="cov8" title="1">{
-                val = val.Elem() // use concrete value
-        }</span>
-        <span class="cov8" title="1">return val</span>
-}
+        return NonNilNew(SliceElementType(sl)).Elem()
+}</span>
 
 // SliceNewAt inserts a new blank element at the given index in the given slice.
 // -1 means the end.
 func SliceNewAt(sl any, idx int) <span class="cov8" title="1">{
-        svl := UnderlyingPointer(reflect.ValueOf(sl))
-        svnp := NonPointerValue(svl)
+        up := UnderlyingPointer(reflect.ValueOf(sl))
+        np := up.Elem()
         val := SliceElementValue(sl)
-        sz := svnp.Len()
-        svnp = reflect.Append(svnp, val)
+        sz := np.Len()
+        np = reflect.Append(np, val)
         if idx &gt;= 0 &amp;&amp; idx &lt; sz </span><span class="cov0" title="0">{
-                reflect.Copy(svnp.Slice(idx+1, sz+1), svnp.Slice(idx, sz))
-                svnp.Index(idx).Set(val)
+                reflect.Copy(np.Slice(idx+1, sz+1), np.Slice(idx, sz))
+                np.Index(idx).Set(val)
         }</span>
-        <span class="cov8" title="1">svl.Elem().Set(svnp)</span>
+        <span class="cov8" title="1">up.Elem().Set(np)</span>
 }
 
 // SliceDeleteAt deletes the element at the given index in the given slice.
@@ -39852,10 +39846,10 @@ func (lb *ListBase) sliceElementValue(si int) reflect.Value <span class="cov8" t
         if si &lt; lb.SliceSize </span><span class="cov8" title="1">{
                 val = reflectx.Underlying(lb.sliceUnderlying.Index(si)) // deal with pointer lists
         }</span> else<span class="cov8" title="1"> {
-                val = lb.elementValue
+                val = reflectx.Underlying(lb.elementValue)
         }</span>
         <span class="cov8" title="1">if !val.IsValid() </span><span class="cov0" title="0">{
-                val = lb.elementValue
+                val = reflectx.Underlying(lb.elementValue)
         }</span>
         <span class="cov8" title="1">return val</span>
 }
@@ -112617,7 +112611,7 @@ type Style struct { //types:add
         Direction Directions
 
         // Wrap causes elements to wrap around in the CrossAxis dimension
-        // to fit within sizing constraints (on by default).
+        // to fit within sizing constraints.
         Wrap bool
 
         // Justify specifies the distribution of elements along the main axis,
@@ -135593,7 +135587,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
@@ -150164,7 +150158,9 @@ func (n *NodeBase) WalkDown(fun func(n Node) bool) <span class="cov8" title="1">
 outer:
         for </span><span class="cov8" title="1">{
                 cb := cur.AsTree()
-                if cb.This != nil &amp;&amp; fun(cur) </span><span class="cov8" title="1">{ // false return means stop
+                // fun can destroy the node, so we have to check for nil before and after.
+                // A false return from fun indicates to stop.
+                if cb.This != nil &amp;&amp; fun(cur) &amp;&amp; cb.This != nil </span><span class="cov8" title="1">{
                         cb.This.NodeWalkDown(fun)
                         if cb.HasChildren() </span><span class="cov8" title="1">{
                                 tm[cur] = 0 // 0 for no fields
