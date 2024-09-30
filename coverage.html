@@ -437,7 +437,7 @@
 				
 				<option value="file190">cogentcore.org/core/core/body.go (57.6%)</option>
 				
-				<option value="file191">cogentcore.org/core/core/button.go (89.2%)</option>
+				<option value="file191">cogentcore.org/core/core/button.go (89.4%)</option>
 				
 				<option value="file192">cogentcore.org/core/core/canvas.go (100.0%)</option>
 				
@@ -453,7 +453,7 @@
 				
 				<option value="file198">cogentcore.org/core/core/enumgen.go (10.3%)</option>
 				
-				<option value="file199">cogentcore.org/core/core/events.go (40.1%)</option>
+				<option value="file199">cogentcore.org/core/core/events.go (39.6%)</option>
 				
 				<option value="file200">cogentcore.org/core/core/filepicker.go (34.6%)</option>
 				
@@ -475,13 +475,13 @@
 				
 				<option value="file209">cogentcore.org/core/core/init.go (100.0%)</option>
 				
-				<option value="file210">cogentcore.org/core/core/inlinelist.go (56.2%)</option>
+				<option value="file210">cogentcore.org/core/core/inlinelist.go (54.0%)</option>
 				
 				<option value="file211">cogentcore.org/core/core/inspector.go (0.0%)</option>
 				
 				<option value="file212">cogentcore.org/core/core/keybutton.go (0.0%)</option>
 				
-				<option value="file213">cogentcore.org/core/core/keyedlist.go (69.2%)</option>
+				<option value="file213">cogentcore.org/core/core/keyedlist.go (67.5%)</option>
 				
 				<option value="file214">cogentcore.org/core/core/layout.go (84.4%)</option>
 				
@@ -499,9 +499,9 @@
 				
 				<option value="file221">cogentcore.org/core/core/render.go (74.9%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/renderwindow.go (48.4%)</option>
+				<option value="file222">cogentcore.org/core/core/renderwindow.go (45.1%)</option>
 				
-				<option value="file223">cogentcore.org/core/core/scene.go (86.3%)</option>
+				<option value="file223">cogentcore.org/core/core/scene.go (86.9%)</option>
 				
 				<option value="file224">cogentcore.org/core/core/scroll.go (47.4%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/stage.go (74.2%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/stages.go (70.1%)</option>
+				<option value="file235">cogentcore.org/core/core/stages.go (66.4%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/style.go (92.2%)</option>
 				
@@ -551,7 +551,7 @@
 				
 				<option value="file247">cogentcore.org/core/core/tooltip.go (100.0%)</option>
 				
-				<option value="file248">cogentcore.org/core/core/tree.go (23.1%)</option>
+				<option value="file248">cogentcore.org/core/core/tree.go (23.0%)</option>
 				
 				<option value="file249">cogentcore.org/core/core/treesync.go (12.8%)</option>
 				
@@ -569,7 +569,7 @@
 				
 				<option value="file256">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file257">cogentcore.org/core/core/windowgeometry.go (49.2%)</option>
+				<option value="file257">cogentcore.org/core/core/windowgeometry.go (15.6%)</option>
 				
 				<option value="file258">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -1307,7 +1307,7 @@
 				
 				<option value="file625">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file626">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
+				<option value="file626">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file627">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -30600,6 +30600,11 @@ func (bt *Button) Init() <span class="cov8" title="1">{
                 bt.Send(events.Click, e)
         }</span>)
 
+        <span class="cov8" title="1">bt.Updater(func() </span><span class="cov8" title="1">{
+                // We must get the shortcuts every time since buttons
+                // may be added or removed dynamically.
+                bt.Events().getShortcutsIn(bt)
+        }</span>)
         <span class="cov8" title="1">bt.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
                 // we check if the icons are unset, not if they are nil, so
                 // that people can manually set it to [icons.None]
@@ -34036,17 +34041,6 @@ func (em *Events) managerKeyChordEvents(e events.Event) <span class="cov0" title
         }</span>
 }
 
-// getShortcuts gathers all [Button]s in the [Scene] with a shortcut specified.
-// It recursively navigates [Button.Menu]s. It also gathers shortcuts from the
-// [Scene.ContextMenus].
-func (em *Events) getShortcuts() <span class="cov8" title="1">{
-        em.shortcuts = nil
-        tmps := NewScene()
-        em.scene.applyContextMenus(tmps)
-        em.getShortcutsIn(tmps)
-        em.getShortcutsIn(em.scene)
-}</span>
-
 // getShortcutsIn gathers all [Button]s in the given parent widget with
 // a shortcut specified. It recursively navigates [Button.Menu]s.
 func (em *Events) getShortcutsIn(parent Widget) <span class="cov8" title="1">{
@@ -34063,7 +34057,7 @@ func (em *Events) getShortcutsIn(parent Widget) <span class="cov8" title="1">{
                         bt.Menu(tmps)
                         em.getShortcutsIn(tmps)
                 }</span>
-                <span class="cov8" title="1">return tree.Continue</span>
+                <span class="cov8" title="1">return tree.Break</span> // there are no buttons in buttons
         })
 }
 
@@ -34079,7 +34073,7 @@ func (em *Events) getShortcutsIn(parent Widget) <span class="cov8" title="1">{
 // processing.
 type shortcuts map[key.Chord]*Button
 
-// addShortcut adds given shortcut to given button.
+// addShortcut adds the given shortcut for the given button.
 func (em *Events) addShortcut(chord key.Chord, bt *Button) <span class="cov8" title="1">{
         if chord == "" </span><span class="cov0" title="0">{
                 return
@@ -36840,13 +36834,13 @@ func (il *InlineList) WidgetValue() any <span class="cov8" title="1">{ return &a
 func (il *InlineList) Init() <span class="cov8" title="1">{
         il.Frame.Init()
         il.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
-                sl := reflectx.NonPointerValue(reflectx.UnderlyingPointer(reflect.ValueOf(il.Slice)))
+                sl := reflectx.Underlying(reflect.ValueOf(il.Slice))
 
                 sz := min(sl.Len(), SystemSettings.SliceInlineLength)
                 for i := 0; i &lt; sz; i++ </span><span class="cov8" title="1">{
                         itxt := strconv.Itoa(i)
-                        val := reflectx.UnderlyingPointer(sl.Index(i)) // deal with pointer lists
                         tree.AddNew(p, "value-"+itxt, func() Value </span><span class="cov8" title="1">{
+                                val := reflectx.UnderlyingPointer(sl.Index(i))
                                 return NewValue(val.Interface(), "")
                         }</span>, func(w Value) <span class="cov8" title="1">{
                                 wb := w.AsWidget()
@@ -36862,12 +36856,15 @@ func (il *InlineList) Init() <span class="cov8" title="1">{
                                         }</span>)
                                 }
                                 <span class="cov8" title="1">wb.Updater(func() </span><span class="cov8" title="1">{
+                                        // We need to get the current value each time:
+                                        sl := reflectx.Underlying(reflect.ValueOf(il.Slice))
+                                        val := reflectx.UnderlyingPointer(sl.Index(i))
                                         Bind(val.Interface(), w)
                                         wb.SetReadOnly(il.IsReadOnly())
                                 }</span>)
                         })
                 }
-                <span class="cov8" title="1">if !il.isArray </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if !il.isArray &amp;&amp; !il.IsReadOnly() </span><span class="cov8" title="1">{
                         tree.AddAt(p, "add-button", func(w *Button) </span><span class="cov8" title="1">{
                                 w.SetIcon(icons.Add).SetType(ButtonTonal)
                                 w.Tooltip = "Add an element to the list"
@@ -36876,19 +36873,6 @@ func (il *InlineList) Init() <span class="cov8" title="1">{
                                 }</span>)
                         })
                 }
-                <span class="cov8" title="1">tree.AddAt(p, "edit-button", func(w *Button) </span><span class="cov8" title="1">{
-                        w.SetIcon(icons.Edit).SetType(ButtonTonal)
-                        w.Tooltip = "Edit list in a dialog"
-                        w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                d := NewBody(il.ValueTitle)
-                                NewText(d).SetType(TextSupporting).SetText(il.Tooltip)
-                                NewList(d).SetSlice(il.Slice).SetValueTitle(il.ValueTitle)
-                                d.OnClose(func(e events.Event) </span><span class="cov0" title="0">{
-                                        il.UpdateChange()
-                                }</span>)
-                                <span class="cov0" title="0">d.RunFullDialog(il)</span>
-                        })
-                })
         })
 }
 
@@ -36942,6 +36926,15 @@ func (il *InlineList) contextMenu(m *Scene, idx int) <span class="cov0" title="0
         <span class="cov0" title="0">NewButton(m).SetText("Delete").SetIcon(icons.Delete).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 il.DeleteAt(idx)
         }</span>)
+        <span class="cov0" title="0">NewButton(m).SetText("Open in dialog").SetIcon(icons.OpenInNew).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                d := NewBody(il.ValueTitle)
+                NewText(d).SetType(TextSupporting).SetText(il.Tooltip)
+                NewList(d).SetSlice(il.Slice).SetValueTitle(il.ValueTitle).SetReadOnly(il.IsReadOnly())
+                d.OnClose(func(e events.Event) </span><span class="cov0" title="0">{
+                        il.UpdateChange()
+                }</span>)
+                <span class="cov0" title="0">d.RunFullDialog(il)</span>
+        })
 }
 </pre>
 		
@@ -37471,28 +37464,13 @@ func (kl *KeyedList) Init() <span class="cov8" title="1">{
                                 })
                         }
                 }
-                <span class="cov8" title="1">if kl.Inline </span><span class="cov8" title="1">{
-                        if !kl.IsReadOnly() </span><span class="cov8" title="1">{
-                                tree.AddAt(p, "add-button", func(w *Button) </span><span class="cov8" title="1">{
-                                        w.SetIcon(icons.Add).SetType(ButtonTonal)
-                                        w.Tooltip = "Add an element"
-                                        w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                                kl.AddItem()
-                                        }</span>)
-                                })
-                        }
-                        <span class="cov8" title="1">tree.AddAt(p, "edit-button", func(w *Button) </span><span class="cov8" title="1">{
-                                w.SetIcon(icons.Edit).SetType(ButtonTonal)
-                                w.Tooltip = "Edit in a dialog"
+                <span class="cov8" title="1">if kl.Inline &amp;&amp; !kl.IsReadOnly() </span><span class="cov8" title="1">{
+                        tree.AddAt(p, "add-button", func(w *Button) </span><span class="cov8" title="1">{
+                                w.SetIcon(icons.Add).SetType(ButtonTonal)
+                                w.Tooltip = "Add an element"
                                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                        d := NewBody(kl.ValueTitle)
-                                        NewText(d).SetType(TextSupporting).SetText(kl.Tooltip)
-                                        NewKeyedList(d).SetMap(kl.Map).SetValueTitle(kl.ValueTitle)
-                                        d.OnClose(func(e events.Event) </span><span class="cov0" title="0">{
-                                                kl.UpdateChange(e)
-                                        }</span>)
-                                        <span class="cov0" title="0">d.RunFullDialog(kl)</span>
-                                })
+                                        kl.AddItem()
+                                }</span>)
                         })
                 }
         })
@@ -37508,6 +37486,17 @@ func (kl *KeyedList) contextMenu(m *Scene, keyv reflect.Value) <span class="cov0
         <span class="cov0" title="0">NewButton(m).SetText("Delete").SetIcon(icons.Delete).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 kl.DeleteItem(keyv)
         }</span>)
+        <span class="cov0" title="0">if kl.Inline </span><span class="cov0" title="0">{
+                NewButton(m).SetText("Open in dialog").SetIcon(icons.OpenInNew).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        d := NewBody(kl.ValueTitle)
+                        NewText(d).SetType(TextSupporting).SetText(kl.Tooltip)
+                        NewKeyedList(d).SetMap(kl.Map).SetValueTitle(kl.ValueTitle).SetReadOnly(kl.IsReadOnly())
+                        d.OnClose(func(e events.Event) </span><span class="cov0" title="0">{
+                                kl.UpdateChange(e)
+                        }</span>)
+                        <span class="cov0" title="0">d.RunFullDialog(kl)</span>
+                })
+        }
 }
 
 // toggleSort toggles sorting by values vs. keys
@@ -43584,7 +43573,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43592,7 +43581,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43652,17 +43641,17 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         }
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov8" title="1">rc.geom = rg
+        <span class="cov0" title="0">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43670,7 +43659,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -44320,6 +44309,16 @@ func (sc *Scene) Init() <span class="cov8" title="1">{
                 <span class="cov8" title="1">st := sm.stack.ValueByIndex(sm.stack.Len() - 2)
                 currentRenderWindow.SetStageTitle(st.Title)</span>
         })
+        <span class="cov8" title="1">sc.Updater(func() </span><span class="cov8" title="1">{
+                // At the scene level, we reset the shortcuts and add our context menu
+                // shortcuts every time. This clears the way for buttons to add their
+                // shortcuts in their own Updaters. We must get the shortcuts every time
+                // since buttons may be added or removed dynamically.
+                sc.Events.shortcuts = nil
+                tmps := NewScene()
+                sc.applyContextMenus(tmps)
+                sc.Events.getShortcutsIn(tmps)
+        }</span>)
         <span class="cov8" title="1">if TheApp.SceneInit != nil </span><span class="cov8" title="1">{
                 TheApp.SceneInit(sc)
         }</span>
@@ -48615,10 +48614,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
-        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
+        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.fitInWindow(rg)
@@ -48678,7 +48677,6 @@ func (sm *stages) sendShowEvents() <span class="cov8" title="1">{
                                 sc.setFlag(true, sceneHasShown)
                                 // profile.Profiling = true
                                 // pr := profile.Start("send show")
-                                sc.Events.getShortcuts()
                                 sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool </span><span class="cov8" title="1">{
                                         cwb.Send(events.Show)
                                         return tree.Continue
@@ -54594,7 +54592,9 @@ func (tr *Tree) Init() <span class="cov8" title="1">{
                 if tr.Icon.IsSet() </span><span class="cov0" title="0">{
                         tree.AddAt(p, "icon", func(w *Icon) </span><span class="cov0" title="0">{
                                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                        s.Font.Size.Dp(16)
+                                        s.Font.Size.Dp(24)
+                                        s.Color = colors.Scheme.Primary.Base
+                                        s.Align.Self = styles.Center
                                 }</span>)
                                 <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
                                         w.SetIcon(tr.Icon)
@@ -54967,27 +54967,26 @@ func (tr *Tree) selectUpdate(mode events.SelectModes) bool <span class="cov0" ti
         return sel</span>
 }
 
-// sendSelectEvent sends an [events.Select] event on the root node.
+// sendSelectEvent sends an [events.Select] event on both this node and the root node.
 func (tr *Tree) sendSelectEvent(original ...events.Event) <span class="cov0" title="0">{
-        tr.root.Send(events.Select, original...)
-}</span>
+        if tr.This != tr.root.This </span><span class="cov0" title="0">{
+                tr.Send(events.Select, original...)
+        }</span>
+        <span class="cov0" title="0">tr.root.Send(events.Select, original...)</span>
+}
 
-// sendChangeEvent sends an [events.Change] event on the root node.
+// sendChangeEvent sends an [events.Change] event on both this node and the root node.
 func (tr *Tree) sendChangeEvent(original ...events.Event) <span class="cov0" title="0">{
-        tr.root.SendChange(original...)
-}</span>
-
-// treeChanged must be called after any structural
-// change to the [Tree] (adding or deleting nodes).
-// It calls SendChangeEvent to notify of changes.
-func (tr *Tree) treeChanged(original ...events.Event) <span class="cov0" title="0">{
-        tr.sendChangeEvent(original...)
-}</span>
+        if tr.This != tr.root.This </span><span class="cov0" title="0">{
+                tr.SendChange(original...)
+        }</span>
+        <span class="cov0" title="0">tr.root.SendChange(original...)</span>
+}
 
 // sendChangeEventReSync sends an [events.Change] event on the RootView node.
 // If SyncNode != nil, it also does a re-sync from root.
 func (tr *Tree) sendChangeEventReSync(original ...events.Event) <span class="cov0" title="0">{
-        tr.root.SendChange(original...)
+        tr.sendChangeEvent(original...)
         if tr.root.SyncNode != nil </span><span class="cov0" title="0">{
                 tr.root.Resync()
         }</span>
@@ -55472,7 +55471,7 @@ func (tr *Tree) Cut() <span class="cov0" title="0">{ //types:add
                 sn.AsTree().Delete()
         }</span>
         <span class="cov0" title="0">root.Update()
-        root.treeChanged()</span>
+        root.sendChangeEvent()</span>
 }
 
 // Paste pastes clipboard at given node.
@@ -55541,7 +55540,7 @@ func (tr *Tree) pasteAssign(md mimedata.Mimes) <span class="cov0" title="0">{
         tr.setScene(tr.Scene) // ensure children have scene
         tr.Update()           // could have children
         tr.Open()
-        tr.treeChanged()</span>
+        tr.sendChangeEvent()</span>
 }
 
 // pasteBefore inserts object(s) from mime data before this node.
@@ -55610,7 +55609,7 @@ func (tr *Tree) pasteAt(md mimedata.Mimes, mod events.DropMods, rel int, actNm s
                         selTv = ntv
                 }</span>
         }
-        <span class="cov0" title="0">tr.treeChanged()
+        <span class="cov0" title="0">tr.sendChangeEvent()
         parent.NeedsLayout()
         if selTv != nil </span><span class="cov0" title="0">{
                 selTv.SelectEvent(events.SelectOne)
@@ -55635,7 +55634,7 @@ func (tr *Tree) pasteChildren(md mimedata.Mimes, mod events.DropMods) <span clas
         }</span>
         <span class="cov0" title="0">tr.Update()
         tr.Open()
-        tr.treeChanged()</span>
+        tr.sendChangeEvent()</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -55897,7 +55896,7 @@ func (tr *Tree) addTreeNodes(rel, myidx int, typ *types.Type, n int) <span class
         }
         <span class="cov0" title="0">tr.Update()
         tr.Open()
-        tr.treeChanged(nil)
+        tr.sendChangeEvent()
         if stv != nil </span><span class="cov0" title="0">{
                 stv.SelectEvent(events.SelectOne)
         }</span>
@@ -56020,7 +56019,7 @@ func (tr *Tree) DeleteNode() <span class="cov0" title="0">{ //types:add
                 parent := AsTree(tr.Parent)
                 tr.Delete()
                 parent.Update()
-                parent.treeChanged(nil)
+                parent.sendChangeEvent()
         }</span>
 }
 
@@ -56052,7 +56051,7 @@ func (tr *Tree) Duplicate() <span class="cov0" title="0">{ //types:add
         parent.InsertChild(nwkid, myidx+1)
         ntv.Update()
         parent.Update()
-        parent.treeChanged(nil)</span>
+        parent.sendChangeEvent()</span>
         // ntv.SelectEvent(events.SelectOne)
 }
 
@@ -56150,7 +56149,7 @@ func (tr *Tree) pasteAssignSync(md mimedata.Mimes) <span class="cov0" title="0">
         }</span>
         <span class="cov0" title="0">tr.SyncNode.AsTree().CopyFrom(sl[0])
         tr.NeedsLayout()
-        tr.sendChangeEvent(nil)</span>
+        tr.sendChangeEvent()</span>
 }
 
 // pasteAtSync inserts object(s) from mime data at rel position to this node.
@@ -59404,14 +59403,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov8" title="1">{
+                        if err == nil </span><span class="cov0" title="0">{
                                 return nil
                         }</span>
                 }
@@ -59438,7 +59437,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -59471,7 +59470,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -59513,24 +59512,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov8" title="1"> {
+        }</span> else<span class="cov0" title="0"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov8" title="1">return err</span>
+        <span class="cov0" title="0">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -59559,11 +59558,11 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">win.SystemWindow.Lock()
+        <span class="cov0" title="0">win.SystemWindow.Lock()
         wsz := win.SystemWindow.Size()
         win.SystemWindow.Unlock()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
@@ -59572,14 +59571,14 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" 
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">pos := win.SystemWindow.Position()
+        <span class="cov0" title="0">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">ws.mu.Lock()
+        <span class="cov0" title="0">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -59587,7 +59586,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov8" title="1">ws.init()
+        <span class="cov0" title="0">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -59595,44 +59594,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
+        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov8" title="1">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov0" title="0">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov8" title="1">ws.mu.Unlock()</span>
+        <span class="cov0" title="0">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
-                for scName, wgr := range scmap </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
+                for scName, wgr := range scmap </span><span class="cov0" title="0">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
+                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov8" title="1">ws.resetCache()
+        <span class="cov0" title="0">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -59725,7 +59724,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -59734,7 +59733,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -67918,7 +67917,7 @@ func handleElement(ctx *Context) <span class="cov8" title="1">{
                 <span class="cov0" title="0">ctx.addStyle(string(b))</span>
         case "style":<span class="cov0" title="0">
                 ctx.addStyle(ExtractText(ctx))</span>
-        case "body", "main", "div", "section", "nav", "footer", "header", "ol", "ul":<span class="cov8" title="1">
+        case "body", "main", "div", "section", "nav", "footer", "header", "ol", "ul", "blockquote":<span class="cov8" title="1">
                 w := New[core.Frame](ctx)
                 ctx.NewParent = w
                 if tag == "body" </span><span class="cov8" title="1">{
@@ -102063,13 +102062,13 @@ func (pl *PlotEditor) genPlotBar() <span class="cov0" title="0">{
                                         exy, _ := newTableXY(lview, ec, 0, ec, 0, minmax.Range32{})
                                         bar, err = plots.NewBarChart(xy, exy)
                                         if err != nil </span><span class="cov0" title="0">{
-                                                log.Println(err)
+                                                // log.Println(err)
                                                 continue</span>
                                         }
                                 } else<span class="cov0" title="0"> {
                                         bar, err = plots.NewBarChart(xy, nil)
                                         if err != nil </span><span class="cov0" title="0">{
-                                                log.Println(err)
+                                                // log.Println(err)
                                                 continue</span>
                                         }
                                 }
@@ -137657,7 +137656,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
@@ -137749,6 +137748,10 @@ func (tb *Buffer) ConfigKnown() bool <span class="cov8" title="1">{
         <span class="cov0" title="0">return false</span>
 }
 
+// SetFileExt sets syntax highlighting and other parameters
+// based on the given file extension (without the . prefix),
+// for cases where an actual file with [fileinfo.FileInfo] is not
+// available.
 func (tb *Buffer) SetFileExt(ext string) *Buffer <span class="cov0" title="0">{
         tb.Lines.SetFileExt(ext)
         return tb
@@ -148490,7 +148493,7 @@ func (ls *Lines) SetLanguage(ftyp fileinfo.Known) <span class="cov0" title="0">{
 
 // SetFileExt sets syntax highlighting and other parameters
 // based on the given file extension (without the . prefix),
-// for cases where an actual file with fileinfo.FileInfo is not
+// for cases where an actual file with [fileinfo.FileInfo] is not
 // available.
 func (ls *Lines) SetFileExt(ext string) <span class="cov0" title="0">{
         if len(ext) == 0 </span><span class="cov0" title="0">{
