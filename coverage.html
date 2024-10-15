@@ -919,7 +919,7 @@
 				
 				<option value="file431">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file432">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
+				<option value="file432">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
 				
 				<option value="file433">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
@@ -1307,7 +1307,7 @@
 				
 				<option value="file625">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file626">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
+				<option value="file626">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file627">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -45860,6 +45860,8 @@ func SettingsEditor(b *Body) <span class="cov0" title="0">{
 
 package core
 
+import "cogentcore.org/core/math32"
+
 // SizeClasses are the different size classes that a window can have.
 type SizeClasses int32 //enums:enum -trim-prefix Size
 
@@ -45877,17 +45879,25 @@ const (
         SizeExpanded
 )
 
-// SizeClass returns the size class of the scene in which the widget is contained.
-func (wb *WidgetBase) SizeClass() SizeClasses <span class="cov8" title="1">{
-        dots := float32(wb.Scene.SceneGeom.Size.X)
+// SceneSize returns the effective size of the scene in which the widget is contained
+// in terms of dp (density-independent pixels).
+func (wb *WidgetBase) SceneSize() math32.Vector2 <span class="cov8" title="1">{
+        dots := math32.FromPoint(wb.Scene.SceneGeom.Size)
         if wb.Scene.hasFlag(scenePrefSizing) </span><span class="cov8" title="1">{
                 if currentRenderWindow != nil </span><span class="cov8" title="1">{
                         rg := currentRenderWindow.SystemWindow.RenderGeom()
-                        dots = float32(rg.Size.X)
+                        dots = math32.FromPoint(rg.Size)
                 }</span>
         }
         <span class="cov8" title="1">dpd := wb.Scene.Styles.UnitContext.Dp(1) // dots per dp
-        dp := dots / dpd                         // dots / (dots / dp) = dots * (dp / dots) = dp
+        dp := dots.DivScalar(dpd)                // dots / (dots / dp) = dots * (dp / dots) = dp
+        return dp</span>
+}
+
+// SizeClass returns the size class of the scene in which the widget is contained
+// based on [WidgetBase.SceneSize].
+func (wb *WidgetBase) SizeClass() SizeClasses <span class="cov8" title="1">{
+        dp := wb.SceneSize().X
         switch </span>{
         case dp &lt; 600:<span class="cov8" title="1">
                 return SizeCompact</span>
@@ -96455,7 +96465,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAST, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov0" title="0"> {
+                                } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
@@ -96513,7 +96523,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name), pr)
+                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -137656,7 +137666,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
