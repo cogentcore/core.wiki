@@ -193,7 +193,7 @@
 				
 				<option value="file68">cogentcore.org/core/base/reflectx/types.go (20.0%)</option>
 				
-				<option value="file69">cogentcore.org/core/base/reflectx/values.go (13.0%)</option>
+				<option value="file69">cogentcore.org/core/base/reflectx/values.go (13.3%)</option>
 				
 				<option value="file70">cogentcore.org/core/base/runes/runes.go (74.6%)</option>
 				
@@ -481,7 +481,7 @@
 				
 				<option value="file212">cogentcore.org/core/core/keybutton.go (0.0%)</option>
 				
-				<option value="file213">cogentcore.org/core/core/keyedlist.go (67.5%)</option>
+				<option value="file213">cogentcore.org/core/core/keyedlist.go (66.9%)</option>
 				
 				<option value="file214">cogentcore.org/core/core/layout.go (84.4%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/render.go (74.9%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/renderwindow.go (45.1%)</option>
+				<option value="file222">cogentcore.org/core/core/renderwindow.go (48.4%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/scene.go (86.9%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/stage.go (74.2%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/stages.go (66.4%)</option>
+				<option value="file235">cogentcore.org/core/core/stages.go (69.8%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/style.go (92.2%)</option>
 				
@@ -569,7 +569,7 @@
 				
 				<option value="file256">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file257">cogentcore.org/core/core/windowgeometry.go (15.6%)</option>
+				<option value="file257">cogentcore.org/core/core/windowgeometry.go (49.2%)</option>
 				
 				<option value="file258">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -12521,12 +12521,19 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                                 pointer.Elem().Set(fv)
                                 return nil
                         }</span>
-                        <span class="cov8" title="1">ufv := Underlying(fv)
+                        <span class="cov8" title="1">ufvp := UnderlyingPointer(fv)
+                        if ufvp.IsValid() &amp;&amp; ufvp.Type().AssignableTo(typ) </span><span class="cov0" title="0">{
+                                pointer.Elem().Set(ufvp)
+                                return nil
+                        }</span>
+                        <span class="cov8" title="1">ufv := ufvp.Elem()
                         if ufv.IsValid() &amp;&amp; ufv.Type().AssignableTo(typ) </span><span class="cov8" title="1">{
                                 pointer.Elem().Set(ufv)
                                 return nil
                         }</span>
-                }
+                } else<span class="cov0" title="0"> {
+                        return nil
+                }</span>
         }
 
         <span class="cov8" title="1">if sa, ok := ti.(SetAnyer); ok </span><span class="cov0" title="0">{
@@ -12597,7 +12604,9 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                 }
         }
 
-        <span class="cov8" title="1">switch </span>{
+        <span class="cov8" title="1">ftyp := NonPointerType(reflect.TypeOf(from))
+
+        switch </span>{
         case kind &gt;= reflect.Int &amp;&amp; kind &lt;= reflect.Int64:<span class="cov8" title="1">
                 fm, err := ToInt(from)
                 if err != nil </span><span class="cov0" title="0">{
@@ -12631,7 +12640,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                 pointer.Elem().Set(reflect.ValueOf(fm).Convert(typ))
                 return nil</span>
         case kind == reflect.Struct:<span class="cov8" title="1">
-                if NonPointerType(reflect.TypeOf(from)).Kind() == reflect.String </span><span class="cov8" title="1">{
+                if ftyp.Kind() == reflect.String </span><span class="cov8" title="1">{
                         err := json.Unmarshal([]byte(ToString(from)), to) // todo: this is not working -- see what marshal says, etc
                         if err != nil </span><span class="cov0" title="0">{
                                 marsh, _ := json.Marshal(to)
@@ -12640,7 +12649,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                         <span class="cov8" title="1">return nil</span>
                 }
         case kind == reflect.Slice:<span class="cov8" title="1">
-                if NonPointerType(reflect.TypeOf(from)).Kind() == reflect.String </span><span class="cov8" title="1">{
+                if ftyp.Kind() == reflect.String </span><span class="cov8" title="1">{
                         err := json.Unmarshal([]byte(ToString(from)), to)
                         if err != nil </span><span class="cov0" title="0">{
                                 marsh, _ := json.Marshal(to)
@@ -12650,7 +12659,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                 }
                 <span class="cov8" title="1">return CopySliceRobust(to, from)</span>
         case kind == reflect.Map:<span class="cov8" title="1">
-                if NonPointerType(reflect.TypeOf(from)).Kind() == reflect.String </span><span class="cov8" title="1">{
+                if ftyp.Kind() == reflect.String </span><span class="cov8" title="1">{
                         err := json.Unmarshal([]byte(ToString(from)), to)
                         if err != nil </span><span class="cov0" title="0">{
                                 marsh, _ := json.Marshal(to)
@@ -12663,7 +12672,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
 
         <span class="cov0" title="0">tos := elide.End(fmt.Sprintf("%v", to), 40)
         fms := elide.End(fmt.Sprintf("%v", from), 40)
-        return fmt.Errorf("unable to set value %s of type %T (using underlying type: %s) from value %s of type %T (using underlying type: %s): not a supported type pair and direct assigning is not possible", tos, to, typ.String(), fms, from, LongTypeName(reflect.TypeOf(from)))</span>
+        return fmt.Errorf("unable to set value %s of type %T (using underlying type: %s) from value %s of type %T (using underlying type: %s): not a supported type pair and direct assigning is not possible", tos, to, typ.String(), fms, from, LongTypeName(Underlying(reflect.ValueOf(from)).Type()))</span>
 }
 </pre>
 		
@@ -37599,9 +37608,13 @@ func bindMapValue[T Value](mapv reflect.Value, key reflect.Value, vw T) T <span 
         }
         <span class="cov8" title="1">wb.ValueOnChange = func() </span><span class="cov8" title="1">{
                 value := reflectx.NonNilNew(mapv.Type().Elem())
-                ErrorSnackbar(vw, reflectx.SetRobust(value.Interface(), vw.WidgetValue()))
-                mapv.SetMapIndex(key, value.Elem())
-        }</span>
+                err := reflectx.SetRobust(value.Interface(), vw.WidgetValue())
+                if err != nil </span><span class="cov0" title="0">{
+                        ErrorSnackbar(vw, err)
+                        return
+                }</span>
+                <span class="cov8" title="1">mapv.SetMapIndex(key, value.Elem())</span>
+        }
         <span class="cov8" title="1">if alreadyBound </span><span class="cov8" title="1">{
                 ResetWidgetValue(vw)
         }</span>
@@ -43573,7 +43586,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43581,7 +43594,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43641,17 +43654,17 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         }
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43659,7 +43672,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -48624,10 +48637,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.fitInWindow(rg)
@@ -59413,14 +59426,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -59447,7 +59460,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -59480,7 +59493,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -59522,24 +59535,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -59568,11 +59581,11 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">win.SystemWindow.Lock()
+        <span class="cov8" title="1">win.SystemWindow.Lock()
         wsz := win.SystemWindow.Size()
         win.SystemWindow.Unlock()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
@@ -59581,14 +59594,14 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">ws.mu.Lock()
+        <span class="cov8" title="1">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -59596,7 +59609,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">ws.init()
+        <span class="cov8" title="1">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -59604,44 +59617,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
+        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov8" title="1">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">ws.mu.Unlock()</span>
+        <span class="cov8" title="1">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">ws.resetCache()
+        <span class="cov8" title="1">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -59734,7 +59747,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -59743,7 +59756,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
