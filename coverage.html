@@ -485,7 +485,7 @@
 				
 				<option value="file214">cogentcore.org/core/core/layout.go (84.4%)</option>
 				
-				<option value="file215">cogentcore.org/core/core/list.go (27.3%)</option>
+				<option value="file215">cogentcore.org/core/core/list.go (26.6%)</option>
 				
 				<option value="file216">cogentcore.org/core/core/mainstage.go (61.6%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/render.go (74.9%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/renderwindow.go (45.1%)</option>
+				<option value="file222">cogentcore.org/core/core/renderwindow.go (48.4%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/scene.go (86.9%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/stage.go (74.2%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/stages.go (66.4%)</option>
+				<option value="file235">cogentcore.org/core/core/stages.go (69.8%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/style.go (92.2%)</option>
 				
@@ -535,7 +535,7 @@
 				
 				<option value="file239">cogentcore.org/core/core/switches.go (87.5%)</option>
 				
-				<option value="file240">cogentcore.org/core/core/table.go (56.1%)</option>
+				<option value="file240">cogentcore.org/core/core/table.go (51.7%)</option>
 				
 				<option value="file241">cogentcore.org/core/core/tabs.go (73.9%)</option>
 				
@@ -569,7 +569,7 @@
 				
 				<option value="file256">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file257">cogentcore.org/core/core/windowgeometry.go (15.6%)</option>
+				<option value="file257">cogentcore.org/core/core/windowgeometry.go (49.2%)</option>
 				
 				<option value="file258">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -39842,8 +39842,8 @@ func (lb *ListBase) Init() <span class="cov8" title="1">{
         }</span>)
 
         <span class="cov8" title="1">lb.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
-                svi := lb.This.(Lister)
-                svi.UpdateSliceSize()
+                ls := lb.This.(Lister)
+                ls.UpdateSliceSize()
 
                 scrollTo := -1
                 if lb.SelectedValue != nil </span><span class="cov0" title="0">{
@@ -39865,12 +39865,11 @@ func (lb *ListBase) Init() <span class="cov8" title="1">{
 
                 <span class="cov8" title="1">lb.Updater(func() </span><span class="cov8" title="1">{
                         lb.UpdateStartIndex()
-                        svi.UpdateMaxWidths()
                 }</span>)
 
                 <span class="cov8" title="1">lb.MakeGrid(p, func(p *tree.Plan) </span><span class="cov8" title="1">{
                         for i := 0; i &lt; lb.VisibleRows; i++ </span><span class="cov8" title="1">{
-                                svi.MakeRow(p, i)
+                                ls.MakeRow(p, i)
                         }</span>
                 })
         })
@@ -39885,7 +39884,7 @@ func (lb *ListBase) SliceIndex(i int) (si, vi int, invis bool) <span class="cov8
 
 // StyleValue performs additional value widget styling
 func (lb *ListBase) StyleValue(w Widget, s *styles.Style, row, col int) <span class="cov8" title="1">{
-        if lb.maxWidth &gt; 0 </span><span class="cov8" title="1">{
+        if lb.maxWidth &gt; 0 </span><span class="cov0" title="0">{
                 hv := units.Ch(float32(lb.maxWidth))
                 s.Min.X.Value = max(s.Min.X.Value, hv.Convert(s.Min.X.Unit, &amp;s.UnitContext).Value)
         }</span>
@@ -39904,7 +39903,8 @@ func (lb *ListBase) SetSliceBase() <span class="cov8" title="1">{
         if !lb.IsReadOnly() </span><span class="cov8" title="1">{
                 lb.SelectedIndex = -1
         }</span>
-        <span class="cov8" title="1">lb.ResetSelectedIndexes()</span>
+        <span class="cov8" title="1">lb.ResetSelectedIndexes()
+        lb.This.(Lister).UpdateMaxWidths()</span>
 }
 
 // SetSlice sets the source slice that we are viewing.
@@ -39929,11 +39929,11 @@ func (lb *ListBase) SetSlice(sl any) *ListBase <span class="cov8" title="1">{
                 return lb
         }</span>
 
-        <span class="cov8" title="1">lb.SetSliceBase()
-        lb.Slice = sl
+        <span class="cov8" title="1">lb.Slice = sl
         lb.sliceUnderlying = reflectx.Underlying(reflect.ValueOf(lb.Slice))
         lb.isArray = reflectx.NonPointerType(reflect.TypeOf(sl)).Kind() == reflect.Array
         lb.elementValue = reflectx.SliceElementValue(sl)
+        lb.SetSliceBase()
         return lb</span>
 }
 
@@ -39995,12 +39995,12 @@ func (lb *ListBase) UpdateMaxWidths() <span class="cov8" title="1">{
         if !isString || lb.SliceSize == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">mxw := 0
-        for rw := 0; rw &lt; lb.SliceSize; rw++ </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">mxw := 0
+        for rw := 0; rw &lt; lb.SliceSize; rw++ </span><span class="cov0" title="0">{
                 str := reflectx.ToString(lb.sliceElementValue(rw).Interface())
                 mxw = max(mxw, len(str))
         }</span>
-        <span class="cov8" title="1">lb.maxWidth = mxw</span>
+        <span class="cov0" title="0">lb.maxWidth = mxw</span>
 }
 
 // sliceElementValue returns an underlying non-pointer [reflect.Value]
@@ -40058,7 +40058,7 @@ func (lb *ListBase) MakeGrid(p *tree.Plan, maker func(p *tree.Plan)) <span class
 }
 
 func (lb *ListBase) MakeValue(w Value, i int) <span class="cov8" title="1">{
-        svi := lb.This.(Lister)
+        ls := lb.This.(Lister)
         wb := w.AsWidget()
         wb.SetProperty(ListRowProperty, i)
         wb.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -40069,9 +40069,9 @@ func (lb *ListBase) MakeValue(w Value, i int) <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">row, col := lb.widgetIndex(w)
                 row += lb.StartIndex
-                svi.StyleValue(w, s, row, col)
+                ls.StyleValue(w, s, row, col)
                 if row &lt; lb.SliceSize </span><span class="cov8" title="1">{
-                        svi.StyleRow(w, row, col)
+                        ls.StyleRow(w, row, col)
                 }</span>
         })
         <span class="cov8" title="1">wb.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
@@ -40091,8 +40091,8 @@ func (lb *ListBase) MakeValue(w Value, i int) <span class="cov8" title="1">{
 }
 
 func (lb *ListBase) MakeRow(p *tree.Plan, i int) <span class="cov8" title="1">{
-        svi := lb.This.(Lister)
-        si, vi, invis := svi.SliceIndex(i)
+        ls := lb.This.(Lister)
+        si, vi, invis := ls.SliceIndex(i)
         itxt := strconv.Itoa(i)
         val := lb.sliceElementValue(vi)
 
@@ -40108,12 +40108,13 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) <span class="cov8" title="1">{
                 lb.MakeValue(w, i)
                 if !lb.IsReadOnly() </span><span class="cov8" title="1">{
                         wb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                lb.This.(Lister).UpdateMaxWidths()
                                 lb.SendChange(e)
                         }</span>)
                 }
                 <span class="cov8" title="1">wb.Updater(func() </span><span class="cov8" title="1">{
                         wb := w.AsWidget()
-                        _, vi, invis := svi.SliceIndex(i)
+                        _, vi, invis := ls.SliceIndex(i)
                         val := lb.sliceElementValue(vi)
                         Bind(val.Addr().Interface(), w)
                         wb.SetReadOnly(lb.IsReadOnly())
@@ -40852,23 +40853,23 @@ func (lb *ListBase) pasteIndex(idx int) <span class="cov0" title="0">{ //types:a
 
 // makePasteMenu makes the menu of options for paste events
 func (lb *ListBase) makePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) <span class="cov0" title="0">{
-        svi := lb.This.(Lister)
+        ls := lb.This.(Lister)
         if mod == events.DropCopy </span><span class="cov0" title="0">{
                 NewButton(m).SetText("Assign to").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        svi.PasteAssign(md, idx)
+                        ls.PasteAssign(md, idx)
                         if fun != nil </span><span class="cov0" title="0">{
                                 fun()
                         }</span>
                 })
         }
         <span class="cov0" title="0">NewButton(m).SetText("Insert before").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                svi.PasteAtIndex(md, idx)
+                ls.PasteAtIndex(md, idx)
                 if fun != nil </span><span class="cov0" title="0">{
                         fun()
                 }</span>
         })
         <span class="cov0" title="0">NewButton(m).SetText("Insert after").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                svi.PasteAtIndex(md, idx+1)
+                ls.PasteAtIndex(md, idx+1)
                 if fun != nil </span><span class="cov0" title="0">{
                         fun()
                 }</span>
@@ -43586,7 +43587,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43594,7 +43595,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43654,17 +43655,17 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         }
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43672,7 +43673,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -48637,10 +48638,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.fitInWindow(rg)
@@ -49812,7 +49813,6 @@ func (tb *Table) Init() <span class="cov8" title="1">{
 
                 tb.Updater(func() </span><span class="cov8" title="1">{
                         tb.UpdateStartIndex()
-                        svi.UpdateMaxWidths()
                 }</span>)
 
                 <span class="cov8" title="1">tb.makeHeader(p)
@@ -49864,10 +49864,10 @@ func (tb *Table) SetSlice(sl any) *Table <span class="cov8" title="1">{
                 return tb
         }</span>
 
-        <span class="cov8" title="1">tb.SetSliceBase()
-        tb.Slice = sl
+        <span class="cov8" title="1">tb.Slice = sl
         tb.sliceUnderlying = reflectx.Underlying(reflect.ValueOf(tb.Slice))
         tb.elementValue = reflectx.Underlying(reflectx.SliceElementValue(sl))
+        tb.SetSliceBase()
         tb.cacheVisibleFields()
         return tb</span>
 }
@@ -49907,25 +49907,25 @@ func (tb *Table) cacheVisibleFields() <span class="cov8" title="1">{
 }
 
 func (tb *Table) UpdateMaxWidths() <span class="cov8" title="1">{
-        if tb.SliceSize == 0 </span><span class="cov0" title="0">{
+        if tb.SliceSize == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">for fli := 0; fli &lt; tb.numVisibleFields; fli++ </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">for fli := 0; fli &lt; tb.numVisibleFields; fli++ </span><span class="cov0" title="0">{
                 field := tb.visibleFields[fli]
                 tb.colMaxWidths[fli] = 0
                 val := tb.sliceElementValue(0)
                 fval := val.FieldByIndex(field.Index)
                 isString := fval.Type().Kind() == reflect.String &amp;&amp; fval.Type() != reflect.TypeFor[icons.Icon]()
-                if !isString </span><span class="cov8" title="1">{
+                if !isString </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov8" title="1">mxw := 0
-                for rw := 0; rw &lt; tb.SliceSize; rw++ </span><span class="cov8" title="1">{
+                <span class="cov0" title="0">mxw := 0
+                for rw := 0; rw &lt; tb.SliceSize; rw++ </span><span class="cov0" title="0">{
                         val := tb.sliceElementValue(rw)
                         str := reflectx.ToString(val.FieldByIndex(field.Index).Interface())
                         mxw = max(mxw, len(str))
                 }</span>
-                <span class="cov8" title="1">tb.colMaxWidths[fli] = mxw</span>
+                <span class="cov0" title="0">tb.colMaxWidths[fli] = mxw</span>
         }
 }
 
@@ -50034,6 +50034,7 @@ func (tb *Table) MakeRow(p *tree.Plan, i int) <span class="cov8" title="1">{
                         w.AsTree().SetProperty(ListColProperty, fli)
                         if !tb.IsReadOnly() &amp;&amp; !readOnlyTag </span><span class="cov8" title="1">{
                                 wb.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                        tb.This.(Lister).UpdateMaxWidths()
                                         tb.SendChange()
                                 }</span>)
                         }
@@ -59426,14 +59427,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -59460,7 +59461,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -59493,7 +59494,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -59535,24 +59536,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -59581,11 +59582,11 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">win.SystemWindow.Lock()
+        <span class="cov8" title="1">win.SystemWindow.Lock()
         wsz := win.SystemWindow.Size()
         win.SystemWindow.Unlock()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
@@ -59594,14 +59595,14 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">ws.mu.Lock()
+        <span class="cov8" title="1">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -59609,7 +59610,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">ws.init()
+        <span class="cov8" title="1">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -59617,44 +59618,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
+        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov8" title="1">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">ws.mu.Unlock()</span>
+        <span class="cov8" title="1">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">ws.resetCache()
+        <span class="cov8" title="1">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -59747,7 +59748,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -59756,7 +59757,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -135270,7 +135271,6 @@ func (tb *Table) Init() <span class="cov0" title="0">{
 
                 tb.Updater(func() </span><span class="cov0" title="0">{
                         tb.UpdateStartIndex()
-                        tb.UpdateMaxWidths()
                 }</span>)
 
                 <span class="cov0" title="0">tb.MakeHeader(p)
@@ -135313,9 +135313,9 @@ func (tb *Table) SetTable(et *table.Table) *Table <span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov0" title="0">tb.SetSliceBase()
-        tb.Table = table.NewIndexView(et)
+        <span class="cov0" title="0">tb.Table = table.NewIndexView(et)
         tb.This.(core.Lister).UpdateSliceSize()
+        tb.SetSliceBase()
         tb.Update()
         return tb</span>
 }
@@ -135496,7 +135496,8 @@ func (tb *Table) MakeRow(p *tree.Plan, i int) <span class="cov0" title="0">{
                                                                 tb.Table.Table.SetFloatIndex(fli, tb.Table.Indexes[si], fval)
                                                         }</span>
                                                 }
-                                                <span class="cov0" title="0">tb.SendChange()</span>
+                                                <span class="cov0" title="0">tb.This.(core.Lister).UpdateMaxWidths()
+                                                tb.SendChange()</span>
                                         })
                                 }
                                 <span class="cov0" title="0">wb.Updater(func() </span><span class="cov0" title="0">{
@@ -135981,7 +135982,6 @@ func (tb *TensorEditor) Init() <span class="cov0" title="0">{
 
                 tb.Updater(func() </span><span class="cov0" title="0">{
                         tb.UpdateStartIndex()
-                        tb.UpdateMaxWidths()
                 }</span>)
 
                 <span class="cov0" title="0">tb.MakeHeader(p)
@@ -136021,9 +136021,9 @@ func (tb *TensorEditor) SetTensor(et tensor.Tensor) *TensorEditor <span class="c
                 return nil
         }</span>
 
-        <span class="cov0" title="0">tb.SetSliceBase()
-        tb.Tensor = et
+        <span class="cov0" title="0">tb.Tensor = et
         tb.This.(core.Lister).UpdateSliceSize()
+        tb.SetSliceBase()
         tb.Update()
         return tb</span>
 }
@@ -136157,7 +136157,8 @@ func (tb *TensorEditor) MakeRow(p *tree.Plan, i int) <span class="cov0" title="0
                                                         tensor.Projection2DSet(tb.Tensor, tb.Layout.OddRow, vi, fli, fval)
                                                 }</span>
                                         }
-                                        <span class="cov0" title="0">tb.SendChange()</span>
+                                        <span class="cov0" title="0">tb.This.(core.Lister).UpdateMaxWidths()
+                                        tb.SendChange()</span>
                                 })
                         }
                         <span class="cov0" title="0">wb.Updater(func() </span><span class="cov0" title="0">{
