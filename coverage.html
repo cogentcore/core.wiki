@@ -483,7 +483,7 @@
 				
 				<option value="file213">cogentcore.org/core/core/keyedlist.go (66.9%)</option>
 				
-				<option value="file214">cogentcore.org/core/core/layout.go (84.4%)</option>
+				<option value="file214">cogentcore.org/core/core/layout.go (84.8%)</option>
 				
 				<option value="file215">cogentcore.org/core/core/list.go (26.6%)</option>
 				
@@ -1309,7 +1309,7 @@
 				
 				<option value="file626">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
+				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file628">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -38385,7 +38385,12 @@ func (wb *WidgetBase) sizeUpParts() <span class="cov8" title="1">{
 }
 
 func (fr *Frame) SizeUp() <span class="cov8" title="1">{
-        if !fr.HasChildren() </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+                fr.SizeUpWidget()
+                fr.sizeUpChildren()
+                return
+        }</span>
+        <span class="cov8" title="1">if !fr.HasChildren() </span><span class="cov8" title="1">{
                 fr.SizeUpWidget() // behave like a widget
                 return
         }</span>
@@ -38778,7 +38783,11 @@ func (fr *Frame) SizeDown(iter int) bool <span class="cov8" title="1">{
 // iteration is required.  It allocates sizes to fit given parent-allocated
 // total size.
 func (fr *Frame) sizeDownFrame(iter int) bool <span class="cov8" title="1">{
-        if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeDown") </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+                fr.WidgetBase.SizeDown(iter) // behave like a widget
+                return fr.sizeDownChildren(iter)
+        }</span>
+        <span class="cov8" title="1">if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeDown") </span><span class="cov8" title="1">{
                 return fr.WidgetBase.SizeDown(iter) // behave like a widget
         }</span>
         <span class="cov8" title="1">prel := fr.updateParentRelSizes()
@@ -39167,7 +39176,12 @@ func (wb *WidgetBase) sizeFinalParts() <span class="cov8" title="1">{
 }
 
 func (fr *Frame) SizeFinal() <span class="cov8" title="1">{
-        if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeFinal") </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+                fr.WidgetBase.SizeFinal() // behave like a widget
+                fr.sizeFinalChildren()
+                return
+        }</span>
+        <span class="cov8" title="1">if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeFinal") </span><span class="cov8" title="1">{
                 fr.WidgetBase.SizeFinal() // behave like a widget
                 return
         }</span>
@@ -39270,7 +39284,11 @@ func (wb *WidgetBase) positionChildren() <span class="cov8" title="1">{
 // Position: uses the final sizes to position everything within layouts
 // according to alignment settings.
 func (fr *Frame) Position() <span class="cov8" title="1">{
-        if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "Position") </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+                fr.positionFromPos()
+                return
+        }</span>
+        <span class="cov8" title="1">if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "Position") </span><span class="cov8" title="1">{
                 fr.WidgetBase.Position() // behave like a widget
                 return
         }</span>
@@ -39460,8 +39478,15 @@ func (fr *Frame) applyScenePosChildren() <span class="cov8" title="1">{
 // This step can be performed when scrolling after updating Scroll.
 func (fr *Frame) ApplyScenePos() <span class="cov8" title="1">{
         fr.scrollResetIfNone()
+        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+                fr.WidgetBase.ApplyScenePos()
+                fr.applyScenePosChildren()
+                fr.PositionScrolls()
+                fr.applyScenePosParts() // in case they fit inside parent
+                return
+        }</span>
         // note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
-        if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "ScenePos") </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "ScenePos") </span><span class="cov8" title="1">{
                 fr.WidgetBase.ApplyScenePos() // behave like a widget
                 return
         }</span>
@@ -39479,6 +39504,16 @@ func (fr *Frame) scrollResetIfNone() <span class="cov8" title="1">{
                         fr.Geom.Scroll.SetDim(d, 0)
                 }</span>
         }
+}
+
+// positionFromPos does NoLayout positioning from style positions.
+func (fr *Frame) positionFromPos() <span class="cov8" title="1">{
+        fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                cwb.Geom.RelPos.X = cwb.Styles.Pos.X.Dots
+                cwb.Geom.RelPos.Y = cwb.Styles.Pos.Y.Dots
+                fmt.Println("set pos:", cwb.Geom.RelPos)
+                return tree.Continue
+        }</span>)
 }
 
 // DirectRenderDrawBBoxes returns the destination and source bounding boxes
@@ -111592,7 +111627,7 @@ func (d Directions) Other() Directions <span class="cov0" title="0">{
         <span class="cov0" title="0">return Row</span>
 }
 
-// Displays determines how items are displayed
+// Displays determines how items are displayed.
 type Displays int32 //enums:enum -trim-prefix Display -transform kebab
 
 const (
@@ -111610,7 +111645,7 @@ const (
         Grid
 
         // NoLayout means that no automatic layout will be applied to elements,
-        // which can then be managed via custom code.
+        // which can then be managed via custom code by setting the [Style.Pos] position.
         NoLayout
 
         // None means the item is not displayed: sets the Invisible state
@@ -112992,7 +113027,7 @@ type Style struct { //types:add
         // in the horizontal axis to allow for longer, word wrapped text to fill
         // the available space, but then it does not grow thereafter, so that alignment
         // operations still work (Grow elements do not align because they absorb all
-        // available space).
+        // available space). Do NOT set this for non-Text elements.
         GrowWrap bool
 
         // RenderBox determines whether to render the standard box model for the element.
@@ -114292,14 +114327,14 @@ type WhiteSpaces int32 //enums:enum -trim-prefix WhiteSpace
 const (
         // WhiteSpaceNormal means that all white space is collapsed to a single
         // space, and text wraps when necessary.  To get full word wrapping to
-        // expand to all available space, you also need to set GrowWrap = 1.
+        // expand to all available space, you also need to set GrowWrap = true.
         // Use the SetTextWrap convenience method to set both.
         WhiteSpaceNormal WhiteSpaces = iota
 
         // WhiteSpaceNowrap means that sequences of whitespace will collapse into
         // a single whitespace. Text will never wrap to the next line except
         // if there is an explicit line break via a &lt;br&gt; tag.  In general you
-        // also don't want simple non-wrapping text labels to Grow (GrowWrap = 0).
+        // also don't want simple non-wrapping text labels to Grow (GrowWrap = false).
         // Use the SetTextWrap method to set both.
         WhiteSpaceNowrap
 
@@ -137777,7 +137812,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
