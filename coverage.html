@@ -501,7 +501,7 @@
 				
 				<option value="file222">cogentcore.org/core/core/render.go (74.9%)</option>
 				
-				<option value="file223">cogentcore.org/core/core/renderwindow.go (45.1%)</option>
+				<option value="file223">cogentcore.org/core/core/renderwindow.go (48.4%)</option>
 				
 				<option value="file224">cogentcore.org/core/core/scene.go (86.9%)</option>
 				
@@ -527,7 +527,7 @@
 				
 				<option value="file235">cogentcore.org/core/core/stage.go (74.2%)</option>
 				
-				<option value="file236">cogentcore.org/core/core/stages.go (66.4%)</option>
+				<option value="file236">cogentcore.org/core/core/stages.go (69.8%)</option>
 				
 				<option value="file237">cogentcore.org/core/core/style.go (92.2%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/windowgeometry.go (15.6%)</option>
+				<option value="file258">cogentcore.org/core/core/windowgeometry.go (49.2%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -1309,7 +1309,7 @@
 				
 				<option value="file626">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
+				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
 				
 				<option value="file628">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -38385,7 +38385,7 @@ func (wb *WidgetBase) sizeUpParts() <span class="cov8" title="1">{
 }
 
 func (fr *Frame) SizeUp() <span class="cov8" title="1">{
-        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.Custom </span><span class="cov8" title="1">{
                 fr.SizeUpWidget()
                 fr.sizeUpChildren()
                 return
@@ -38783,7 +38783,7 @@ func (fr *Frame) SizeDown(iter int) bool <span class="cov8" title="1">{
 // iteration is required.  It allocates sizes to fit given parent-allocated
 // total size.
 func (fr *Frame) sizeDownFrame(iter int) bool <span class="cov8" title="1">{
-        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.Custom </span><span class="cov8" title="1">{
                 fr.WidgetBase.SizeDown(iter) // behave like a widget
                 return fr.sizeDownChildren(iter)
         }</span>
@@ -39176,7 +39176,7 @@ func (wb *WidgetBase) sizeFinalParts() <span class="cov8" title="1">{
 }
 
 func (fr *Frame) SizeFinal() <span class="cov8" title="1">{
-        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.Custom </span><span class="cov8" title="1">{
                 fr.WidgetBase.SizeFinal() // behave like a widget
                 fr.sizeFinalChildren()
                 return
@@ -39284,7 +39284,7 @@ func (wb *WidgetBase) positionChildren() <span class="cov8" title="1">{
 // Position: uses the final sizes to position everything within layouts
 // according to alignment settings.
 func (fr *Frame) Position() <span class="cov8" title="1">{
-        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.Custom </span><span class="cov8" title="1">{
                 fr.positionFromPos()
                 return
         }</span>
@@ -39478,7 +39478,7 @@ func (fr *Frame) applyScenePosChildren() <span class="cov8" title="1">{
 // This step can be performed when scrolling after updating Scroll.
 func (fr *Frame) ApplyScenePos() <span class="cov8" title="1">{
         fr.scrollResetIfNone()
-        if fr.Styles.Display == styles.NoLayout </span><span class="cov8" title="1">{
+        if fr.Styles.Display == styles.Custom </span><span class="cov8" title="1">{
                 fr.WidgetBase.ApplyScenePos()
                 fr.applyScenePosChildren()
                 fr.PositionScrolls()
@@ -39506,12 +39506,11 @@ func (fr *Frame) scrollResetIfNone() <span class="cov8" title="1">{
         }
 }
 
-// positionFromPos does NoLayout positioning from style positions.
+// positionFromPos does Custom positioning from style positions.
 func (fr *Frame) positionFromPos() <span class="cov8" title="1">{
         fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span><span class="cov8" title="1">{
                 cwb.Geom.RelPos.X = cwb.Styles.Pos.X.Dots
                 cwb.Geom.RelPos.Y = cwb.Styles.Pos.Y.Dots
-                fmt.Println("set pos:", cwb.Geom.RelPos)
                 return tree.Continue
         }</span>)
 }
@@ -43692,7 +43691,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43700,7 +43699,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43760,17 +43759,17 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         }
         // w.FocusInactivate()
         // w.InactivateAllSprites()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43778,7 +43777,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -48743,10 +48742,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
                         st.Scene.fitInWindow(rg)
@@ -59546,14 +59545,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -59580,7 +59579,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -59613,7 +59612,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -59655,24 +59654,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -59701,11 +59700,11 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">win.SystemWindow.Lock()
+        <span class="cov8" title="1">win.SystemWindow.Lock()
         wsz := win.SystemWindow.Size()
         win.SystemWindow.Unlock()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
@@ -59714,14 +59713,14 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">ws.mu.Lock()
+        <span class="cov8" title="1">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -59729,7 +59728,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">ws.init()
+        <span class="cov8" title="1">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -59737,44 +59736,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
+        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov8" title="1">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">ws.mu.Unlock()</span>
+        <span class="cov8" title="1">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">ws.resetCache()
+        <span class="cov8" title="1">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -59867,7 +59866,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -59876,7 +59875,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -110395,11 +110394,11 @@ var _DisplaysValues = []Displays{0, 1, 2, 3, 4}
 // DisplaysN is the highest valid value for type Displays, plus one.
 const DisplaysN Displays = 5
 
-var _DisplaysValueMap = map[string]Displays{`flex`: 0, `stacked`: 1, `grid`: 2, `no-layout`: 3, `none`: 4}
+var _DisplaysValueMap = map[string]Displays{`flex`: 0, `stacked`: 1, `grid`: 2, `custom`: 3, `none`: 4}
 
-var _DisplaysDescMap = map[Displays]string{0: `Flex is the default layout model, based on a simplified version of the CSS flex layout: uses MainAxis to specify the direction, Wrap for wrapping of elements, and Min, Max, and Grow values on elements to determine sizing.`, 1: `Stacked is a stack of elements, with one on top that is visible`, 2: `Grid is the X, Y grid layout, with Columns specifying the number of elements in the X axis.`, 3: `NoLayout means that no automatic layout will be applied to elements, which can then be managed via custom code.`, 4: `None means the item is not displayed: sets the Invisible state`}
+var _DisplaysDescMap = map[Displays]string{0: `Flex is the default layout model, based on a simplified version of the CSS flex layout: uses MainAxis to specify the direction, Wrap for wrapping of elements, and Min, Max, and Grow values on elements to determine sizing.`, 1: `Stacked is a stack of elements, with one on top that is visible`, 2: `Grid is the X, Y grid layout, with Columns specifying the number of elements in the X axis.`, 3: `Custom means that no automatic layout will be applied to elements, which can then be managed via custom code by setting the [Style.Pos] position.`, 4: `None means the item is not displayed: sets the Invisible state`}
 
-var _DisplaysMap = map[Displays]string{0: `flex`, 1: `stacked`, 2: `grid`, 3: `no-layout`, 4: `none`}
+var _DisplaysMap = map[Displays]string{0: `flex`, 1: `stacked`, 2: `grid`, 3: `custom`, 4: `none`}
 
 // String returns the string representation of this Displays value.
 func (i Displays) String() string <span class="cov0" title="0">{ return enums.String(i, _DisplaysMap) }</span>
@@ -110948,7 +110947,7 @@ const WhiteSpacesN WhiteSpaces = 5
 
 var _WhiteSpacesValueMap = map[string]WhiteSpaces{`Normal`: 0, `Nowrap`: 1, `Pre`: 2, `PreLine`: 3, `PreWrap`: 4}
 
-var _WhiteSpacesDescMap = map[WhiteSpaces]string{0: `WhiteSpaceNormal means that all white space is collapsed to a single space, and text wraps when necessary. To get full word wrapping to expand to all available space, you also need to set GrowWrap = 1. Use the SetTextWrap convenience method to set both.`, 1: `WhiteSpaceNowrap means that sequences of whitespace will collapse into a single whitespace. Text will never wrap to the next line except if there is an explicit line break via a &amp;lt;br&amp;gt; tag. In general you also don&amp;#39;t want simple non-wrapping text labels to Grow (GrowWrap = 0). Use the SetTextWrap method to set both.`, 2: `WhiteSpacePre means that whitespace is preserved. Text will only wrap on line breaks. Acts like the &amp;lt;pre&amp;gt; tag in HTML. This invokes a different hand-written parser because the default Go parser automatically throws away whitespace.`, 3: `WhiteSpacePreLine means that sequences of whitespace will collapse into a single whitespace. Text will wrap when necessary, and on line breaks`, 4: `WhiteSpacePreWrap means that whitespace is preserved. Text will wrap when necessary, and on line breaks`}
+var _WhiteSpacesDescMap = map[WhiteSpaces]string{0: `WhiteSpaceNormal means that all white space is collapsed to a single space, and text wraps when necessary. To get full word wrapping to expand to all available space, you also need to set GrowWrap = true. Use the SetTextWrap convenience method to set both.`, 1: `WhiteSpaceNowrap means that sequences of whitespace will collapse into a single whitespace. Text will never wrap to the next line except if there is an explicit line break via a &amp;lt;br&amp;gt; tag. In general you also don&amp;#39;t want simple non-wrapping text labels to Grow (GrowWrap = false). Use the SetTextWrap method to set both.`, 2: `WhiteSpacePre means that whitespace is preserved. Text will only wrap on line breaks. Acts like the &amp;lt;pre&amp;gt; tag in HTML. This invokes a different hand-written parser because the default Go parser automatically throws away whitespace.`, 3: `WhiteSpacePreLine means that sequences of whitespace will collapse into a single whitespace. Text will wrap when necessary, and on line breaks`, 4: `WhiteSpacePreWrap means that whitespace is preserved. Text will wrap when necessary, and on line breaks`}
 
 var _WhiteSpacesMap = map[WhiteSpaces]string{0: `Normal`, 1: `Nowrap`, 2: `Pre`, 3: `PreLine`, 4: `PreWrap`}
 
@@ -111644,9 +111643,9 @@ const (
         // of elements in the X axis.
         Grid
 
-        // NoLayout means that no automatic layout will be applied to elements,
+        // Custom means that no automatic layout will be applied to elements,
         // which can then be managed via custom code by setting the [Style.Pos] position.
-        NoLayout
+        Custom
 
         // None means the item is not displayed: sets the Invisible state
         DisplayNone
@@ -113117,7 +113116,7 @@ type Style struct { //types:add
         VirtualKeyboard VirtualKeyboards
 
         // Pos is used for the position of the widget if the parent frame
-        // has [Style.Display] = [NoLayout].
+        // has [Style.Display] = [Custom].
         Pos units.XY `display:"inline"`
 
         // ordering factor for rendering depth -- lower numbers rendered first.
@@ -137812,7 +137811,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
@@ -162047,6 +162046,7 @@ func init() <span class="cov8" title="1">{
                 "ClampMin":                     reflect.ValueOf(styles.ClampMin),
                 "ClampMinVector":               reflect.ValueOf(styles.ClampMinVector),
                 "Column":                       reflect.ValueOf(styles.Column),
+                "Custom":                       reflect.ValueOf(styles.Custom),
                 "DecoBackgroundColor":          reflect.ValueOf(styles.DecoBackgroundColor),
                 "DecoBlink":                    reflect.ValueOf(styles.DecoBlink),
                 "DecoDottedUnderline":          reflect.ValueOf(styles.DecoDottedUnderline),
@@ -162139,7 +162139,6 @@ func init() <span class="cov8" title="1">{
                 "NewSideFloats":                reflect.ValueOf(styles.NewSideFloats),
                 "NewSideValues":                reflect.ValueOf(styles.NewSideValues),
                 "NewStyle":                     reflect.ValueOf(styles.NewStyle),
-                "NoLayout":                     reflect.ValueOf(styles.NoLayout),
                 "ObjectFitsN":                  reflect.ValueOf(styles.ObjectFitsN),
                 "ObjectFitsValues":             reflect.ValueOf(styles.ObjectFitsValues),
                 "ObjectSizeFromFit":            reflect.ValueOf(styles.ObjectSizeFromFit),
