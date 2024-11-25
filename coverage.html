@@ -499,9 +499,9 @@
 				
 				<option value="file221">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/render.go (74.6%)</option>
+				<option value="file222">cogentcore.org/core/core/render.go (75.8%)</option>
 				
-				<option value="file223">cogentcore.org/core/core/renderwindow.go (44.8%)</option>
+				<option value="file223">cogentcore.org/core/core/renderwindow.go (48.1%)</option>
 				
 				<option value="file224">cogentcore.org/core/core/scene.go (79.7%)</option>
 				
@@ -527,7 +527,7 @@
 				
 				<option value="file235">cogentcore.org/core/core/stage.go (74.5%)</option>
 				
-				<option value="file236">cogentcore.org/core/core/stages.go (65.8%)</option>
+				<option value="file236">cogentcore.org/core/core/stages.go (70.5%)</option>
 				
 				<option value="file237">cogentcore.org/core/core/style.go (92.0%)</option>
 				
@@ -539,7 +539,7 @@
 				
 				<option value="file241">cogentcore.org/core/core/table.go (51.7%)</option>
 				
-				<option value="file242">cogentcore.org/core/core/tabs.go (73.9%)</option>
+				<option value="file242">cogentcore.org/core/core/tabs.go (74.0%)</option>
 				
 				<option value="file243">cogentcore.org/core/core/testing.go (100.0%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/windowgeometry.go (15.6%)</option>
+				<option value="file258">cogentcore.org/core/core/windowgeometry.go (49.2%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -32433,16 +32433,16 @@ func (i *MeterTypes) UnmarshalText(text []byte) error <span class="cov0" title="
         return enums.UnmarshalText(i, text, "MeterTypes")
 }</span>
 
-var _sceneFlagsValues = []sceneFlags{0, 1, 2, 3, 4, 5}
+var _sceneFlagsValues = []sceneFlags{0, 1, 2, 3, 4, 5, 6}
 
 // sceneFlagsN is the highest valid value for type sceneFlags, plus one.
-const sceneFlagsN sceneFlags = 6
+const sceneFlagsN sceneFlags = 7
 
-var _sceneFlagsValueMap = map[string]sceneFlags{`HasShown`: 0, `Updating`: 1, `NeedsRender`: 2, `NeedsLayout`: 3, `ImageUpdated`: 4, `ContentSizing`: 5}
+var _sceneFlagsValueMap = map[string]sceneFlags{`HasShown`: 0, `Updating`: 1, `NeedsRender`: 2, `NeedsLayout`: 3, `HasDeferred`: 4, `ImageUpdated`: 5, `ContentSizing`: 6}
 
-var _sceneFlagsDescMap = map[sceneFlags]string{0: `sceneHasShown is whether this scene has been shown. This is used to ensure that [events.Show] is only sent once.`, 1: `sceneUpdating means the Scene is in the process of sceneUpdating. It is set for any kind of tree-level update. Skip any further update passes until it goes off.`, 2: `sceneNeedsRender is whether anything in the Scene needs to be re-rendered (but not necessarily the whole scene itself).`, 3: `sceneNeedsLayout is whether the Scene needs a new layout pass.`, 4: `sceneImageUpdated indicates that the Scene&amp;#39;s image has been updated e.g., due to a render or a resize. This is reset by the global [RenderWindow] rendering pass, so it knows whether it needs to copy the image up to the GPU or not.`, 5: `sceneContentSizing means that this scene is currently doing a contentSize computation to compute the size of the scene (for sizing window for example). Affects layout size computation.`}
+var _sceneFlagsDescMap = map[sceneFlags]string{0: `sceneHasShown is whether this scene has been shown. This is used to ensure that [events.Show] is only sent once.`, 1: `sceneUpdating means the Scene is in the process of sceneUpdating. It is set for any kind of tree-level update. Skip any further update passes until it goes off.`, 2: `sceneNeedsRender is whether anything in the Scene needs to be re-rendered (but not necessarily the whole scene itself).`, 3: `sceneNeedsLayout is whether the Scene needs a new layout pass.`, 4: `sceneHasDeferred is whether the Scene has elements with Deferred functions.`, 5: `sceneImageUpdated indicates that the Scene&amp;#39;s image has been updated e.g., due to a render or a resize. This is reset by the global [RenderWindow] rendering pass, so it knows whether it needs to copy the image up to the GPU or not.`, 6: `sceneContentSizing means that this scene is currently doing a contentSize computation to compute the size of the scene (for sizing window for example). Affects layout size computation.`}
 
-var _sceneFlagsMap = map[sceneFlags]string{0: `HasShown`, 1: `Updating`, 2: `NeedsRender`, 3: `NeedsLayout`, 4: `ImageUpdated`, 5: `ContentSizing`}
+var _sceneFlagsMap = map[sceneFlags]string{0: `HasShown`, 1: `Updating`, 2: `NeedsRender`, 3: `NeedsLayout`, 4: `HasDeferred`, 5: `ImageUpdated`, 6: `ContentSizing`}
 
 // String returns the string representation of this sceneFlags value.
 func (i sceneFlags) String() string <span class="cov0" title="0">{ return enums.BitFlagString(i, _sceneFlagsValues) }</span>
@@ -33115,12 +33115,12 @@ func (em *Events) handleFocusEvent(e events.Event) <span class="cov0" title="0">
                         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                                 fmt.Println(em.scene, "StartFocus:", em.startFocus)
                         }</span>
-                        <span class="cov0" title="0">em.setFocusEvent(em.startFocus)</span>
+                        <span class="cov0" title="0">em.setFocus(em.startFocus)</span>
                 case em.prevFocus != nil:<span class="cov0" title="0">
                         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                                 fmt.Println(em.scene, "PrevFocus:", em.prevFocus)
                         }</span>
-                        <span class="cov0" title="0">em.setFocusEvent(em.prevFocus)
+                        <span class="cov0" title="0">em.setFocus(em.prevFocus)
                         em.prevFocus = nil</span>
                 }
         }
@@ -33816,14 +33816,14 @@ func (em *Events) focusClear() bool <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">em.prevFocus = em.focus</span>
         }
-        <span class="cov8" title="1">return em.setFocusEvent(nil)</span>
+        <span class="cov8" title="1">return em.setFocus(nil)</span>
 }
 
-// setFocus sets focus to given item, and returns true if focus changed.
+// setFocusQuiet sets focus to given item, and returns true if focus changed.
 // If item is nil, then nothing has focus.
-// This does NOT send the events.Focus event to the widget.
-// See [SetFocusEvent] for version that does send event.
-func (em *Events) setFocus(w Widget) bool <span class="cov8" title="1">{
+// This does NOT send the [events.Focus] event to the widget.
+// See [Events.setFocus] for version that does send an event.
+func (em *Events) setFocusQuiet(w Widget) bool <span class="cov8" title="1">{
         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                 fmt.Println(em.scene, "SetFocus:", w)
         }</span>
@@ -33840,11 +33840,11 @@ func (em *Events) setFocus(w Widget) bool <span class="cov8" title="1">{
         <span class="cov8" title="1">return got</span>
 }
 
-// setFocusEvent sets focus to given item, and returns true if focus changed.
+// setFocus sets focus to given item, and returns true if focus changed.
 // If item is nil, then nothing has focus.
 // This sends the [events.Focus] event to the widget.
-// See [SetFocus] for a version that does not.
-func (em *Events) setFocusEvent(w Widget) bool <span class="cov8" title="1">{
+// See [Events.setFocusQuiet] for a version that does not.
+func (em *Events) setFocus(w Widget) bool <span class="cov8" title="1">{
         if DebugSettings.FocusTrace </span><span class="cov0" title="0">{
                 fmt.Println(em.scene, "SetFocusEvent:", w)
         }</span>
@@ -33910,7 +33910,7 @@ func (em *Events) FocusNextFrom(from Widget) bool <span class="cov8" title="1">{
                 wb := w.AsWidget()
                 return wb.IsVisible() &amp;&amp; !wb.StateIs(states.Disabled) &amp;&amp; wb.AbilityIs(abilities.Focusable)
         }</span>)
-        <span class="cov8" title="1">em.setFocusEvent(next)
+        <span class="cov8" title="1">em.setFocus(next)
         return next != nil</span>
 }
 
@@ -33926,7 +33926,7 @@ func (em *Events) focusOnOrNext(foc Widget) bool <span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
-                em.setFocusEvent(foc)
+                em.setFocus(foc)
                 return true
         }</span>
         <span class="cov0" title="0">return em.FocusNextFrom(foc)</span>
@@ -33944,7 +33944,7 @@ func (em *Events) focusOnOrPrev(foc Widget) bool <span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">if wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
-                em.setFocusEvent(foc)
+                em.setFocus(foc)
                 return true
         }</span>
         <span class="cov0" title="0">return em.focusPrevFrom(foc)</span>
@@ -33966,7 +33966,7 @@ func (em *Events) focusPrevFrom(from Widget) bool <span class="cov0" title="0">{
                 wb := w.AsWidget()
                 return wb.IsVisible() &amp;&amp; !wb.StateIs(states.Disabled) &amp;&amp; wb.AbilityIs(abilities.Focusable)
         }</span>)
-        <span class="cov0" title="0">em.setFocusEvent(prev)
+        <span class="cov0" title="0">em.setFocus(prev)
         return prev != nil</span>
 }
 
@@ -34007,7 +34007,7 @@ func (em *Events) activateStartFocus() bool <span class="cov8" title="1">{
                 em.focusFirst()
         }</span> else<span class="cov8" title="1"> {
                 // fmt.Println("start focus on:", sf)
-                em.setFocusEvent(sf)
+                em.setFocus(sf)
         }</span>
         <span class="cov8" title="1">return true</span>
 }
@@ -34315,7 +34315,7 @@ func (fp *FilePicker) Init() <span class="cov8" title="1">{
                 case keymap.Search:<span class="cov0" title="0">
                         e.SetHandled()
                         sf := fp.selectField
-                        sf.SetFocusEvent()</span>
+                        sf.SetFocus()</span>
                 }
         })
 
@@ -35677,7 +35677,7 @@ func (fr *Frame) focusOnName(e events.Event) bool <span class="cov0" title="0">{
         if focel != nil </span><span class="cov0" title="0">{
                 em := fr.Events()
                 if em != nil </span><span class="cov0" title="0">{
-                        em.setFocusEvent(focel.(Widget)) // this will also scroll by default!
+                        em.setFocus(focel.(Widget)) // this will also scroll by default!
                 }</span>
                 <span class="cov0" title="0">fr.focusNameLast = focel
                 return true</span>
@@ -40109,7 +40109,7 @@ func (lb *ListBase) MakeGrid(p *tree.Plan, maker func(p *tree.Plan)) <span class
                         s.Min.Y.Em(6)
                 }</span>)
                 <span class="cov8" title="1">oc := func(e events.Event) </span><span class="cov0" title="0">{
-                        lb.SetFocusEvent()
+                        lb.SetFocus()
                         row, _, isValid := w.indexFromPixel(e.Pos())
                         if isValid </span><span class="cov0" title="0">{
                                 lb.updateSelectRow(row, e.SelectMode())
@@ -40447,7 +40447,7 @@ func (lb *ListBase) RowGrabFocus(row int) *WidgetBase <span class="cov0" title="
                 return w
         }</span>
         <span class="cov0" title="0">lb.InFocusGrab = true
-        w.SetFocusEvent()
+        w.SetFocus()
         lb.InFocusGrab = false
         return w</span>
 }
@@ -41902,7 +41902,7 @@ func (st *Stage) runDialog() *Stage <span class="cov8" title="1">{
 
         // if our main stages are nil, we wait until our context is shown and then try again
         if ctx.Scene.Stage == nil || ctx.Scene.Stage.Mains == nil </span><span class="cov8" title="1">{
-                ctx.OnShow(func(e events.Event) </span><span class="cov8" title="1">{
+                ctx.Defer(func() </span><span class="cov8" title="1">{
                         st.runDialog()
                 }</span>)
                 <span class="cov8" title="1">return st</span>
@@ -42632,7 +42632,8 @@ func (pg *Pages) Init() <span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">pg.page = pg.Page
-                fun(pg)</span>
+                fun(pg)
+                pg.DeferShown()</span>
         })
 }
 
@@ -42705,7 +42706,7 @@ func (st *Stage) runPopup() *Stage <span class="cov8" title="1">{
         // if our context stage is nil, we wait until
         // our context is shown and then try again
         if ctx.Scene.Stage == nil </span><span class="cov8" title="1">{
-                ctx.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
+                ctx.Defer(func() </span><span class="cov0" title="0">{
                         st.runPopup()
                 }</span>)
                 <span class="cov8" title="1">return st</span>
@@ -43037,6 +43038,7 @@ import (
         "cogentcore.org/core/base/profile"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/colors/cam/hct"
+        "cogentcore.org/core/events"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/tree"
@@ -43233,12 +43235,8 @@ func (sc *Scene) doUpdate() bool <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">if sc.showIter == sceneShowIters </span><span class="cov8" title="1">{ // end of first pass
-                sc.showIter++
-                if !sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
-                        sc.Events.activateStartFocus()
-                }</span>
-        }
-
+                sc.showIter++ // just go 1 past the iters cutoff
+        }</span>
         <span class="cov8" title="1">return true</span>
 }
 
@@ -43419,8 +43417,51 @@ func (wb *WidgetBase) renderChildren() <span class="cov8" title="1">{
         }</span>)
 }
 
-////////////////////////////////////////////////////////////////////////////////
-//  Standard Box Model rendering
+////////  Defer
+
+// Defer adds a function to [WidgetBase.Deferred] that will be called after the next
+// [Scene] update/render, including on the initial Scene render. After the function
+// is called, it is removed and not called again. In the function, sending events
+// etc will work as expected.
+func (wb *WidgetBase) Defer(fun func()) <span class="cov8" title="1">{
+        wb.Deferred = append(wb.Deferred, fun)
+        if wb.Scene != nil </span><span class="cov8" title="1">{
+                wb.Scene.setFlag(true, sceneHasDeferred)
+        }</span>
+}
+
+// runDeferred runs deferred functions on all widgets in the scene.
+func (sc *Scene) runDeferred() <span class="cov8" title="1">{
+        sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                for _, f := range cwb.Deferred </span><span class="cov8" title="1">{
+                        f()
+                }</span>
+                <span class="cov8" title="1">cwb.Deferred = nil
+                return tree.Continue</span>
+        })
+}
+
+// DeferShown adds a [WidgetBase.Defer] function to call [WidgetBase.Shown]
+// and activate [WidgetBase.StartFocus]. For example, this is called in [Tabs]
+// and [Pages] when a tab/page is newly shown, so that elements can perform
+// [WidgetBase.OnShow] updating as needed.
+func (wb *WidgetBase) DeferShown() <span class="cov8" title="1">{
+        wb.Defer(func() </span><span class="cov8" title="1">{
+                wb.Shown()
+                wb.Scene.Events.activateStartFocus()
+        }</span>)
+}
+
+// Shown sends [events.Show] to all widgets from this one down. Also see
+// [WidgetBase.DeferShown].
+func (wb *WidgetBase) Shown() <span class="cov8" title="1">{
+        wb.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool </span><span class="cov8" title="1">{
+                cwb.Send(events.Show)
+                return tree.Continue
+        }</span>)
+}
+
+////////  Standard Box Model rendering
 
 // RenderBoxGeom renders a box with the given geometry.
 func (wb *WidgetBase) RenderBoxGeom(pos math32.Vector2, sz math32.Vector2, bs styles.Border) <span class="cov8" title="1">{
@@ -43434,8 +43475,7 @@ func (wb *WidgetBase) RenderStandardBox() <span class="cov8" title="1">{
         wb.Scene.PaintContext.DrawStandardBox(&amp;wb.Styles, pos, sz, wb.parentActualBackground())
 }</span>
 
-//////////////////////////////////////////////////////////////////
-//                Widget position functions
+////////        Widget position functions
 
 // PointToRelPos translates a point in Scene pixel coords
 // into relative position within node, based on the Content BBox
@@ -43466,7 +43506,7 @@ func (wb *WidgetBase) winPos(x, y float32) image.Point <span class="cov8" title=
         return pt
 }</span>
 
-// Profiling and Benchmarking, controlled by settings app bar:
+//////// Profiling and Benchmarking, controlled by settings app bar
 
 // ProfileToggle turns profiling on or off, which does both
 // targeted profiling and global CPU and memory profiling.
@@ -43739,7 +43779,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43747,7 +43787,7 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -43806,17 +43846,17 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
                 <span class="cov8" title="1">return</span>
         }
         // w.FocusInactivate()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
         rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
@@ -43824,7 +43864,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.recordPref(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -43967,7 +44007,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) <span class="cov8" tit
                 rc.unlock() // one case where we need to break lock
                 w.renderWindow()
                 rc.lock()
-                w.mains.sendShowEvents()</span>
+                w.mains.runDeferred()</span> // note: must be outside of locks in renderWindow
 
         case events.WindowResize:<span class="cov8" title="1">
                 e.SetHandled()
@@ -44388,6 +44428,9 @@ const (
 
         // sceneNeedsLayout is whether the Scene needs a new layout pass.
         sceneNeedsLayout
+
+        // sceneHasDeferred is whether the Scene has elements with Deferred functions.
+        sceneHasDeferred
 
         // sceneImageUpdated indicates that the Scene's image has been updated
         // e.g., due to a render or a resize. This is reset by the
@@ -48635,9 +48678,7 @@ import (
         "sync"
 
         "cogentcore.org/core/base/ordmap"
-        "cogentcore.org/core/events"
         "cogentcore.org/core/math32"
-        "cogentcore.org/core/tree"
 )
 
 // stages manages a stack of [Stage]s.
@@ -48821,10 +48862,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov8" title="1">{
                         st.Sprites.reset()
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
@@ -48872,25 +48913,29 @@ func (sm *stages) windowStage() *Stage <span class="cov8" title="1">{
         <span class="cov0" title="0">return nil</span>
 }
 
-func (sm *stages) sendShowEvents() <span class="cov8" title="1">{
+func (sm *stages) runDeferred() <span class="cov8" title="1">{
         for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
                 if st.Scene == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov8" title="1">sc := st.Scene
-                if sc.showIter == sceneShowIters+1 </span><span class="cov8" title="1">{
+                if sc.hasFlag(sceneContentSizing) </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">if sc.hasFlag(sceneHasDeferred) </span><span class="cov8" title="1">{
+                        sc.setFlag(false, sceneHasDeferred)
+                        sc.runDeferred()
+                }</span>
+
+                <span class="cov8" title="1">if sc.showIter == sceneShowIters+1 </span><span class="cov8" title="1">{
                         sc.showIter++
                         if !sc.hasFlag(sceneHasShown) </span><span class="cov8" title="1">{
-                                sc.setFlag(true, sceneHasShown)
-                                // profile.Profiling = true
-                                // pr := profile.Start("send show")
-                                sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool </span><span class="cov8" title="1">{
-                                        cwb.Send(events.Show)
-                                        return tree.Continue
-                                }</span>)
-                                // pr.End()
-                                // profile.Report(time.Millisecond)
+                                if !sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
+                                        sc.Events.activateStartFocus()
+                                }</span>
+                                <span class="cov8" title="1">sc.setFlag(true, sceneHasShown)
+                                sc.Shown()</span>
                         }
                 }
         }
@@ -50384,7 +50429,7 @@ func (tb *Table) RowGrabFocus(row int) *WidgetBase <span class="cov0" title="0">
         <span class="cov0" title="0">for fli := 0; fli &lt; tb.numVisibleFields; fli++ </span><span class="cov0" title="0">{
                 w := lg.Child(ridx + idxOff + fli).(Widget).AsWidget()
                 if w.CanFocus() </span><span class="cov0" title="0">{
-                        w.SetFocusEvent()
+                        w.SetFocus()
                         return w
                 }</span>
         }
@@ -50776,6 +50821,7 @@ func (ts *Tabs) SelectTabIndex(idx int) *Frame <span class="cov8" title="1">{
         tab.SetSelected(true)
         fr.StackTop = idx
         fr.Update()
+        frame.DeferShown()
         ts.mu.Unlock()
         return frame</span>
 }
@@ -51348,7 +51394,7 @@ func (tx *Text) Init() <span class="cov8" title="1">{
         }</span>)
         <span class="cov8" title="1">tx.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                 tx.SetSelected(true)
-                tx.SetFocus()
+                tx.SetFocusQuiet()
         }</span>)
         <span class="cov8" title="1">tx.OnFocusLost(func(e events.Event) </span><span class="cov0" title="0">{
                 tx.SetSelected(false)
@@ -51800,7 +51846,7 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">tf.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{
                 if !tf.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        tf.SetFocusEvent() // always grab, even if read only..
+                        tf.SetFocus() // always grab, even if read only..
                 }</span>
                 <span class="cov0" title="0">if tf.IsReadOnly() </span><span class="cov0" title="0">{
                         return
@@ -51819,14 +51865,14 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
                 if tf.IsReadOnly() </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov8" title="1">tf.SetFocusEvent()</span>
+                <span class="cov8" title="1">tf.SetFocus()</span>
         })
         <span class="cov8" title="1">tf.On(events.DoubleClick, func(e events.Event) </span><span class="cov0" title="0">{
                 if tf.IsReadOnly() </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">if !tf.IsReadOnly() &amp;&amp; !tf.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        tf.SetFocusEvent()
+                        tf.SetFocus()
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
                 tf.selectWord()</span>
@@ -51836,7 +51882,7 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov0" title="0">if !tf.IsReadOnly() &amp;&amp; !tf.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        tf.SetFocusEvent()
+                        tf.SetFocus()
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
                 tf.selectAll()</span>
@@ -52057,7 +52103,7 @@ func (tf *TextField) clear() <span class="cov8" title="1">{
         tf.startPos = 0
         tf.endPos = 0
         tf.selectReset()
-        tf.SetFocusEvent() // this is essential for ensuring that the clear applies after focus is lost..
+        tf.SetFocus() // this is essential for ensuring that the clear applies after focus is lost..
         tf.NeedsRender()
 }</span>
 
@@ -55115,20 +55161,20 @@ func (tr *Tree) selectUpdate(mode events.SelectModes) bool <span class="cov0" ti
                         if len(sl) &gt; 1 </span><span class="cov0" title="0">{
                                 tr.UnselectAll()
                                 tr.Select()
-                                tr.SetFocus()
+                                tr.SetFocusQuiet()
                                 sel = true
                         }</span>
                 } else<span class="cov0" title="0"> {
                         tr.UnselectAll()
                         tr.Select()
-                        tr.SetFocus()
+                        tr.SetFocusQuiet()
                         sel = true
                 }</span>
         case events.ExtendContinuous:<span class="cov0" title="0">
                 sl := tr.GetSelectedNodes()
                 if len(sl) == 0 </span><span class="cov0" title="0">{
                         tr.Select()
-                        tr.SetFocus()
+                        tr.SetFocusQuiet()
                         sel = true
                 }</span> else<span class="cov0" title="0"> {
                         minIndex := -1
@@ -55163,7 +55209,7 @@ func (tr *Tree) selectUpdate(mode events.SelectModes) bool <span class="cov0" ti
                         tr.UnselectEvent()
                 }</span> else<span class="cov0" title="0"> {
                         tr.Select()
-                        tr.SetFocus()
+                        tr.SetFocusQuiet()
                         sel = true
                 }</span>
         case events.SelectQuiet:<span class="cov0" title="0">
@@ -55252,7 +55298,7 @@ func (tr *Tree) moveDown(selMode events.SelectModes) *Tree <span class="cov0" ti
 func (tr *Tree) moveDownEvent(selMode events.SelectModes) *Tree <span class="cov0" title="0">{
         nn := tr.moveDown(selMode)
         if nn != nil &amp;&amp; nn != tr </span><span class="cov0" title="0">{
-                nn.SetFocus()
+                nn.SetFocusQuiet()
                 nn.ScrollToThis()
                 tr.sendSelectEvent()
         }</span>
@@ -55312,7 +55358,7 @@ func (tr *Tree) moveUp(selMode events.SelectModes) *Tree <span class="cov0" titl
 func (tr *Tree) moveUpEvent(selMode events.SelectModes) *Tree <span class="cov0" title="0">{
         nn := tr.moveUp(selMode)
         if nn != nil &amp;&amp; nn != tr </span><span class="cov0" title="0">{
-                nn.SetFocus()
+                nn.SetFocusQuiet()
                 nn.ScrollToThis()
                 tr.sendSelectEvent()
         }</span>
@@ -55345,7 +55391,7 @@ func (tr *Tree) movePageUpEvent(selMode events.SelectModes) *Tree <span class="c
                 <span class="cov0" title="0">if selMode == events.SelectOne </span><span class="cov0" title="0">{
                         fnn.selectUpdate(selMode)
                 }</span>
-                <span class="cov0" title="0">fnn.SetFocus()
+                <span class="cov0" title="0">fnn.SetFocusQuiet()
                 fnn.ScrollToThis()
                 tr.sendSelectEvent()</span>
         }
@@ -55376,7 +55422,7 @@ func (tr *Tree) movePageDownEvent(selMode events.SelectModes) *Tree <span class=
                 <span class="cov0" title="0">if selMode == events.SelectOne </span><span class="cov0" title="0">{
                         fnn.selectUpdate(selMode)
                 }</span>
-                <span class="cov0" title="0">fnn.SetFocus()
+                <span class="cov0" title="0">fnn.SetFocusQuiet()
                 fnn.ScrollToThis()
                 tr.sendSelectEvent()</span>
         }
@@ -55404,7 +55450,7 @@ func (tr *Tree) moveToLastChild(selMode events.SelectModes) *Tree <span class="c
 // and emits select event for newly selected item
 func (tr *Tree) moveHomeEvent(selMode events.SelectModes) *Tree <span class="cov0" title="0">{
         tr.root.selectUpdate(selMode)
-        tr.root.SetFocus()
+        tr.root.SetFocusQuiet()
         tr.root.ScrollToThis()
         tr.root.sendSelectEvent()
         return tr.root
@@ -55432,7 +55478,7 @@ func (tr *Tree) moveEndEvent(selMode events.SelectModes) *Tree <span class="cov0
                 <span class="cov0" title="0">if selMode == events.SelectOne </span><span class="cov0" title="0">{
                         fnn.selectUpdate(selMode)
                 }</span>
-                <span class="cov0" title="0">fnn.SetFocus()
+                <span class="cov0" title="0">fnn.SetFocusQuiet()
                 fnn.ScrollToThis()
                 tr.sendSelectEvent()</span>
         }
@@ -57716,7 +57762,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.FontButton
 // a dialog for selecting the font family.
 func NewFontButton(parent ...tree.Node) *FontButton <span class="cov0" title="0">{ return tree.New[FontButton](parent...) }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.WidgetBase", IDName: "widget-base", Doc: "WidgetBase implements the [Widget] interface and provides the core functionality\nof a widget. You must use WidgetBase as an embedded struct in all higher-level\nwidget types. It renders the standard box model, but does not layout or render\nany children; see [Frame] for that.", Methods: []types.Method{{Name: "Update", Doc: "Update updates the widget and all of its children by running [WidgetBase.UpdateWidget]\nand [WidgetBase.Style] on each one, and triggering a new layout pass with\n[WidgetBase.NeedsLayout]. It is the main way that end users should trigger widget\nupdates, and it is guaranteed to fully update a widget to the current state.\nFor example, it should be called after making any changes to the core properties\nof a widget, such as the text of [Text], the icon of a [Button], or the slice\nof a [Table].\n\nUpdate differs from [WidgetBase.UpdateWidget] in that it updates the widget and all\nof its children down the tree, whereas [WidgetBase.UpdateWidget] only updates the widget\nitself. Also, Update also calls [WidgetBase.Style] and [WidgetBase.NeedsLayout],\nwhereas [WidgetBase.UpdateWidget] does not. End-user code should typically call Update,\nnot [WidgetBase.UpdateWidget].\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that can be used to store\northogonal parts of a widget when necessary to separate them from children.\nFor example, [Tree]s use parts to separate their internal parts from\nthe other child tree nodes. Composite widgets like buttons should\nNOT use parts to store their components; parts should only be used when\nabsolutely necessary. Use [WidgetBase.newParts] to make the parts."}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this widget."}, {Name: "OverrideStyle", Doc: "OverrideStyle, if true, indicates override the computed styles of the widget\nand allow directly editing [WidgetBase.Styles]. It is typically only set in\nthe inspector."}, {Name: "Styles", Doc: "Styles are styling settings for this widget. They are set by\n[WidgetBase.Stylers] in [WidgetBase.Style]."}, {Name: "Stylers", Doc: "Stylers is a tiered set of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus can override all other stylers) to style the element.\nThese should be set using the [WidgetBase.Styler], [WidgetBase.FirstStyler],\nand [WidgetBase.FinalStyler] functions."}, {Name: "Listeners", Doc: "Listeners is a tiered set of event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the [WidgetBase.On], [WidgetBase.OnFirst],\nand [WidgetBase.OnFinal] functions, or any of the various On{EventType} helper functions."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [WidgetBase.AddContextMenu].\nSeparators will be added between each context menu function.\n[Scene.ContextMenus] apply to all widgets in the scene."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}, {Name: "ValueUpdate", Doc: "ValueUpdate is a function set by [Bind] that is called in\n[WidgetBase.UpdateWidget] to update the widget's value from the bound value.\nIt should not be accessed by end users."}, {Name: "ValueOnChange", Doc: "ValueOnChange is a function set by [Bind] that is called when\nthe widget receives an [events.Change] event to update the bound value\nfrom the widget's value. It should not be accessed by end users."}, {Name: "ValueTitle", Doc: "ValueTitle is the title to display for a dialog for this [Value]."}, {Name: "flags", Doc: "/ flags are atomic bit flags for [WidgetBase] state."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.WidgetBase", IDName: "widget-base", Doc: "WidgetBase implements the [Widget] interface and provides the core functionality\nof a widget. You must use WidgetBase as an embedded struct in all higher-level\nwidget types. It renders the standard box model, but does not layout or render\nany children; see [Frame] for that.", Methods: []types.Method{{Name: "Update", Doc: "Update updates the widget and all of its children by running [WidgetBase.UpdateWidget]\nand [WidgetBase.Style] on each one, and triggering a new layout pass with\n[WidgetBase.NeedsLayout]. It is the main way that end users should trigger widget\nupdates, and it is guaranteed to fully update a widget to the current state.\nFor example, it should be called after making any changes to the core properties\nof a widget, such as the text of [Text], the icon of a [Button], or the slice\nof a [Table].\n\nUpdate differs from [WidgetBase.UpdateWidget] in that it updates the widget and all\nof its children down the tree, whereas [WidgetBase.UpdateWidget] only updates the widget\nitself. Also, Update also calls [WidgetBase.Style] and [WidgetBase.NeedsLayout],\nwhereas [WidgetBase.UpdateWidget] does not. End-user code should typically call Update,\nnot [WidgetBase.UpdateWidget].\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that can be used to store\northogonal parts of a widget when necessary to separate them from children.\nFor example, [Tree]s use parts to separate their internal parts from\nthe other child tree nodes. Composite widgets like buttons should\nNOT use parts to store their components; parts should only be used when\nabsolutely necessary. Use [WidgetBase.newParts] to make the parts."}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this widget."}, {Name: "OverrideStyle", Doc: "OverrideStyle, if true, indicates override the computed styles of the widget\nand allow directly editing [WidgetBase.Styles]. It is typically only set in\nthe inspector."}, {Name: "Styles", Doc: "Styles are styling settings for this widget. They are set by\n[WidgetBase.Stylers] in [WidgetBase.Style]."}, {Name: "Stylers", Doc: "Stylers is a tiered set of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus can override all other stylers) to style the element.\nThese should be set using the [WidgetBase.Styler], [WidgetBase.FirstStyler],\nand [WidgetBase.FinalStyler] functions."}, {Name: "Listeners", Doc: "Listeners is a tiered set of event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the [WidgetBase.On], [WidgetBase.OnFirst],\nand [WidgetBase.OnFinal] functions, or any of the various On{EventType} helper functions."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [WidgetBase.AddContextMenu].\nSeparators will be added between each context menu function.\n[Scene.ContextMenus] apply to all widgets in the scene."}, {Name: "Deferred", Doc: "Deferred is a slice of functions to call after a full [Scene] update.\nAt this point event sending will work as expected, for example.\nIt is used to send an OnShow event when a [Tabs] or [Pages] item is newly shown,\nand to apply [Widget.StartFocus]."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}, {Name: "ValueUpdate", Doc: "ValueUpdate is a function set by [Bind] that is called in\n[WidgetBase.UpdateWidget] to update the widget's value from the bound value.\nIt should not be accessed by end users."}, {Name: "ValueOnChange", Doc: "ValueOnChange is a function set by [Bind] that is called when\nthe widget receives an [events.Change] event to update the bound value\nfrom the widget's value. It should not be accessed by end users."}, {Name: "ValueTitle", Doc: "ValueTitle is the title to display for a dialog for this [Value]."}, {Name: "flags", Doc: "/ flags are atomic bit flags for [WidgetBase] state."}}})
 
 // NewWidgetBase returns a new [WidgetBase] with the given optional parent:
 // WidgetBase implements the [Widget] interface and provides the core functionality
@@ -58589,6 +58635,11 @@ type WidgetBase struct {
         // [Scene.ContextMenus] apply to all widgets in the scene.
         ContextMenus []func(m *Scene) `copier:"-" json:"-" xml:"-" set:"-" edit:"-"`
 
+        // Deferred is a slice of functions to call after the next [Scene] update/render.
+        // In each function event sending etc will work as expected. Use
+        // [WidgetBase.Defer] to add a function.
+        Deferred []func() `copier:"-" json:"-" xml:"-" set:"-" edit:"-"`
+
         // Scene is the overall Scene to which we belong. It is automatically
         // by widgets whenever they are added to another widget parent.
         Scene *Scene `copier:"-" json:"-" xml:"-" set:"-"`
@@ -58857,7 +58908,8 @@ func (wb *WidgetBase) forVisibleChildren(fun func(i int, cw Widget, cwb *WidgetB
         }
 }
 
-// WidgetWalkDown is a version of [tree.NodeBase.WalkDown] that operates on [Widget] types.
+// WidgetWalkDown is a version of [tree.NodeBase.WalkDown] that operates on [Widget] types,
+// calling the given function on the Widget and all of its children in a depth-first manner.
 // Return [tree.Continue] to continue and [tree.Break] to terminate.
 func (wb *WidgetBase) WidgetWalkDown(fun func(cw Widget, cwb *WidgetBase) bool) <span class="cov8" title="1">{
         wb.WalkDown(func(n tree.Node) bool </span><span class="cov8" title="1">{
@@ -59273,7 +59325,7 @@ func (wb *WidgetBase) handleWidgetClick() <span class="cov8" title="1">{
                         wb.SetState(!wb.StateIs(states.Checked), states.Checked)
                 }</span>
                 <span class="cov8" title="1">if wb.AbilityIs(abilities.Focusable) </span><span class="cov8" title="1">{
-                        wb.SetFocus()
+                        wb.SetFocusQuiet()
                 }</span> else<span class="cov8" title="1"> {
                         wb.focusClear()
                 }</span>
@@ -59447,14 +59499,33 @@ func (wb *WidgetBase) HandleClickOnEnterSpace() <span class="cov8" title="1">{
         })
 }
 
-///////////////////////////////////////////////////////////////////
-//                Focus
+////////        Focus
+
+// SetFocusQuiet sets the keyboard input focus on this item or the first item
+// within it that can be focused (if none, then just sets focus to this widget).
+// This does NOT send an [events.Focus] event, so the widget will NOT appear focused;
+// it will however receive keyboard input, at which point it will get visible focus.
+// See [WidgetBase.SetFocus] for a version that sends an event. Also see
+// [WidgetBase.StartFocus].
+func (wb *WidgetBase) SetFocusQuiet() <span class="cov8" title="1">{
+        foc := wb.This.(Widget)
+        if !wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
+                foc = wb.focusableInThis()
+                if foc == nil </span><span class="cov0" title="0">{
+                        foc = wb.This.(Widget)
+                }</span>
+        }
+        <span class="cov8" title="1">em := wb.Events()
+        if em != nil </span><span class="cov8" title="1">{
+                em.setFocusQuiet(foc) // doesn't send event
+        }</span>
+}
 
 // SetFocus sets the keyboard input focus on this item or the first item within it
-// that can be focused (if none, then just sets focus to this object).
-// This does not send an [events.Focus] event, which typically results in
-// the widget being styled as focused. See [WidgetBase.SetFocusEvent] for
-// a version that does.
+// that can be focused (if none, then just sets focus to this widget).
+// This sends an [events.Focus] event, which typically results in
+// the widget being styled as focused. See [WidgetBase.SetFocusQuiet] for
+// a version that does not. Also see [WidgetBase.StartFocus].
 func (wb *WidgetBase) SetFocus() <span class="cov8" title="1">{
         foc := wb.This.(Widget)
         if !wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
@@ -59465,28 +59536,7 @@ func (wb *WidgetBase) SetFocus() <span class="cov8" title="1">{
         }
         <span class="cov8" title="1">em := wb.Events()
         if em != nil </span><span class="cov8" title="1">{
-                // fmt.Println("grab focus:", foc)
-                em.setFocus(foc) // doesn't send event
-        }</span>
-}
-
-// SetFocusEvent sets the keyboard input focus on this item or the first item within it
-// that can be focused (if none, then just sets focus to this object).
-// This sends an [events.Focus] event, which typically results in
-// the widget being styled as focused. See [WidgetBase.SetFocus] for
-// a version that does not.
-func (wb *WidgetBase) SetFocusEvent() <span class="cov8" title="1">{
-        foc := wb.This.(Widget)
-        if !wb.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
-                foc = wb.focusableInThis()
-                if foc == nil </span><span class="cov0" title="0">{
-                        foc = wb.This.(Widget)
-                }</span>
-        }
-        <span class="cov8" title="1">em := wb.Events()
-        if em != nil </span><span class="cov8" title="1">{
-                // fmt.Println("grab focus:", foc)
-                em.setFocusEvent(foc) // doesn't send event
+                em.setFocus(foc)
         }</span>
 }
 
@@ -59527,7 +59577,10 @@ func (wb *WidgetBase) focusClear() <span class="cov8" title="1">{
         }</span>
 }
 
-// StartFocus specifies that this widget should get focus when the [Scene] is shown.
+// StartFocus specifies that this widget should get focus when the [Scene] is shown,
+// or when a major content managing widget (e.g., [Tabs], [Pages]) shows a
+// tab/page/element that contains this widget. This is implemented via an
+// [events.Show] event.
 func (wb *WidgetBase) StartFocus() <span class="cov8" title="1">{
         em := wb.Events()
         if em != nil </span><span class="cov8" title="1">{
@@ -59630,14 +59683,14 @@ func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
 }</span>
 
 // lockFile attempts to create the window geometry lock file
-func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) lockFile() error <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
-        for rep := 0; rep &lt; 10; rep++ </span><span class="cov0" title="0">{
-                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov0" title="0">{
+        for rep := 0; rep &lt; 10; rep++ </span><span class="cov8" title="1">{
+                if _, err := os.Stat(pnm); os.IsNotExist(err) </span><span class="cov8" title="1">{
                         b, _ := time.Now().MarshalJSON()
                         err = os.WriteFile(pnm, b, 0644)
-                        if err == nil </span><span class="cov0" title="0">{
+                        if err == nil </span><span class="cov8" title="1">{
                                 return nil
                         }</span>
                 }
@@ -59664,7 +59717,7 @@ func (ws *windowGeometrySaver) lockFile() error <span class="cov0" title="0">{
 }
 
 // UnLockFile unlocks the window geometry lock file (just removes it)
-func (ws *windowGeometrySaver) unlockFile() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) unlockFile() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lck")
         os.Remove(pnm)
@@ -59697,7 +59750,7 @@ func (ws *windowGeometrySaver) needToReload() bool <span class="cov8" title="1">
 }
 
 // saveLastSave saves timestamp (now) of last save to win geom
-func (ws *windowGeometrySaver) saveLastSave() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveLastSave() <span class="cov8" title="1">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".lst")
         ws.lastSave = time.Now()
@@ -59739,24 +59792,24 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
 // assumed to be under mutex and lock still
-func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) save() error <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
+        <span class="cov8" title="1">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return err
         }</span>
-        <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
+        <span class="cov8" title="1">err = os.WriteFile(pnm, b, 0644)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        }</span> else<span class="cov8" title="1"> {
                 ws.saveLastSave()
         }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov8" title="1">return err</span>
 }
 
 // windowName returns window name before first colon, if exists.
@@ -59785,11 +59838,11 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov8" title="1">{
         if !win.isVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">win.SystemWindow.Lock()
+        <span class="cov8" title="1">win.SystemWindow.Lock()
         wsz := win.SystemWindow.Size()
         win.SystemWindow.Unlock()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
@@ -59798,14 +59851,14 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
+        <span class="cov8" title="1">pos := win.SystemWindow.Position()
         if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">ws.mu.Lock()
+        <span class="cov8" title="1">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
                 if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                         log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
@@ -59813,7 +59866,7 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
-        <span class="cov0" title="0">ws.init()
+        <span class="cov8" title="1">ws.init()
 
         winName := ws.windowName(win.title)
         sc := win.SystemWindow.Screen()
@@ -59821,44 +59874,44 @@ func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" 
         wgr.setPos(pos)
         wgr.setSize(wsz)
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
+        if ws.cache[winName] == nil </span><span class="cov8" title="1">{
                 ws.cache[winName] = make(map[string]windowGeometry)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
-                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">ws.cache[winName][sc.Name] = wgr
+        if ws.saveTimer == nil </span><span class="cov8" title="1">{
+                ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov8" title="1">{
                         ws.mu.Lock()
                         ws.saveCached()
                         ws.saveTimer = nil
                         ws.mu.Unlock()
                 }</span>)
         }
-        <span class="cov0" title="0">ws.mu.Unlock()</span>
+        <span class="cov8" title="1">ws.mu.Unlock()</span>
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
 // under the Mu.Lock
-func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
+func (ws *windowGeometrySaver) saveCached() <span class="cov8" title="1">{
         ws.lockFile() // not going to change our behavior if we can't lock!
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">for winName, scmap := range ws.cache </span><span class="cov8" title="1">{
+                for scName, wgr := range scmap </span><span class="cov8" title="1">{
                         sc := system.TheApp.ScreenByName(scName)
                         if sc == nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if ws.geometries[winName] == nil </span><span class="cov8" title="1">{
                                 ws.geometries[winName] = make(map[string]windowGeometry)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
+                        <span class="cov8" title="1">ws.geometries[winName][sc.Name] = wgr
                         if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
                         }</span>
                 }
         }
-        <span class="cov0" title="0">ws.resetCache()
+        <span class="cov8" title="1">ws.resetCache()
         ws.save()
         ws.unlockFile()</span>
 }
@@ -59951,7 +60004,7 @@ func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
         return image.Point{wg.SX, wg.SY}
 }</span>
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setSize(sz image.Point) <span class="cov8" title="1">{
         wg.SX = sz.X
         wg.SY = sz.Y
 }</span>
@@ -59960,7 +60013,7 @@ func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
         return image.Point{wg.PX, wg.PY}
 }</span>
 
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
+func (wg *windowGeometry) setPos(ps image.Point) <span class="cov8" title="1">{
         wg.PX = ps.X
         wg.PY = ps.Y
 }</span>
@@ -62548,7 +62601,7 @@ const TypesN Types = 46
 
 var _TypesValueMap = map[string]Types{`UnknownType`: 0, `MouseDown`: 1, `MouseUp`: 2, `MouseMove`: 3, `MouseDrag`: 4, `Click`: 5, `DoubleClick`: 6, `TripleClick`: 7, `ContextMenu`: 8, `LongPressStart`: 9, `LongPressEnd`: 10, `MouseEnter`: 11, `MouseLeave`: 12, `LongHoverStart`: 13, `LongHoverEnd`: 14, `DragStart`: 15, `DragMove`: 16, `DragEnter`: 17, `DragLeave`: 18, `Drop`: 19, `DropDeleteSource`: 20, `SlideStart`: 21, `SlideMove`: 22, `SlideStop`: 23, `Scroll`: 24, `KeyDown`: 25, `KeyUp`: 26, `KeyChord`: 27, `TouchStart`: 28, `TouchEnd`: 29, `TouchMove`: 30, `Magnify`: 31, `Rotate`: 32, `Select`: 33, `Focus`: 34, `FocusLost`: 35, `Change`: 36, `Input`: 37, `Show`: 38, `Close`: 39, `Window`: 40, `WindowResize`: 41, `WindowPaint`: 42, `OS`: 43, `OSOpenFiles`: 44, `Custom`: 45}
 
-var _TypesDescMap = map[Types]string{0: `zero value is an unknown type`, 1: `MouseDown happens when a mouse button is pressed down. See MouseButton() for which. See Click for a synthetic event representing a MouseDown followed by MouseUp on the same element with Left (primary) mouse button. Often that is the most useful.`, 2: `MouseUp happens when a mouse button is released. See MouseButton() for which.`, 3: `MouseMove is always sent when the mouse is moving but no button is down, even if there might be other higher-level events too. These can be numerous and thus it is typically more efficient to listen to other events derived from this. Not unique, and Prev position is updated during compression.`, 4: `MouseDrag is always sent when the mouse is moving and there is a button down, even if there might be other higher-level events too. The start pos indicates where (and when) button first was pressed. Not unique and Prev position is updated during compression.`, 5: `Click represents a MouseDown followed by MouseUp in sequence on the same element, with the Left (primary) button. This is the typical event for most basic user interaction.`, 6: `DoubleClick represents two Click events in a row in rapid succession.`, 7: `TripleClick represents three Click events in a row in rapid succession.`, 8: `ContextMenu represents a MouseDown/Up event with the Right mouse button (which is also activated by Control key + Left Click).`, 9: `LongPressStart is when the mouse has been relatively stable after MouseDown on an element for a minimum duration (500 msec default).`, 10: `LongPressEnd is sent after LongPressStart when the mouse has gone up, moved sufficiently, left the current element, or another input event has happened.`, 11: `MouseEnter is when the mouse enters the bounding box of a new element. It is used for setting the Hover state, and can trigger cursor changes. See DragEnter for alternative case during Drag events.`, 12: `MouseLeave is when the mouse leaves the bounding box of an element, that previously had a MouseEnter event. Given that elements can have overlapping bounding boxes (e.g., child elements within a container), it is not the case that a MouseEnter on a child triggers a MouseLeave on surrounding containers. See DragLeave for alternative case during Drag events.`, 13: `LongHoverStart is when the mouse has been relatively stable after MouseEnter on an element for a minimum duration (500 msec default). This triggers the LongHover state typically used for Tooltips.`, 14: `LongHoverEnd is after LongHoverStart when the mouse has moved sufficiently, left the current element, or another input event has happened, thereby terminating the LongHover state.`, 15: `DragStart is at the start of a drag-n-drop event sequence, when a Draggable element is Active and a sufficient distance of MouseDrag events has occurred to engage the DragStart event.`, 16: `DragMove is for a MouseDrag event during the drag-n-drop sequence. Usually don&amp;#39;t need to listen to this one. MouseDrag is also sent.`, 17: `DragEnter is like MouseEnter but after a DragStart during a drag-n-drop sequence. MouseEnter is not sent in this case.`, 18: `DragLeave is like MouseLeave but after a DragStart during a drag-n-drop sequence. MouseLeave is not sent in this case.`, 19: `Drop is sent when an item being Dragged is dropped on top of a target element. The event struct should be DragDrop.`, 20: `DropDeleteSource is sent to the source Drag element if the Drag-n-Drop event is a Move type, which requires deleting the source element. The event struct should be DragDrop.`, 21: `SlideStart is for a Slideable element when Active and a sufficient distance of MouseDrag events has occurred to engage the SlideStart event. Sets the Sliding state.`, 22: `SlideMove is for a Slideable element after SlideStart is being dragged via MouseDrag events.`, 23: `SlideStop is when the mouse button is released on a Slideable element being dragged via MouseDrag events. This typically also accompanied by a Changed event for the new slider value.`, 24: `Scroll is for scroll wheel or other scrolling events (gestures). These are not unique and Delta is updated during compression.`, 25: `KeyDown is when a key is pressed down. This provides fine-grained data about each key as it happens. KeyChord is recommended for a more complete Key event.`, 26: `KeyUp is when a key is released. This provides fine-grained data about each key as it happens. KeyChord is recommended for a more complete Key event.`, 27: `KeyChord is only generated when a non-modifier key is released, and it also contains a string representation of the full chord, suitable for translation into keyboard commands, emacs-style etc. It can be somewhat delayed relative to the KeyUp.`, 28: `TouchStart is when a touch event starts, for the low-level touch event processing. TouchStart also activates MouseDown, Scroll, Magnify, or Rotate events depending on gesture recognition.`, 29: `TouchEnd is when a touch event ends, for the low-level touch event processing. TouchEnd also activates MouseUp events depending on gesture recognition.`, 30: `TouchMove is when a touch event moves, for the low-level touch event processing. TouchMove also activates MouseMove, Scroll, Magnify, or Rotate events depending on gesture recognition.`, 31: `Magnify is a touch-based magnify event (e.g., pinch)`, 32: `Rotate is a touch-based rotate event.`, 33: `Select is sent for any direction of selection change on (or within if relevant) a Selectable element. Typically need to query the element(s) to determine current selection state.`, 34: `Focus is sent when a Focusable element receives keyboard focus (ie: by tabbing).`, 35: `FocusLost is sent when a Focusable element loses keyboard focus.`, 36: `Change is when a value represented by the element has been changed by the user and committed (for example, someone has typed text in a textfield and then pressed enter). This is *not* triggered when the value has not been committed; see [Input] for that. This is for Editable, Checkable, and Slidable items.`, 37: `Input is when a value represented by the element has changed, but has not necessarily been committed (for example, this triggers each time someone presses a key in a text field). This *is* triggered when the value has not been committed; see [Change] for a version that only occurs when the value is committed. This is for Editable, Checkable, and Slidable items.`, 38: `Show is sent to widgets when their Scene is first shown to the user in its final form. Listening to this event enables widgets to perform initial one-time activities on startup, in the context of a fully rendered display. This is guaranteed to only happen once per widget per Scene.`, 39: `Close is sent to widgets when their Scene is being closed. This is an opportunity to save unsaved edits, for example. This is guaranteed to only happen once per widget per Scene.`, 40: `Window reports on changes in the window position, visibility (iconify), focus changes, screen update, and closing. These are only sent once per event (Unique).`, 41: `WindowResize happens when the window has been resized, which can happen continuously during a user resizing episode. These are not Unique events, and are compressed to minimize lag.`, 42: `WindowPaint is sent continuously at FPS frequency (60 frames per second by default) to drive updating check on the window. It is not unique, will be compressed to keep pace with updating.`, 43: `OS is an operating system generated event (app level typically)`, 44: `OSOpenFiles is an event telling app to open given files`, 45: `Custom is a user-defined event with a data any field`}
+var _TypesDescMap = map[Types]string{0: `zero value is an unknown type`, 1: `MouseDown happens when a mouse button is pressed down. See MouseButton() for which. See Click for a synthetic event representing a MouseDown followed by MouseUp on the same element with Left (primary) mouse button. Often that is the most useful.`, 2: `MouseUp happens when a mouse button is released. See MouseButton() for which.`, 3: `MouseMove is always sent when the mouse is moving but no button is down, even if there might be other higher-level events too. These can be numerous and thus it is typically more efficient to listen to other events derived from this. Not unique, and Prev position is updated during compression.`, 4: `MouseDrag is always sent when the mouse is moving and there is a button down, even if there might be other higher-level events too. The start pos indicates where (and when) button first was pressed. Not unique and Prev position is updated during compression.`, 5: `Click represents a MouseDown followed by MouseUp in sequence on the same element, with the Left (primary) button. This is the typical event for most basic user interaction.`, 6: `DoubleClick represents two Click events in a row in rapid succession.`, 7: `TripleClick represents three Click events in a row in rapid succession.`, 8: `ContextMenu represents a MouseDown/Up event with the Right mouse button (which is also activated by Control key + Left Click).`, 9: `LongPressStart is when the mouse has been relatively stable after MouseDown on an element for a minimum duration (500 msec default).`, 10: `LongPressEnd is sent after LongPressStart when the mouse has gone up, moved sufficiently, left the current element, or another input event has happened.`, 11: `MouseEnter is when the mouse enters the bounding box of a new element. It is used for setting the Hover state, and can trigger cursor changes. See DragEnter for alternative case during Drag events.`, 12: `MouseLeave is when the mouse leaves the bounding box of an element, that previously had a MouseEnter event. Given that elements can have overlapping bounding boxes (e.g., child elements within a container), it is not the case that a MouseEnter on a child triggers a MouseLeave on surrounding containers. See DragLeave for alternative case during Drag events.`, 13: `LongHoverStart is when the mouse has been relatively stable after MouseEnter on an element for a minimum duration (500 msec default). This triggers the LongHover state typically used for Tooltips.`, 14: `LongHoverEnd is after LongHoverStart when the mouse has moved sufficiently, left the current element, or another input event has happened, thereby terminating the LongHover state.`, 15: `DragStart is at the start of a drag-n-drop event sequence, when a Draggable element is Active and a sufficient distance of MouseDrag events has occurred to engage the DragStart event.`, 16: `DragMove is for a MouseDrag event during the drag-n-drop sequence. Usually don&amp;#39;t need to listen to this one. MouseDrag is also sent.`, 17: `DragEnter is like MouseEnter but after a DragStart during a drag-n-drop sequence. MouseEnter is not sent in this case.`, 18: `DragLeave is like MouseLeave but after a DragStart during a drag-n-drop sequence. MouseLeave is not sent in this case.`, 19: `Drop is sent when an item being Dragged is dropped on top of a target element. The event struct should be DragDrop.`, 20: `DropDeleteSource is sent to the source Drag element if the Drag-n-Drop event is a Move type, which requires deleting the source element. The event struct should be DragDrop.`, 21: `SlideStart is for a Slideable element when Active and a sufficient distance of MouseDrag events has occurred to engage the SlideStart event. Sets the Sliding state.`, 22: `SlideMove is for a Slideable element after SlideStart is being dragged via MouseDrag events.`, 23: `SlideStop is when the mouse button is released on a Slideable element being dragged via MouseDrag events. This typically also accompanied by a Changed event for the new slider value.`, 24: `Scroll is for scroll wheel or other scrolling events (gestures). These are not unique and Delta is updated during compression.`, 25: `KeyDown is when a key is pressed down. This provides fine-grained data about each key as it happens. KeyChord is recommended for a more complete Key event.`, 26: `KeyUp is when a key is released. This provides fine-grained data about each key as it happens. KeyChord is recommended for a more complete Key event.`, 27: `KeyChord is only generated when a non-modifier key is released, and it also contains a string representation of the full chord, suitable for translation into keyboard commands, emacs-style etc. It can be somewhat delayed relative to the KeyUp.`, 28: `TouchStart is when a touch event starts, for the low-level touch event processing. TouchStart also activates MouseDown, Scroll, Magnify, or Rotate events depending on gesture recognition.`, 29: `TouchEnd is when a touch event ends, for the low-level touch event processing. TouchEnd also activates MouseUp events depending on gesture recognition.`, 30: `TouchMove is when a touch event moves, for the low-level touch event processing. TouchMove also activates MouseMove, Scroll, Magnify, or Rotate events depending on gesture recognition.`, 31: `Magnify is a touch-based magnify event (e.g., pinch)`, 32: `Rotate is a touch-based rotate event.`, 33: `Select is sent for any direction of selection change on (or within if relevant) a Selectable element. Typically need to query the element(s) to determine current selection state.`, 34: `Focus is sent when a Focusable element receives keyboard focus (ie: by tabbing).`, 35: `FocusLost is sent when a Focusable element loses keyboard focus.`, 36: `Change is when a value represented by the element has been changed by the user and committed (for example, someone has typed text in a textfield and then pressed enter). This is *not* triggered when the value has not been committed; see [Input] for that. This is for Editable, Checkable, and Slidable items.`, 37: `Input is when a value represented by the element has changed, but has not necessarily been committed (for example, this triggers each time someone presses a key in a text field). This *is* triggered when the value has not been committed; see [Change] for a version that only occurs when the value is committed. This is for Editable, Checkable, and Slidable items.`, 38: `Show is sent to widgets when their Scene is first shown to the user in its final form, and whenever a major content managing widget (e.g., [core.Tabs], [core.Pages]) shows a new tab/page/element (via [core.WidgetBase.Shown] or DeferShown). This can be used for updates that depend on other elements, or relatively expensive updates that should be only done when actually needed &amp;#34;at show time&amp;#34;.`, 39: `Close is sent to widgets when their Scene is being closed. This is an opportunity to save unsaved edits, for example. This is guaranteed to only happen once per widget per Scene.`, 40: `Window reports on changes in the window position, visibility (iconify), focus changes, screen update, and closing. These are only sent once per event (Unique).`, 41: `WindowResize happens when the window has been resized, which can happen continuously during a user resizing episode. These are not Unique events, and are compressed to minimize lag.`, 42: `WindowPaint is sent continuously at FPS frequency (60 frames per second by default) to drive updating check on the window. It is not unique, will be compressed to keep pace with updating.`, 43: `OS is an operating system generated event (app level typically)`, 44: `OSOpenFiles is an event telling app to open given files`, 45: `Custom is a user-defined event with a data any field`}
 
 var _TypesMap = map[Types]string{0: `UnknownType`, 1: `MouseDown`, 2: `MouseUp`, 3: `MouseMove`, 4: `MouseDrag`, 5: `Click`, 6: `DoubleClick`, 7: `TripleClick`, 8: `ContextMenu`, 9: `LongPressStart`, 10: `LongPressEnd`, 11: `MouseEnter`, 12: `MouseLeave`, 13: `LongHoverStart`, 14: `LongHoverEnd`, 15: `DragStart`, 16: `DragMove`, 17: `DragEnter`, 18: `DragLeave`, 19: `Drop`, 20: `DropDeleteSource`, 21: `SlideStart`, 22: `SlideMove`, 23: `SlideStop`, 24: `Scroll`, 25: `KeyDown`, 26: `KeyUp`, 27: `KeyChord`, 28: `TouchStart`, 29: `TouchEnd`, 30: `TouchMove`, 31: `Magnify`, 32: `Rotate`, 33: `Select`, 34: `Focus`, 35: `FocusLost`, 36: `Change`, 37: `Input`, 38: `Show`, 39: `Close`, 40: `Window`, 41: `WindowResize`, 42: `WindowPaint`, 43: `OS`, 44: `OSOpenFiles`, 45: `Custom`}
 
@@ -63872,10 +63925,11 @@ const (
         Input
 
         // Show is sent to widgets when their Scene is first shown to the user
-        // in its final form. Listening to this event enables widgets to perform
-        // initial one-time activities on startup, in the context of a fully
-        // rendered display. This is guaranteed to only happen once per widget
-        // per Scene.
+        // in its final form, and whenever a major content managing widget
+        // (e.g., [core.Tabs], [core.Pages]) shows a new tab/page/element (via
+        // [core.WidgetBase.Shown] or DeferShown). This can be used for updates
+        // that depend on other elements, or relatively expensive updates that
+        // should be only done when actually needed "at show time".
         Show
 
         // Close is sent to widgets when their Scene is being closed. This is an
@@ -135977,7 +136031,7 @@ func (tb *Table) RowGrabFocus(row int) *core.WidgetBase <span class="cov0" title
         <span class="cov0" title="0">for fli := 0; fli &lt; tb.NCols; fli++ </span><span class="cov0" title="0">{
                 w := lg.Child(ridx + idxOff + fli).(core.Widget).AsWidget()
                 if w.CanFocus() </span><span class="cov0" title="0">{
-                        w.SetFocusEvent()
+                        w.SetFocus()
                         return w
                 }</span>
         }
@@ -136466,7 +136520,7 @@ func (tb *TensorEditor) RowGrabFocus(row int) *core.WidgetBase <span class="cov0
         <span class="cov0" title="0">for fli := 0; fli &lt; tb.NCols; fli++ </span><span class="cov0" title="0">{
                 w := lg.Child(ridx + idxOff + fli).(core.Widget).AsWidget()
                 if w.CanFocus() </span><span class="cov0" title="0">{
-                        w.SetFocusEvent()
+                        w.SetFocus()
                         return w
                 }</span>
         }
@@ -143593,7 +143647,7 @@ func (ed *Editor) OpenLinkAt(pos lexer.Pos) (*paint.TextLink, bool) <span class=
 func (ed *Editor) handleMouse() <span class="cov8" title="1">{
         ed.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{ // note: usual is Click..
                 if !ed.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        ed.SetFocusEvent()
+                        ed.SetFocus()
                 }</span>
                 <span class="cov0" title="0">pt := ed.PointToRelPos(e.Pos())
                 newPos := ed.PixelToCursor(pt)
@@ -143623,7 +143677,7 @@ func (ed *Editor) handleMouse() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">ed.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                 if !ed.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        ed.SetFocusEvent()
+                        ed.SetFocus()
                         ed.Send(events.Focus, e) // sets focused flag
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
@@ -143634,7 +143688,7 @@ func (ed *Editor) handleMouse() <span class="cov8" title="1">{
         })
         <span class="cov8" title="1">ed.On(events.TripleClick, func(e events.Event) </span><span class="cov0" title="0">{
                 if !ed.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        ed.SetFocusEvent()
+                        ed.SetFocus()
                         ed.Send(events.Focus, e) // sets focused flag
                 }</span>
                 <span class="cov0" title="0">e.SetHandled()
