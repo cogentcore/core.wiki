@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/render.go (75.8%)</option>
+				<option value="file222">cogentcore.org/core/core/render.go (76.0%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/renderwindow.go (44.8%)</option>
 				
@@ -527,7 +527,7 @@
 				
 				<option value="file235">cogentcore.org/core/core/stage.go (74.5%)</option>
 				
-				<option value="file236">cogentcore.org/core/core/stages.go (66.4%)</option>
+				<option value="file236">cogentcore.org/core/core/stages.go (65.8%)</option>
 				
 				<option value="file237">cogentcore.org/core/core/style.go (92.0%)</option>
 				
@@ -1309,7 +1309,7 @@
 				
 				<option value="file626">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
+				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file628">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -42157,7 +42157,7 @@ func newMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov8"
                         }</span>
                 }
                 <span class="cov8" title="1">if !hasSelected &amp;&amp; cwb.StateIs(states.Selected) </span><span class="cov8" title="1">{
-                        // fmt.Println("start focus sel:", wb)
+                        // fmt.Println("start focus sel:", cwb)
                         msc.Events.SetStartFocus(cwb)
                         hasSelected = true
                 }</span>
@@ -43280,7 +43280,10 @@ func (sc *Scene) doUpdate() bool <span class="cov8" title="1">{
 
         <span class="cov8" title="1">if sc.showIter == sceneShowIters </span><span class="cov8" title="1">{ // end of first pass
                 sc.showIter++ // just go 1 past the iters cutoff
-        }</span>
+                if !sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
+                        sc.Events.activateStartFocus()
+                }</span>
+        }
         <span class="cov8" title="1">return true</span>
 }
 
@@ -48975,12 +48978,9 @@ func (sm *stages) runDeferred() <span class="cov8" title="1">{
                 <span class="cov8" title="1">if sc.showIter == sceneShowIters+1 </span><span class="cov8" title="1">{
                         sc.showIter++
                         if !sc.hasFlag(sceneHasShown) </span><span class="cov8" title="1">{
-                                if !sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
-                                        sc.Events.activateStartFocus()
-                                }</span>
-                                <span class="cov8" title="1">sc.setFlag(true, sceneHasShown)
-                                sc.Shown()</span>
-                        }
+                                sc.setFlag(true, sceneHasShown)
+                                sc.Shown()
+                        }</span>
                 }
         }
 }
@@ -138005,7 +138005,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
