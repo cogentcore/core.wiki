@@ -487,9 +487,9 @@
 				
 				<option value="file215">cogentcore.org/core/core/list.go (26.6%)</option>
 				
-				<option value="file216">cogentcore.org/core/core/mainstage.go (61.8%)</option>
+				<option value="file216">cogentcore.org/core/core/mainstage.go (61.7%)</option>
 				
-				<option value="file217">cogentcore.org/core/core/menu.go (40.6%)</option>
+				<option value="file217">cogentcore.org/core/core/menu.go (39.0%)</option>
 				
 				<option value="file218">cogentcore.org/core/core/meter.go (100.0%)</option>
 				
@@ -501,9 +501,9 @@
 				
 				<option value="file222">cogentcore.org/core/core/render.go (76.0%)</option>
 				
-				<option value="file223">cogentcore.org/core/core/renderwindow.go (44.8%)</option>
+				<option value="file223">cogentcore.org/core/core/renderwindow.go (46.6%)</option>
 				
-				<option value="file224">cogentcore.org/core/core/scene.go (79.7%)</option>
+				<option value="file224">cogentcore.org/core/core/scene.go (70.2%)</option>
 				
 				<option value="file225">cogentcore.org/core/core/scroll.go (47.4%)</option>
 				
@@ -525,9 +525,9 @@
 				
 				<option value="file234">cogentcore.org/core/core/sprite.go (45.3%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/stage.go (74.5%)</option>
+				<option value="file235">cogentcore.org/core/core/stage.go (74.7%)</option>
 				
-				<option value="file236">cogentcore.org/core/core/stages.go (65.8%)</option>
+				<option value="file236">cogentcore.org/core/core/stages.go (70.0%)</option>
 				
 				<option value="file237">cogentcore.org/core/core/style.go (92.0%)</option>
 				
@@ -557,7 +557,7 @@
 				
 				<option value="file250">cogentcore.org/core/core/treesync.go (12.8%)</option>
 				
-				<option value="file251">cogentcore.org/core/core/typegen.go (51.2%)</option>
+				<option value="file251">cogentcore.org/core/core/typegen.go (50.7%)</option>
 				
 				<option value="file252">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/widgetevents.go (58.8%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/windowgeometry.go (15.6%)</option>
+				<option value="file258">cogentcore.org/core/core/windowgeometry.go (11.1%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -695,7 +695,7 @@
 				
 				<option value="file319">cogentcore.org/core/keymap/init.go (66.7%)</option>
 				
-				<option value="file320">cogentcore.org/core/keymap/keymap.go (42.7%)</option>
+				<option value="file320">cogentcore.org/core/keymap/keymap.go (43.2%)</option>
 				
 				<option value="file321">cogentcore.org/core/keymap/markdown.go (100.0%)</option>
 				
@@ -921,7 +921,7 @@
 				
 				<option value="file432">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
+				<option value="file433">cogentcore.org/core/parse/parser/rule.go (69.4%)</option>
 				
 				<option value="file434">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
@@ -1309,7 +1309,7 @@
 				
 				<option value="file626">cogentcore.org/core/texteditor/basespell.go (8.1%)</option>
 				
-				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.0%)</option>
+				<option value="file627">cogentcore.org/core/texteditor/buffer.go (21.3%)</option>
 				
 				<option value="file628">cogentcore.org/core/texteditor/complete.go (0.0%)</option>
 				
@@ -41683,6 +41683,8 @@ func newMainStage(typ StageTypes, sc *Scene) *Stage <span class="cov8" title="1"
 // to close. It should typically be called once by every app at
 // the end of their main function. It can not be called more than
 // once for one app. For secondary windows, see [Body.RunWindow].
+// If you need to configure the [Stage] further, use [Body.NewWindow]
+// and then [Stage.RunMain] on the resulting [Stage].
 func (bd *Body) RunMainWindow() <span class="cov0" title="0">{
         if ExternalParent != nil </span><span class="cov0" title="0">{
                 bd.handleExternalParent()
@@ -41691,6 +41693,16 @@ func (bd *Body) RunMainWindow() <span class="cov0" title="0">{
         <span class="cov0" title="0">bd.RunWindow()
         Wait()</span>
 }
+
+// RunMain runs the stage, starts the app's main loop,
+// and waits for all windows to close. It can be called instead
+// of [Body.RunMainWindow] if extra configuration steps are necessary
+// on the [Stage]. It can not be called more than once for one app.
+// For secondary stages, see [Stage.Run].
+func (st *Stage) RunMain() <span class="cov0" title="0">{
+        st.Run()
+        Wait()
+}</span>
 
 // ExternalParent is a parent widget external to this program.
 // If it is set, calls to [Body.RunWindow] before [Wait] and
@@ -41734,8 +41746,9 @@ func (bd *Body) handleExternalParent() <span class="cov0" title="0">{
 
 // NewWindow returns a new [WindowStage] that is placed in
 // a new system window on multi-window platforms.
-// You must call [Stage.Run] to run the window; see [Body.RunWindow]
-// for a version that automatically runs it.
+// You must call [Stage.Run] or [Stage.RunMain] to run the window;
+// see [Body.RunWindow] and [Body.RunMainWindow] for versions that
+// automatically do so.
 func (bd *Body) NewWindow() *Stage <span class="cov8" title="1">{
         ms := newMainStage(WindowStage, bd.Scene)
         ms.SetNewWindow(true)
@@ -41777,27 +41790,29 @@ func (st *Stage) addSceneParts() <span class="cov8" title="1">{
                 sc.SceneGeom.Pos = np
                 sc.NeedsRender()
         }</span>)
-        <span class="cov8" title="1">rsz := NewHandle(parts)
-        rsz.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Direction = styles.Column
-                s.FillMargin = false
-        }</span>)
-        <span class="cov8" title="1">rsz.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
-                s.Cursor = cursors.ResizeNWSE
-                s.Min.Set(units.Em(1))
-        }</span>)
-        <span class="cov8" title="1">rsz.SetName("resize")
-        rsz.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                e.SetHandled()
-                pd := e.PrevDelta()
-                np := sc.SceneGeom.Size.Add(pd)
-                minsz := 100
-                np.X = max(np.X, minsz)
-                np.Y = max(np.Y, minsz)
-                ng := sc.SceneGeom
-                ng.Size = np
-                sc.resize(ng)
-        }</span>)
+        <span class="cov8" title="1">if st.Resizable </span><span class="cov8" title="1">{
+                rsz := NewHandle(parts)
+                rsz.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        s.Direction = styles.Column
+                        s.FillMargin = false
+                }</span>)
+                <span class="cov8" title="1">rsz.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        s.Cursor = cursors.ResizeNWSE
+                        s.Min.Set(units.Em(1))
+                }</span>)
+                <span class="cov8" title="1">rsz.SetName("resize")
+                rsz.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        e.SetHandled()
+                        pd := e.PrevDelta()
+                        np := sc.SceneGeom.Size.Add(pd)
+                        minsz := 100
+                        np.X = max(np.X, minsz)
+                        np.Y = max(np.Y, minsz)
+                        ng := sc.SceneGeom
+                        ng.Size = np
+                        sc.resize(ng)
+                }</span>)
+        }
 }
 
 // firstWindowStages creates a temporary [stages] for the first window
@@ -41808,6 +41823,13 @@ func (st *Stage) firstWindowStages() *stages <span class="cov8" title="1">{
         ms.renderContext = newRenderContext()
         return ms
 }</span>
+
+func (st *Stage) currentScreen() *system.Screen <span class="cov8" title="1">{
+        if currentRenderWindow != nil </span><span class="cov8" title="1">{
+                return currentRenderWindow.SystemWindow.Screen()
+        }</span>
+        <span class="cov0" title="0">return system.TheApp.Screen(0)</span>
+}
 
 // configMainStage does main-stage configuration steps
 func (st *Stage) configMainStage() <span class="cov8" title="1">{
@@ -41882,17 +41904,21 @@ func (st *Stage) runWindow() *Stage <span class="cov8" title="1">{
                 } else<span class="cov0" title="0"> {
                         // on other platforms, we want extra space and a minimum window size
                         sz = sz.Add(image.Pt(20, 20))
-                        if st.NewWindow &amp;&amp; st.UseMinSize </span><span class="cov0" title="0">{
-                                // we require windows to be at least 60% and no more than 80% of the
-                                // screen size by default
-                                scsz := system.TheApp.Screen(0).PixSize // TODO(kai): is there a better screen to get here?
-                                sz = image.Pt(max(sz.X, scsz.X*6/10), max(sz.Y, scsz.Y*6/10))
-                                sz = image.Pt(min(sz.X, scsz.X*8/10), min(sz.Y, scsz.Y*8/10))
-                        }</span>
+                        screen := st.currentScreen()
+                        if screen != nil </span><span class="cov0" title="0">{
+                                st.SetScreen(screen.ScreenNumber)
+                                if st.NewWindow &amp;&amp; st.UseMinSize </span><span class="cov0" title="0">{
+                                        // we require windows to be at least 60% and no more than 80% of the
+                                        // screen size by default
+                                        scsz := screen.PixSize
+                                        sz = image.Pt(max(sz.X, scsz.X*6/10), max(sz.Y, scsz.Y*6/10))
+                                        sz = image.Pt(min(sz.X, scsz.X*8/10), min(sz.Y, scsz.Y*8/10))
+                                }</span>
+                        }
                 }
         }
         <span class="cov8" title="1">st.Mains = nil // reset
-        if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+        if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                 fmt.Println("MainStage.RunWindow: Window Size:", sz)
         }</span>
 
@@ -41970,9 +41996,13 @@ func (st *Stage) runDialog() *Stage <span class="cov8" title="1">{
                         minx := int(ctx.Scene.Styles.UnitContext.Dp(400))
                         sz.X = max(sz.X, minx)
                 }</span>
-                <span class="cov8" title="1">sc.Events.startFocusFirst = true</span> // popup dialogs always need focus
+                <span class="cov8" title="1">sc.Events.startFocusFirst = true // popup dialogs always need focus
+                screen := st.currentScreen()
+                if screen != nil </span><span class="cov8" title="1">{
+                        st.SetScreen(screen.ScreenNumber)
+                }</span>
         }
-        <span class="cov8" title="1">if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                 slog.Info("MainStage.RunDialog", "size", sz)
         }</span>
 
@@ -42001,21 +42031,29 @@ func (st *Stage) newRenderWindow() *renderWindow <span class="cov8" title="1">{
                 Title:     title,
                 Icon:      appIconImages(),
                 Size:      st.Scene.SceneGeom.Size,
+                Pos:       st.Pos,
                 StdPixels: false,
+                Screen:    st.Screen,
         }
-        wgp := theWindowGeometrySaver.pref(title, nil)
-        if TheApp.Platform() != system.Offscreen &amp;&amp; wgp != nil </span><span class="cov0" title="0">{
+        opts.Flags.SetFlag(!st.Resizable, system.FixedSize)
+        opts.Flags.SetFlag(st.Maximized, system.Maximized)
+        opts.Flags.SetFlag(st.Fullscreen, system.Fullscreen)
+        screenName := ""
+        if st.Screen &gt; 0 </span><span class="cov0" title="0">{
+                screenName = TheApp.Screen(st.Screen).Name
+        }</span>
+        <span class="cov8" title="1">wgp, screen := theWindowGeometrySaver.get(title, screenName)
+        if wgp != nil </span><span class="cov0" title="0">{
                 theWindowGeometrySaver.settingStart()
-                opts.Size = wgp.size()
-                opts.Pos = wgp.pos()
+                opts.Screen = screen.ScreenNumber
+                opts.Size = wgp.Size
+                opts.Pos = wgp.Pos
                 opts.StdPixels = false
                 if w := AllRenderWindows.FindName(name); w != nil </span><span class="cov0" title="0">{ // offset from existing
                         opts.Pos.X += 20
                         opts.Pos.Y += 20
                 }</span>
-                <span class="cov0" title="0">if wgp.Fullscreen </span><span class="cov0" title="0">{
-                        opts.SetFullscreen()
-                }</span>
+                <span class="cov0" title="0">opts.Flags.SetFlag(wgp.Max, system.Maximized)</span>
         }
         <span class="cov8" title="1">win := newRenderWindow(name, title, opts)
         theWindowGeometrySaver.settingEnd()
@@ -42055,7 +42093,7 @@ func (sm *stages) mainHandleEvent(e events.Event) <span class="cov8" title="1">{
         for i := n - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                 st := sm.stack.ValueByIndex(i)
                 st.mainHandleEvent(e)
-                if e.IsHandled() || st.Modal || st.Type == WindowStage || st.FullWindow </span><span class="cov8" title="1">{
+                if e.IsHandled() || st.Modal || st.FullWindow </span><span class="cov8" title="1">{
                         break</span>
                 }
                 <span class="cov0" title="0">if st.Type == DialogStage </span><span class="cov0" title="0">{ // modeless dialog, by definition
@@ -42356,12 +42394,25 @@ func (sc *Scene) standardContextMenu(m *Scene) <span class="cov8" title="1">{ //
                         InspectorWindow(sc)
                 }</span>)
 
-        // no window menu on single-window platforms
-        <span class="cov8" title="1">if TheApp.Platform().IsMobile() </span><span class="cov8" title="1">{
+        // No window menu on mobile platforms
+        <span class="cov8" title="1">if TheApp.Platform().IsMobile() &amp;&amp; TheApp.Platform() != system.Web </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov0" title="0">NewButton(m).SetText("Window").SetMenu(func(m *Scene) </span><span class="cov0" title="0">{
-                NewButton(m).SetText("Focus next").SetIcon(icons.CenterFocusStrong).
+                if sc.IsFullscreen() </span><span class="cov0" title="0">{
+                        NewButton(m).SetText("Exit fullscreen").SetIcon(icons.Fullscreen).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                sc.SetFullscreen(false)
+                        }</span>)
+                } else<span class="cov0" title="0"> {
+                        NewButton(m).SetText("Fullscreen").SetIcon(icons.Fullscreen).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                sc.SetFullscreen(true)
+                        }</span>)
+                }
+                // Only do fullscreen on web
+                <span class="cov0" title="0">if TheApp.Platform() == system.Web </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">NewButton(m).SetText("Focus next").SetIcon(icons.CenterFocusStrong).
                         SetKey(keymap.WinFocusNext).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         AllRenderWindows.focusNext()
                 }</span>)
@@ -43774,7 +43825,7 @@ func RecycleMainWindow(data any) bool <span class="cov0" title="0">{
         if !got </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v getting recycled based on data match\n", ew.name)
         }</span>
         <span class="cov0" title="0">ew.Raise()
@@ -43790,15 +43841,15 @@ func (w *renderWindow) setName(name string) <span class="cov0" title="0">{
         if w.SystemWindow != nil </span><span class="cov0" title="0">{
                 w.SystemWindow.SetName(name)
         }</span>
-        <span class="cov0" title="0">if isdif &amp;&amp; w.SystemWindow != nil </span><span class="cov0" title="0">{
-                wgp := theWindowGeometrySaver.pref(w.title, w.SystemWindow.Screen())
+        <span class="cov0" title="0">if isdif &amp;&amp; w.SystemWindow != nil &amp;&amp; !w.SystemWindow.Is(system.Fullscreen) </span><span class="cov0" title="0">{
+                wgp, sc := theWindowGeometrySaver.get(w.title, "")
                 if wgp != nil </span><span class="cov0" title="0">{
                         theWindowGeometrySaver.settingStart()
-                        if w.SystemWindow.Size() != wgp.size() || w.SystemWindow.Position() != wgp.pos() </span><span class="cov0" title="0">{
-                                if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                        log.Printf("WindowGeometry: SetName setting geom for window: %v pos: %v size: %v\n", w.name, wgp.pos(), wgp.size())
+                        if w.SystemWindow.Size() != wgp.Size || w.SystemWindow.Position(sc) != wgp.Pos </span><span class="cov0" title="0">{
+                                if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                                        log.Printf("WindowGeometry: SetName setting geom for window: %v pos: %v size: %v\n", w.name, wgp.Pos, wgp.Size)
                                 }</span>
-                                <span class="cov0" title="0">w.SystemWindow.SetGeom(wgp.pos(), wgp.size())
+                                <span class="cov0" title="0">w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)
                                 system.TheApp.SendEmptyEvent()</span>
                         }
                         <span class="cov0" title="0">theWindowGeometrySaver.settingEnd()</span>
@@ -43826,7 +43877,7 @@ func (w *renderWindow) SetStageTitle(title string) <span class="cov8" title="1">
 // logicalDPI returns the current logical dots-per-inch resolution of the
 // window, which should be used for most conversion of standard units --
 // physical DPI can be found in the Screen
-func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
+func (w *renderWindow) logicalDPI() float32 <span class="cov8" title="1">{
         if w.SystemWindow == nil </span><span class="cov0" title="0">{
                 sc := system.TheApp.Screen(0)
                 if sc == nil </span><span class="cov0" title="0">{
@@ -43834,24 +43885,40 @@ func (w *renderWindow) logicalDPI() float32 <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">return sc.LogicalDPI</span>
         }
-        <span class="cov0" title="0">return w.SystemWindow.LogicalDPI()</span>
+        <span class="cov8" title="1">return w.SystemWindow.LogicalDPI()</span>
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
 func (w *renderWindow) stepZoom(steps float32) <span class="cov0" title="0">{
-        w.setZoom(AppearanceSettings.Zoom + 10*steps)
-}</span>
+        sc := w.SystemWindow.Screen()
+        curZoom := AppearanceSettings.Zoom
+        screenName := ""
+        sset, ok := AppearanceSettings.Screens[sc.Name]
+        if ok </span><span class="cov0" title="0">{
+                screenName = sc.Name
+                curZoom = sset.Zoom
+        }</span>
+        <span class="cov0" title="0">w.setZoom(curZoom+10*steps, screenName)</span>
+}
 
 // setZoom sets [AppearanceSettingsData.Zoom] to the given value and then triggers
-// necessary updating and makes a snackbar.
-func (w *renderWindow) setZoom(zoom float32) <span class="cov0" title="0">{
-        AppearanceSettings.Zoom = math32.Clamp(zoom, 10, 500)
-        AppearanceSettings.Apply()
+// necessary updating and makes a snackbar. If screenName is non-empty, then the
+// zoom is set on the screen-specific settings, instead of the global.
+func (w *renderWindow) setZoom(zoom float32, screenName string) <span class="cov0" title="0">{
+        zoom = math32.Clamp(zoom, 10, 500)
+        if screenName != "" </span><span class="cov0" title="0">{
+                sset := AppearanceSettings.Screens[screenName]
+                sset.Zoom = zoom
+                AppearanceSettings.Screens[screenName] = sset
+        }</span> else<span class="cov0" title="0"> {
+                AppearanceSettings.Zoom = zoom
+        }</span>
+        <span class="cov0" title="0">AppearanceSettings.Apply()
         UpdateAll()
         errors.Log(SaveSettings(AppearanceSettings))
 
         if ms := w.MainScene(); ms != nil </span><span class="cov0" title="0">{
-                b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", AppearanceSettings.Zoom))
+                b := NewBody().AddSnackbarText(fmt.Sprintf("%.f%%", zoom))
                 NewStretch(b)
                 b.AddSnackbarIcon(icons.Remove, func(e events.Event) </span><span class="cov0" title="0">{
                         w.stepZoom(-1)
@@ -43860,7 +43927,7 @@ func (w *renderWindow) setZoom(zoom float32) <span class="cov0" title="0">{
                         w.stepZoom(1)
                 }</span>)
                 <span class="cov0" title="0">b.AddSnackbarButton("Reset", func(e events.Event) </span><span class="cov0" title="0">{
-                        w.setZoom(100)
+                        w.setZoom(100, screenName)
                 }</span>)
                 <span class="cov0" title="0">b.DeleteChildByName("stretch")
                 b.RunSnackbar(ms)</span>
@@ -43881,37 +43948,42 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
         w.SystemWindow.Unlock()
 
         curRg := rc.geom
+        rc.logicalDPI = w.logicalDPI() // always update
         if curRg == rg </span><span class="cov8" title="1">{
-                if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v skipped same-size Resized: %v\n", w.name, curRg)
                 }</span>
                 // still need to apply style even if size is same
                 <span class="cov8" title="1">for _, kv := range w.mains.stack.Order </span><span class="cov8" title="1">{
-                        sc := kv.Value.Scene
-                        sc.applyStyleScene()
-                }</span>
+                        st := kv.Value
+                        sc := st.Scene
+                        if st.FullWindow || sc.SceneGeom.Size != rg.Size </span><span class="cov8" title="1">{ // double-check: can be off in fullscreen init
+                                st.Sprites.reset()
+                                sc.resize(rg)
+                        }</span>
+                        <span class="cov8" title="1">sc.applyStyleScene()</span>
+                }
                 <span class="cov8" title="1">return</span>
         }
         // w.FocusInactivate()
-        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
-                if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov0" title="0">rc.geom = rg
+        <span class="cov8" title="1">rc.geom = rg
         rc.visible = true
-        rc.logicalDPI = w.logicalDPI()
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
         w.mains.resize(rg)
-        if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
+        if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+        <span class="cov8" title="1">theWindowGeometrySaver.record(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -43945,12 +44017,12 @@ func (w *renderWindow) closed() <span class="cov0" title="0">{
         AllRenderWindows.delete(w)
         mainRenderWindows.delete(w)
         dialogRenderWindows.delete(w)
-        if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Closed\n", w.name)
         }</span>
         <span class="cov0" title="0">if len(AllRenderWindows) &gt; 0 </span><span class="cov0" title="0">{
                 pfw := AllRenderWindows[len(AllRenderWindows)-1]
-                if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v getting restored focus after: %v closed\n", pfw.name, w.name)
                 }</span>
                 <span class="cov0" title="0">pfw.Raise()</span>
@@ -44009,7 +44081,7 @@ func (w *renderWindow) eventLoop() <span class="cov8" title="1">{
                         w.noEventsChan &lt;- struct{}{}
                 }</span>
         }
-        <span class="cov0" title="0">if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v out of event loop\n", w.name)
         }</span>
         <span class="cov0" title="0">windowWait.Done()
@@ -44078,16 +44150,17 @@ func (w *renderWindow) handleWindowEvents(e events.Event) <span class="cov8" tit
                 case events.WinShow:<span class="cov8" title="1">
                         e.SetHandled()
                         // note that this is sent delayed by driver
-                        if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                        if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                                 fmt.Printf("Win: %v got show event\n", w.name)
                         }</span>
                 case events.WinMove:<span class="cov0" title="0">
                         e.SetHandled()
                         // fmt.Printf("win move: %v\n", w.SystemWin.Position())
-                        if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
+                        if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
                                 log.Printf("WindowGeometry: recording from Move\n")
                         }</span>
-                        <span class="cov0" title="0">theWindowGeometrySaver.recordPref(w)</span>
+                        <span class="cov0" title="0">w.SystemWindow.ConstrainFrame(true) // top only
+                        theWindowGeometrySaver.record(w)</span>
                 case events.WinFocus:<span class="cov8" title="1">
                         // if we are not already the last in AllRenderWins, we go there,
                         // as this allows focus to be restored to us in the future
@@ -44098,40 +44171,39 @@ func (w *renderWindow) handleWindowEvents(e events.Event) <span class="cov8" tit
                         <span class="cov8" title="1">if !w.gotFocus </span><span class="cov8" title="1">{
                                 w.gotFocus = true
                                 w.sendWinFocusEvent(events.WinFocus)
-                                if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                                if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                                         fmt.Printf("Win: %v got focus\n", w.name)
                                 }</span>
                         } else<span class="cov0" title="0"> {
-                                if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                                if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                                         fmt.Printf("Win: %v got extra focus\n", w.name)
                                 }</span>
                         }
                         <span class="cov8" title="1">setCurrentRenderWindow(w)</span>
                 case events.WinFocusLost:<span class="cov0" title="0">
-                        if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
+                        if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                                 fmt.Printf("Win: %v lost focus\n", w.name)
                         }</span>
                         <span class="cov0" title="0">w.gotFocus = false
                         w.sendWinFocusEvent(events.WinFocusLost)</span>
                 case events.ScreenUpdate:<span class="cov8" title="1">
-                        if DebugSettings.WinEventTrace </span><span class="cov0" title="0">{
-                                fmt.Printf("Win: %v ScreenUpdate\n", w.name)
+                        if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
+                                log.Println("Win: ScreenUpdate", w.name, screenConfig())
                         }</span>
-                        <span class="cov8" title="1">w.resized()
-                        if !TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{ // native desktop
-                                // TheWindowGeometryaver.AbortSave() // anything just prior to this is sus
+                        <span class="cov8" title="1">if !TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{ // native desktop
                                 if TheApp.NScreens() &gt; 0 </span><span class="cov0" title="0">{
                                         AppearanceSettings.Apply()
                                         UpdateAll()
-                                        // WindowGeometrySave.RestoreAll()
+                                        theWindowGeometrySaver.restoreAll()
                                 }</span>
-                        }
+                        } else<span class="cov8" title="1"> {
+                                w.resized()
+                        }</span>
                 }
         }
 }
 
-/////////////////////////////////////////////////////////////////////////////
-//                   Rendering
+////////  Rendering
 
 // renderParams are the key [renderWindow] params that determine if
 // a scene needs to be restyled since last render, if these params change.
@@ -44191,7 +44263,7 @@ func newRenderContext() *renderContext <span class="cov8" title="1">{
         rc := &amp;renderContext{}
         scr := system.TheApp.Screen(0)
         if scr != nil </span><span class="cov8" title="1">{
-                rc.geom.SetRect(scr.Geometry)
+                rc.geom.SetRect(image.Rectangle{Max: scr.PixSize})
                 rc.logicalDPI = scr.LogicalDPI
         }</span> else<span class="cov0" title="0"> {
                 rc.geom = math32.Geom2DInt{Size: image.Pt(1080, 720)}
@@ -44253,19 +44325,19 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if !w.isVisible() || w.SystemWindow.Is(system.Minimized) </span><span class="cov0" title="0">{
-                if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                         fmt.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
 
-        <span class="cov8" title="1">if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                 fmt.Println("RenderWindow: doing render:", w.name)
                 fmt.Println("rebuild:", rebuild, "stageMods:", stageMods, "sceneMods:", sceneMods)
         }</span>
 
         <span class="cov8" title="1">if !w.SystemWindow.Lock() </span><span class="cov0" title="0">{
-                if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                         fmt.Printf("RenderWindow: window was closed: %v\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
@@ -44288,7 +44360,7 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
         for i := n - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
                 st := sm.stack.ValueByIndex(i)
                 if st.Type == WindowStage </span><span class="cov8" title="1">{
-                        if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+                        if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                                 fmt.Println("GatherScenes: main Window:", st.String())
                         }</span>
                         <span class="cov8" title="1">winScene = st.Scene
@@ -44309,7 +44381,7 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
                         drw.Copy(image.Point{}, clr, winScene.Geom.TotalBBox, draw.Over, system.Unchanged)
                 }</span>
                 <span class="cov8" title="1">st.Scene.RenderDraw(drw, draw.Over)
-                if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                         fmt.Println("GatherScenes: overlay Stage:", st.String())
                 }</span>
         }
@@ -44318,7 +44390,7 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
         <span class="cov8" title="1">for _, kv := range top.popups.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
                 st.Scene.RenderDraw(drw, draw.Over)
-                if DebugSettings.WinRenderTrace </span><span class="cov0" title="0">{
+                if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                         fmt.Println("GatherScenes: popup:", st.String())
                 }</span>
         }
@@ -44654,10 +44726,11 @@ func (sc *Scene) resize(geom math32.Geom2DInt) <span class="cov8" title="1">{
 }
 
 // ResizeToContent resizes the scene so it fits the current content.
-// Only applicable to Desktop systems where windows can be resized.
+// Only applicable to desktop systems where windows can be resized.
 // Optional extra size is added to the amount computed to hold the contents,
 // which is needed in cases with wrapped text elements, which don't
-// always size accurately.
+// always size accurately. See [Scene.SetGeometry] for a more general way
+// to set all window geometry properties.
 func (sc *Scene) ResizeToContent(extra ...image.Point) <span class="cov0" title="0">{
         if TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{ // not resizable
                 return
@@ -44674,6 +44747,62 @@ func (sc *Scene) ResizeToContent(extra ...image.Point) <span class="cov0" title=
                 }</span>
                 <span class="cov0" title="0">win.SystemWindow.SetSize(sz)</span>
         }()
+}
+
+// SetGeometry uses [system.Window.SetGeometry] to set all window geometry properties,
+// with pos in operating system window manager units and size in raw pixels.
+// If pos and/or size is not specified, it defaults to the current value.
+// If fullscreen is true, pos and size are ignored, and screen indicates the number
+// of the screen on which to fullscreen the window. If fullscreen is false, the
+// window is moved to the given pos and size on the given screen. If screen is -1,
+// the current screen the window is on is used, and fullscreen/pos/size are all
+// relative to that screen. It is only applicable on desktop and web platforms,
+// with only fullscreen supported on web. See [Scene.SetFullscreen] for a simpler way
+// to set only the fullscreen state. See [Scene.ResizeToContent] to resize the window
+// to fit the current content.
+func (sc *Scene) SetGeometry(fullscreen bool, pos image.Point, size image.Point, screen int) <span class="cov0" title="0">{
+        rw := sc.RenderWindow()
+        if rw == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">scr := TheApp.Screen(screen)
+        if screen &lt; 0 </span><span class="cov0" title="0">{
+                scr = rw.SystemWindow.Screen()
+        }</span>
+        <span class="cov0" title="0">rw.SystemWindow.SetGeometry(fullscreen, pos, size, scr)</span>
+}
+
+// IsFullscreen returns whether the window associated with this [Scene]
+// is in fullscreen mode (true) or window mode (false). This is implemented
+// on desktop and web platforms. See [Scene.SetFullscreen] to update the
+// current fullscreen state and [Stage.SetFullscreen] to set the initial state.
+func (sc *Scene) IsFullscreen() bool <span class="cov0" title="0">{
+        rw := sc.RenderWindow()
+        if rw == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">return rw.SystemWindow.Is(system.Fullscreen)</span>
+}
+
+// SetFullscreen requests that the window associated with this [Scene]
+// be updated to either fullscreen mode (true) or window mode (false).
+// This is implemented on desktop and web platforms. See [Scene.IsFullscreen]
+// to get the current fullscreen state and [Stage.SetFullscreen] to set the
+// initial state. ([Stage.SetFullscreen] sets the initial state, whereas
+// this function sets the current state after the [Stage] is already running).
+// See [Scene.SetGeometry] for a more general way to set all window
+// geometry properties.
+func (sc *Scene) SetFullscreen(fullscreen bool) <span class="cov0" title="0">{
+        rw := sc.RenderWindow()
+        if rw == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">wgp, screen := theWindowGeometrySaver.get(rw.title, "")
+        if wgp != nil </span><span class="cov0" title="0">{
+                rw.SystemWindow.SetGeometry(fullscreen, wgp.Pos, wgp.Size, screen)
+        }</span> else<span class="cov0" title="0"> {
+                rw.SystemWindow.SetGeometry(fullscreen, image.Point{}, image.Point{}, rw.SystemWindow.Screen())
+        }</span>
 }
 
 // Close closes the [Stage] associated with this [Scene].
@@ -45497,30 +45626,36 @@ var AppearanceSettings = &amp;AppearanceSettingsData{
 type AppearanceSettingsData struct { //types:add
         SettingsBase
 
-        // the color theme
+        // the color theme.
         Theme Themes `default:"Auto"`
 
-        // the primary color used to generate the color scheme
+        // the primary color used to generate the color scheme.
         Color color.RGBA `default:"#4285f4"`
 
-        // overall zoom factor as a percentage of the default zoom
+        // overall zoom factor as a percentage of the default zoom.
+        // Use Control +/- keyboard shortcut to change zoom level anytime.
+        // Screen-specific zoom factor will be used if present, see 'Screens' field.
         Zoom float32 `default:"100" min:"10" max:"500" step:"10" format:"%g%%"`
 
         // the overall spacing factor as a percentage of the default amount of spacing
-        // (higher numbers lead to more space and lower numbers lead to higher density)
+        // (higher numbers lead to more space and lower numbers lead to higher density).
         Spacing float32 `default:"100" min:"10" max:"500" step:"10" format:"%g%%"`
 
         // the overall font size factor applied to all text as a percentage
-        // of the default font size (higher numbers lead to larger text)
+        // of the default font size (higher numbers lead to larger text).
         FontSize float32 `default:"100" min:"10" max:"500" step:"10" format:"%g%%"`
 
-        // the amount that alternating rows are highlighted when showing tabular data (set to 0 to disable zebra striping)
+        // the amount that alternating rows are highlighted when showing
+        // tabular data (set to 0 to disable zebra striping).
         ZebraStripes float32 `default:"0" min:"0" max:"100" step:"10" format:"%g%%"`
 
-        // screen-specific settings, which will override overall defaults if set
-        Screens map[string]ScreenSettings
+        // screen-specific settings, which will override overall defaults if set,
+        // so different screens can use different zoom levels.
+        // Use 'Save screen zoom' in the toolbar to save the current zoom for the current
+        // screen, and Control +/- keyboard shortcut to change this zoom level anytime.
+        Screens map[string]ScreenSettings `edit:"-"`
 
-        // text highlighting style / theme
+        // text highlighting style / theme.
         Highlighting HighlightingName `default:"emacs"`
 
         // Font is the default font family to use.
@@ -45622,11 +45757,11 @@ func (as *AppearanceSettingsData) applyDPI() <span class="cov8" title="1">{
         }</span>
 }
 
-// deleteSavedWindowGeoms deletes the file that saves the position and size of
+// deleteSavedWindowGeometries deletes the file that saves the position and size of
 // each window, by screen, and clear current in-memory cache. You shouldn't generally
 // need to do this, but sometimes it is useful for testing or windows that are
 // showing up in bad places that you can't recover from.
-func (as *AppearanceSettingsData) deleteSavedWindowGeoms() <span class="cov0" title="0">{ //types:add
+func (as *AppearanceSettingsData) deleteSavedWindowGeometries() <span class="cov0" title="0">{ //types:add
         theWindowGeometrySaver.deleteAll()
 }</span>
 
@@ -45644,7 +45779,9 @@ var DeviceSettings = &amp;DeviceSettingsData{
         },
 }
 
-// SaveScreenZoom saves the current zoom factor for the current screen.
+// SaveScreenZoom saves the current zoom factor for the current screen,
+// which will then be used for this screen instead of overall default.
+// Use the Control +/- keyboard shortcut to modify the screen zoom level.
 func (as *AppearanceSettingsData) SaveScreenZoom() <span class="cov0" title="0">{ //types:add
         sc := system.TheApp.Screen(0)
         sp, ok := as.Screens[sc.Name]
@@ -46034,14 +46171,14 @@ type DebugSettingsData struct { //types:add
         LayoutTraceDetail bool
 
         // Print a trace of window events
-        WinEventTrace bool
+        WindowEventTrace bool
 
         // Print the stack trace leading up to win publish events
         // which are expensive
-        WinRenderTrace bool
+        WindowRenderTrace bool
 
         // Print a trace of window geometry saving / loading functions
-        WinGeomTrace bool
+        WindowGeometryTrace bool
 
         // Print a trace of keyboard events
         KeyEventTrace bool
@@ -46118,7 +46255,7 @@ func SettingsEditor(b *Body) <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">tb.AddOverflowMenu(func(m *Scene) </span><span class="cov0" title="0">{
                         NewFuncButton(m).SetFunc(resetAllSettings).SetConfirm(true).SetText("Reset settings").SetIcon(icons.Delete)
-                        NewFuncButton(m).SetFunc(AppearanceSettings.deleteSavedWindowGeoms).SetConfirm(true).SetIcon(icons.Delete)
+                        NewFuncButton(m).SetFunc(AppearanceSettings.deleteSavedWindowGeometries).SetConfirm(true).SetIcon(icons.Delete)
                         NewFuncButton(m).SetFunc(ProfileToggle).SetShortcut("Control+Alt+R").SetText("Profile performance").SetIcon(icons.Analytics)
                 }</span>)
         })
@@ -48463,6 +48600,12 @@ type Stage struct { //types:add -setters
         // [Stage.DisplayTitle] is true.
         Title string
 
+        // Screen specifies the screen number on which a new window is opened
+        // by default on desktop platforms. 0 is the default primary screen.
+        // Use [TheApp].ScreenByName("name").ScreenNumber to get the number by name.
+        // The automatically saved user previous screen takes precedence.
+        Screen int
+
         // Modal, if true, blocks input to all other stages.
         Modal bool `set:"-"`
 
@@ -48486,10 +48629,34 @@ type Stage struct { //types:add -setters
         // [WindowStage]s take up the entire window they are created in.
         FullWindow bool
 
+        // Maximized is whether to make a window take up the entire screen on desktop
+        // platforms by default. It is different from [Stage.Fullscreen] in that
+        // fullscreen makes the window truly fullscreen without decorations
+        // (such as for a video player), whereas maximized keeps decorations and just
+        // makes it fill the available space. The automatically saved user previous
+        // maximized state takes precedence.
+        Maximized bool
+
+        // Fullscreen is whether to make a window fullscreen on desktop platforms.
+        // It is different from [Stage.Maximized] in that fullscreen makes
+        // the window truly fullscreen without decorations (such as for a video player),
+        // whereas maximized keeps decorations and just makes it fill the available space.
+        // Not to be confused with [Stage.FullWindow], which is for stages contained within
+        // another system window. See [Scene.IsFullscreen] and [Scene.SetFullscreen] to
+        // check and update fullscreen state dynamically on desktop and web platforms
+        // ([Stage.SetFullscreen] sets the initial state, whereas [Scene.SetFullscreen]
+        // sets the current state after the [Stage] is already running).
+        Fullscreen bool
+
         // UseMinSize uses a minimum size as a function of the total available size
         // for sizing new windows and dialogs. Otherwise, only the content size is used.
         // The saved window position and size takes precedence on multi-window platforms.
         UseMinSize bool
+
+        // Resizable specifies whether a window on desktop platforms can
+        // be resized by the user, and whether a non-full same-window dialog can
+        // be resized by the user on any platform. It defaults to true.
+        Resizable bool
 
         // Timeout, if greater than 0, results in a popup stages disappearing
         // after this timeout duration.
@@ -48506,8 +48673,9 @@ type Stage struct { //types:add -setters
         // and off for all other stages.
         DisplayTitle bool
 
-        // Pos is the target position for the [Stage] to be placed within
-        // the surrounding window.
+        // Pos is the default target position for the [Stage] to be placed within
+        // the surrounding window or screen in raw pixels. For a new window on desktop
+        // platforms, the automatically saved user previous window position takes precedence.
         Pos image.Point
 
         // If a popup stage, this is the main stage that owns it (via its [Stage.popups]).
@@ -48597,6 +48765,7 @@ func (st *Stage) setPopups(mainSt *Stage) *Stage <span class="cov8" title="1">{
 func (st *Stage) setType(typ StageTypes) *Stage <span class="cov8" title="1">{
         st.Type = typ
         st.UseMinSize = true
+        st.Resizable = true
         switch st.Type </span>{
         case WindowStage:<span class="cov8" title="1">
                 if !TheApp.Platform().IsMobile() </span><span class="cov0" title="0">{
@@ -48909,10 +49078,10 @@ func (sm *stages) deleteAll() <span class="cov8" title="1">{
 
 // resize calls resize on all stages within based on the given
 // window render geom.
-func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov0" title="0">{
-        for _, kv := range sm.stack.Order </span><span class="cov0" title="0">{
+func (sm *stages) resize(rg math32.Geom2DInt) <span class="cov8" title="1">{
+        for _, kv := range sm.stack.Order </span><span class="cov8" title="1">{
                 st := kv.Value
-                if st.Type == WindowStage || (st.Type == DialogStage &amp;&amp; st.FullWindow) </span><span class="cov0" title="0">{
+                if st.FullWindow </span><span class="cov8" title="1">{
                         st.Sprites.reset()
                         st.Scene.resize(rg)
                 }</span> else<span class="cov0" title="0"> {
@@ -49154,7 +49323,7 @@ func (wb *WidgetBase) Restyle() <span class="cov8" title="1">{
 func setUnitContext(st *styles.Style, sc *Scene, el, parent math32.Vector2) <span class="cov8" title="1">{
         rebuild := false
         var rc *renderContext
-        sz := image.Point{1920, 1280}
+        sz := image.Point{1920, 1080}
         if sc != nil </span><span class="cov8" title="1">{
                 rebuild = sc.NeedsRebuild()
                 rc = sc.renderContext()
@@ -57139,7 +57308,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Separator"
 // specified by [styles.Style.Direction].
 func NewSeparator(parent ...tree.Node) *Separator <span class="cov8" title="1">{ return tree.New[Separator](parent...) }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.AppearanceSettingsData", IDName: "appearance-settings-data", Doc: "AppearanceSettingsData is the data type for the global Cogent Core appearance settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Apply", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "deleteSavedWindowGeoms", Doc: "deleteSavedWindowGeoms deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveScreenZoom", Doc: "SaveScreenZoom saves the current zoom factor for the current screen.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "Theme", Doc: "the color theme"}, {Name: "Color", Doc: "the primary color used to generate the color scheme"}, {Name: "Zoom", Doc: "overall zoom factor as a percentage of the default zoom"}, {Name: "Spacing", Doc: "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density)"}, {Name: "FontSize", Doc: "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)"}, {Name: "ZebraStripes", Doc: "the amount that alternating rows are highlighted when showing tabular data (set to 0 to disable zebra striping)"}, {Name: "Screens", Doc: "screen-specific settings, which will override overall defaults if set"}, {Name: "Highlighting", Doc: "text highlighting style / theme"}, {Name: "Font", Doc: "Font is the default font family to use."}, {Name: "MonoFont", Doc: "MonoFont is the default mono-spaced font family to use."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.AppearanceSettingsData", IDName: "appearance-settings-data", Doc: "AppearanceSettingsData is the data type for the global Cogent Core appearance settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Apply", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "deleteSavedWindowGeometries", Doc: "deleteSavedWindowGeometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveScreenZoom", Doc: "SaveScreenZoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "Theme", Doc: "the color theme."}, {Name: "Color", Doc: "the primary color used to generate the color scheme."}, {Name: "Zoom", Doc: "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field."}, {Name: "Spacing", Doc: "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density)."}, {Name: "FontSize", Doc: "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)."}, {Name: "ZebraStripes", Doc: "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)."}, {Name: "Screens", Doc: "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime."}, {Name: "Highlighting", Doc: "text highlighting style / theme."}, {Name: "Font", Doc: "Font is the default font family to use."}, {Name: "MonoFont", Doc: "MonoFont is the default mono-spaced font family to use."}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.DeviceSettingsData", IDName: "device-settings-data", Doc: "DeviceSettingsData is the data type for the device settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "KeyMap", Doc: "The keyboard shortcut map to use"}, {Name: "KeyMaps", Doc: "The keyboard shortcut maps available as options for Key map.\nIf you do not want to have custom key maps, you should leave\nthis unset so that you always have the latest standard key maps."}, {Name: "DoubleClickInterval", Doc: "The maximum time interval between button press events to count as a double-click"}, {Name: "ScrollWheelSpeed", Doc: "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here."}, {Name: "ScrollFocusTime", Doc: "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it."}, {Name: "SlideStartTime", Doc: "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)"}, {Name: "DragStartTime", Doc: "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)"}, {Name: "RepeatClickTime", Doc: "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this."}, {Name: "DragStartDistance", Doc: "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)"}, {Name: "LongHoverTime", Doc: "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)"}, {Name: "LongHoverStopDistance", Doc: "The maximum number of pixels that mouse can move and still register a long hover event"}, {Name: "LongPressTime", Doc: "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)"}, {Name: "LongPressStopDistance", Doc: "The maximum number of pixels that mouse/finger can move and still register a long press event"}}})
 
@@ -57153,7 +57322,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.EditorSett
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.favoritePathItem", IDName: "favorite-path-item", Doc: "favoritePathItem represents one item in a favorite path list, for display of\nfavorites. Is an ordered list instead of a map because user can organize\nin order", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Icon", Doc: "icon for item"}, {Name: "Name", Doc: "name of the favorite item"}, {Name: "Path", Doc: "the path of the favorite item"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.DebugSettingsData", IDName: "debug-settings-data", Doc: "DebugSettingsData is the data type for debugging settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "UpdateTrace", Doc: "Print a trace of updates that trigger re-rendering"}, {Name: "RenderTrace", Doc: "Print a trace of the nodes rendering"}, {Name: "LayoutTrace", Doc: "Print a trace of all layouts"}, {Name: "LayoutTraceDetail", Doc: "Print more detailed info about the underlying layout computations"}, {Name: "WinEventTrace", Doc: "Print a trace of window events"}, {Name: "WinRenderTrace", Doc: "Print the stack trace leading up to win publish events\nwhich are expensive"}, {Name: "WinGeomTrace", Doc: "Print a trace of window geometry saving / loading functions"}, {Name: "KeyEventTrace", Doc: "Print a trace of keyboard events"}, {Name: "EventTrace", Doc: "Print a trace of event handling"}, {Name: "FocusTrace", Doc: "Print a trace of focus changes"}, {Name: "DNDTrace", Doc: "Print a trace of DND event handling"}, {Name: "GoCompleteTrace", Doc: "Print a trace of Go language completion and lookup process"}, {Name: "GoTypeTrace", Doc: "Print a trace of Go language type parsing and inference process"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.DebugSettingsData", IDName: "debug-settings-data", Doc: "DebugSettingsData is the data type for debugging settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "UpdateTrace", Doc: "Print a trace of updates that trigger re-rendering"}, {Name: "RenderTrace", Doc: "Print a trace of the nodes rendering"}, {Name: "LayoutTrace", Doc: "Print a trace of all layouts"}, {Name: "LayoutTraceDetail", Doc: "Print more detailed info about the underlying layout computations"}, {Name: "WindowEventTrace", Doc: "Print a trace of window events"}, {Name: "WindowRenderTrace", Doc: "Print the stack trace leading up to win publish events\nwhich are expensive"}, {Name: "WindowGeometryTrace", Doc: "Print a trace of window geometry saving / loading functions"}, {Name: "KeyEventTrace", Doc: "Print a trace of keyboard events"}, {Name: "EventTrace", Doc: "Print a trace of event handling"}, {Name: "FocusTrace", Doc: "Print a trace of focus changes"}, {Name: "DNDTrace", Doc: "Print a trace of DND event handling"}, {Name: "GoCompleteTrace", Doc: "Print a trace of Go language completion and lookup process"}, {Name: "GoTypeTrace", Doc: "Print a trace of Go language type parsing and inference process"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Slider", IDName: "slider", Doc: "Slider is a slideable widget that provides slider functionality with a draggable\nthumb and a clickable track. The [styles.Style.Direction] determines the direction\nin which the slider slides.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of the slider, which determines its visual\nand functional properties. The default type, [SliderSlider],\nshould work for most end-user use cases."}, {Name: "Value", Doc: "Value is the current value, represented by the position of the thumb.\nIt defaults to 0.5."}, {Name: "Min", Doc: "Min is the minimum possible value.\nIt defaults to 0."}, {Name: "Max", Doc: "Max is the maximum value supported.\nIt defaults to 1."}, {Name: "Step", Doc: "Step is the amount that the arrow keys increment/decrement the value by.\nIt defaults to 0.1."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value is always\na multiple of [Slider.Step]."}, {Name: "PageStep", Doc: "PageStep is the amount that the PageUp and PageDown keys\nincrement/decrement the value by.\nIt defaults to 0.2, and will be at least as big as [Slider.Step]."}, {Name: "Icon", Doc: "Icon is an optional icon to use for the dragging thumb."}, {Name: "visiblePercent", Doc: "For Scrollbar type only: proportion (1 max) of the full range of scrolled data\nthat is currently visible.  This determines the thumb size and range of motion:\nif 1, full slider is the thumb and no motion is possible."}, {Name: "ThumbSize", Doc: "ThumbSize is the size of the thumb as a proportion of the slider thickness,\nwhich is the content size (inside the padding)."}, {Name: "TrackSize", Doc: "TrackSize is the proportion of slider thickness for the visible track\nfor the [SliderSlider] type. It is often thinner than the thumb, achieved\nby values less than 1 (0.5 default)."}, {Name: "InputThreshold", Doc: "InputThreshold is the threshold for the amount of change in scroll\nvalue before emitting an input event."}, {Name: "Precision", Doc: "Precision specifies the precision of decimal places (total, not after the decimal\npoint) to use in representing the number. This helps to truncate small weird\nfloating point values."}, {Name: "ValueColor", Doc: "ValueColor is the background color that is used for styling the selected value\nsection of the slider. It should be set in a Styler, just like the main style\nobject is. If it is set to transparent, no value is rendered, so the value\nsection of the slider just looks like the rest of the slider."}, {Name: "ThumbColor", Doc: "ThumbColor is the background color that is used for styling the thumb (handle)\nof the slider. It should be set in a Styler, just like the main style object is.\nIf it is set to transparent, no thumb is rendered, so the thumb section of the\nslider just looks like the rest of the slider."}, {Name: "StayInView", Doc: "StayInView is whether to keep the slider (typically a [SliderScrollbar]) within\nthe parent [Scene] bounding box, if the parent is in view. This is the default\nbehavior for [Frame] scrollbars, and setting this flag replicates that behavior\nin other scrollbars."}, {Name: "pos", Doc: "logical position of the slider relative to Size"}, {Name: "lastValue", Doc: "previous Change event emitted value; don't re-emit Change if it is the same"}, {Name: "prevSlide", Doc: "previous sliding value (for computing the Input change)"}, {Name: "slideStartPos", Doc: "underlying drag position of slider; not subject to snapping"}}})
 
@@ -57321,7 +57490,7 @@ func (t *Splits) SetTileSplits(v ...float32) *Splits <span class="cov0" title="0
 // elements, there are 2 subsets of sub-splits, with 4 total subsplits.
 func (t *Splits) SetSubSplits(v ...[]float32) *Splits <span class="cov0" title="0">{ t.SubSplits = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stage", IDName: "stage", Doc: "Stage is a container and manager for displaying a [Scene]\nin different functional ways, defined by [StageTypes].", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of [Stage], which determines behavior and styling."}, {Name: "Scene", Doc: "Scene contents of this [Stage] (what it displays)."}, {Name: "Context", Doc: "Context is a widget in another scene that requested this stage to be created\nand provides context."}, {Name: "Name", Doc: "Name is the name of the Stage, which is generally auto-set\nbased on the [Scene.Name]."}, {Name: "Title", Doc: "Title is the title of the Stage, which is generally auto-set\nbased on the [Body.Title]. It used for the title of [WindowStage]\nand [DialogStage] types, and for a [Text] title widget if\n[Stage.DisplayTitle] is true."}, {Name: "Modal", Doc: "Modal, if true, blocks input to all other stages."}, {Name: "Scrim", Doc: "Scrim, if true, places a darkening scrim over other stages."}, {Name: "ClickOff", Doc: "ClickOff, if true, dismisses the [Stage] if the user clicks anywhere\noff of the [Stage]."}, {Name: "ignoreEvents", Doc: "ignoreEvents is whether to send no events to the stage and\njust pass them down to lower stages."}, {Name: "NewWindow", Doc: "NewWindow, if true, opens a [WindowStage] or [DialogStage] in its own\nseparate operating system window ([renderWindow]). This is true by\ndefault for [WindowStage] on non-mobile platforms, otherwise false."}, {Name: "FullWindow", Doc: "FullWindow, if [Stage.NewWindow] is false, makes [DialogStage]s and\n[WindowStage]s take up the entire window they are created in."}, {Name: "UseMinSize", Doc: "UseMinSize uses a minimum size as a function of the total available size\nfor sizing new windows and dialogs. Otherwise, only the content size is used.\nThe saved window position and size takes precedence on multi-window platforms."}, {Name: "Timeout", Doc: "Timeout, if greater than 0, results in a popup stages disappearing\nafter this timeout duration."}, {Name: "BackButton", Doc: "BackButton is whether to add a back button to the top bar that calls\n[Scene.Close] when clicked. If it is unset, is will be treated as true\non non-[system.Offscreen] platforms for [Stage.FullWindow] but not\n[Stage.NewWindow] [Stage]s that are not the first in the stack."}, {Name: "DisplayTitle", Doc: "DisplayTitle is whether to display the [Stage.Title] using a\n[Text] widget in the top bar. It is on by default for [DialogStage]s\nand off for all other stages."}, {Name: "Pos", Doc: "Pos is the target position for the [Stage] to be placed within\nthe surrounding window."}, {Name: "Main", Doc: "If a popup stage, this is the main stage that owns it (via its [Stage.popups]).\nIf a main stage, it points to itself."}, {Name: "popups", Doc: "For main stages, this is the stack of the popups within it\n(created specifically for the main stage).\nFor popups, this is the pointer to the popups within the\nmain stage managing it."}, {Name: "Mains", Doc: "For all stages, this is the main [Stages] that lives in a [renderWindow]\nand manages the main stages."}, {Name: "renderContext", Doc: "rendering context which has info about the RenderWindow onto which we render.\nThis should be used instead of the RenderWindow itself for all relevant\nrendering information. This is only available once a Stage is Run,\nand must always be checked for nil."}, {Name: "Sprites", Doc: "Sprites are named images that are rendered last overlaying everything else."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Stage", IDName: "stage", Doc: "Stage is a container and manager for displaying a [Scene]\nin different functional ways, defined by [StageTypes].", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of [Stage], which determines behavior and styling."}, {Name: "Scene", Doc: "Scene contents of this [Stage] (what it displays)."}, {Name: "Context", Doc: "Context is a widget in another scene that requested this stage to be created\nand provides context."}, {Name: "Name", Doc: "Name is the name of the Stage, which is generally auto-set\nbased on the [Scene.Name]."}, {Name: "Title", Doc: "Title is the title of the Stage, which is generally auto-set\nbased on the [Body.Title]. It used for the title of [WindowStage]\nand [DialogStage] types, and for a [Text] title widget if\n[Stage.DisplayTitle] is true."}, {Name: "Screen", Doc: "Screen specifies the screen number on which a new window is opened\nby default on desktop platforms. 0 is the default primary screen.\nUse [TheApp].ScreenByName(\"name\").ScreenNumber to get the number by name.\nThe automatically saved user previous screen takes precedence."}, {Name: "Modal", Doc: "Modal, if true, blocks input to all other stages."}, {Name: "Scrim", Doc: "Scrim, if true, places a darkening scrim over other stages."}, {Name: "ClickOff", Doc: "ClickOff, if true, dismisses the [Stage] if the user clicks anywhere\noff of the [Stage]."}, {Name: "ignoreEvents", Doc: "ignoreEvents is whether to send no events to the stage and\njust pass them down to lower stages."}, {Name: "NewWindow", Doc: "NewWindow, if true, opens a [WindowStage] or [DialogStage] in its own\nseparate operating system window ([renderWindow]). This is true by\ndefault for [WindowStage] on non-mobile platforms, otherwise false."}, {Name: "FullWindow", Doc: "FullWindow, if [Stage.NewWindow] is false, makes [DialogStage]s and\n[WindowStage]s take up the entire window they are created in."}, {Name: "Maximized", Doc: "Maximized is whether to make a window take up the entire screen on desktop\nplatforms by default. It is different from [Stage.Fullscreen] in that\nfullscreen makes the window truly fullscreen without decorations\n(such as for a video player), whereas maximized keeps decorations and just\nmakes it fill the available space. The automatically saved user previous\nmaximized state takes precedence."}, {Name: "Fullscreen", Doc: "Fullscreen is whether to make a window fullscreen on desktop platforms.\nIt is different from [Stage.Maximized] in that fullscreen makes\nthe window truly fullscreen without decorations (such as for a video player),\nwhereas maximized keeps decorations and just makes it fill the available space.\nNot to be confused with [Stage.FullWindow], which is for stages contained within\nanother system window. See [Scene.IsFullscreen] and [Scene.SetFullscreen] to\ncheck and update fullscreen state dynamically on desktop and web platforms\n([Stage.SetFullscreen] sets the initial state, whereas [Scene.SetFullscreen]\nsets the current state after the [Stage] is already running)."}, {Name: "UseMinSize", Doc: "UseMinSize uses a minimum size as a function of the total available size\nfor sizing new windows and dialogs. Otherwise, only the content size is used.\nThe saved window position and size takes precedence on multi-window platforms."}, {Name: "Resizable", Doc: "Resizable specifies whether a window on desktop platforms can\nbe resized by the user, and whether a non-full same-window dialog can\nbe resized by the user on any platform. It defaults to true."}, {Name: "Timeout", Doc: "Timeout, if greater than 0, results in a popup stages disappearing\nafter this timeout duration."}, {Name: "BackButton", Doc: "BackButton is whether to add a back button to the top bar that calls\n[Scene.Close] when clicked. If it is unset, is will be treated as true\non non-[system.Offscreen] platforms for [Stage.FullWindow] but not\n[Stage.NewWindow] [Stage]s that are not the first in the stack."}, {Name: "DisplayTitle", Doc: "DisplayTitle is whether to display the [Stage.Title] using a\n[Text] widget in the top bar. It is on by default for [DialogStage]s\nand off for all other stages."}, {Name: "Pos", Doc: "Pos is the default target position for the [Stage] to be placed within\nthe surrounding window or screen in raw pixels. For a new window on desktop\nplatforms, the automatically saved user previous window position takes precedence."}, {Name: "Main", Doc: "If a popup stage, this is the main stage that owns it (via its [Stage.popups]).\nIf a main stage, it points to itself."}, {Name: "popups", Doc: "For main stages, this is the stack of the popups within it\n(created specifically for the main stage).\nFor popups, this is the pointer to the popups within the\nmain stage managing it."}, {Name: "Mains", Doc: "For all stages, this is the main [Stages] that lives in a [renderWindow]\nand manages the main stages."}, {Name: "renderContext", Doc: "rendering context which has info about the RenderWindow onto which we render.\nThis should be used instead of the RenderWindow itself for all relevant\nrendering information. This is only available once a Stage is Run,\nand must always be checked for nil."}, {Name: "Sprites", Doc: "Sprites are named images that are rendered last overlaying everything else."}}})
 
 // SetContext sets the [Stage.Context]:
 // Context is a widget in another scene that requested this stage to be created
@@ -57339,6 +57508,13 @@ func (t *Stage) SetName(v string) *Stage <span class="cov0" title="0">{ t.Name =
 // and [DialogStage] types, and for a [Text] title widget if
 // [Stage.DisplayTitle] is true.
 func (t *Stage) SetTitle(v string) *Stage <span class="cov0" title="0">{ t.Title = v; return t }</span>
+
+// SetScreen sets the [Stage.Screen]:
+// Screen specifies the screen number on which a new window is opened
+// by default on desktop platforms. 0 is the default primary screen.
+// Use [TheApp].ScreenByName("name").ScreenNumber to get the number by name.
+// The automatically saved user previous screen takes precedence.
+func (t *Stage) SetScreen(v int) *Stage <span class="cov8" title="1">{ t.Screen = v; return t }</span>
 
 // SetScrim sets the [Stage.Scrim]:
 // Scrim, if true, places a darkening scrim over other stages.
@@ -57360,11 +57536,38 @@ func (t *Stage) SetNewWindow(v bool) *Stage <span class="cov8" title="1">{ t.New
 // [WindowStage]s take up the entire window they are created in.
 func (t *Stage) SetFullWindow(v bool) *Stage <span class="cov0" title="0">{ t.FullWindow = v; return t }</span>
 
+// SetMaximized sets the [Stage.Maximized]:
+// Maximized is whether to make a window take up the entire screen on desktop
+// platforms by default. It is different from [Stage.Fullscreen] in that
+// fullscreen makes the window truly fullscreen without decorations
+// (such as for a video player), whereas maximized keeps decorations and just
+// makes it fill the available space. The automatically saved user previous
+// maximized state takes precedence.
+func (t *Stage) SetMaximized(v bool) *Stage <span class="cov0" title="0">{ t.Maximized = v; return t }</span>
+
+// SetFullscreen sets the [Stage.Fullscreen]:
+// Fullscreen is whether to make a window fullscreen on desktop platforms.
+// It is different from [Stage.Maximized] in that fullscreen makes
+// the window truly fullscreen without decorations (such as for a video player),
+// whereas maximized keeps decorations and just makes it fill the available space.
+// Not to be confused with [Stage.FullWindow], which is for stages contained within
+// another system window. See [Scene.IsFullscreen] and [Scene.SetFullscreen] to
+// check and update fullscreen state dynamically on desktop and web platforms
+// ([Stage.SetFullscreen] sets the initial state, whereas [Scene.SetFullscreen]
+// sets the current state after the [Stage] is already running).
+func (t *Stage) SetFullscreen(v bool) *Stage <span class="cov0" title="0">{ t.Fullscreen = v; return t }</span>
+
 // SetUseMinSize sets the [Stage.UseMinSize]:
 // UseMinSize uses a minimum size as a function of the total available size
 // for sizing new windows and dialogs. Otherwise, only the content size is used.
 // The saved window position and size takes precedence on multi-window platforms.
 func (t *Stage) SetUseMinSize(v bool) *Stage <span class="cov0" title="0">{ t.UseMinSize = v; return t }</span>
+
+// SetResizable sets the [Stage.Resizable]:
+// Resizable specifies whether a window on desktop platforms can
+// be resized by the user, and whether a non-full same-window dialog can
+// be resized by the user on any platform. It defaults to true.
+func (t *Stage) SetResizable(v bool) *Stage <span class="cov0" title="0">{ t.Resizable = v; return t }</span>
 
 // SetTimeout sets the [Stage.Timeout]:
 // Timeout, if greater than 0, results in a popup stages disappearing
@@ -57378,8 +57581,9 @@ func (t *Stage) SetTimeout(v time.Duration) *Stage <span class="cov8" title="1">
 func (t *Stage) SetDisplayTitle(v bool) *Stage <span class="cov0" title="0">{ t.DisplayTitle = v; return t }</span>
 
 // SetPos sets the [Stage.Pos]:
-// Pos is the target position for the [Stage] to be placed within
-// the surrounding window.
+// Pos is the default target position for the [Stage] to be placed within
+// the surrounding window or screen in raw pixels. For a new window on desktop
+// platforms, the automatically saved user previous window position takes precedence.
 func (t *Stage) SetPos(v image.Point) *Stage <span class="cov8" title="1">{ t.Pos = v; return t }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.SVG", IDName: "svg", Doc: "SVG is a Widget that renders an [svg.SVG] object.\nIf it is not [states.ReadOnly], the user can pan and zoom the display.\nBy default, it is [states.ReadOnly].", Methods: []types.Method{{Name: "Open", Doc: "Open opens an XML-formatted SVG file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SaveSVG", Doc: "SaveSVG saves the current SVG to an XML-encoded standard SVG file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "SavePNG", Doc: "SavePNG saves the current rendered SVG image to an PNG image file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "SVG", Doc: "SVG is the SVG drawing to display."}, {Name: "prevSize", Doc: "prevSize is the cached allocated size for the last rendered image."}}})
@@ -57806,7 +58010,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.FontButton
 // a dialog for selecting the font family.
 func NewFontButton(parent ...tree.Node) *FontButton <span class="cov0" title="0">{ return tree.New[FontButton](parent...) }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.WidgetBase", IDName: "widget-base", Doc: "WidgetBase implements the [Widget] interface and provides the core functionality\nof a widget. You must use WidgetBase as an embedded struct in all higher-level\nwidget types. It renders the standard box model, but does not layout or render\nany children; see [Frame] for that.", Methods: []types.Method{{Name: "Update", Doc: "Update updates the widget and all of its children by running [WidgetBase.UpdateWidget]\nand [WidgetBase.Style] on each one, and triggering a new layout pass with\n[WidgetBase.NeedsLayout]. It is the main way that end users should trigger widget\nupdates, and it is guaranteed to fully update a widget to the current state.\nFor example, it should be called after making any changes to the core properties\nof a widget, such as the text of [Text], the icon of a [Button], or the slice\nof a [Table].\n\nUpdate differs from [WidgetBase.UpdateWidget] in that it updates the widget and all\nof its children down the tree, whereas [WidgetBase.UpdateWidget] only updates the widget\nitself. Also, Update also calls [WidgetBase.Style] and [WidgetBase.NeedsLayout],\nwhereas [WidgetBase.UpdateWidget] does not. End-user code should typically call Update,\nnot [WidgetBase.UpdateWidget].\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that can be used to store\northogonal parts of a widget when necessary to separate them from children.\nFor example, [Tree]s use parts to separate their internal parts from\nthe other child tree nodes. Composite widgets like buttons should\nNOT use parts to store their components; parts should only be used when\nabsolutely necessary. Use [WidgetBase.newParts] to make the parts."}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this widget."}, {Name: "OverrideStyle", Doc: "OverrideStyle, if true, indicates override the computed styles of the widget\nand allow directly editing [WidgetBase.Styles]. It is typically only set in\nthe inspector."}, {Name: "Styles", Doc: "Styles are styling settings for this widget. They are set by\n[WidgetBase.Stylers] in [WidgetBase.Style]."}, {Name: "Stylers", Doc: "Stylers is a tiered set of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus can override all other stylers) to style the element.\nThese should be set using the [WidgetBase.Styler], [WidgetBase.FirstStyler],\nand [WidgetBase.FinalStyler] functions."}, {Name: "Listeners", Doc: "Listeners is a tiered set of event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the [WidgetBase.On], [WidgetBase.OnFirst],\nand [WidgetBase.OnFinal] functions, or any of the various On{EventType} helper functions."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [WidgetBase.AddContextMenu].\nSeparators will be added between each context menu function.\n[Scene.ContextMenus] apply to all widgets in the scene."}, {Name: "Deferred", Doc: "Deferred is a slice of functions to call after a full [Scene] update.\nAt this point event sending will work as expected, for example.\nIt is used to send an OnShow event when a [Tabs] or [Pages] item is newly shown,\nand to apply [Widget.StartFocus]."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}, {Name: "ValueUpdate", Doc: "ValueUpdate is a function set by [Bind] that is called in\n[WidgetBase.UpdateWidget] to update the widget's value from the bound value.\nIt should not be accessed by end users."}, {Name: "ValueOnChange", Doc: "ValueOnChange is a function set by [Bind] that is called when\nthe widget receives an [events.Change] event to update the bound value\nfrom the widget's value. It should not be accessed by end users."}, {Name: "ValueTitle", Doc: "ValueTitle is the title to display for a dialog for this [Value]."}, {Name: "flags", Doc: "/ flags are atomic bit flags for [WidgetBase] state."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.WidgetBase", IDName: "widget-base", Doc: "WidgetBase implements the [Widget] interface and provides the core functionality\nof a widget. You must use WidgetBase as an embedded struct in all higher-level\nwidget types. It renders the standard box model, but does not layout or render\nany children; see [Frame] for that.", Methods: []types.Method{{Name: "Update", Doc: "Update updates the widget and all of its children by running [WidgetBase.UpdateWidget]\nand [WidgetBase.Style] on each one, and triggering a new layout pass with\n[WidgetBase.NeedsLayout]. It is the main way that end users should trigger widget\nupdates, and it is guaranteed to fully update a widget to the current state.\nFor example, it should be called after making any changes to the core properties\nof a widget, such as the text of [Text], the icon of a [Button], or the slice\nof a [Table].\n\nUpdate differs from [WidgetBase.UpdateWidget] in that it updates the widget and all\nof its children down the tree, whereas [WidgetBase.UpdateWidget] only updates the widget\nitself. Also, Update also calls [WidgetBase.Style] and [WidgetBase.NeedsLayout],\nwhereas [WidgetBase.UpdateWidget] does not. End-user code should typically call Update,\nnot [WidgetBase.UpdateWidget].\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that can be used to store\northogonal parts of a widget when necessary to separate them from children.\nFor example, [Tree]s use parts to separate their internal parts from\nthe other child tree nodes. Composite widgets like buttons should\nNOT use parts to store their components; parts should only be used when\nabsolutely necessary. Use [WidgetBase.newParts] to make the parts."}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this widget."}, {Name: "OverrideStyle", Doc: "OverrideStyle, if true, indicates override the computed styles of the widget\nand allow directly editing [WidgetBase.Styles]. It is typically only set in\nthe inspector."}, {Name: "Styles", Doc: "Styles are styling settings for this widget. They are set by\n[WidgetBase.Stylers] in [WidgetBase.Style]."}, {Name: "Stylers", Doc: "Stylers is a tiered set of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus can override all other stylers) to style the element.\nThese should be set using the [WidgetBase.Styler], [WidgetBase.FirstStyler],\nand [WidgetBase.FinalStyler] functions."}, {Name: "Listeners", Doc: "Listeners is a tiered set of event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the [WidgetBase.On], [WidgetBase.OnFirst],\nand [WidgetBase.OnFinal] functions, or any of the various On{EventType} helper functions."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [WidgetBase.AddContextMenu].\nSeparators will be added between each context menu function.\n[Scene.ContextMenus] apply to all widgets in the scene."}, {Name: "Deferred", Doc: "Deferred is a slice of functions to call after the next [Scene] update/render.\nIn each function event sending etc will work as expected. Use\n[WidgetBase.Defer] to add a function."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}, {Name: "ValueUpdate", Doc: "ValueUpdate is a function set by [Bind] that is called in\n[WidgetBase.UpdateWidget] to update the widget's value from the bound value.\nIt should not be accessed by end users."}, {Name: "ValueOnChange", Doc: "ValueOnChange is a function set by [Bind] that is called when\nthe widget receives an [events.Change] event to update the bound value\nfrom the widget's value. It should not be accessed by end users."}, {Name: "ValueTitle", Doc: "ValueTitle is the title to display for a dialog for this [Value]."}, {Name: "flags", Doc: "/ flags are atomic bit flags for [WidgetBase] state."}}})
 
 // NewWidgetBase returns a new [WidgetBase] with the given optional parent:
 // WidgetBase implements the [Widget] interface and provides the core functionality
@@ -59658,11 +59862,13 @@ package core
 
 import (
         "encoding/json"
+        "fmt"
         "image"
         "log"
-        "log/slog"
+        "maps"
         "os"
         "path/filepath"
+        "slices"
         "strings"
         "sync"
         "time"
@@ -59674,27 +59880,50 @@ import (
 // theWindowGeometrySaver is the manager of window geometry settings
 var theWindowGeometrySaver = windowGeometrySaver{}
 
-// windowGeometries is the data structure for recording the window
-// geometries by window name and screen name.
-type windowGeometries map[string]map[string]windowGeometry
+// screenConfigGeometries has the window geometry data for different
+// screen configurations, where a screen configuration is a specific
+// set of available screens, naturally corresponding to the
+// home vs. office vs. travel usage of a laptop, for example,
+// with different sets of screens available in each location.
+// Each such configuration has a different set of saved window geometries,
+// which is restored when the set of screens changes, so your windows will
+// be restored to their last positions and sizes for each such configuration.
+type screenConfigGeometries map[string]map[string]windowGeometries
+
+// screenConfig returns the current screen configuration string,
+// which is the alpha-sorted list of current screen names.
+func screenConfig() string <span class="cov0" title="0">{
+        ns := TheApp.NScreens()
+        if ns == 0 </span><span class="cov0" title="0">{
+                return "none"
+        }</span>
+        <span class="cov0" title="0">scs := make([]string, ns)
+        for i := range ns </span><span class="cov0" title="0">{
+                scs[i] = TheApp.Screen(i).Name
+        }</span>
+        <span class="cov0" title="0">slices.Sort(scs)
+        return strings.Join(scs, "|")</span>
+}
 
 // windowGeometrySaver records window geometries in a persistent file,
 // which is then used when opening new windows to restore.
 type windowGeometrySaver struct {
 
         // the full set of window geometries
-        geometries windowGeometries
+        geometries screenConfigGeometries
 
-        // temporary cached geometries -- saved to Geometries after SaveDelay
-        cache windowGeometries
+        // temporary cached geometries: saved to geometries after SaveDelay
+        cache screenConfigGeometries
 
         // base name of the settings file in Cogent Core settings directory
         filename string
 
-        // when settings were last saved -- if we weren't the last to save, then we need to re-open before modifying
+        // when settings were last saved: if we weren't the last to save,
+        // then we need to re-open before modifying.
         lastSave time.Time
 
-        // if true, we are setting geometry so don't save -- caller must call SettingStart() SettingEnd() to block
+        // if true, we are setting geometry so don't save;
+        // Caller must call SettingStart() SettingEnd() to block.
         settingNoSave bool
 
         // read-write mutex that protects updating of WindowGeometry
@@ -59713,17 +59942,23 @@ type windowGeometrySaver struct {
 // init does initialization if not yet initialized
 func (ws *windowGeometrySaver) init() <span class="cov8" title="1">{
         if ws.geometries == nil </span><span class="cov8" title="1">{
-                ws.geometries = make(windowGeometries, 1000)
+                ws.geometries = make(screenConfigGeometries)
                 ws.resetCache()
-                ws.filename = "window-geometry"
+                ws.filename = "window-geometry-0.3.6"
                 ws.lockSleep = 100 * time.Millisecond
                 ws.saveDelay = 1 * time.Second
         }</span>
 }
 
+// shouldSave returns whether the window geometry should be saved based on
+// the platform: only for desktop native platforms.
+func (ws *windowGeometrySaver) shouldSave() bool <span class="cov8" title="1">{
+        return !TheApp.Platform().IsMobile() &amp;&amp; TheApp.Platform() != system.Offscreen
+}</span>
+
 // resetCache resets the cache; call under mutex
 func (ws *windowGeometrySaver) resetCache() <span class="cov8" title="1">{
-        ws.cache = make(windowGeometries)
+        ws.cache = make(screenConfigGeometries)
 }</span>
 
 // lockFile attempts to create the window geometry lock file
@@ -59812,26 +60047,7 @@ func (ws *windowGeometrySaver) open() error <span class="cov8" title="1">{
         if err != nil </span><span class="cov8" title="1">{
                 return err
         }</span>
-        <span class="cov0" title="0">err = json.Unmarshal(b, &amp;ws.geometries)
-        if err != nil </span><span class="cov0" title="0">{
-                return errors.Log(err)
-        }</span>
-        <span class="cov0" title="0">oldFmt := false
-        for _, wps := range ws.geometries </span><span class="cov0" title="0">{
-                for _, wp := range wps </span><span class="cov0" title="0">{
-                        if wp.DPI == 0 &amp;&amp; wp.DPR == 0 </span><span class="cov0" title="0">{
-                                oldFmt = true
-                        }</span>
-                        <span class="cov0" title="0">break</span>
-                }
-                <span class="cov0" title="0">break</span>
-        }
-        <span class="cov0" title="0">if oldFmt </span><span class="cov0" title="0">{
-                log.Printf("WindowGeometry: resetting prefs for new format\n")
-                ws.geometries = make(windowGeometries, 1000)
-                ws.save() // overwrite
-        }</span>
-        <span class="cov0" title="0">return err</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, &amp;ws.geometries)</span>
 }
 
 // save RenderWindow Geom Settings to Cogent Core standard prefs directory
@@ -59843,14 +60059,11 @@ func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
         <span class="cov0" title="0">pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         b, err := json.Marshal(ws.geometries)
-        if err != nil </span><span class="cov0" title="0">{
-                slog.Error(err.Error())
+        if errors.Log(err) != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">err = os.WriteFile(pnm, b, 0644)
-        if err != nil </span><span class="cov0" title="0">{
-                slog.Error(err.Error())
-        }</span> else<span class="cov0" title="0"> {
+        if errors.Log(err) == nil </span><span class="cov0" title="0">{
                 ws.saveLastSave()
         }</span>
         <span class="cov0" title="0">return err</span>
@@ -59858,11 +60071,11 @@ func (ws *windowGeometrySaver) save() error <span class="cov0" title="0">{
 
 // windowName returns window name before first colon, if exists.
 // This is the part of the name used to record settings
-func (ws *windowGeometrySaver) windowName(winName string) string <span class="cov8" title="1">{
+func (ws *windowGeometrySaver) windowName(winName string) string <span class="cov0" title="0">{
         if ci := strings.Index(winName, ":"); ci &gt; 0 </span><span class="cov0" title="0">{
                 return winName[:ci]
         }</span>
-        <span class="cov8" title="1">return winName</span>
+        <span class="cov0" title="0">return winName</span>
 }
 
 // settingStart turns on SettingNoSave to prevent subsequent redundant calls to
@@ -59870,6 +60083,7 @@ func (ws *windowGeometrySaver) windowName(winName string) string <span class="co
 // Must call SettingEnd to turn off (safe to call even if Start not called).
 func (ws *windowGeometrySaver) settingStart() <span class="cov0" title="0">{
         ws.mu.Lock()
+        ws.resetCache() // get rid of anything just saved prior to this -- sus.
         ws.settingNoSave = true
         ws.mu.Unlock()
 }</span>
@@ -59881,48 +60095,79 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
         ws.mu.Unlock()
 }</span>
 
-// recordPref records current state of window as preference
-func (ws *windowGeometrySaver) recordPref(win *renderWindow) <span class="cov0" title="0">{
-        if !win.isVisible() </span><span class="cov0" title="0">{
+// record records current state of window as preference
+func (ws *windowGeometrySaver) record(win *renderWindow) <span class="cov8" title="1">{
+        if !ws.shouldSave() || !win.isVisible() || win.SystemWindow.Is(system.Fullscreen) </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov0" title="0">win.SystemWindow.Lock()
         wsz := win.SystemWindow.Size()
         win.SystemWindow.Unlock()
         if wsz == (image.Point{}) </span><span class="cov0" title="0">{
-                if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WindowGeometry: RecordPref: NOT storing null size for win: %v\n", win.name)
+                if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                        log.Printf("WindowGeometry: Record: NOT storing null size for win: %v\n", win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov0" title="0">pos := win.SystemWindow.Position()
-        if pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
-                if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WindowGeometry: RecordPref: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
+        <span class="cov0" title="0">sc := win.SystemWindow.Screen()
+        pos := win.SystemWindow.Position(sc)
+        if TheApp.Platform() == system.Windows &amp;&amp; pos.X == -32000 || pos.Y == -32000 </span><span class="cov0" title="0">{ // windows badness
+                if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                        log.Printf("WindowGeometry: Record: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
         <span class="cov0" title="0">ws.mu.Lock()
         if ws.settingNoSave </span><span class="cov0" title="0">{
-                if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WindowGeometry: RecordPref: SettingNoSave so NOT storing for win: %v\n", win.name)
+                if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                        log.Printf("WindowGeometry: Record: SettingNoSave so NOT storing for win: %v\n", win.name)
                 }</span>
                 <span class="cov0" title="0">ws.mu.Unlock()
                 return</span>
         }
         <span class="cov0" title="0">ws.init()
 
+        cfg := screenConfig()
         winName := ws.windowName(win.title)
-        sc := win.SystemWindow.Screen()
-        wgr := windowGeometry{DPI: win.logicalDPI(), DPR: sc.DevicePixelRatio, Fullscreen: win.SystemWindow.Is(system.Fullscreen)}
-        wgr.setPos(pos)
-        wgr.setSize(wsz)
+        wgr := windowGeometry{DPI: win.logicalDPI(), DPR: sc.DevicePixelRatio, Max: win.SystemWindow.Is(system.Maximized)}
+        wgr.Pos = pos
+        wgr.Size = wsz
 
-        if ws.cache[winName] == nil </span><span class="cov0" title="0">{
-                ws.cache[winName] = make(map[string]windowGeometry)
+        // first get copy of stored data
+        sgs := ws.geometries[cfg]
+        if sgs == nil </span><span class="cov0" title="0">{
+                sgs = make(map[string]windowGeometries)
         }</span>
-        <span class="cov0" title="0">ws.cache[winName][sc.Name] = wgr
-        if ws.saveTimer == nil </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">var wgs windowGeometries
+        if swgs, ok := sgs[winName]; ok </span><span class="cov0" title="0">{
+                wgs.Last = swgs.Last
+                wgs.Screens = maps.Clone(swgs.Screens)
+        }</span> else<span class="cov0" title="0"> {
+                wgs.Screens = make(map[string]windowGeometry)
+        }</span>
+
+        // then look for current cache data
+        <span class="cov0" title="0">sgsc := ws.cache[cfg]
+        if sgsc == nil </span><span class="cov0" title="0">{
+                sgsc = make(map[string]windowGeometries)
+        }</span>
+        <span class="cov0" title="0">wgsc, hasCache := sgsc[winName]
+        if hasCache </span><span class="cov0" title="0">{
+                wgs.Last = wgsc.Last
+                for k, v := range wgsc.Screens </span><span class="cov0" title="0">{
+                        wgs.Screens[k] = v
+                }</span>
+        }
+        <span class="cov0" title="0">wgs.Screens[sc.Name] = wgr
+        wgs.Last = sc.Name
+        sgsc[winName] = wgs
+        ws.cache[cfg] = sgsc
+
+        if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                log.Printf("WindowGeometry: Record win: %q screen: %q cfg: %q geom: %s", winName, sc.Name, cfg, wgr.String())
+        }</span>
+
+        <span class="cov0" title="0">if ws.saveTimer == nil </span><span class="cov0" title="0">{
                 ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() </span><span class="cov0" title="0">{
                         ws.mu.Lock()
                         ws.saveCached()
@@ -59940,19 +60185,17 @@ func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
         if ws.needToReload() </span><span class="cov0" title="0">{
                 ws.open()
         }</span>
-        <span class="cov0" title="0">for winName, scmap := range ws.cache </span><span class="cov0" title="0">{
-                for scName, wgr := range scmap </span><span class="cov0" title="0">{
-                        sc := system.TheApp.ScreenByName(scName)
-                        if sc == nil </span><span class="cov0" title="0">{
-                                continue</span>
-                        }
-                        <span class="cov0" title="0">if ws.geometries[winName] == nil </span><span class="cov0" title="0">{
-                                ws.geometries[winName] = make(map[string]windowGeometry)
+        <span class="cov0" title="0">if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                log.Println("WindowGeometry: saveCached")
+        }</span>
+        <span class="cov0" title="0">for cfg, sgsc := range ws.cache </span><span class="cov0" title="0">{
+                for winName, wgs := range sgsc </span><span class="cov0" title="0">{
+                        sg := ws.geometries[cfg]
+                        if sg == nil </span><span class="cov0" title="0">{
+                                sg = make(map[string]windowGeometries)
                         }</span>
-                        <span class="cov0" title="0">ws.geometries[winName][sc.Name] = wgr
-                        if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                log.Printf("WindowGeometry: RecordPref: Saving for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wgr.pos(), wgr.size(), sc.Name, sc.LogicalDPI, sc.DevicePixelRatio)
-                        }</span>
+                        <span class="cov0" title="0">sg[winName] = wgs
+                        ws.geometries[cfg] = sg</span>
                 }
         }
         <span class="cov0" title="0">ws.resetCache()
@@ -59960,40 +60203,51 @@ func (ws *windowGeometrySaver) saveCached() <span class="cov0" title="0">{
         ws.unlockFile()</span>
 }
 
-// pref returns an existing preference for given window name, for given screen.
-// if the window name has a colon, only the part prior to the colon is used.
-// if no saved pref is available for that screen, nil is returned.
-func (ws *windowGeometrySaver) pref(winName string, scrn *system.Screen) *windowGeometry <span class="cov8" title="1">{
-        ws.mu.RLock()
+// get returns saved geometry for given window name, returning
+// nil if there is no saved info. The last saved screen is used
+// if it is currently available (connected); otherwise the given screen
+// name is used if non-empty; otherwise the default screen 0 is used.
+// If no saved info is found for any active screen, nil is returned.
+// The screen used for the preferences is returned, and should be used
+// to set the screen for a new window.
+// If the window name has a colon, only the part prior to the colon is used.
+func (ws *windowGeometrySaver) get(winName, screenName string) (*windowGeometry, *system.Screen) <span class="cov8" title="1">{
+        if !ws.shouldSave() </span><span class="cov8" title="1">{
+                return nil, nil
+        }</span>
+        <span class="cov0" title="0">ws.mu.RLock()
         defer ws.mu.RUnlock()
 
-        if ws.geometries == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov8" title="1">winName = ws.windowName(winName)
-        wps, ok := ws.cache[winName]
-        if !ok </span><span class="cov8" title="1">{
-                wps, ok = ws.geometries[winName]
-                if !ok </span><span class="cov8" title="1">{
-                        return nil
-                }</span>
-        }
+        cfg := screenConfig()
+        winName = ws.windowName(winName)
+        var wgs windowGeometries
 
-        <span class="cov0" title="0">if scrn == nil </span><span class="cov0" title="0">{
-                scrn = system.TheApp.Screen(0)
-                if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WindowGeometry: Pref: scrn is nil, using scrn 0: %v\n", scrn.Name)
+        fromMain := false
+        sgs := ws.cache[cfg]
+        ok := false
+        if sgs != nil </span><span class="cov0" title="0">{
+                wgs, ok = sgs[winName]
+        }</span>
+        <span class="cov0" title="0">if !ok </span><span class="cov0" title="0">{
+                sgs, ok = ws.geometries[cfg]
+                if !ok </span><span class="cov0" title="0">{
+                        return nil, nil
                 }</span>
+                <span class="cov0" title="0">wgs, ok = sgs[winName]
+                fromMain = true</span>
         }
-        <span class="cov0" title="0">wp, ok := wps[scrn.Name]
-        if ok </span><span class="cov0" title="0">{
-                wp.constrainGeom(scrn)
-                if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                        log.Printf("WindowGeometry: Pref: Setting geom for window: %v pos: %v size: %v  screen: %v  dpi: %v  device pixel ratio: %v\n", winName, wp.pos(), wp.size(), scrn.Name, scrn.LogicalDPI, scrn.DevicePixelRatio)
+        <span class="cov0" title="0">if !ok </span><span class="cov0" title="0">{
+                return nil, nil
+        }</span>
+        <span class="cov0" title="0">wgr, sc := wgs.getForScreen(screenName)
+        if wgr != nil </span><span class="cov0" title="0">{
+                wgr.constrainGeom(sc)
+                if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                        log.Printf("WindowGeometry: Got geom for window: %q screen: %q lastScreen: %q cfg: %q geom: %s fromMain: %v\n", winName, sc.Name, wgs.Last, cfg, wgr.String(), fromMain)
                 }</span>
-                <span class="cov0" title="0">return &amp;wp</span>
+                <span class="cov0" title="0">return wgr, sc</span>
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov0" title="0">return nil, nil</span>
 }
 
 // deleteAll deletes the file that saves the position and size of each window,
@@ -60006,69 +60260,86 @@ func (ws *windowGeometrySaver) deleteAll() <span class="cov0" title="0">{
         pdir := TheApp.CogentCoreDataDir()
         pnm := filepath.Join(pdir, ws.filename+".json")
         errors.Log(os.Remove(pnm))
-        ws.geometries = make(windowGeometries, 1000)
+        ws.geometries = make(screenConfigGeometries)
 }</span>
 
 // restoreAll restores size and position of all windows, for current screen.
 // Called when screen changes.
 func (ws *windowGeometrySaver) restoreAll() <span class="cov0" title="0">{
-        renderWindowGlobalMu.Lock()
+        if !ws.shouldSave() </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">renderWindowGlobalMu.Lock()
         defer renderWindowGlobalMu.Unlock()
-        if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
+        if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: RestoreAll: starting\n")
         }</span>
         <span class="cov0" title="0">ws.settingStart()
         for _, w := range AllRenderWindows </span><span class="cov0" title="0">{
-                wgp := ws.pref(w.title, w.SystemWindow.Screen())
-                if wgp != nil </span><span class="cov0" title="0">{
-                        if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
-                                log.Printf("WindowGeometry: RestoreAll: restoring geom for window: %v pos: %v size: %v\n", w.name, wgp.pos(), wgp.size())
+                wgp, sc := ws.get(w.title, "")
+                if wgp != nil &amp;&amp; !w.SystemWindow.Is(system.Fullscreen) </span><span class="cov0" title="0">{
+                        if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
+                                log.Printf("WindowGeometry: RestoreAll: restoring geom for window: %v screen: %s geom: %s\n", w.name, sc.Name, wgp.String())
                         }</span>
-                        <span class="cov0" title="0">w.SystemWindow.SetGeom(wgp.pos(), wgp.size())</span>
+                        <span class="cov0" title="0">w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)</span>
                 }
         }
         <span class="cov0" title="0">ws.settingEnd()
-        if DebugSettings.WinGeomTrace </span><span class="cov0" title="0">{
+        if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: RestoreAll: done\n")
         }</span>
 }
 
-// windowGeometry records the geometry settings used for a given window
-type windowGeometry struct {
-        DPI        float32
-        DPR        float32
-        SX         int
-        SY         int
-        PX         int
-        PY         int
-        Fullscreen bool
+// windowGeometries holds the window geometries for a given window
+// across different screens, and the last screen used.
+type windowGeometries struct {
+        Last    string                    // Last screen
+        Screens map[string]windowGeometry // Screen map
 }
 
-func (wg *windowGeometry) size() image.Point <span class="cov0" title="0">{
-        return image.Point{wg.SX, wg.SY}
-}</span>
+// getForScreen returns saved geometry for an active (connected) Screen,
+// searching in order of: last screen saved, given screen name, and then
+// going through the list of available screens in order.
+// returns nil if no saved geometry info is available for any active screen.
+func (wgs *windowGeometries) getForScreen(screenName string) (*windowGeometry, *system.Screen) <span class="cov0" title="0">{
+        sc := TheApp.ScreenByName(wgs.Last)
+        if sc != nil </span><span class="cov0" title="0">{
+                wgr := wgs.Screens[wgs.Last]
+                return &amp;wgr, sc
+        }</span>
+        <span class="cov0" title="0">sc = TheApp.ScreenByName(screenName)
+        if sc != nil </span><span class="cov0" title="0">{
+                if wgr, ok := wgs.Screens[screenName]; ok </span><span class="cov0" title="0">{
+                        return &amp;wgr, sc
+                }</span>
+        }
+        <span class="cov0" title="0">ns := TheApp.NScreens()
+        for i := range ns </span><span class="cov0" title="0">{
+                sc = TheApp.Screen(i)
+                if wgr, ok := wgs.Screens[sc.Name]; ok </span><span class="cov0" title="0">{
+                        return &amp;wgr, sc
+                }</span>
+        }
+        <span class="cov0" title="0">return nil, nil</span>
+}
 
-func (wg *windowGeometry) setSize(sz image.Point) <span class="cov0" title="0">{
-        wg.SX = sz.X
-        wg.SY = sz.Y
-}</span>
+// windowGeometry records the geometry settings used for
+// a certain screen and window pair.
+type windowGeometry struct {
+        DPI  float32
+        DPR  float32 // Device Pixel Ratio
+        Size image.Point
+        Pos  image.Point
+        Max  bool // Maximized
+}
 
-func (wg *windowGeometry) pos() image.Point <span class="cov0" title="0">{
-        return image.Point{wg.PX, wg.PY}
-}</span>
-
-func (wg *windowGeometry) setPos(ps image.Point) <span class="cov0" title="0">{
-        wg.PX = ps.X
-        wg.PY = ps.Y
+func (wg *windowGeometry) String() string <span class="cov0" title="0">{
+        return fmt.Sprintf("DPI: %g  DPR: %g  Size: %v  Pos: %v  Max: %v", wg.DPI, wg.DPR, wg.Size, wg.Pos, wg.Max)
 }</span>
 
 // constrainGeom constrains geometry based on screen params
 func (wg *windowGeometry) constrainGeom(sc *system.Screen) <span class="cov0" title="0">{
-        sz, pos := sc.ConstrainWinGeom(image.Point{wg.SX, wg.SY}, image.Point{wg.PX, wg.PY})
-        wg.SX = sz.X
-        wg.SY = sz.Y
-        wg.PX = pos.X
-        wg.PY = pos.Y
+        wg.Pos, wg.Size = sc.ConstrainWinGeom(wg.Pos, wg.Size)
 }</span>
 </pre>
 		
@@ -64840,10 +65111,25 @@ func dialogs(ts *core.Tabs) <span class="cov0" title="0">{
                 d.NewWindow().SetNewWindow(false).SetDisplayTitle(true).Run()
         }</span>)
 
-        <span class="cov0" title="0">rw := core.NewButton(wrow).SetText("Resize to content")
-        rw.SetTooltip("Resizes this window to fit the current content")
+        <span class="cov0" title="0">core.NewText(tab).SetType(core.TextHeadlineSmall).SetText("Window manipulations")
+        mrow := makeRow(tab)
+
+        rw := core.NewButton(mrow).SetText("Resize to content")
+        rw.SetTooltip("Resizes this window to fit the current content on multi-window platforms")
         rw.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                wrow.Scene.ResizeToContent(image.Pt(0, 40)) // note: size is not correct due to wrapping? #1307
+                mrow.Scene.ResizeToContent(image.Pt(0, 40)) // note: size is not correct due to wrapping? #1307
+        }</span>)
+
+        <span class="cov0" title="0">fs := core.NewButton(mrow).SetText("Fullscreen")
+        fs.SetTooltip("Toggle fullscreen mode on desktop and web platforms")
+        fs.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                mrow.Scene.SetFullscreen(!mrow.Scene.IsFullscreen())
+        }</span>)
+
+        <span class="cov0" title="0">sg := core.NewButton(mrow).SetText("Set geometry")
+        sg.SetTooltip("Move the window to the top-left corner of the second screen and resize it on desktop platforms")
+        sg.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                mrow.Scene.SetGeometry(false, image.Pt(30, 100), image.Pt(1000, 1000), 1)
         }</span>)
 }
 
@@ -69151,7 +69437,7 @@ func (km *Map) Update(kmName MapName) <span class="cov8" title="1">{
                         del := fun - lfun
                         if del &gt; 1 </span><span class="cov0" title="0">{
                                 for mi := lfun + 1; mi &lt; fun; mi++ </span><span class="cov0" title="0">{
-                                        slog.Error("keymap.KeyMap: key map is missing a key for a key function", "keyMap", kmName, "function", mi)
+                                        // slog.Error("keymap.KeyMap: key map is missing a key for a key function", "keyMap", kmName, "function", mi)
                                         s := mi.String()
                                         s = "- Not Set - " + s
                                         nski := MapItem{Key: key.Chord(s), Fun: mi}
@@ -96801,7 +97087,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                         if ps.Trace.On </span><span class="cov0" title="0">{
                                                 ps.Trace.Out(ps, pr, Run, mp, scope, trcAST, fmt.Sprintf("%v: EOS token consumed by sub-rule: %v", ri, rr.Token))
                                         }</span>
-                                } else<span class="cov8" title="1"> {
+                                } else<span class="cov0" title="0"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
                         } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
@@ -96859,7 +97145,7 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 }</span>
                                 <span class="cov8" title="1">continue</span>
                         }
-                        <span class="cov8" title="1">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name), pr)
+                        <span class="cov0" title="0">ps.Error(creg.St, fmt.Sprintf("missing expected input for: %v", rr.Rule.Name), pr)
                         valid = false
                         break</span> // no point in continuing
                 }
@@ -138005,7 +138291,7 @@ func (tb *Buffer) Init() <span class="cov8" title="1">{
         if tb.MarkupDoneFunc != nil </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">tb.MarkupDoneFunc = func() </span><span class="cov8" title="1">{
                 tb.signalEditors(bufferMarkupUpdated, nil)
         }</span>
         <span class="cov8" title="1">tb.ChangedFunc = func() </span><span class="cov8" title="1">{
