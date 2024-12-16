@@ -17033,6 +17033,7 @@ import (
         "fmt"
         "log/slog"
         "os"
+        "runtime/debug"
         "slices"
         "strconv"
         "strings"
@@ -17072,6 +17073,19 @@ func usage[T any](opts *Options, cfg T, cmd string, cmds ...*Cmd[T]) string <spa
                         fmt.Println(logx.CmdColor(cmdName()+" help") + logx.ErrorColor(fmt.Sprintf(" failed: command %q not found", cmd)))
                         os.Exit(1)
                 }</span>
+        }
+
+        <span class="cov0" title="0">if bi, ok := debug.ReadBuildInfo(); ok </span><span class="cov0" title="0">{
+                revision, time := "dev", "unknown"
+                for _, set := range bi.Settings </span><span class="cov0" title="0">{
+                        if set.Key == "vcs.revision" </span><span class="cov0" title="0">{
+                                revision = set.Value
+                        }</span>
+                        <span class="cov0" title="0">if set.Key == "vcs.time" </span><span class="cov0" title="0">{
+                                time = set.Value
+                        }</span>
+                }
+                <span class="cov0" title="0">b.WriteString(logx.TitleColor("Version: ") + fmt.Sprintf("%s (%s)\n\n", revision, time))</span>
         }
 
         <span class="cov0" title="0">fs := &amp;fields{}
@@ -18440,6 +18454,12 @@ func LinkerFlags(c *Config) string <span class="cov0" title="0">{
         } else<span class="cov0" title="0"> {
                 res += "-X 'cogentcore.org/core/core.AppIcon=" + strings.ReplaceAll(string(b), "'", `\'`) + "' "
         }</span>
+
+        // TODO: maybe replace this linker flag version injection logic with
+        // [debug.ReadBuildInfo] at some point; we currently support it as a
+        // backup in system/app.go, but it is less reliable and formats worse,
+        // so we won't use it as a full replacement yet (see
+        // https://github.com/cogentcore/core/issues/1370).
 
         <span class="cov0" title="0">av, err := exec.Silent().Output("git", "describe", "--tags")
         if err == nil </span><span class="cov0" title="0">{
