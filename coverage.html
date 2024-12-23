@@ -481,7 +481,7 @@
 				
 				<option value="file212">cogentcore.org/core/core/render.go (76.0%)</option>
 				
-				<option value="file213">cogentcore.org/core/core/renderwindow.go (46.4%)</option>
+				<option value="file213">cogentcore.org/core/core/renderwindow.go (44.2%)</option>
 				
 				<option value="file214">cogentcore.org/core/core/scene.go (68.0%)</option>
 				
@@ -551,7 +551,7 @@
 				
 				<option value="file247">cogentcore.org/core/core/widgetevents.go (59.6%)</option>
 				
-				<option value="file248">cogentcore.org/core/core/windowgeometry.go (11.1%)</option>
+				<option value="file248">cogentcore.org/core/core/windowgeometry.go (10.2%)</option>
 				
 				<option value="file249">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
@@ -9816,7 +9816,7 @@ func FieldByPath(s reflect.Value, fieldPath string) (reflect.Value, error) <span
                 }</span>
                 <span class="cov8" title="1">sv = fv</span>
         }
-        <span class="cov8" title="1">return sv.Addr(), nil</span>
+        <span class="cov8" title="1">return sv, nil</span>
 }
 
 // CopyFields copies the named fields from src struct into dest struct.
@@ -9870,7 +9870,7 @@ func SetFieldsFromMap(obj any, vals map[string]any) error <span class="cov8" tit
                 if err != nil </span><span class="cov0" title="0">{
                         errs = append(errs, err)
                 }</span>
-                <span class="cov8" title="1">err = SetRobust(fld.Interface(), v)
+                <span class="cov8" title="1">err = SetRobust(PointerValue(fld).Interface(), v)
                 if err != nil </span><span class="cov0" title="0">{
                         err = errors.Log(fmt.Errorf("SetFieldsFromMap: was not able to apply value: %v to field: %s", v, k))
                         errs = append(errs, err)
@@ -10916,7 +10916,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
         // otherwise the original images (esp colors!) are altered.
         // TODO: #1394 notes the more general ambiguity about deep vs. shallow pointer copy.
         <span class="cov8" title="1">if img, ok := to.(*image.Image); ok </span><span class="cov8" title="1">{
-                if fimg, ok := from.(image.Image); ok </span><span class="cov0" title="0">{
+                if fimg, ok := from.(image.Image); ok </span><span class="cov8" title="1">{
                         *img = fimg
                         return nil
                 }</span>
@@ -10931,7 +10931,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                                 return nil
                         }</span>
                         <span class="cov8" title="1">ufvp := UnderlyingPointer(fv)
-                        if ufvp.IsValid() &amp;&amp; ufvp.Type().AssignableTo(totyp) </span><span class="cov8" title="1">{
+                        if ufvp.IsValid() &amp;&amp; ufvp.Type().AssignableTo(totyp) </span><span class="cov0" title="0">{
                                 pto.Elem().Set(ufvp)
                                 return nil
                         }</span>
@@ -42433,24 +42433,24 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
                 <span class="cov8" title="1">return</span>
         }
         // w.FocusInactivate()
-        <span class="cov8" title="1">if !w.isVisible() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !w.isVisible() </span><span class="cov0" title="0">{
                 rc.visible = false
                 if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v Resized already closed\n", w.name)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
-        <span class="cov8" title="1">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Resized from: %v to: %v\n", w.name, curRg, rg)
         }</span>
-        <span class="cov8" title="1">rc.geom = rg
+        <span class="cov0" title="0">rc.geom = rg
         rc.visible = true
         // fmt.Printf("resize dpi: %v\n", w.LogicalDPI())
         w.mains.resize(rg)
         if DebugSettings.WindowGeometryTrace </span><span class="cov0" title="0">{
                 log.Printf("WindowGeometry: recording from Resize\n")
         }</span>
-        <span class="cov8" title="1">theWindowGeometrySaver.record(w)</span>
+        <span class="cov0" title="0">theWindowGeometrySaver.record(w)</span>
 }
 
 // Raise requests that the window be at the top of the stack of windows,
@@ -58605,8 +58605,8 @@ func (ws *windowGeometrySaver) settingEnd() <span class="cov8" title="1">{
 }</span>
 
 // record records current state of window as preference
-func (ws *windowGeometrySaver) record(win *renderWindow) <span class="cov8" title="1">{
-        if !ws.shouldSave() || !win.isVisible() || win.SystemWindow.Is(system.Fullscreen) </span><span class="cov8" title="1">{
+func (ws *windowGeometrySaver) record(win *renderWindow) <span class="cov0" title="0">{
+        if !ws.shouldSave() || !win.isVisible() || win.SystemWindow.Is(system.Fullscreen) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">win.SystemWindow.Lock()
