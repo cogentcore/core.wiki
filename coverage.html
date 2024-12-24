@@ -439,7 +439,7 @@
 				
 				<option value="file191">cogentcore.org/core/core/flags.go (59.1%)</option>
 				
-				<option value="file192">cogentcore.org/core/core/form.go (61.4%)</option>
+				<option value="file192">cogentcore.org/core/core/form.go (62.0%)</option>
 				
 				<option value="file193">cogentcore.org/core/core/frame.go (30.2%)</option>
 				
@@ -533,7 +533,7 @@
 				
 				<option value="file238">cogentcore.org/core/core/tooltip.go (100.0%)</option>
 				
-				<option value="file239">cogentcore.org/core/core/tree.go (23.5%)</option>
+				<option value="file239">cogentcore.org/core/core/tree.go (23.9%)</option>
 				
 				<option value="file240">cogentcore.org/core/core/treesync.go (12.8%)</option>
 				
@@ -33542,6 +33542,7 @@ import (
         "slices"
         "strings"
 
+        "cogentcore.org/core/base/keylist"
         "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/colors"
@@ -33567,8 +33568,8 @@ type Form struct {
         // and resetting logic. Ignored if nil.
         Modified map[string]bool
 
-        // structFields are the fields of the current struct.
-        structFields []*structField
+        // structFields are the fields of the current struct, keys are field paths.
+        structFields keylist.List[string, *structField]
 
         // isShouldDisplayer is whether the struct implements [ShouldDisplayer], which results
         // in additional updating being done at certain points.
@@ -33611,7 +33612,7 @@ type ShouldDisplayer interface {
 func (fm *Form) WidgetValue() any <span class="cov8" title="1">{ return &amp;fm.Struct }</span>
 
 func (fm *Form) getStructFields() <span class="cov8" title="1">{
-        var fields []*structField
+        var fields keylist.List[string, *structField]
 
         shouldShow := func(parent reflect.Value, field reflect.StructField) bool </span><span class="cov8" title="1">{
                 if field.Tag.Get("display") == "-" </span><span class="cov8" title="1">{
@@ -33641,10 +33642,11 @@ func (fm *Form) getStructFields() <span class="cov8" title="1">{
                                                 if field.Tag.Get("edit") == "-" &amp;&amp; sfield.Tag.Get("edit") == "" </span><span class="cov0" title="0">{
                                                         sfield.Tag += ` edit:"-"`
                                                 }</span>
-                                                <span class="cov8" title="1">fields = append(fields, &amp;structField{path: field.Name + " • " + sfield.Name, field: sfield, value: value, parent: parent})</span>
+                                                <span class="cov8" title="1">path := field.Name + " • " + sfield.Name
+                                                fields.Add(path, &amp;structField{path: path, field: sfield, value: value, parent: parent})</span>
                                         })
                         } else<span class="cov8" title="1"> {
-                                fields = append(fields, &amp;structField{path: field.Name, field: field, value: value, parent: parent})
+                                fields.Add(field.Name, &amp;structField{path: field.Name, field: field, value: value, parent: parent})
                         }</span>
                 })
         <span class="cov8" title="1">fm.structFields = fields</span>
@@ -33677,7 +33679,9 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                         sc = !noSentenceCaseForType(types.TypeNameValue(fm.Struct))
                 }</span>
 
-                <span class="cov8" title="1">for i, f := range fm.structFields </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">for i := range fm.structFields.Len() </span><span class="cov8" title="1">{
+                        f := fm.structFields.Values[i]
+                        fieldPath := fm.structFields.Keys[i]
                         label := f.path
                         if sc </span><span class="cov8" title="1">{
                                 label = strcase.ToSentence(label)
@@ -33685,7 +33689,7 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                         <span class="cov8" title="1">if lt, ok := f.field.Tag.Lookup("label"); ok </span><span class="cov8" title="1">{
                                 label = lt
                         }</span>
-                        <span class="cov8" title="1">labnm := fmt.Sprintf("label-%s", f.path)
+                        <span class="cov8" title="1">labnm := fmt.Sprintf("label-%s", fieldPath)
                         // we must have a different name for different types
                         // so that the widget can be re-made for a new type
                         typnm := reflectx.ShortTypeName(f.field.Type)
@@ -33694,12 +33698,11 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                         if !reflectx.Underlying(f.value).IsValid() </span><span class="cov0" title="0">{
                                 typnm = "invalid"
                         }</span>
-                        // We must have a different name for different indexes so that the index
-                        // is always guaranteed to be accurate, which is required since we use it
-                        // as the ground truth everywhere. The index could otherwise become invalid,
-                        // such as when a ShouldDisplayer condition is newly satisfied
-                        // (see https://github.com/cogentcore/core/issues/1096).
-                        <span class="cov8" title="1">valnm := fmt.Sprintf("value-%s-%s-%d", f.path, typnm, i)
+                        // Using the type name ensures that widgets are specific to the type,
+                        // even if they happen to have the same name. Using the path to index
+                        // the structFields ensures safety against any [ShouldDisplayer]
+                        // updates (see #1390).
+                        <span class="cov8" title="1">valnm := fmt.Sprintf("value-%s-%s", fieldPath, typnm)
                         readOnlyTag := f.field.Tag.Get("edit") == "-"
                         def, hasDef := f.field.Tag.Lookup("default")
 
@@ -33722,7 +33725,7 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                         }</span>
                                         <span class="cov0" title="0">var isDef bool
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                                f := fm.structFields[i]
+                                                f := fm.structFields.At(fieldPath)
                                                 dcr := "(Double click to reset to default) "
                                                 if fm.Modified != nil </span><span class="cov0" title="0">{
                                                         isDef = !fm.Modified[f.path]
@@ -33741,7 +33744,7 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                                 }</span>
                                         })
                                         <span class="cov0" title="0">w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                                f := fm.structFields[i]
+                                                f := fm.structFields.At(fieldPath)
                                                 if isDef </span><span class="cov0" title="0">{
                                                         return
                                                 }</span>
@@ -33786,7 +33789,7 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                         wb.SetTooltip("(Default: " + def + ") " + wb.Tooltip)
                                 }</span>
                                 <span class="cov8" title="1">wb.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
-                                        f := fm.structFields[i]
+                                        f := fm.structFields.At(fieldPath)
                                         fm.Send(events.Input, e)
                                         if f.field.Tag.Get("immediate") == "+" </span><span class="cov0" title="0">{
                                                 wb.SendChange(e)
@@ -33808,14 +33811,12 @@ func (fm *Form) Init() <span class="cov8" title="1">{
                                 }
                                 <span class="cov8" title="1">wb.Updater(func() </span><span class="cov8" title="1">{
                                         wb.SetReadOnly(fm.IsReadOnly() || readOnlyTag)
-                                        if i &lt; len(fm.structFields) </span><span class="cov8" title="1">{
-                                                f := fm.structFields[i]
-                                                Bind(reflectx.UnderlyingPointer(f.value).Interface(), w)
-                                                vc := joinValueTitle(fm.ValueTitle, label)
-                                                if vc != wb.ValueTitle </span><span class="cov8" title="1">{
-                                                        wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
-                                                }</span>
-                                        }
+                                        f := fm.structFields.At(fieldPath)
+                                        Bind(reflectx.UnderlyingPointer(f.value).Interface(), w)
+                                        vc := joinValueTitle(fm.ValueTitle, label)
+                                        if vc != wb.ValueTitle </span><span class="cov8" title="1">{
+                                                wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
+                                        }</span>
                                 })
                         })
                 }
@@ -36445,13 +36446,13 @@ func (ls *geomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span c
 // totalRect returns Pos.Total -- Size.Actual.Total
 // as an image.Rectangle, e.g., for bounding box
 func (ls *geomState) totalRect() image.Rectangle <span class="cov8" title="1">{
-        return math32.RectFromPosSizeMax(ls.Pos.Total, ls.Size.Actual.Total)
+        return math32.RectFromPosSizeMax(ls.Pos.Total, ls.Size.Alloc.Total)
 }</span>
 
 // contentRect returns Pos.Content, Size.Actual.Content
 // as an image.Rectangle, e.g., for bounding box.
 func (ls *geomState) contentRect() image.Rectangle <span class="cov8" title="1">{
-        return math32.RectFromPosSizeMax(ls.Pos.Content, ls.Size.Actual.Content)
+        return math32.RectFromPosSizeMax(ls.Pos.Content, ls.Size.Alloc.Content)
 }</span>
 
 // ScrollOffset computes the net scrolling offset as a function of
@@ -53692,6 +53693,11 @@ func (tr *Tree) Position() <span class="cov8" title="1">{
         sz.Actual.Total.X = rn.Geom.Size.Actual.Total.X - (tr.Geom.Pos.Total.X - rn.Geom.Pos.Total.X)
         sz.Actual.Content.X = sz.Actual.Total.X - sz.Space.X
         tr.widgetSize.X = sz.Actual.Total.X
+        sz.Alloc = sz.Actual
+        psz := &amp;tr.Parts.Geom.Size
+        psz.Alloc.Total = tr.widgetSize
+        psz.setContentFromTotal(&amp;psz.Alloc)
+
         tr.WidgetBase.Position() // just does our parts
 
         if !tr.Closed </span><span class="cov8" title="1">{
@@ -53713,7 +53719,7 @@ func (tr *Tree) ApplyScenePos() <span class="cov8" title="1">{
         }</span>
         <span class="cov8" title="1">tr.WidgetBase.ApplyScenePos()
         tr.applyScenePosChildren()
-        tr.Geom.Size.Actual.Total = tr.widgetSize</span> // key: we revert to just ourselves
+        sz.Actual.Total = tr.widgetSize</span> // key: we revert to just ourselves
 }
 
 func (tr *Tree) Render() <span class="cov8" title="1">{
@@ -63481,14 +63487,14 @@ type tableStruct struct { //types:add
 
 type inlineStruct struct { //types:add
 
-        // click to show next
-        On bool
-
         // this is now showing
         ShowMe string
 
+        // click to show next
+        On bool
+
         // a condition
-        Condition int
+        Condition int `default:"0"`
 
         // if On &amp;&amp; Condition == 0
         Condition1 string
@@ -63497,7 +63503,7 @@ type inlineStruct struct { //types:add
         Condition2 tableStruct
 
         // a value
-        Value float32
+        Value float32 `default:"1"`
 }
 
 func (il *inlineStruct) ShouldDisplay(field string) bool <span class="cov0" title="0">{
