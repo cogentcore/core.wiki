@@ -91,13 +91,13 @@
 				
 				<option value="file17">cogentcore.org/core/base/fileinfo/filecat.go (23.5%)</option>
 				
-				<option value="file18">cogentcore.org/core/base/fileinfo/fileinfo.go (37.4%)</option>
+				<option value="file18">cogentcore.org/core/base/fileinfo/fileinfo.go (36.9%)</option>
 				
 				<option value="file19">cogentcore.org/core/base/fileinfo/known.go (0.0%)</option>
 				
 				<option value="file20">cogentcore.org/core/base/fileinfo/mimedata/mimedata.go (0.0%)</option>
 				
-				<option value="file21">cogentcore.org/core/base/fileinfo/mimetype.go (64.0%)</option>
+				<option value="file21">cogentcore.org/core/base/fileinfo/mimetype.go (45.3%)</option>
 				
 				<option value="file22">cogentcore.org/core/base/fsx/fs.go (27.6%)</option>
 				
@@ -899,7 +899,7 @@
 				
 				<option value="file421">cogentcore.org/core/parse/parser/enumgen.go (14.8%)</option>
 				
-				<option value="file422">cogentcore.org/core/parse/parser/rule.go (69.8%)</option>
+				<option value="file422">cogentcore.org/core/parse/parser/rule.go (69.0%)</option>
 				
 				<option value="file423">cogentcore.org/core/parse/parser/state.go (67.4%)</option>
 				
@@ -1071,13 +1071,13 @@
 				
 				<option value="file507">cogentcore.org/core/texteditor/highlighting/enumgen.go (22.2%)</option>
 				
-				<option value="file508">cogentcore.org/core/texteditor/highlighting/highlighter.go (41.6%)</option>
+				<option value="file508">cogentcore.org/core/texteditor/highlighting/highlighter.go (61.5%)</option>
 				
 				<option value="file509">cogentcore.org/core/texteditor/highlighting/style.go (44.8%)</option>
 				
 				<option value="file510">cogentcore.org/core/texteditor/highlighting/styles.go (60.6%)</option>
 				
-				<option value="file511">cogentcore.org/core/texteditor/highlighting/tags.go (0.0%)</option>
+				<option value="file511">cogentcore.org/core/texteditor/highlighting/tags.go (85.7%)</option>
 				
 				<option value="file512">cogentcore.org/core/texteditor/highlighting/value.go (3.0%)</option>
 				
@@ -3451,6 +3451,10 @@ func NewFileInfoType(ftyp Known) *FileInfo <span class="cov8" title="1">{
 // but file info will be updated based on the filename even if
 // the file does not exist.
 func (fi *FileInfo) InitFile(fname string) error <span class="cov8" title="1">{
+        fi.Cat = UnknownCategory
+        fi.Known = Unknown
+        fi.Generated = false
+        fi.Kind = ""
         var errs []error
         path, err := filepath.Abs(fname)
         if err == nil </span><span class="cov8" title="1">{
@@ -3459,7 +3463,6 @@ func (fi *FileInfo) InitFile(fname string) error <span class="cov8" title="1">{
                 fi.Path = fname
         }</span>
         <span class="cov8" title="1">_, fi.Name = filepath.Split(path)
-        fi.SetMimeInfo()
         info, err := os.Stat(fi.Path)
         if err != nil </span><span class="cov8" title="1">{
                 errs = append(errs, err)
@@ -3474,10 +3477,13 @@ func (fi *FileInfo) InitFile(fname string) error <span class="cov8" title="1">{
 // but file info will be updated based on the filename even if
 // the file does not exist.
 func (fi *FileInfo) InitFileFS(fsys fs.FS, fname string) error <span class="cov0" title="0">{
+        fi.Cat = UnknownCategory
+        fi.Known = Unknown
+        fi.Generated = false
+        fi.Kind = ""
         var errs []error
         fi.Path = fname
         _, fi.Name = path.Split(fname)
-        fi.SetMimeInfo()
         info, err := fs.Stat(fsys, fi.Path)
         if err != nil </span><span class="cov0" title="0">{
                 errs = append(errs, err)
@@ -3493,12 +3499,9 @@ func (fi *FileInfo) SetMimeInfo() error <span class="cov8" title="1">{
         if fi.Path == "" || fi.Path == "." || fi.IsDir() </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov8" title="1">fi.Cat = UnknownCategory
-        fi.Known = Unknown
-        fi.Generated = IsGeneratedFile(fi.Path)
-        fi.Kind = ""
+        <span class="cov8" title="1">fi.Generated = IsGeneratedFile(fi.Path)
         mtyp, _, err := MimeFromFile(fi.Path)
-        if err != nil </span><span class="cov8" title="1">{
+        if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov8" title="1">fi.Mime = mtyp
@@ -3525,7 +3528,10 @@ func (fi *FileInfo) SetFileInfo(info fs.FileInfo) <span class="cov8" title="1">{
                 fi.Cat = Folder
                 fi.Known = AnyFolder
         }</span> else<span class="cov8" title="1"> {
-                if fi.Cat == UnknownCategory </span><span class="cov0" title="0">{
+                if fi.Mode.IsRegular() </span><span class="cov8" title="1">{
+                        fi.SetMimeInfo()
+                }</span>
+                <span class="cov8" title="1">if fi.Cat == UnknownCategory </span><span class="cov0" title="0">{
                         if fi.IsExec() </span><span class="cov0" title="0">{
                                 fi.Cat = Exe
                                 fi.Known = AnyExe
@@ -4361,16 +4367,16 @@ func MimeFromFile(fname string) (mtype, ext string, err error) <span class="cov8
         if mtyp, has := ExtMimeMap[ext]; has </span><span class="cov8" title="1">{ // use our map first: very fast!
                 return mtyp, ext, nil
         }</span>
-        <span class="cov8" title="1">_, fn := filepath.Split(fname)
+        <span class="cov0" title="0">_, fn := filepath.Split(fname)
         var fc, lc byte
-        if len(fn) &gt; 0 </span><span class="cov8" title="1">{
+        if len(fn) &gt; 0 </span><span class="cov0" title="0">{
                 fc = fn[0]
                 lc = fn[len(fn)-1]
         }</span>
-        <span class="cov8" title="1">if fc == '~' || fc == '%' || fc == '#' || lc == '~' || lc == '%' || lc == '#' </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if fc == '~' || fc == '%' || fc == '#' || lc == '~' || lc == '%' || lc == '#' </span><span class="cov0" title="0">{
                 return MimeString(Trash), ext, nil
         }</span>
-        <span class="cov8" title="1">mtypt, err := filetype.MatchFile(fn) // h2non next -- has good coverage
+        <span class="cov0" title="0">mtypt, err := filetype.MatchFile(fn) // h2non next -- has good coverage
         ptyp := ""
         isplain := false
         if err == nil </span><span class="cov0" title="0">{
@@ -4383,7 +4389,7 @@ func MimeFromFile(fname string) (mtype, ext string, err error) <span class="cov8
                         return mtyp, ext, nil
                 }</span>
         }
-        <span class="cov8" title="1">mtyp := mime.TypeByExtension(ext)
+        <span class="cov0" title="0">mtyp := mime.TypeByExtension(ext)
         if mtyp != "" </span><span class="cov0" title="0">{
                 return mtyp, ext, nil
         }</span>
@@ -4399,20 +4405,20 @@ func MimeFromFile(fname string) (mtype, ext string, err error) <span class="cov8
         //         mtyp := "application/" + strings.ToLower(config.Name)
         //         return mtyp, ext, nil
         // }
-        <span class="cov8" title="1">if isplain </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if isplain </span><span class="cov0" title="0">{
                 return ptyp, ext, nil
         }</span>
-        <span class="cov8" title="1">if strings.ToLower(fn) == "makefile" </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if strings.ToLower(fn) == "makefile" </span><span class="cov0" title="0">{
                 return MimeString(Makefile), ext, nil
         }</span>
-        <span class="cov8" title="1">return "", ext, fmt.Errorf("fileinfo.MimeFromFile could not find mime type for ext: %v file: %v", ext, fn)</span>
+        <span class="cov0" title="0">return "", ext, fmt.Errorf("fileinfo.MimeFromFile could not find mime type for ext: %v file: %v", ext, fn)</span>
 }
 
 var generatedRe = regexp.MustCompile(`^// Code generated .* DO NOT EDIT`)
 
 func IsGeneratedFile(fname string) bool <span class="cov8" title="1">{
         file, err := os.Open(fname)
-        if err != nil </span><span class="cov8" title="1">{
+        if err != nil </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov8" title="1">head := make([]byte, 2048)
@@ -95743,9 +95749,9 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 } else<span class="cov8" title="1"> {
                                         ps.Error(mp, fmt.Sprintf("expected token: %v (at rule index: %v) was consumed by prior sub-rule(s)", rr.Token, ri), pr)
                                 }</span>
-                        } else<span class="cov8" title="1"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
+                        } else<span class="cov0" title="0"> if ri == nr-1 &amp;&amp; rr.Token.Token == token.EOS </span><span class="cov0" title="0">{
                                 ps.ResetNonMatches() // passed this chunk of inputs -- don't need those nonmatches
-                        }</span> else<span class="cov8" title="1"> {
+                        }</span> else<span class="cov0" title="0"> {
                                 ps.Error(mp, fmt.Sprintf("token: %v (at rule index: %v) has extra preceding input inconsistent with grammar", rr.Token, ri), pr)
                                 ps.Pos, _ = ps.Src.NextTokenPos(mp) // move to token for more robustness
                         }</span>
@@ -95813,12 +95819,12 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAST, fmt.Sprintf("%v: trying rule: %v", ri, rr.Rule.Name))
                 }</span>
                 <span class="cov8" title="1">subm := rr.Rule.Parse(ps, pr, useAST, creg, optMap, depth+1)
-                if subm == nil </span><span class="cov8" title="1">{
-                        if !rr.Opt </span><span class="cov8" title="1">{
+                if subm == nil </span><span class="cov0" title="0">{
+                        if !rr.Opt </span><span class="cov0" title="0">{
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
-                        } else<span class="cov8" title="1"> {
+                        } else<span class="cov0" title="0"> {
                                 if ps.Trace.On </span><span class="cov0" title="0">{
                                         ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAST, fmt.Sprintf("%v: optional rule: %v failed", ri, rr.Rule.Name))
                                 }</span>
@@ -119638,12 +119644,12 @@ func (hi *Highlighter) Init(info *fileinfo.FileInfo, pist *parse.FileStates) <sp
                 }
         }
 
-        <span class="cov8" title="1">if hi.parseLanguage == nil </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if hi.parseLanguage == nil </span><span class="cov8" title="1">{
                 lexer := lexers.MatchMimeType(info.Mime)
-                if lexer == nil </span><span class="cov0" title="0">{
+                if lexer == nil </span><span class="cov8" title="1">{
                         lexer = lexers.Match(info.Name)
                 }</span>
-                <span class="cov0" title="0">if lexer != nil </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if lexer != nil </span><span class="cov8" title="1">{
                         hi.language = lexer.Config().Name
                         hi.lexer = lexer
                 }</span>
@@ -119661,7 +119667,7 @@ func (hi *Highlighter) Init(info *fileinfo.FileInfo, pist *parse.FileStates) <sp
                 hi.lastStyle = hi.StyleName
         }</span>
 
-        <span class="cov8" title="1">if hi.lexer != nil &amp;&amp; hi.language != hi.lastLanguage </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if hi.lexer != nil &amp;&amp; hi.language != hi.lastLanguage </span><span class="cov8" title="1">{
                 hi.lexer = chroma.Coalesce(lexers.Get(hi.language))
                 hi.formatter = html.New(html.WithClasses(true), html.TabWidth(hi.TabSize))
                 hi.lastLanguage = hi.language
@@ -119693,7 +119699,7 @@ func (hi *Highlighter) MarkupTagsAll(txt []byte) ([]lexer.Line, error) <span cla
         <span class="cov8" title="1">if hi.parseLanguage != nil </span><span class="cov8" title="1">{
                 hi.parseLanguage.ParseFile(hi.parseState, txt) // processes in Proc(), does Switch()
                 return hi.parseState.Done().Src.Lexs, nil      // Done() is results of above
-        }</span> else<span class="cov0" title="0"> if hi.lexer != nil </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if hi.lexer != nil </span><span class="cov8" title="1">{
                 return hi.chromaTagsAll(txt)
         }</span>
         <span class="cov0" title="0">return nil, nil</span>
@@ -119715,43 +119721,43 @@ func (hi *Highlighter) MarkupTagsLine(ln int, txt []rune) (lexer.Line, error) <s
 }
 
 // chromaTagsForLine generates the chroma tags for one line of chroma tokens
-func chromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov0" title="0">{
+func chromaTagsForLine(tags *lexer.Line, toks []chroma.Token) <span class="cov8" title="1">{
         cp := 0
-        for _, tok := range toks </span><span class="cov0" title="0">{
+        for _, tok := range toks </span><span class="cov8" title="1">{
                 str := []rune(strings.TrimSuffix(tok.Value, "\n"))
                 slen := len(str)
-                if slen == 0 </span><span class="cov0" title="0">{
+                if slen == 0 </span><span class="cov8" title="1">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
+                <span class="cov8" title="1">if tok.Type == chroma.None </span><span class="cov0" title="0">{ // always a parsing err AFAIK
                         // fmt.Printf("type: %v  st: %v  ed: %v  txt: %v\n", tok.Type, cp, ep, str)
                         continue</span>
                 }
-                <span class="cov0" title="0">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">ep := cp + slen
+                if tok.Type &lt; chroma.Text </span><span class="cov8" title="1">{
                         ht := TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
                 }</span>
-                <span class="cov0" title="0">cp = ep</span>
+                <span class="cov8" title="1">cp = ep</span>
         }
 }
 
 // chromaTagsAll returns all the markup tags according to current
 // syntax highlighting settings
-func (hi *Highlighter) chromaTagsAll(txt []byte) ([]lexer.Line, error) <span class="cov0" title="0">{
+func (hi *Highlighter) chromaTagsAll(txt []byte) ([]lexer.Line, error) <span class="cov8" title="1">{
         txtstr := string(txt) // expensive!
         iterator, err := hi.lexer.Tokenise(nil, txtstr)
         if err != nil </span><span class="cov0" title="0">{
                 slog.Error(err.Error())
                 return nil, err
         }</span>
-        <span class="cov0" title="0">lines := chroma.SplitTokensIntoLines(iterator.Tokens())
+        <span class="cov8" title="1">lines := chroma.SplitTokensIntoLines(iterator.Tokens())
         sz := len(lines)
         tags := make([]lexer.Line, sz)
-        for li, lt := range lines </span><span class="cov0" title="0">{
+        for li, lt := range lines </span><span class="cov8" title="1">{
                 chromaTagsForLine(&amp;tags[li], lt)
         }</span>
-        <span class="cov0" title="0">return tags, nil</span>
+        <span class="cov8" title="1">return tags, nil</span>
 }
 
 // chromaTagsLine returns tags for one line according to current
@@ -120478,14 +120484,14 @@ import (
 )
 
 // FromChroma converts a chroma.TokenType to a parse token.Tokens
-func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov0" title="0">{
-        if ChromaToTokensMap == nil </span><span class="cov0" title="0">{
+func TokenFromChroma(ct chroma.TokenType) token.Tokens <span class="cov8" title="1">{
+        if ChromaToTokensMap == nil </span><span class="cov8" title="1">{
                 ChromaToTokensMap = make(map[chroma.TokenType]token.Tokens, len(TokensToChromaMap))
-                for k, v := range TokensToChromaMap </span><span class="cov0" title="0">{
+                for k, v := range TokensToChromaMap </span><span class="cov8" title="1">{
                         ChromaToTokensMap[v] = k
                 }</span>
         }
-        <span class="cov0" title="0">tok := ChromaToTokensMap[ct]
+        <span class="cov8" title="1">tok := ChromaToTokensMap[ct]
         return tok</span>
 }
 
