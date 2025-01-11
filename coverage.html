@@ -3666,7 +3666,7 @@ func (fi *FileInfo) Filenames(names *[]string) (err error) <span class="cov0" ti
 // Does not actually do the renaming -- see Rename method.
 func (fi *FileInfo) RenamePath(path string) (newpath string, err error) <span class="cov0" title="0">{
         if path == "" </span><span class="cov0" title="0">{
-                err = fmt.Errorf("core.Rename: new name is empty")
+                err = errors.New("core.Rename: new name is empty")
                 log.Println(err)
                 return path, err
         }</span>
@@ -6419,6 +6419,7 @@ package imagex
 
 import (
         "bufio"
+        "errors"
         "fmt"
         "image"
         "image/draw"
@@ -6454,7 +6455,7 @@ const (
 // which can start with a . or not
 func ExtToFormat(ext string) (Formats, error) <span class="cov8" title="1">{
         if len(ext) == 0 </span><span class="cov0" title="0">{
-                return None, fmt.Errorf("ExtToFormat: ext is empty")
+                return None, errors.New("ExtToFormat: ext is empty")
         }</span>
         <span class="cov8" title="1">if ext[0] == '.' </span><span class="cov8" title="1">{
                 ext = ext[1:]
@@ -6831,7 +6832,7 @@ func WriteBytesIndent(v any) ([]byte, error) <span class="cov0" title="0">{
 package tomlx
 
 import (
-        "fmt"
+        "errors"
         "io"
         "io/fs"
 
@@ -6903,7 +6904,7 @@ func WriteBytes(v any) ([]byte, error) <span class="cov8" title="1">{
 func OpenFromPaths(v any, file string, paths ...string) error <span class="cov0" title="0">{
         filenames := fsx.FindFilesOnPaths(paths, file)
         if len(filenames) == 0 </span><span class="cov0" title="0">{
-                return fmt.Errorf("OpenFromPaths: no files found")
+                return errors.New("OpenFromPaths: no files found")
         }</span>
         <span class="cov0" title="0">return Open(v, filenames[0])</span>
 }
@@ -9964,6 +9965,7 @@ import (
 
         "cogentcore.org/core/base/bools"
         "cogentcore.org/core/base/elide"
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/enums"
 )
@@ -10017,7 +10019,7 @@ func ToBool(v any) (bool, error) <span class="cov0" title="0">{
                 return vt, nil</span>
         case *bool:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *bool")
+                        return false, errors.New("got nil *bool")
                 }</span>
                 <span class="cov0" title="0">return *vt, nil</span>
         }
@@ -10031,42 +10033,42 @@ func ToBool(v any) (bool, error) <span class="cov0" title="0">{
                 return vt != 0, nil</span>
         case *int:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *int")
+                        return false, errors.New("got nil *int")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case int32:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *int32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *int32")
+                        return false, errors.New("got nil *int32")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case int64:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *int64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *int64")
+                        return false, errors.New("got nil *int64")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case uint8:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *uint8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *uint8")
+                        return false, errors.New("got nil *uint8")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case float64:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *float64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *float64")
+                        return false, errors.New("got nil *float64")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case float32:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *float32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *float32")
+                        return false, errors.New("got nil *float32")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case string:<span class="cov0" title="0">
@@ -10077,7 +10079,7 @@ func ToBool(v any) (bool, error) <span class="cov0" title="0">{
                 <span class="cov0" title="0">return r, nil</span>
         case *string:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *string")
+                        return false, errors.New("got nil *string")
                 }</span>
                 <span class="cov0" title="0">r, err := strconv.ParseBool(*vt)
                 if err != nil </span><span class="cov0" title="0">{
@@ -10088,49 +10090,49 @@ func ToBool(v any) (bool, error) <span class="cov0" title="0">{
                 return vt != 0, nil</span>
         case *int8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *int8")
+                        return false, errors.New("got nil *int8")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case int16:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *int16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *int16")
+                        return false, errors.New("got nil *int16")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case uint:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *uint:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *uint")
+                        return false, errors.New("got nil *uint")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case uint16:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *uint16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *uint16")
+                        return false, errors.New("got nil *uint16")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case uint32:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *uint32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *uint32")
+                        return false, errors.New("got nil *uint32")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case uint64:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *uint64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *uint64")
+                        return false, errors.New("got nil *uint64")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         case uintptr:<span class="cov0" title="0">
                 return vt != 0, nil</span>
         case *uintptr:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return false, fmt.Errorf("got nil *uintptr")
+                        return false, errors.New("got nil *uintptr")
                 }</span>
                 <span class="cov0" title="0">return *vt != 0, nil</span>
         }
@@ -10173,42 +10175,42 @@ func ToInt(v any) (int64, error) <span class="cov8" title="1">{
                 return int64(vt), nil</span>
         case *int:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int")
+                        return 0, errors.New("got nil *int")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case int32:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *int32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int32")
+                        return 0, errors.New("got nil *int32")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case int64:<span class="cov0" title="0">
                 return vt, nil</span>
         case *int64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int64")
+                        return 0, errors.New("got nil *int64")
                 }</span>
                 <span class="cov0" title="0">return *vt, nil</span>
         case uint8:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *uint8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint8")
+                        return 0, errors.New("got nil *uint8")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case float64:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *float64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *float64")
+                        return 0, errors.New("got nil *float64")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case float32:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *float32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *float32")
+                        return 0, errors.New("got nil *float32")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case bool:<span class="cov8" title="1">
@@ -10218,7 +10220,7 @@ func ToInt(v any) (int64, error) <span class="cov8" title="1">{
                 <span class="cov0" title="0">return 0, nil</span>
         case *bool:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *bool")
+                        return 0, errors.New("got nil *bool")
                 }</span>
                 <span class="cov0" title="0">if *vt </span><span class="cov0" title="0">{
                         return 1, nil
@@ -10232,7 +10234,7 @@ func ToInt(v any) (int64, error) <span class="cov8" title="1">{
                 <span class="cov8" title="1">return r, nil</span>
         case *string:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *string")
+                        return 0, errors.New("got nil *string")
                 }</span>
                 <span class="cov0" title="0">r, err := strconv.ParseInt(*vt, 0, 64)
                 if err != nil </span><span class="cov0" title="0">{
@@ -10245,49 +10247,49 @@ func ToInt(v any) (int64, error) <span class="cov8" title="1">{
                 return int64(vt), nil</span>
         case *int8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int8")
+                        return 0, errors.New("got nil *int8")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case int16:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *int16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int16")
+                        return 0, errors.New("got nil *int16")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case uint:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *uint:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint")
+                        return 0, errors.New("got nil *uint")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case uint16:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *uint16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint16")
+                        return 0, errors.New("got nil *uint16")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case uint32:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *uint32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint32")
+                        return 0, errors.New("got nil *uint32")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case uint64:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *uint64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint64")
+                        return 0, errors.New("got nil *uint64")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         case uintptr:<span class="cov0" title="0">
                 return int64(vt), nil</span>
         case *uintptr:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uintptr")
+                        return 0, errors.New("got nil *uintptr")
                 }</span>
                 <span class="cov0" title="0">return int64(*vt), nil</span>
         }
@@ -10332,42 +10334,42 @@ func ToFloat(v any) (float64, error) <span class="cov8" title="1">{
                 return vt, nil</span>
         case *float64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *float64")
+                        return 0, errors.New("got nil *float64")
                 }</span>
                 <span class="cov0" title="0">return *vt, nil</span>
         case float32:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *float32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *float32")
+                        return 0, errors.New("got nil *float32")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case int:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *int:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int")
+                        return 0, errors.New("got nil *int")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case int32:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *int32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int32")
+                        return 0, errors.New("got nil *int32")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case int64:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *int64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int64")
+                        return 0, errors.New("got nil *int64")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case uint8:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *uint8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint8")
+                        return 0, errors.New("got nil *uint8")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case bool:<span class="cov0" title="0">
@@ -10377,7 +10379,7 @@ func ToFloat(v any) (float64, error) <span class="cov8" title="1">{
                 <span class="cov0" title="0">return 0, nil</span>
         case *bool:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *bool")
+                        return 0, errors.New("got nil *bool")
                 }</span>
                 <span class="cov0" title="0">if *vt </span><span class="cov0" title="0">{
                         return 1, nil
@@ -10391,7 +10393,7 @@ func ToFloat(v any) (float64, error) <span class="cov8" title="1">{
                 <span class="cov8" title="1">return r, nil</span>
         case *string:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *string")
+                        return 0, errors.New("got nil *string")
                 }</span>
                 <span class="cov0" title="0">r, err := strconv.ParseFloat(*vt, 64)
                 if err != nil </span><span class="cov0" title="0">{
@@ -10402,49 +10404,49 @@ func ToFloat(v any) (float64, error) <span class="cov8" title="1">{
                 return float64(vt), nil</span>
         case *int8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int8")
+                        return 0, errors.New("got nil *int8")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case int16:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *int16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int16")
+                        return 0, errors.New("got nil *int16")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case uint:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *uint:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint")
+                        return 0, errors.New("got nil *uint")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case uint16:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *uint16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint16")
+                        return 0, errors.New("got nil *uint16")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case uint32:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *uint32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint32")
+                        return 0, errors.New("got nil *uint32")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case uint64:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *uint64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint64")
+                        return 0, errors.New("got nil *uint64")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         case uintptr:<span class="cov0" title="0">
                 return float64(vt), nil</span>
         case *uintptr:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uintptr")
+                        return 0, errors.New("got nil *uintptr")
                 }</span>
                 <span class="cov0" title="0">return float64(*vt), nil</span>
         }
@@ -10489,42 +10491,42 @@ func ToFloat32(v any) (float32, error) <span class="cov0" title="0">{
                 return vt, nil</span>
         case *float32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *float32")
+                        return 0, errors.New("got nil *float32")
                 }</span>
                 <span class="cov0" title="0">return *vt, nil</span>
         case float64:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *float64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *float64")
+                        return 0, errors.New("got nil *float64")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case int:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *int:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int")
+                        return 0, errors.New("got nil *int")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case int32:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *int32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int32")
+                        return 0, errors.New("got nil *int32")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case int64:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *int64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int64")
+                        return 0, errors.New("got nil *int64")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case uint8:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *uint8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint8")
+                        return 0, errors.New("got nil *uint8")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case bool:<span class="cov0" title="0">
@@ -10534,7 +10536,7 @@ func ToFloat32(v any) (float32, error) <span class="cov0" title="0">{
                 <span class="cov0" title="0">return 0, nil</span>
         case *bool:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *bool")
+                        return 0, errors.New("got nil *bool")
                 }</span>
                 <span class="cov0" title="0">if *vt </span><span class="cov0" title="0">{
                         return 1, nil
@@ -10548,7 +10550,7 @@ func ToFloat32(v any) (float32, error) <span class="cov0" title="0">{
                 <span class="cov0" title="0">return float32(r), nil</span>
         case *string:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *string")
+                        return 0, errors.New("got nil *string")
                 }</span>
                 <span class="cov0" title="0">r, err := strconv.ParseFloat(*vt, 32)
                 if err != nil </span><span class="cov0" title="0">{
@@ -10559,49 +10561,49 @@ func ToFloat32(v any) (float32, error) <span class="cov0" title="0">{
                 return float32(vt), nil</span>
         case *int8:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int8")
+                        return 0, errors.New("got nil *int8")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case int16:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *int16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *int8")
+                        return 0, errors.New("got nil *int8")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case uint:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *uint:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint")
+                        return 0, errors.New("got nil *uint")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case uint16:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *uint16:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint16")
+                        return 0, errors.New("got nil *uint16")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case uint32:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *uint32:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint32")
+                        return 0, errors.New("got nil *uint32")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case uint64:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *uint64:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uint64")
+                        return 0, errors.New("got nil *uint64")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         case uintptr:<span class="cov0" title="0">
                 return float32(vt), nil</span>
         case *uintptr:<span class="cov0" title="0">
                 if vt == nil </span><span class="cov0" title="0">{
-                        return 0, fmt.Errorf("got nil *uintptr")
+                        return 0, errors.New("got nil *uintptr")
                 }</span>
                 <span class="cov0" title="0">return float32(*vt), nil</span>
         }
@@ -10907,7 +10909,7 @@ func SetRobust(to, from any) error <span class="cov8" title="1">{
                         pto = rto
                 }</span> else<span class="cov0" title="0"> {
                         // Otherwise, we cannot recover any meaningful value.
-                        return fmt.Errorf("got nil destination value")
+                        return errors.New("got nil destination value")
                 }</span>
         }
         <span class="cov8" title="1">pito := pto.Interface()
@@ -11395,6 +11397,7 @@ package sshclient
 
 import (
         "bytes"
+        "errors"
         "fmt"
         "log"
         "log/slog"
@@ -11466,7 +11469,7 @@ func (cl *Client) CloseSessions() <span class="cov0" title="0">{
 func (cl *Client) Connect(host string) error <span class="cov0" title="0">{
         if host == "" </span><span class="cov0" title="0">{
                 if cl.Host == "" </span><span class="cov0" title="0">{
-                        return fmt.Errorf("ssh: Connect host is empty and no default host set in Config")
+                        return errors.New("ssh: Connect host is empty and no default host set in Config")
                 }</span>
                 <span class="cov0" title="0">host = cl.Host</span>
         }
@@ -11526,7 +11529,7 @@ func (cl *Client) Connect(host string) error <span class="cov0" title="0">{
 // config.  Only works if Client already connected.
 func (cl *Client) NewSession(interact bool) (*ssh.Session, error) <span class="cov0" title="0">{
         if cl.Client == nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("ssh: no client, must Connect first")
+                return nil, errors.New("ssh: no client, must Connect first")
         }</span>
         <span class="cov0" title="0">ses, err := cl.Client.NewSession()
         if err != nil </span><span class="cov0" title="0">{
@@ -13595,7 +13598,7 @@ package vcs
 //go:generate core generate
 
 import (
-        "fmt"
+        "errors"
         "path/filepath"
 
         "cogentcore.org/core/base/fsx"
@@ -13694,9 +13697,9 @@ func NewRepo(remote, local string) (Repo, error) <span class="cov0" title="0">{
                         r.SvnRepo = *(repo.(*vcs.SvnRepo))
                         return r, err</span>
                 case vcs.Hg:<span class="cov0" title="0">
-                        err = fmt.Errorf("hg version control not yet supported")</span>
+                        err = errors.New("hg version control not yet supported")</span>
                 case vcs.Bzr:<span class="cov0" title="0">
-                        err = fmt.Errorf("bzr version control not yet supported")</span>
+                        err = errors.New("bzr version control not yet supported")</span>
                 }
         }
         <span class="cov0" title="0">return nil, err</span>
@@ -15817,6 +15820,7 @@ func Changed(c *config.Config) error <span class="cov0" title="0">{ //types:add
 package cmd
 
 import (
+        "errors"
         "fmt"
         "path/filepath"
         "runtime"
@@ -15858,7 +15862,7 @@ func Install(c *config.Config) error <span class="cov0" title="0">{ //types:add
                                 return fmt.Errorf("install: %w", err)
                         }</span>
                 case "web":<span class="cov0" title="0">
-                        return fmt.Errorf("can not install on platform web; use build or run instead")</span>
+                        return errors.New("can not install on platform web; use build or run instead")</span>
                 case "darwin":<span class="cov0" title="0">
                         c.Pack.DMG = false
                         err := Pack(c)
@@ -15881,6 +15885,7 @@ func Install(c *config.Config) error <span class="cov0" title="0">{ //types:add
 package cmd
 
 import (
+        "errors"
         "fmt"
 
         "cogentcore.org/core/base/exec"
@@ -15892,7 +15897,7 @@ import (
 // run for other platforms.
 func Log(c *config.Config) error <span class="cov0" title="0">{ //types:add
         if c.Log.Target != "android" </span><span class="cov0" title="0">{
-                return fmt.Errorf("only android is supported for log; use the -debug flag on run for other platforms")
+                return errors.New("only android is supported for log; use the -debug flag on run for other platforms")
         }</span>
         <span class="cov0" title="0">if !c.Log.Keep </span><span class="cov0" title="0">{
                 err := exec.Run("adb", "logcat", "-c")
@@ -16522,6 +16527,7 @@ func Run(c *config.Config) error <span class="cov0" title="0">{ //types:add
 package cmd
 
 import (
+        "errors"
         "fmt"
         "path/filepath"
         "runtime"
@@ -16577,7 +16583,7 @@ func Setup(c *config.Config) error <span class="cov0" title="0">{ //types:add
                 <span class="cov0" title="0">if _, err := exec.LookPath("nix-shell"); err == nil </span><span class="cov0" title="0">{
                         return vc.Run("nix-shell", "-p", "libGL", "pkg-config", "xorg.libX11.dev", "xorg.libXcursor", "xorg.libXi", "xorg.libXinerama", "xorg.libXrandr", "xorg.libXxf86vm")
                 }</span>
-                <span class="cov0" title="0">return fmt.Errorf("unknown Linux distro; please file a bug report at https://github.com/cogentcore/core/issues")</span>
+                <span class="cov0" title="0">return errors.New("unknown Linux distro; please file a bug report at https://github.com/cogentcore/core/issues")</span>
         case "windows":<span class="cov0" title="0">
                 if _, err := exec.LookPath("gcc"); err != nil </span><span class="cov0" title="0">{
                         err := vc.Run("curl", "-OL", "https://github.com/skeeto/w64devkit/releases/download/v2.0.0/w64devkit-x64-2.0.0.exe")
@@ -17448,6 +17454,7 @@ import (
         "encoding"
         "encoding/binary"
         "encoding/xml"
+        "errors"
         "fmt"
         "io"
         "sort"
@@ -17639,7 +17646,7 @@ func UnmarshalXML(r io.Reader, withIcon bool, minSdkVersion, targetSdkVersion in
                         default:<span class="cov8" title="1">
                                 q = append(q, ltoken{tkn, line})</span>
                         case "uses-sdk":<span class="cov0" title="0">
-                                return nil, fmt.Errorf("manual declaration of uses-sdk in AndroidManifest.xml not supported")</span>
+                                return nil, errors.New("manual declaration of uses-sdk in AndroidManifest.xml not supported")</span>
                         case "manifest":<span class="cov8" title="1">
                                 // synthesize additional attributes and nodes for use during encode.
                                 tkn.Attr = append(tkn.Attr, xml.Attr{
@@ -17691,7 +17698,7 @@ func UnmarshalXML(r io.Reader, withIcon bool, minSdkVersion, targetSdkVersion in
                                 if !skipSynthesize </span><span class="cov0" title="0">{
                                         for _, attr := range tkn.Attr </span><span class="cov0" title="0">{
                                                 if attr.Name.Space == androidSchema &amp;&amp; attr.Name.Local == "icon" </span><span class="cov0" title="0">{
-                                                        return nil, fmt.Errorf("manual declaration of android:icon in AndroidManifest.xml not supported")
+                                                        return nil, errors.New("manual declaration of android:icon in AndroidManifest.xml not supported")
                                                 }</span>
                                         }
                                         <span class="cov0" title="0">if withIcon </span><span class="cov0" title="0">{
@@ -17756,7 +17763,7 @@ func UnmarshalXML(r io.Reader, withIcon bool, minSdkVersion, targetSdkVersion in
 
                                 <span class="cov8" title="1">if attr.Name.Space == "xmlns" &amp;&amp; attr.Name.Local == "android" </span><span class="cov8" title="1">{
                                         if bx.Namespace != nil </span><span class="cov0" title="0">{
-                                                return nil, fmt.Errorf("multiple declarations of xmlns:android encountered")
+                                                return nil, errors.New("multiple declarations of xmlns:android encountered")
                                         }</span>
                                         <span class="cov8" title="1">bx.Namespace = &amp;Namespace{
                                                 NodeHeader: NodeHeader{
@@ -17914,7 +17921,7 @@ func UnmarshalXML(r io.Reader, withIcon bool, minSdkVersion, targetSdkVersion in
                                 }</span> else<span class="cov0" title="0"> if el.tail == nil </span><span class="cov0" title="0">{
                                         el.tail = cdt
                                 }</span> else<span class="cov0" title="0"> {
-                                        return nil, fmt.Errorf("element head and tail already contain chardata")
+                                        return nil, errors.New("element head and tail already contain chardata")
                                 }</span>
                         }
                 case xml.EndElement:<span class="cov8" title="1">
@@ -17932,7 +17939,7 @@ func UnmarshalXML(r io.Reader, withIcon bool, minSdkVersion, targetSdkVersion in
                         var el *Element
                         el, bx.stack = bx.stack[n-1], bx.stack[:n-1]
                         if el.end != nil </span><span class="cov0" title="0">{
-                                return nil, fmt.Errorf("element end already exists")
+                                return nil, errors.New("element end already exists")
                         }</span>
                         <span class="cov8" title="1">el.end = &amp;ElementEnd{
                                 NodeHeader: NodeHeader{
@@ -18127,25 +18134,25 @@ func (bx *XML) kind(t ResType) (unmarshaler, error) <span class="cov8" title="1"
         switch t </span>{
         case ResStringPool:<span class="cov8" title="1">
                 if bx.Pool != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("pool already exists")
+                        return nil, errors.New("pool already exists")
                 }</span>
                 <span class="cov8" title="1">bx.Pool = new(Pool)
                 return bx.Pool, nil</span>
         case ResXMLResourceMap:<span class="cov8" title="1">
                 if bx.Map != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("resource map already exists")
+                        return nil, errors.New("resource map already exists")
                 }</span>
                 <span class="cov8" title="1">bx.Map = new(Map)
                 return bx.Map, nil</span>
         case ResXMLStartNamespace:<span class="cov8" title="1">
                 if bx.Namespace != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("namespace start already exists")
+                        return nil, errors.New("namespace start already exists")
                 }</span>
                 <span class="cov8" title="1">bx.Namespace = new(Namespace)
                 return bx.Namespace, nil</span>
         case ResXMLEndNamespace:<span class="cov8" title="1">
                 if bx.Namespace.end != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("namespace end already exists")
+                        return nil, errors.New("namespace end already exists")
                 }</span>
                 <span class="cov8" title="1">bx.Namespace.end = new(Namespace)
                 return bx.Namespace.end, nil</span>
@@ -18167,7 +18174,7 @@ func (bx *XML) kind(t ResType) (unmarshaler, error) <span class="cov8" title="1"
                 var el *Element
                 el, bx.stack = bx.stack[n-1], bx.stack[:n-1]
                 if el.end != nil </span><span class="cov0" title="0">{
-                        return nil, fmt.Errorf("element end already exists")
+                        return nil, errors.New("element end already exists")
                 }</span>
                 <span class="cov8" title="1">el.end = new(ElementEnd)
                 return el.end, nil</span>
@@ -18179,7 +18186,7 @@ func (bx *XML) kind(t ResType) (unmarshaler, error) <span class="cov8" title="1"
                 }</span> else<span class="cov0" title="0"> if el.tail == nil </span><span class="cov0" title="0">{
                         el.tail = cdt
                 }</span> else<span class="cov0" title="0"> {
-                        return nil, fmt.Errorf("element head and tail already contain chardata")
+                        return nil, errors.New("element head and tail already contain chardata")
                 }</span>
                 <span class="cov8" title="1">return cdt, nil</span>
         default:<span class="cov0" title="0">
@@ -18706,6 +18713,7 @@ func (cdt *CharData) MarshalBinary() ([]byte, error) <span class="cov8" title="1
 package binres
 
 import (
+        "errors"
         "fmt"
         "unicode/utf16"
 )
@@ -18868,7 +18876,7 @@ func (pl *Pool) UnmarshalBinary(bin []byte) error <span class="cov8" title="1">{
 
 func (pl *Pool) MarshalBinary() ([]byte, error) <span class="cov8" title="1">{
         if pl.IsUTF8() </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("encode utf8 not supported")
+                return nil, errors.New("encode utf8 not supported")
         }</span>
 
         <span class="cov8" title="1">var (
@@ -19000,6 +19008,7 @@ import (
         "archive/zip"
         "bytes"
         "compress/gzip"
+        "errors"
         "fmt"
         "io"
         "os"
@@ -19041,7 +19050,7 @@ func apiResources() ([]byte, error) <span class="cov0" title="0">{
                 }
         }
         <span class="cov0" title="0">if buf.Len() == 0 </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("failed to read resources.arsc")
+                return nil, errors.New("failed to read resources.arsc")
         }</span>
         <span class="cov0" title="0">return buf.Bytes(), nil</span>
 }
@@ -19672,7 +19681,7 @@ func (typ *Type) UnmarshalBinary(bin []byte) error <span class="cov8" title="1">
         typ.entriesStart = btou32(bin[16:])
 
         if typ.res0 != 0 || typ.res1 != 0 </span><span class="cov0" title="0">{
-                return fmt.Errorf("res0 res1 not zero")
+                return errors.New("res0 res1 not zero")
         }</span>
 
         <span class="cov8" title="1">typ.config.size = btou32(bin[20:])
@@ -20087,11 +20096,11 @@ func buildImpl(c *config.Config) (*packages.Package, error) <span class="cov0" t
         <span class="cov0" title="0">pkg := pkgs[0]
 
         if pkg.Name != "main" </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("cannot build non-main package")
+                return nil, errors.New("cannot build non-main package")
         }</span>
 
         <span class="cov0" title="0">if c.ID == "" </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("id must be set when building for mobile")
+                return nil, errors.New("id must be set when building for mobile")
         }</span>
 
         <span class="cov0" title="0">switch </span>{
@@ -20535,6 +20544,7 @@ import (
         "bytes"
         "crypto/x509"
         "encoding/pem"
+        "errors"
         "fmt"
         "os"
         "path/filepath"
@@ -20709,7 +20719,7 @@ func detectTeamID() (string, error) <span class="cov0" title="0">{
         }</span>
 
         <span class="cov0" title="0">if len(cert.Subject.OrganizationalUnit) == 0 </span><span class="cov0" title="0">{
-                err = fmt.Errorf("the signing certificate has no organizational unit (team ID)")
+                err = errors.New("the signing certificate has no organizational unit (team ID)")
                 return "", err
         }</span>
 
@@ -66060,12 +66070,12 @@ func (ft *Tree) externalNodeByPath(fpath string) (*Node, error) <span class="cov
         }</span>
         <span class="cov0" title="0">ekid := ft.ChildByName(externalFilesName, 0)
         if ekid == nil </span><span class="cov0" title="0">{
-                return nil, fmt.Errorf("ExtFile not updated -- no ExtFiles node")
+                return nil, errors.New("ExtFile not updated -- no ExtFiles node")
         }</span>
         <span class="cov0" title="0">if n := ekid.AsTree().Child(i); n != nil </span><span class="cov0" title="0">{
                 return AsNode(n), nil
         }</span>
-        <span class="cov0" title="0">return nil, fmt.Errorf("ExtFile not updated; index invalid")</span>
+        <span class="cov0" title="0">return nil, errors.New("ExtFile not updated; index invalid")</span>
 }
 </pre>
 		
@@ -112522,7 +112532,7 @@ import (
         "bufio"
         "bytes"
         "encoding/xml"
-        "fmt"
+        "errors"
         "io"
         "unicode/utf8"
 )
@@ -112701,7 +112711,7 @@ func (xe *XMLEncoder) EscapeString(s string, escapeNewline bool) <span class="co
 
 func (xe *XMLEncoder) WriteStart(start *xml.StartElement) error <span class="cov8" title="1">{
         if start.Name.Local == "" </span><span class="cov0" title="0">{
-                return fmt.Errorf("xml: start tag with no name")
+                return errors.New("xml: start tag with no name")
         }</span>
         <span class="cov8" title="1">if xe.CurStart != "" </span><span class="cov8" title="1">{
                 xe.WriteString("&gt;")
@@ -112733,7 +112743,7 @@ func (xe *XMLEncoder) WriteStart(start *xml.StartElement) error <span class="cov
 func (xe *XMLEncoder) WriteEnd(name string) error <span class="cov8" title="1">{
         xe.CurIndent--
         if name == "" </span><span class="cov0" title="0">{
-                return fmt.Errorf("xml: end tag with no name")
+                return errors.New("xml: end tag with no name")
         }</span>
         <span class="cov8" title="1">if xe.CurStart == name </span><span class="cov8" title="1">{
                 xe.WriteString(" /&gt;")
@@ -113435,7 +113445,7 @@ func (tb *Buffer) saveFile(filename core.Filename) error <span class="cov0" titl
 // Save saves the current text into the current filename associated with this buffer.
 func (tb *Buffer) Save() error <span class="cov0" title="0">{ //types:add
         if tb.Filename == "" </span><span class="cov0" title="0">{
-                return fmt.Errorf("core.Buf: filename is empty for Save")
+                return errors.New("core.Buf: filename is empty for Save")
         }</span>
         <span class="cov0" title="0">tb.editDone()
         info, err := os.Stat(string(tb.Filename))
