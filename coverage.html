@@ -7359,9 +7359,8 @@ func FriendlyTypeName(typ reflect.Type) string <span class="cov8" title="1">{
                         return "List of " + bnm
                 }</span> else<span class="cov8" title="1"> if strings.Contains(bnm, "Function of") </span><span class="cov0" title="0">{
                         return strings.ReplaceAll(bnm, "Function of", "Functions of") + "s"
-                }</span> else<span class="cov8" title="1"> {
-                        return bnm + "s"
                 }</span>
+                <span class="cov8" title="1">return bnm + "s"</span>
         case reflect.Func:<span class="cov8" title="1">
                 str := "Function"
                 ni := nptyp.NumIn()
@@ -9160,11 +9159,11 @@ func OnePointerValue(v reflect.Value) reflect.Value <span class="cov8" title="1"
                 <span class="cov8" title="1">pv := reflect.New(v.Type())
                 pv.Elem().Set(v)
                 return pv</span>
-        } else<span class="cov8" title="1"> {
-                for v.Elem().Kind() == reflect.Pointer </span><span class="cov8" title="1">{
-                        v = v.Elem()
-                }</span>
         }
+        <span class="cov8" title="1">for v.Elem().Kind() == reflect.Pointer </span><span class="cov8" title="1">{
+                v = v.Elem()
+        }</span>
+
         <span class="cov8" title="1">return v</span>
 }
 
@@ -13916,11 +13915,11 @@ func getFlag(s string, args []string, boolFlags map[string]bool) (name, value st
                 if strings.HasPrefix(value, "-") </span><span class="cov8" title="1">{
                         value = ""
                         return
-                }</span> else<span class="cov8" title="1"> {
-                        // if it doesn't start with a dash, it is our value, so we remove it from the remaining args (we have already set value to it above)
-                        a = a[1:]
-                        return
                 }</span>
+                // if it doesn't start with a dash, it is our value, so we remove it from the remaining args (we have already set value to it above)
+                <span class="cov8" title="1">a = a[1:]
+                return</span>
+
         }
         <span class="cov8" title="1">return</span>
 }
@@ -14222,9 +14221,8 @@ func addFlags(allFields *fields, allFlags *fields, args []string, flags map[stri
                                         }
                                         <span class="cov0" title="0">if got </span><span class="cov0" title="0">{
                                                 continue</span> // if we got the pos arg through the flag, we skip the rest of the pos arg stuff and go onto the next field
-                                        } else<span class="cov0" title="0"> {
-                                                return nil, fmt.Errorf("missing positional argument %d (%s)", ui, strcase.ToKebab(v.Names[0]))
-                                        }</span>
+                                        }
+                                        <span class="cov0" title="0">return nil, fmt.Errorf("missing positional argument %d (%s)", ui, strcase.ToKebab(v.Names[0]))</span>
                                 }
                                 <span class="cov0" title="0">err = setFieldValue(v, args[ui]) // must be pointer to be settable
                                 if err != nil </span><span class="cov0" title="0">{
@@ -21734,30 +21732,30 @@ func archClang(goarch string) string <span class="cov0" title="0">{
 func archNDK() string <span class="cov0" title="0">{
         if runtime.GOOS == "windows" &amp;&amp; runtime.GOARCH == "386" </span><span class="cov0" title="0">{
                 return "windows"
-        }</span> else<span class="cov0" title="0"> {
-                var arch string
-                switch runtime.GOARCH </span>{
-                case "386":<span class="cov0" title="0">
-                        arch = "x86"</span>
-                case "amd64":<span class="cov0" title="0">
-                        arch = "x86_64"</span>
-                case "arm64":<span class="cov0" title="0">
-                        // Android NDK does not contain arm64 toolchains (until and
-                        // including NDK 23), use use x86_64 instead. See:
-                        // https://github.com/android/ndk/issues/1299
-                        if runtime.GOOS == "darwin" </span><span class="cov0" title="0">{
-                                arch = "x86_64"
-                                break</span>
-                        }
-                        <span class="cov0" title="0">if runtime.GOOS == "android" </span><span class="cov0" title="0">{ // termux
-                                return "linux-aarch64"
-                        }</span>
-                        <span class="cov0" title="0">fallthrough</span>
-                default:<span class="cov0" title="0">
-                        panic("unsupported GOARCH: " + runtime.GOARCH)</span>
+        }</span>
+
+        <span class="cov0" title="0">var arch string
+        switch runtime.GOARCH </span>{
+        case "386":<span class="cov0" title="0">
+                arch = "x86"</span>
+        case "amd64":<span class="cov0" title="0">
+                arch = "x86_64"</span>
+        case "arm64":<span class="cov0" title="0">
+                // Android NDK does not contain arm64 toolchains (until and
+                // including NDK 23), use use x86_64 instead. See:
+                // https://github.com/android/ndk/issues/1299
+                if runtime.GOOS == "darwin" </span><span class="cov0" title="0">{
+                        arch = "x86_64"
+                        break</span>
                 }
-                <span class="cov0" title="0">return runtime.GOOS + "-" + arch</span>
+                <span class="cov0" title="0">if runtime.GOOS == "android" </span><span class="cov0" title="0">{ // termux
+                        return "linux-aarch64"
+                }</span>
+                <span class="cov0" title="0">fallthrough</span>
+        default:<span class="cov0" title="0">
+                panic("unsupported GOARCH: " + runtime.GOARCH)</span>
         }
+        <span class="cov0" title="0">return runtime.GOOS + "-" + arch</span>
 }
 
 type ndkToolchain struct {
@@ -23426,9 +23424,9 @@ func SanitizeDegrees(deg float32) float32 <span class="cov8" title="1">{
                 return math32.Mod(deg, 360) + 360
         }</span> else<span class="cov8" title="1"> if deg &gt;= 360 </span><span class="cov8" title="1">{
                 return math32.Mod(deg, 360)
-        }</span> else<span class="cov8" title="1"> {
-                return deg
         }</span>
+
+        <span class="cov8" title="1">return deg</span>
 }
 
 // SanitizeRadians sanitizes a small enough angle in radians.
@@ -24035,28 +24033,25 @@ func NthVertex(y float32, n int) math32.Vector3 <span class="cov8" title="1">{
                 r := (y - g*k_g - b*k_b) / k_r
                 if IsBounded(r) </span><span class="cov8" title="1">{
                         return math32.Vec3(r, g, b)
-                }</span> else<span class="cov8" title="1"> {
-                        return math32.Vec3(-1.0, -1.0, -1.0)
                 }</span>
+                <span class="cov8" title="1">return math32.Vec3(-1.0, -1.0, -1.0)</span>
+
         } else<span class="cov8" title="1"> if n &lt; 8 </span><span class="cov8" title="1">{
                 b := coord_a
                 r := coord_b
                 g := (y - r*k_r - b*k_b) / k_g
                 if IsBounded(g) </span><span class="cov8" title="1">{
                         return math32.Vec3(r, g, b)
-                }</span> else<span class="cov8" title="1"> {
-                        return math32.Vec3(-1.0, -1.0, -1.0)
                 }</span>
-        } else<span class="cov8" title="1"> {
-                r := coord_a
-                g := coord_b
-                b := (y - r*k_r - g*k_g) / k_b
-                if IsBounded(b) </span><span class="cov8" title="1">{
-                        return math32.Vec3(r, g, b)
-                }</span> else<span class="cov8" title="1"> {
-                        return math32.Vec3(-1.0, -1.0, -1.0)
-                }</span>
+                <span class="cov8" title="1">return math32.Vec3(-1.0, -1.0, -1.0)</span>
         }
+        <span class="cov8" title="1">r := coord_a
+        g := coord_b
+        b := (y - r*k_r - g*k_g) / k_b
+        if IsBounded(b) </span><span class="cov8" title="1">{
+                return math32.Vec3(r, g, b)
+        }</span>
+        <span class="cov8" title="1">return math32.Vec3(-1.0, -1.0, -1.0)</span>
 }
 
 // Finds the segment containing the desired color.
@@ -24148,20 +24143,19 @@ func BisectToLimit(y, target_hue float32) math32.Vector3 <span class="cov8" titl
                         <span class="cov8" title="1">for i := 0; i &lt; 8; i++ </span><span class="cov8" title="1">{
                                 if num.Abs(r_plane-l_plane) &lt;= 1 </span><span class="cov8" title="1">{
                                         break</span>
-                                } else<span class="cov8" title="1"> {
-                                        m_plane := int(math32.Floor(float32(l_plane+r_plane) / 2.0))
-                                        mid_plane_coordinate := kCriticalPlanes[m_plane]
-                                        mid := SetCoordinate(left, right, mid_plane_coordinate, axis)
-                                        mid_hue := HueOf(mid)
-                                        if cam16.InCyclicOrder(left_hue, target_hue, mid_hue) </span><span class="cov8" title="1">{
-                                                right = mid
-                                                r_plane = m_plane
-                                        }</span> else<span class="cov8" title="1"> {
-                                                left = mid
-                                                left_hue = mid_hue
-                                                l_plane = m_plane
-                                        }</span>
                                 }
+                                <span class="cov8" title="1">m_plane := int(math32.Floor(float32(l_plane+r_plane) / 2.0))
+                                mid_plane_coordinate := kCriticalPlanes[m_plane]
+                                mid := SetCoordinate(left, right, mid_plane_coordinate, axis)
+                                mid_hue := HueOf(mid)
+                                if cam16.InCyclicOrder(left_hue, target_hue, mid_hue) </span><span class="cov8" title="1">{
+                                        right = mid
+                                        r_plane = m_plane
+                                }</span> else<span class="cov8" title="1"> {
+                                        left = mid
+                                        left_hue = mid_hue
+                                        l_plane = m_plane
+                                }</span>
                         }
                 }
         }
@@ -27449,10 +27443,10 @@ func UnmarshalXML(g *Gradient, decoder *xml.Decoder, se xml.StartElement) error 
                                 }
                                 <span class="cov8" title="1">if g == nil </span><span class="cov0" title="0">{
                                         return fmt.Errorf("got stop outside of gradient: %v", stop)
-                                }</span> else<span class="cov8" title="1"> {
-                                        gb := (*g).AsBase()
-                                        gb.Stops = append(gb.Stops, stop)
                                 }</span>
+                                <span class="cov8" title="1">gb := (*g).AsBase()
+                                gb.Stops = append(gb.Stops, stop)</span>
+
                         default:<span class="cov0" title="0">
                                 return fmt.Errorf("cannot process svg element %q", se.Name.Local)</span>
                         }
@@ -31725,9 +31719,9 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                                         em.lastScrollTime = time.Now()
                                 }</span>
                                 <span class="cov0" title="0">return</span>
-                        } else<span class="cov0" title="0"> {
-                                em.scroll = nil
-                        }</span>
+                        }
+                        <span class="cov0" title="0">em.scroll = nil</span>
+
                 }
         }
 
@@ -34226,13 +34220,12 @@ func (fr *Frame) focusOnName(e events.Event) bool <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">fr.focusNameLast = focel
                 return true</span>
-        } else<span class="cov0" title="0"> {
-                if fr.focusNameLast == nil </span><span class="cov0" title="0">{
-                        fr.focusName = "" // nothing being found
-                }</span>
-                <span class="cov0" title="0">fr.focusNameLast = nil</span> // start over
         }
-        <span class="cov0" title="0">return false</span>
+        <span class="cov0" title="0">if fr.focusNameLast == nil </span><span class="cov0" title="0">{
+                fr.focusName = "" // nothing being found
+        }</span>
+        <span class="cov0" title="0">fr.focusNameLast = nil // start over
+        return false</span>
 }
 
 // childByLabelCanFocus uses breadth-first search to find
@@ -43776,13 +43769,12 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span clas
                 }</span>
                 <span class="cov0" title="0">sb.setValueEvent(trg)
                 return true</span>
-        } else<span class="cov8" title="1"> {
-                if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
-                        trg := sb.Value + float32(tmax-cmax) + h
-                        sb.setValueEvent(trg)
-                        return true
-                }</span>
         }
+        <span class="cov8" title="1">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
+                trg := sb.Value + float32(tmax-cmax) + h
+                sb.setValueEvent(trg)
+                return true
+        }</span>
         <span class="cov8" title="1">return false</span>
 }
 
@@ -46238,15 +46230,13 @@ func (sl *Splits) Split(idx int) float32 <span class="cov8" title="1">{
                 case TileFirstLong:<span class="cov8" title="1">
                         if ri == 0 </span><span class="cov8" title="1">{
                                 return sl.SubSplits[i][0]
-                        }</span> else<span class="cov8" title="1"> {
-                                return sl.SubSplits[i][1+ri]
                         }</span>
+                        <span class="cov8" title="1">return sl.SubSplits[i][1+ri]</span>
                 case TileSecondLong:<span class="cov8" title="1">
                         if ri == 2 </span><span class="cov8" title="1">{
                                 return sl.SubSplits[i][1]
-                        }</span> else<span class="cov8" title="1"> {
-                                return sl.SubSplits[i][2+ri]
                         }</span>
+                        <span class="cov8" title="1">return sl.SubSplits[i][2+ri]</span>
                 case TilePlus:<span class="cov8" title="1">
                         si := 2 + ri
                         return sl.SubSplits[i][si]</span>
@@ -46287,9 +46277,8 @@ func (sl *Splits) ChildIsCollapsed(idx int) bool <span class="cov8" title="1">{
                 case TilePlus:<span class="cov8" title="1">
                         if ri &lt; 2 </span><span class="cov8" title="1">{
                                 return sl.SubSplits[i][0] &lt; 0.01
-                        }</span> else<span class="cov8" title="1"> {
-                                return sl.SubSplits[i][1] &lt; 0.01
                         }</span>
+                        <span class="cov8" title="1">return sl.SubSplits[i][1] &lt; 0.01</span>
                 }
                 <span class="cov8" title="1">return false</span>
         }
@@ -54049,14 +54038,13 @@ func (tr *Tree) moveDown(selMode events.SelectModes) *Tree <span class="cov0" ti
         }</span>
         <span class="cov0" title="0">if tr.Closed || !tr.HasChildren() </span><span class="cov0" title="0">{ // next sibling
                 return tr.moveDownSibling(selMode)
-        }</span> else<span class="cov0" title="0"> {
-                if tr.HasChildren() </span><span class="cov0" title="0">{
-                        nn := AsTree(tr.Child(0))
-                        if nn != nil </span><span class="cov0" title="0">{
-                                nn.selectUpdate(selMode)
-                                return nn
-                        }</span>
-                }
+        }</span>
+        <span class="cov0" title="0">if tr.HasChildren() </span><span class="cov0" title="0">{
+                nn := AsTree(tr.Child(0))
+                if nn != nil </span><span class="cov0" title="0">{
+                        nn.selectUpdate(selMode)
+                        return nn
+                }</span>
         }
         <span class="cov0" title="0">return nil</span>
 }
@@ -54208,10 +54196,9 @@ func (tr *Tree) moveToLastChild(selMode events.SelectModes) *Tree <span class="c
         <span class="cov0" title="0">if !tr.Closed &amp;&amp; tr.HasChildren() </span><span class="cov0" title="0">{
                 nn := AsTree(tr.Child(tr.NumChildren() - 1))
                 return nn.moveToLastChild(selMode)
-        }</span> else<span class="cov0" title="0"> {
-                tr.selectUpdate(selMode)
-                return tr
         }</span>
+        <span class="cov0" title="0">tr.selectUpdate(selMode)
+        return tr</span>
 }
 
 // moveHomeEvent moves the selection up to top of the tree,
@@ -56986,16 +56973,14 @@ func toValue(value any, tags reflect.StructTag) Value <span class="cov8" title="
                 num := reflectx.NumAllFields(uv)
                 if !noInline &amp;&amp; (inline || num &lt;= SystemSettings.StructInlineLength) </span><span class="cov8" title="1">{
                         return NewForm().SetInline(true)
-                }</span> else<span class="cov8" title="1"> {
-                        return NewFormButton()
                 }</span>
+                <span class="cov8" title="1">return NewFormButton()</span>
         case kind == reflect.Map:<span class="cov8" title="1">
                 len := uv.Len()
                 if !noInline &amp;&amp; (inline || len &lt;= SystemSettings.MapInlineLength) </span><span class="cov8" title="1">{
                         return NewKeyedList().SetInline(true)
-                }</span> else<span class="cov8" title="1"> {
-                        return NewKeyedListButton()
                 }</span>
+                <span class="cov8" title="1">return NewKeyedListButton()</span>
         case kind == reflect.Array, kind == reflect.Slice:<span class="cov8" title="1">
                 sz := uv.Len()
                 elemType := reflectx.SliceElementType(value)
@@ -57008,9 +56993,8 @@ func toValue(value any, tags reflect.StructTag) Value <span class="cov8" title="
                 <span class="cov8" title="1">isStruct := (reflectx.NonPointerType(elemType).Kind() == reflect.Struct)
                 if !noInline &amp;&amp; (inline || (!isStruct &amp;&amp; sz &lt;= SystemSettings.SliceInlineLength &amp;&amp; !tree.IsNode(elemType))) </span><span class="cov8" title="1">{
                         return NewInlineList()
-                }</span> else<span class="cov8" title="1"> {
-                        return NewListButton()
                 }</span>
+                <span class="cov8" title="1">return NewListButton()</span>
         case kind == reflect.Func:<span class="cov8" title="1">
                 return NewFuncButton()</span>
         }
@@ -61763,9 +61747,8 @@ func NewChord(rn rune, code Codes, mods Modifiers) Chord <span class="cov8" titl
         <span class="cov8" title="1">if unicode.IsPrint(rn) </span><span class="cov8" title="1">{
                 if len(modstr) &gt; 0 </span><span class="cov8" title="1">{
                         return Chord(modstr + string(unicode.ToUpper(rn))) // all modded keys are uppercase!
-                }</span> else<span class="cov8" title="1"> {
-                        return Chord(string(rn))
                 }</span>
+                <span class="cov8" title="1">return Chord(string(rn))</span>
         }
         // now convert code
         <span class="cov8" title="1">codestr := strings.TrimPrefix(code.String(), "Code")
@@ -65268,9 +65251,8 @@ func sortByModTime(files []fs.FileInfo, ascending bool) <span class="cov0" title
         slices.SortFunc(files, func(a, b fs.FileInfo) int </span><span class="cov0" title="0">{
                 if ascending </span><span class="cov0" title="0">{
                         return a.ModTime().Compare(b.ModTime())
-                }</span> else<span class="cov0" title="0"> {
-                        return b.ModTime().Compare(a.ModTime())
                 }</span>
+                <span class="cov0" title="0">return b.ModTime().Compare(a.ModTime())</span>
         })
 }
 
@@ -65475,11 +65457,10 @@ func (fn *Node) dirsTo(path string) (*Node, error) <span class="cov0" title="0">
                 if sfni == nil </span><span class="cov0" title="0">{
                         if i == sz-1 </span><span class="cov0" title="0">{ // ok for terminal -- might not exist yet
                                 return cfn, nil
-                        }</span> else<span class="cov0" title="0"> {
-                                err = fmt.Errorf("filetree.Node could not find node %v in: %v, orig: %v, rel: %v", dr, cfn.Filepath, pth, rpath)
-                                // slog.Error(err.Error()) // note: this is expected sometimes
-                                return nil, err
                         }</span>
+                        <span class="cov0" title="0">err = fmt.Errorf("filetree.Node could not find node %v in: %v, orig: %v, rel: %v", dr, cfn.Filepath, pth, rpath)
+                        // slog.Error(err.Error()) // note: this is expected sometimes
+                        return nil, err</span>
                 }
                 <span class="cov0" title="0">sfn := AsNode(sfni)
                 if sfn.IsDir() || i == sz-1 </span><span class="cov0" title="0">{
@@ -73592,7 +73573,7 @@ func (ray *Ray) DistanceToPlane(plane Plane) float32 <span class="cov0" title="0
 // If no intersection is found false is returned.
 func (ray *Ray) IntersectPlane(plane Plane) (Vector3, bool) <span class="cov0" title="0">{
         t := ray.DistanceToPlane(plane)
-        if t == NaN() </span><span class="cov0" title="0">{
+        if IsNaN(t) </span><span class="cov0" title="0">{
                 return ray.Origin, false
         }</span>
         <span class="cov0" title="0">return ray.At(t), true</span>
@@ -73631,14 +73612,11 @@ func (ray *Ray) IntersectBox(box Box3) (Vector3, bool) <span class="cov8" title=
                 return ray.Origin, false
         }</span>
 
-        // These lines also handle the case where tmin or tmax is NaN
-        // (result of 0 * Infinity). x !== x returns true if x is NaN
-
-        <span class="cov8" title="1">if tymin &gt; tmin || tmin != tmin </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tymin &gt; tmin || IsNaN(tmin) </span><span class="cov8" title="1">{
                 tmin = tymin
         }</span>
 
-        <span class="cov8" title="1">if tymax &lt; tmax || tmax != tmax </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tymax &lt; tmax || IsNaN(tmax) </span><span class="cov8" title="1">{
                 tmax = tymax
         }</span>
 
@@ -73654,11 +73632,11 @@ func (ray *Ray) IntersectBox(box Box3) (Vector3, bool) <span class="cov8" title=
                 return ray.Origin, false
         }</span>
 
-        <span class="cov8" title="1">if tzmin &gt; tmin || tmin != tmin </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tzmin &gt; tmin || IsNaN(tmin) </span><span class="cov8" title="1">{
                 tmin = tzmin
         }</span>
 
-        <span class="cov8" title="1">if tzmax &lt; tmax || tmax != tmax </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if tzmax &lt; tmax || IsNaN(tmax) </span><span class="cov8" title="1">{
                 tmax = tzmax
         }</span>
 
@@ -74157,9 +74135,8 @@ func (v Vector2i) Div(other Vector2i) Vector2i <span class="cov0" title="0">{
 func (v Vector2i) DivScalar(scalar int) Vector2i <span class="cov0" title="0">{
         if scalar != 0 </span><span class="cov0" title="0">{
                 return Vector2i{v.X / scalar, v.Y / scalar}
-        }</span> else<span class="cov0" title="0"> {
-                return Vector2i{}
         }</span>
+        <span class="cov0" title="0">return Vector2i{}</span>
 }
 
 // SetDiv sets this to division by other vector (i.e., /= or divide-equals).
@@ -74491,9 +74468,8 @@ func (v Vector2) Div(other Vector2) Vector2 <span class="cov8" title="1">{
 func (v Vector2) DivScalar(scalar float32) Vector2 <span class="cov8" title="1">{
         if scalar != 0 </span><span class="cov8" title="1">{
                 return v.MulScalar(1 / scalar)
-        }</span> else<span class="cov0" title="0"> {
-                return Vector2{}
         }</span>
+        <span class="cov0" title="0">return Vector2{}</span>
 }
 
 // SetDiv sets this to division by other vector (i.e., /= or divide-equals).
@@ -74862,9 +74838,8 @@ func (v Vector2i) Div(other Vector2i) Vector2i <span class="cov8" title="1">{
 func (v Vector2i) DivScalar(scalar int32) Vector2i <span class="cov8" title="1">{
         if scalar != 0 </span><span class="cov8" title="1">{
                 return Vector2i{v.X / scalar, v.Y / scalar}
-        }</span> else<span class="cov0" title="0"> {
-                return Vector2i{}
         }</span>
+        <span class="cov0" title="0">return Vector2i{}</span>
 }
 
 // SetDiv sets this to division by other vector (i.e., /= or divide-equals).
@@ -75135,9 +75110,8 @@ func (v Vector3) Div(other Vector3) Vector3 <span class="cov8" title="1">{
 func (v Vector3) DivScalar(scalar float32) Vector3 <span class="cov8" title="1">{
         if scalar != 0 </span><span class="cov8" title="1">{
                 return v.MulScalar(1 / scalar)
-        }</span> else<span class="cov0" title="0"> {
-                return Vector3{}
         }</span>
+        <span class="cov0" title="0">return Vector3{}</span>
 }
 
 // SetDiv sets this to division by other vector (i.e., /= or divide-equals).
@@ -75665,9 +75639,8 @@ func (v Vector3i) Div(other Vector3i) Vector3i <span class="cov8" title="1">{
 func (v Vector3i) DivScalar(scalar int32) Vector3i <span class="cov8" title="1">{
         if scalar != 0 </span><span class="cov8" title="1">{
                 return Vector3i{v.X / scalar, v.Y / scalar, v.Z / scalar}
-        }</span> else<span class="cov0" title="0"> {
-                return Vector3i{}
         }</span>
+        <span class="cov0" title="0">return Vector3i{}</span>
 }
 
 // SetDiv sets this to division by other vector (i.e., /= or divide-equals).
@@ -75963,9 +75936,8 @@ func (v Vector4) Div(other Vector4) Vector4 <span class="cov8" title="1">{
 func (v Vector4) DivScalar(scalar float32) Vector4 <span class="cov8" title="1">{
         if scalar != 0 </span><span class="cov8" title="1">{
                 return v.MulScalar(1 / scalar)
-        }</span> else<span class="cov0" title="0"> {
-                return Vector4{}
         }</span>
+        <span class="cov0" title="0">return Vector4{}</span>
 }
 
 // SetDiv sets this to division by other vector (i.e., /= or divide-equals).
@@ -77115,20 +77087,20 @@ func OpenFontFace(bytes []byte, name, path string, size int, strokeWidth int) (*
                 })
                 ff := styles.NewFontFace(name, size, face)
                 return ff, err</span>
-        } else<span class="cov8" title="1"> {
-                f, err := truetype.Parse(bytes)
-                if err != nil </span><span class="cov0" title="0">{
-                        return nil, err
-                }</span>
-                <span class="cov8" title="1">face := truetype.NewFace(f, &amp;truetype.Options{
-                        Size:   float64(size),
-                        Stroke: strokeWidth,
-                        // Hinting: font.HintingFull,
-                        // GlyphCacheEntries: 1024, // default is 512 -- todo benchmark
-                })
-                ff := styles.NewFontFace(name, size, face)
-                return ff, nil</span>
         }
+
+        <span class="cov8" title="1">f, err := truetype.Parse(bytes)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">face := truetype.NewFace(f, &amp;truetype.Options{
+                Size:   float64(size),
+                Stroke: strokeWidth,
+                // Hinting: font.HintingFull,
+                // GlyphCacheEntries: 1024, // default is 512 -- todo benchmark
+        })
+        ff := styles.NewFontFace(name, size, face)
+        return ff, nil</span>
 }
 
 // FontStyleCSS looks for "tag" name properties in cssAgg properties, and applies those to
@@ -86204,14 +86176,15 @@ func (s *Scanner) scanIdent() (tok Token, lit string) <span class="cov0" title="
 func (s *Scanner) scanBare() (Token, string) <span class="cov0" title="0">{
         var buf bytes.Buffer
         for </span><span class="cov0" title="0">{
-                if ch := s.read(); ch == eof </span><span class="cov0" title="0">{
+                ch := s.read()
+                if ch == eof </span><span class="cov0" title="0">{
                         break</span>
-                } else<span class="cov0" title="0"> if !isAlphanum(ch) &amp;&amp; !isBareSymbol(ch) || isWhitespace(ch) </span><span class="cov0" title="0">{
+                }
+                <span class="cov0" title="0">if !isAlphanum(ch) &amp;&amp; !isBareSymbol(ch) || isWhitespace(ch) </span><span class="cov0" title="0">{
                         s.unread()
                         break</span>
-                } else<span class="cov0" title="0"> {
-                        _, _ = buf.WriteRune(ch)
-                }</span>
+                }
+                <span class="cov0" title="0">_, _ = buf.WriteRune(ch)</span>
         }
         <span class="cov0" title="0">str := buf.String()
         if strings.ToLower(str) == "comment" </span><span class="cov0" title="0">{
@@ -87211,23 +87184,22 @@ func (gl *GoLang) TypeFromASTExpr(fs *parse.FileState, origPkg, pkg *syms.Symbol
                                 fmt.Printf("TExpr: FuncCall: could not find function: %v\n", funm)
                         }</span>
                         <span class="cov0" title="0">return nil, fun, false</span>
-                } else<span class="cov0" title="0"> {
-                        if funm == "len" || funm == "cap" </span><span class="cov0" title="0">{
-                                return BuiltinTypes["int"], nil, true
-                        }</span>
-                        <span class="cov0" title="0">if funm == "append" </span><span class="cov0" title="0">{
-                                farg := fun.NextAST().NextAST()
-                                return gl.TypeFromASTExpr(fs, origPkg, pkg, farg, last)
-                        }</span>
-                        <span class="cov0" title="0">ctyp, _ := gl.FindTypeName(funm, fs, pkg) // conversion
-                        if ctyp != nil </span><span class="cov0" title="0">{
-                                return ctyp, nil, true
-                        }</span>
-                        <span class="cov0" title="0">if TraceTypes </span><span class="cov0" title="0">{
-                                fmt.Printf("TExpr: FuncCall: could not find function: %v\n", funm)
-                        }</span>
-                        <span class="cov0" title="0">return nil, fun, false</span>
                 }
+                <span class="cov0" title="0">if funm == "len" || funm == "cap" </span><span class="cov0" title="0">{
+                        return BuiltinTypes["int"], nil, true
+                }</span>
+                <span class="cov0" title="0">if funm == "append" </span><span class="cov0" title="0">{
+                        farg := fun.NextAST().NextAST()
+                        return gl.TypeFromASTExpr(fs, origPkg, pkg, farg, last)
+                }</span>
+                <span class="cov0" title="0">ctyp, _ := gl.FindTypeName(funm, fs, pkg) // conversion
+                if ctyp != nil </span><span class="cov0" title="0">{
+                        return ctyp, nil, true
+                }</span>
+                <span class="cov0" title="0">if TraceTypes </span><span class="cov0" title="0">{
+                        fmt.Printf("TExpr: FuncCall: could not find function: %v\n", funm)
+                }</span>
+                <span class="cov0" title="0">return nil, fun, false</span>
         case tnm == "Selector":<span class="cov0" title="0">
                 if tyast.NumChildren() == 0 </span><span class="cov0" title="0">{ // incomplete
                         return nil, nil, false
@@ -87450,13 +87422,13 @@ func (gl *GoLang) TypeFromASTType(fs *parse.FileState, origPkg, pkg *syms.Symbol
                         ftyp, got := ttp.Meths[funm]
                         if got &amp;&amp; len(ftyp.Size) == 2 </span><span class="cov0" title="0">{
                                 return gl.TypeFromFuncCall(fs, origPkg, pkg, nxt, last, ftyp)
-                        }</span> else<span class="cov0" title="0"> {
-                                if TraceTypes </span><span class="cov0" title="0">{
-                                        fmt.Printf("TExpr: FuncCall: could not find method: %v in type: %v\n", funm, ttp.Name)
-                                        tyast.WriteTree(os.Stdout, 0)
-                                }</span>
-                                <span class="cov0" title="0">return nil, fun, false</span>
-                        }
+                        }</span>
+                        <span class="cov0" title="0">if TraceTypes </span><span class="cov0" title="0">{
+                                fmt.Printf("TExpr: FuncCall: could not find method: %v in type: %v\n", funm, ttp.Name)
+                                tyast.WriteTree(os.Stdout, 0)
+                        }</span>
+                        <span class="cov0" title="0">return nil, fun, false</span>
+
                 }
                 <span class="cov0" title="0">if brk || nxt == nil || nxt == last </span><span class="cov0" title="0">{
                         break</span>
@@ -87895,9 +87867,8 @@ func (gl *GoLang) HighlightLine(fss *parse.FileStates, line int, txt []rune) lex
                 <span class="cov0" title="0">lfs.Syms.WriteDoc(os.Stdout, 0)
                 lfs.Destroy()
                 return mc</span>
-        } else<span class="cov0" title="0"> {
-                return ll
-        }</span>
+        }
+        <span class="cov0" title="0">return ll</span>
 }
 
 // IndentLine returns the indentation level for given line based on
@@ -89048,9 +89019,8 @@ func (gl *GoLang) TypeFromASTPrim(fs *parse.FileState, pkg *syms.Symbol, ty *sym
                         ty.Kind = etyp.Kind
                         ty.Els.Add("par", etyp.Name) // parent type
                         return ty, true
-                }</span> else<span class="cov0" title="0"> {
-                        return nil, false
                 }</span>
+                <span class="cov0" title="0">return nil, false</span>
         case "TypeNm", "QualType":<span class="cov0" title="0">
                 if etyp != nil &amp;&amp; etyp != ty </span><span class="cov0" title="0">{
                         ty.Kind = etyp.Kind
@@ -89061,9 +89031,8 @@ func (gl *GoLang) TypeFromASTPrim(fs *parse.FileState, pkg *syms.Symbol, ty *sym
                                 }</span>
                         }
                         <span class="cov0" title="0">return ty, true</span>
-                } else<span class="cov0" title="0"> {
-                        return nil, false
-                }</span>
+                }
+                <span class="cov0" title="0">return nil, false</span>
         case "PointerType":<span class="cov0" title="0">
                 if ty == nil </span><span class="cov0" title="0">{
                         ty = &amp;syms.Type{}
@@ -89079,9 +89048,8 @@ func (gl *GoLang) TypeFromASTPrim(fs *parse.FileState, pkg *syms.Symbol, ty *sym
                                 }</span>
                         }
                         <span class="cov0" title="0">return ty, true</span>
-                } else<span class="cov0" title="0"> {
-                        return nil, false
-                }</span>
+                }
+                <span class="cov0" title="0">return nil, false</span>
         }
         <span class="cov0" title="0">return nil, false</span>
 }
@@ -90609,7 +90577,7 @@ func (p ErrorList) Less(i, j int) bool <span class="cov0" title="0">{
         <span class="cov0" title="0">if e.Pos.Ch != f.Pos.Ch </span><span class="cov0" title="0">{
                 return e.Pos.Ch &lt; f.Pos.Ch
         }</span>
-        <span class="cov0" title="0">return e.Msg &lt; e.Msg</span>
+        <span class="cov0" title="0">return e.Msg &lt; f.Msg</span>
 }
 
 // Sort sorts an ErrorList. *Error entries are sorted by position,
@@ -91131,9 +91099,8 @@ func (fl *File) RegSrc(reg Reg) string <span class="cov0" title="0">{
         if reg.Ed.Ln == reg.St.Ln </span><span class="cov0" title="0">{
                 if reg.Ed.Ch &gt; reg.St.Ch </span><span class="cov0" title="0">{
                         return string(fl.Lines[reg.Ed.Ln][reg.St.Ch:reg.Ed.Ch])
-                }</span> else<span class="cov0" title="0"> {
-                        return ""
                 }</span>
+                <span class="cov0" title="0">return ""</span>
         }
         <span class="cov0" title="0">src := string(fl.Lines[reg.St.Ln][reg.St.Ch:])
         nln := reg.Ed.Ln - reg.St.Ln
@@ -91319,14 +91286,13 @@ func LineIndent(src []rune, tabSz int) (ind int, ichr indent.Character) <span cl
                 }
                 <span class="cov0" title="0">ind /= tabSz
                 return</span>
-        } else<span class="cov0" title="0"> {
-                for i := 1; i &lt; sz; i++ </span><span class="cov0" title="0">{
-                        if src[i] == '\t' </span><span class="cov0" title="0">{
-                                ind++
-                        }</span> else<span class="cov0" title="0"> {
-                                return
-                        }</span>
-                }
+        }
+        <span class="cov0" title="0">for i := 1; i &lt; sz; i++ </span><span class="cov0" title="0">{
+                if src[i] == '\t' </span><span class="cov0" title="0">{
+                        ind++
+                }</span> else<span class="cov0" title="0"> {
+                        return
+                }</span>
         }
         <span class="cov0" title="0">return</span>
 }
@@ -94220,9 +94186,8 @@ type Act struct {
 func (ac Act) String() string <span class="cov0" title="0">{
         if ac.FromToken != token.None </span><span class="cov0" title="0">{
                 return fmt.Sprintf(`%v:%v:"%v":%v&lt;-%v`, ac.RunIndex, ac.Act, ac.Path, ac.Token, ac.FromToken)
-        }</span> else<span class="cov0" title="0"> {
-                return fmt.Sprintf(`%v:%v:"%v":%v`, ac.RunIndex, ac.Act, ac.Path, ac.Token)
         }</span>
+        <span class="cov0" title="0">return fmt.Sprintf(`%v:%v:"%v":%v`, ac.RunIndex, ac.Act, ac.Path, ac.Token)</span>
 }
 
 // ChangeToken changes the token type, using FromToken logic
@@ -95876,11 +95841,10 @@ func (pr *Rule) DoRules(ps *State, parent *Rule, parentAST *AST, scope lexer.Reg
                                 ps.Error(creg.St, fmt.Sprintf("required element: %v did not match input", rr.Rule.Name), pr)
                                 valid = false
                                 break</span>
-                        } else<span class="cov0" title="0"> {
-                                if ps.Trace.On </span><span class="cov0" title="0">{
-                                        ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAST, fmt.Sprintf("%v: optional rule: %v failed", ri, rr.Rule.Name))
-                                }</span>
                         }
+                        <span class="cov0" title="0">if ps.Trace.On </span><span class="cov0" title="0">{
+                                ps.Trace.Out(ps, pr, Run, creg.St, creg, trcAST, fmt.Sprintf("%v: optional rule: %v failed", ri, rr.Rule.Name))
+                        }</span>
                 }
                 <span class="cov8" title="1">if !rr.Opt &amp;&amp; ourAST != nil </span><span class="cov8" title="1">{
                         ourAST.SetTokRegEnd(ps.Pos, ps.Src) // update our end to include non-optional elements
@@ -98550,9 +98514,8 @@ func (ty *Type) ArgString() string <span class="cov0" title="0">{
         <span class="cov0" title="0">npars := ty.Size[0]
         if ty.Kind.SubCat() == Method </span><span class="cov0" title="0">{
                 return ty.Els.StringRange(1, npars-1)
-        }</span> else<span class="cov0" title="0"> {
-                return ty.Els.StringRange(0, npars)
         }</span>
+        <span class="cov0" title="0">return ty.Els.StringRange(0, npars)</span>
 }
 
 // ReturnString() returns string of return vals of function if it is a function type
@@ -99106,9 +99069,8 @@ func (kt KeyToken) StringKey() string <span class="cov0" title="0">{
         tstr := string([]byte{byte(kt.Token)})
         if kt.Token.IsKeyword() </span><span class="cov0" title="0">{
                 return tstr + kt.Key
-        }</span> else<span class="cov0" title="0"> {
-                return tstr
         }</span>
+        <span class="cov0" title="0">return tstr</span>
 }
 
 // KeyTokenList is a list (slice) of KeyTokens
@@ -110371,10 +110333,9 @@ func PathDecodeCmd(r rune) PathCmds <span class="cov8" title="1">{
         cmd, ok := PathRuneToCmd[r]
         if ok </span><span class="cov8" title="1">{
                 return cmd
-        }</span> else<span class="cov8" title="1"> {
-                // log.Printf("core.PathDecodeCmd unrecognized path command: %v %v\n", string(r), r)
-                return PcErr
         }</span>
+        // log.Printf("core.PathDecodeCmd unrecognized path command: %v %v\n", string(r), r)
+        <span class="cov8" title="1">return PcErr</span>
 }
 
 // PathDataParse parses a string representation of the path data into compiled path data
@@ -111482,9 +111443,8 @@ func (g *Text) SetNodeSize(sz math32.Vector2) <span class="cov0" title="0">{
 func (g *Text) NodeBBox(sv *SVG) image.Rectangle <span class="cov8" title="1">{
         if g.IsParText() </span><span class="cov8" title="1">{
                 return BBoxFromChildren(g)
-        }</span> else<span class="cov8" title="1"> {
-                return image.Rectangle{Min: g.LastBBox.Min.ToPointFloor(), Max: g.LastBBox.Max.ToPointCeil()}
         }</span>
+        <span class="cov8" title="1">return image.Rectangle{Min: g.LastBBox.Min.ToPointFloor(), Max: g.LastBBox.Max.ToPointCeil()}</span>
 }
 
 // TextBBox returns the bounding box in local coordinates
@@ -113949,7 +113909,7 @@ func (tb *Buffer) CommentRegion(start, end int) <span class="cov0" title="0">{
 func (tb *Buffer) JoinParaLines(startLine, endLine int) <span class="cov0" title="0">{
         autoSave := tb.batchUpdateStart()
         defer tb.batchUpdateEnd(autoSave)
-        tb.JoinParaLines(startLine, endLine)
+        tb.Lines.JoinParaLines(startLine, endLine)
         tb.signalMods()
 }</span>
 
@@ -114811,9 +114771,8 @@ func (br *Browser) DiffVCS(repo vcs.Repo, revA, revB string) <span class="cov0" 
                         for i := 0; i &lt; mn; i++ </span><span class="cov0" title="0">{
                                 if cdirs[i] != dirs[i] </span><span class="cov0" title="0">{
                                         break</span>
-                                } else<span class="cov0" title="0"> {
-                                        di = i
-                                }</span>
+                                }
+                                <span class="cov0" title="0">di = i</span>
                         }
                         <span class="cov0" title="0">cnodes = cnodes[:di]
                         for i := di; i &lt; nd; i++ </span><span class="cov0" title="0">{
@@ -124467,9 +124426,8 @@ func (ls *Lines) Search(find []byte, ignoreCase, lexItems bool) (int, []Match) <
         defer ls.Unlock()
         if lexItems </span><span class="cov0" title="0">{
                 return SearchLexItems(ls.lines, ls.hiTags, find, ignoreCase)
-        }</span> else<span class="cov0" title="0"> {
-                return SearchRuneLines(ls.lines, find, ignoreCase)
         }</span>
+        <span class="cov0" title="0">return SearchRuneLines(ls.lines, find, ignoreCase)</span>
 }
 
 // SearchRegexp looks for a string (regexp) within buffer,
