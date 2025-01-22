@@ -769,7 +769,7 @@
 				
 				<option value="file356">cogentcore.org/core/paint/link.go (0.0%)</option>
 				
-				<option value="file357">cogentcore.org/core/paint/paint.go (57.5%)</option>
+				<option value="file357">cogentcore.org/core/paint/paint.go (58.0%)</option>
 				
 				<option value="file358">cogentcore.org/core/paint/raster/dash.go (100.0%)</option>
 				
@@ -78350,7 +78350,13 @@ func (pc *Context) DrawPolygonPxToDots(points []math32.Vector2) <span class="cov
 // DrawBorder is a higher-level function that draws, strokes, and fills
 // an potentially rounded border box with the given position, size, and border styles.
 func (pc *Context) DrawBorder(x, y, w, h float32, bs styles.Border) <span class="cov8" title="1">{
-        r := bs.Radius.Dots()
+        origStroke := pc.StrokeStyle
+        origFill := pc.FillStyle
+        defer func() </span><span class="cov8" title="1">{
+                pc.StrokeStyle = origStroke
+                pc.FillStyle = origFill
+        }</span>()
+        <span class="cov8" title="1">r := bs.Radius.Dots()
         if styles.SidesAreSame(bs.Style) &amp;&amp; styles.SidesAreSame(bs.Color) &amp;&amp; styles.SidesAreSame(bs.Width.Dots().Sides) </span><span class="cov8" title="1">{
                 // set the color if it is not nil and the stroke style
                 // is not set to the correct color
