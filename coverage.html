@@ -489,7 +489,7 @@
 				
 				<option value="file216">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
-				<option value="file217">cogentcore.org/core/core/render.go (76.0%)</option>
+				<option value="file217">cogentcore.org/core/core/render.go (73.0%)</option>
 				
 				<option value="file218">cogentcore.org/core/core/renderwindow.go (42.9%)</option>
 				
@@ -42363,17 +42363,43 @@ import (
 // AsyncLock must be called before making any updates in a separate goroutine
 // outside of the main configuration, rendering, and event handling structure.
 // It must have a matching [WidgetBase.AsyncUnlock] after it.
+//
+// If the widget has been deleted, or if the [Scene] has been shown but the render
+// context is not available, then this will block forever. Enable
+// [DebugSettingsData.UpdateTrace] in [DebugSettings] to see when that happens.
+// If the scene has not been shown yet and the render context is nil, it will wait
+// until the scene is shown before trying again.
 func (wb *WidgetBase) AsyncLock() <span class="cov8" title="1">{
         rc := wb.Scene.renderContext()
         if rc == nil </span><span class="cov8" title="1">{
-                // if there is no render context, we are probably
-                // being deleted, so we just block forever
-                select </span>{}
+                if wb.Scene.hasFlag(sceneHasShown) </span><span class="cov8" title="1">{
+                        // If the scene has been shown but there is no render context,
+                        // we are probably being deleted, so we just block forever.
+                        if DebugSettings.UpdateTrace </span><span class="cov0" title="0">{
+                                fmt.Println("AsyncLock: scene shown but no render context; blocking forever:", wb)
+                        }</span>
+                        <span class="cov8" title="1">select </span>{}
+                }
+                // Otherwise, if we haven't been shown yet, we just wait until we are
+                // and then try again.
+                <span class="cov0" title="0">if DebugSettings.UpdateTrace </span><span class="cov0" title="0">{
+                        fmt.Println("AsyncLock: waiting for scene to be shown:", wb)
+                }</span>
+                <span class="cov0" title="0">onShow := make(chan struct{})
+                wb.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
+                        onShow &lt;- struct{}{}
+                }</span>)
+                <span class="cov0" title="0">&lt;-onShow
+                wb.AsyncLock() // try again
+                return</span>
         }
         <span class="cov8" title="1">rc.lock()
         if wb.This == nil </span><span class="cov0" title="0">{
                 rc.unlock()
-                select </span>{}
+                if DebugSettings.UpdateTrace </span><span class="cov0" title="0">{
+                        fmt.Println("AsyncLock: widget deleted; blocking forever:", wb)
+                }</span>
+                <span class="cov0" title="0">select </span>{}
         }
         <span class="cov8" title="1">wb.Scene.setFlag(true, sceneUpdating)</span>
 }
