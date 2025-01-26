@@ -29164,51 +29164,22 @@ func main() <span class="cov0" title="0">{
 package content
 
 import (
-        "strings"
-
         "cogentcore.org/core/content/bcontent"
+        "github.com/adrg/strutil/metrics"
 )
-
-// hamming computes the Hamming distance between the two given strings.
-// It is based on https://github.com/adrg/strutil/blob/master/metrics/hamming.go.
-func hamming(a, b string) int <span class="cov0" title="0">{
-        a = strings.ToLower(a)
-        b = strings.ToLower(b)
-
-        runesA, runesB := []rune(a), []rune(b)
-
-        // Check if both terms are empty.
-        lenA, lenB := len(runesA), len(runesB)
-        if lenA == 0 &amp;&amp; lenB == 0 </span><span class="cov0" title="0">{
-                return 0
-        }</span>
-
-        // If the lengths of the sequences are not equal, the distance is
-        // initialized to their absolute difference. Otherwise, it is set to 0.
-        <span class="cov0" title="0">if lenA &gt; lenB </span><span class="cov0" title="0">{
-                lenA, lenB = lenB, lenA
-        }</span>
-        <span class="cov0" title="0">distance := lenB - lenA
-
-        // Calculate Hamming distance.
-        for i := 0; i &lt; lenA; i++ </span><span class="cov0" title="0">{
-                if runesA[i] != runesB[i] </span><span class="cov0" title="0">{
-                        distance++
-                }</span>
-        }
-
-        <span class="cov0" title="0">return distance</span>
-}
 
 // similarPage returns the page most similar to the given URL, used for automatic 404 redirects.
 func (ct *Content) similarPage(url string) *bcontent.Page <span class="cov0" title="0">{
+        m := metrics.NewJaccard()
+        m.CaseSensitive = false
+
         var best *bcontent.Page
-        bestDistance := 1000000
+        bestSimilarity := -1.0
         for _, page := range ct.pages </span><span class="cov0" title="0">{
-                distance := hamming(url, page.URL)
-                if distance &lt; bestDistance </span><span class="cov0" title="0">{
+                similarity := m.Compare(url, page.URL)
+                if similarity &gt; bestSimilarity </span><span class="cov0" title="0">{
                         best = page
-                        bestDistance = distance
+                        bestSimilarity = similarity
                 }</span>
         }
         <span class="cov0" title="0">return best</span>
