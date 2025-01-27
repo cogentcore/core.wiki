@@ -451,7 +451,7 @@
 				
 				<option value="file197">cogentcore.org/core/core/form.go (62.0%)</option>
 				
-				<option value="file198">cogentcore.org/core/core/frame.go (30.2%)</option>
+				<option value="file198">cogentcore.org/core/core/frame.go (30.5%)</option>
 				
 				<option value="file199">cogentcore.org/core/core/funcbutton.go (47.5%)</option>
 				
@@ -535,7 +535,7 @@
 				
 				<option value="file239">cogentcore.org/core/core/text.go (77.2%)</option>
 				
-				<option value="file240">cogentcore.org/core/core/textfield.go (44.9%)</option>
+				<option value="file240">cogentcore.org/core/core/textfield.go (45.1%)</option>
 				
 				<option value="file241">cogentcore.org/core/core/timepicker.go (21.8%)</option>
 				
@@ -557,7 +557,7 @@
 				
 				<option value="file250">cogentcore.org/core/core/values.go (48.9%)</option>
 				
-				<option value="file251">cogentcore.org/core/core/widget.go (80.4%)</option>
+				<option value="file251">cogentcore.org/core/core/widget.go (80.5%)</option>
 				
 				<option value="file252">cogentcore.org/core/core/widgetevents.go (59.6%)</option>
 				
@@ -807,7 +807,7 @@
 				
 				<option value="file375">cogentcore.org/core/parse/enumgen.go (0.0%)</option>
 				
-				<option value="file376">cogentcore.org/core/parse/filestate.go (23.2%)</option>
+				<option value="file376">cogentcore.org/core/parse/filestate.go (24.2%)</option>
 				
 				<option value="file377">cogentcore.org/core/parse/filestates.go (68.1%)</option>
 				
@@ -917,7 +917,7 @@
 				
 				<option value="file430">cogentcore.org/core/parse/syms/symbol.go (33.6%)</option>
 				
-				<option value="file431">cogentcore.org/core/parse/syms/symmap.go (12.8%)</option>
+				<option value="file431">cogentcore.org/core/parse/syms/symmap.go (15.2%)</option>
 				
 				<option value="file432">cogentcore.org/core/parse/syms/symstack.go (42.9%)</option>
 				
@@ -1061,11 +1061,11 @@
 				
 				<option value="file502">cogentcore.org/core/texteditor/difflib/tester/tester.go (0.0%)</option>
 				
-				<option value="file503">cogentcore.org/core/texteditor/editor.go (60.6%)</option>
+				<option value="file503">cogentcore.org/core/texteditor/editor.go (60.9%)</option>
 				
 				<option value="file504">cogentcore.org/core/texteditor/enumgen.go (0.0%)</option>
 				
-				<option value="file505">cogentcore.org/core/texteditor/events.go (12.1%)</option>
+				<option value="file505">cogentcore.org/core/texteditor/events.go (12.0%)</option>
 				
 				<option value="file506">cogentcore.org/core/texteditor/find.go (1.7%)</option>
 				
@@ -32392,7 +32392,6 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                                 <span class="cov0" title="0">return</span>
                         }
                         <span class="cov0" title="0">em.scroll = nil</span>
-
                 }
         }
 
@@ -32443,12 +32442,15 @@ func (em *Events) handlePosEvent(e events.Event) <span class="cov8" title="1">{
                         if press == nil &amp;&amp; (wb.Styles.Abilities.IsPressable() || sc.renderBBoxes) </span><span class="cov8" title="1">{
                                 press = w
                         }</span>
-                        <span class="cov8" title="1">if dragPress == nil &amp;&amp; wb.Styles.Abilities.Is(abilities.Draggable) </span><span class="cov0" title="0">{
+                        <span class="cov8" title="1">if dragPress == nil &amp;&amp; wb.AbilityIs(abilities.Draggable) </span><span class="cov0" title="0">{
                                 dragPress = w
                         }</span>
-                        <span class="cov8" title="1">if slidePress == nil &amp;&amp; wb.Styles.Abilities.Is(abilities.Slideable) </span><span class="cov8" title="1">{
-                                slidePress = w
-                        }</span>
+                        <span class="cov8" title="1">if slidePress == nil &amp;&amp; wb.AbilityIs(abilities.Slideable) </span><span class="cov8" title="1">{
+                                if !wb.AbilityIs(abilities.ScrollableUnfocused) &amp;&amp; !wb.StateIs(states.Focused) </span><span class="cov0" title="0">{
+                                        continue</span>
+                                }
+                                <span class="cov8" title="1">slidePress = w</span>
+                        }
                         <span class="cov8" title="1">if repeatClick == nil &amp;&amp; wb.Styles.Abilities.Is(abilities.RepeatClickable) </span><span class="cov0" title="0">{
                                 repeatClick = w
                         }</span>
@@ -34550,6 +34552,7 @@ import (
         "cogentcore.org/core/parse/complete"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/abilities"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/tree"
 )
 
@@ -34676,8 +34679,10 @@ func (fr *Frame) Init() <span class="cov8" title="1">{
                 <span class="cov0" title="0">fr.focusOnName(e)</span>
         })
         <span class="cov8" title="1">fr.On(events.Scroll, func(e events.Event) </span><span class="cov8" title="1">{
-                fr.scrollDelta(e)
-        }</span>)
+                if fr.AbilityIs(abilities.ScrollableUnfocused) || fr.StateIs(states.Focused) </span><span class="cov8" title="1">{
+                        fr.scrollDelta(e)
+                }</span>
+        })
         // We treat slide events on frames as scroll events.
         <span class="cov8" title="1">fr.On(events.SlideMove, func(e events.Event) </span><span class="cov8" title="1">{
                 // We must negate the delta for "natural" scrolling behavior.
@@ -51245,6 +51250,7 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
 
         tf.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Hoverable, abilities.Slideable, abilities.DoubleClickable, abilities.TripleClickable)
+                s.SetAbilities(false, abilities.ScrollableUnfocused)
                 tf.CursorWidth.Dp(1)
                 tf.SelectColor = colors.Scheme.Select.Container
                 tf.PlaceholderColor = colors.Scheme.OnSurfaceVariant
@@ -51319,28 +51325,18 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
                         e.SetHandled()
                 }</span>
         })
-        <span class="cov8" title="1">tf.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{
-                if !tf.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        tf.SetFocus() // always grab, even if read only..
+        <span class="cov8" title="1">tf.OnClick(func(e events.Event) </span><span class="cov8" title="1">{
+                if !tf.IsReadOnly() </span><span class="cov8" title="1">{
+                        tf.SetFocus()
                 }</span>
-                <span class="cov0" title="0">if tf.IsReadOnly() </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">e.SetHandled()
-                switch e.MouseButton() </span>{
+                <span class="cov8" title="1">switch e.MouseButton() </span>{
                 case events.Left:<span class="cov0" title="0">
                         tf.setCursorFromPixel(e.Pos(), e.SelectMode())</span>
                 case events.Middle:<span class="cov0" title="0">
-                        e.SetHandled()
-                        tf.setCursorFromPixel(e.Pos(), e.SelectMode())
-                        tf.paste()</span>
+                        if !tf.IsReadOnly() </span><span class="cov0" title="0">{
+                                tf.paste()
+                        }</span>
                 }
-        })
-        <span class="cov8" title="1">tf.OnClick(func(e events.Event) </span><span class="cov8" title="1">{
-                if tf.IsReadOnly() </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov8" title="1">tf.SetFocus()</span>
         })
         <span class="cov8" title="1">tf.On(events.DoubleClick, func(e events.Event) </span><span class="cov0" title="0">{
                 if tf.IsReadOnly() </span><span class="cov0" title="0">{
@@ -51362,16 +51358,23 @@ func (tf *TextField) Init() <span class="cov8" title="1">{
                 <span class="cov0" title="0">e.SetHandled()
                 tf.selectAll()</span>
         })
-        <span class="cov8" title="1">tf.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
-                if tf.IsReadOnly() </span><span class="cov0" title="0">{
-                        return
-                }</span>
-                <span class="cov0" title="0">e.SetHandled()
-                if !tf.selectMode </span><span class="cov0" title="0">{
-                        tf.selectModeToggle()
-                }</span>
-                <span class="cov0" title="0">tf.setCursorFromPixel(e.Pos(), events.SelectOne)</span>
+        <span class="cov8" title="1">tf.On(events.SlideStart, func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
+                tf.SetState(true, states.Sliding)
+                if tf.selectMode || e.SelectMode() != events.SelectOne </span><span class="cov0" title="0">{ // extend existing select
+                        tf.setCursorFromPixel(e.Pos(), e.SelectMode())
+                }</span> else<span class="cov0" title="0"> {
+                        tf.cursorPos = tf.pixelToCursor(e.Pos())
+                        if !tf.selectMode </span><span class="cov0" title="0">{
+                                tf.selectModeToggle()
+                        }</span>
+                }
         })
+        <span class="cov8" title="1">tf.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
+                tf.selectMode = true // always
+                tf.setCursorFromPixel(e.Pos(), events.SelectOne)
+        }</span>)
         <span class="cov8" title="1">tf.OnClose(func(e events.Event) </span><span class="cov8" title="1">{
                 tf.editDone() // todo: this must be protected against something else, for race detector
         }</span>)
@@ -52646,7 +52649,7 @@ func (tf *TextField) setCursorFromPixel(pt image.Point, selMode events.SelectMod
                         tf.selectStart = oldPos
                         tf.selectMode = true
                 }</span>
-                <span class="cov0" title="0">if !tf.StateIs(states.Sliding) &amp;&amp; selMode == events.SelectOne </span><span class="cov0" title="0">{ // &amp;&amp; tf.CursorPos &gt;= tf.SelectStart &amp;&amp; tf.CursorPos &lt; tf.SelectEnd {
+                <span class="cov0" title="0">if !tf.StateIs(states.Sliding) &amp;&amp; selMode == events.SelectOne </span><span class="cov0" title="0">{
                         tf.selectReset()
                 }</span> else<span class="cov0" title="0"> {
                         tf.selectRegionUpdate(tf.cursorPos)
@@ -58228,6 +58231,7 @@ func (wb *WidgetBase) Init() <span class="cov8" title="1">{
                 // TODO(kai): what about context menus on mobile?
                 <span class="cov8" title="1">tt, _ := wb.This.(Widget).WidgetTooltip(image.Pt(-1, -1))
                 s.SetAbilities(tt != "", abilities.LongHoverable, abilities.LongPressable)
+                s.SetAbilities(true, abilities.ScrollableUnfocused)
 
                 if s.Is(states.Selected) </span><span class="cov8" title="1">{
                         s.Background = colors.Scheme.Select.Container
@@ -84915,7 +84919,7 @@ func (fs *FileState) PathMapLoad(path string) (string, bool) <span class="cov8" 
 }
 
 // PathMapStore does a mutex-protected store of abs path for given path key
-func (fs *FileState) PathMapStore(path, abs string) <span class="cov0" title="0">{
+func (fs *FileState) PathMapStore(path, abs string) <span class="cov8" title="1">{
         fs.PathMap.Store(path, abs)
 }</span>
 </pre>
@@ -98217,12 +98221,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov0" title="0">sy, has := (*sm)[nm]
-        if has </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">sy, has := (*sm)[nm]
+        if has </span><span class="cov8" title="1">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
@@ -100587,6 +100591,10 @@ const (
 
         // LongHoverable means it can be LongHovered
         LongHoverable
+
+        // ScrollableUnfocused means it can be Scrolled and Slided without focus.
+        // This is true by default except for text editors and text fields.
+        ScrollableUnfocused
 )
 
 // Is is a shortcut for HasFlag for Abilities
@@ -100614,16 +100622,16 @@ import (
         "cogentcore.org/core/enums"
 )
 
-var _AbilitiesValues = []Abilities{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}
+var _AbilitiesValues = []Abilities{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15}
 
 // AbilitiesN is the highest valid value for type Abilities, plus one.
-const AbilitiesN Abilities = 15
+const AbilitiesN Abilities = 16
 
-var _AbilitiesValueMap = map[string]Abilities{`Selectable`: 0, `Activatable`: 1, `Clickable`: 2, `DoubleClickable`: 3, `TripleClickable`: 4, `RepeatClickable`: 5, `LongPressable`: 6, `Draggable`: 7, `Droppable`: 8, `Slideable`: 9, `Checkable`: 10, `Scrollable`: 11, `Focusable`: 12, `Hoverable`: 13, `LongHoverable`: 14}
+var _AbilitiesValueMap = map[string]Abilities{`Selectable`: 0, `Activatable`: 1, `Clickable`: 2, `DoubleClickable`: 3, `TripleClickable`: 4, `RepeatClickable`: 5, `LongPressable`: 6, `Draggable`: 7, `Droppable`: 8, `Slideable`: 9, `Checkable`: 10, `Scrollable`: 11, `Focusable`: 12, `Hoverable`: 13, `LongHoverable`: 14, `ScrollableUnfocused`: 15}
 
-var _AbilitiesDescMap = map[Abilities]string{0: `Selectable means it can be Selected`, 1: `Activatable means it can be made Active by pressing down on it, which gives it a visible state layer color change. This also implies Clickable, receiving Click events when the user executes a mouse down and up event on the same element.`, 2: `Clickable means it can be Clicked, receiving Click events when the user executes a mouse down and up event on the same element, but otherwise does not change its rendering when pressed (as Activatable does). Use this for items that are more passively clickable, such as frames or tables, whereas e.g., a Button is Activatable.`, 3: `DoubleClickable indicates that an element does something different when it is clicked on twice in a row.`, 4: `TripleClickable indicates that an element does something different when it is clicked on three times in a row.`, 5: `RepeatClickable indicates that an element should receive repeated click events when the pointer is held down on it.`, 6: `LongPressable indicates that an element can be LongPressed`, 7: `Draggable means it can be Dragged`, 8: `Droppable means it can receive DragEnter, DragLeave, and Drop events (not specific to current Drag item, just generally)`, 9: `Slideable means it has a slider element that can be dragged to change value. Cannot be both Draggable and Slideable.`, 10: `Checkable means it can be Checked`, 11: `Scrollable means it can be Scrolled`, 12: `Focusable means it can be Focused: capable of receiving and processing key events directly and typically changing the style when focused to indicate this property to the user.`, 13: `Hoverable means it can be Hovered`, 14: `LongHoverable means it can be LongHovered`}
+var _AbilitiesDescMap = map[Abilities]string{0: `Selectable means it can be Selected`, 1: `Activatable means it can be made Active by pressing down on it, which gives it a visible state layer color change. This also implies Clickable, receiving Click events when the user executes a mouse down and up event on the same element.`, 2: `Clickable means it can be Clicked, receiving Click events when the user executes a mouse down and up event on the same element, but otherwise does not change its rendering when pressed (as Activatable does). Use this for items that are more passively clickable, such as frames or tables, whereas e.g., a Button is Activatable.`, 3: `DoubleClickable indicates that an element does something different when it is clicked on twice in a row.`, 4: `TripleClickable indicates that an element does something different when it is clicked on three times in a row.`, 5: `RepeatClickable indicates that an element should receive repeated click events when the pointer is held down on it.`, 6: `LongPressable indicates that an element can be LongPressed`, 7: `Draggable means it can be Dragged`, 8: `Droppable means it can receive DragEnter, DragLeave, and Drop events (not specific to current Drag item, just generally)`, 9: `Slideable means it has a slider element that can be dragged to change value. Cannot be both Draggable and Slideable.`, 10: `Checkable means it can be Checked`, 11: `Scrollable means it can be Scrolled`, 12: `Focusable means it can be Focused: capable of receiving and processing key events directly and typically changing the style when focused to indicate this property to the user.`, 13: `Hoverable means it can be Hovered`, 14: `LongHoverable means it can be LongHovered`, 15: `ScrollableUnfocused means it can be Scrolled and Slided without focus. This is true by default except for text editors and text fields.`}
 
-var _AbilitiesMap = map[Abilities]string{0: `Selectable`, 1: `Activatable`, 2: `Clickable`, 3: `DoubleClickable`, 4: `TripleClickable`, 5: `RepeatClickable`, 6: `LongPressable`, 7: `Draggable`, 8: `Droppable`, 9: `Slideable`, 10: `Checkable`, 11: `Scrollable`, 12: `Focusable`, 13: `Hoverable`, 14: `LongHoverable`}
+var _AbilitiesMap = map[Abilities]string{0: `Selectable`, 1: `Activatable`, 2: `Clickable`, 3: `DoubleClickable`, 4: `TripleClickable`, 5: `RepeatClickable`, 6: `LongPressable`, 7: `Draggable`, 8: `Droppable`, 9: `Slideable`, 10: `Checkable`, 11: `Scrollable`, 12: `Focusable`, 13: `Hoverable`, 14: `LongHoverable`, 15: `ScrollableUnfocused`}
 
 // String returns the string representation of this Abilities value.
 func (i Abilities) String() string <span class="cov0" title="0">{ return enums.BitFlagString(i, _AbilitiesValues) }</span>
@@ -118147,6 +118155,7 @@ func (ed *Editor) Init() <span class="cov8" title="1">{
         ed.SetBuffer(NewBuffer())
         ed.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Hoverable, abilities.Slideable, abilities.DoubleClickable, abilities.TripleClickable)
+                s.SetAbilities(false, abilities.ScrollableUnfocused)
                 ed.CursorWidth.Dp(1)
                 ed.LineNumberColor = colors.Uniform(colors.Transparent)
                 ed.SelectColor = colors.Scheme.Select.Container
@@ -119018,30 +119027,17 @@ func (ed *Editor) OpenLinkAt(pos lexer.Pos) (*paint.TextLink, bool) <span class=
 
 // handleMouse handles mouse events
 func (ed *Editor) handleMouse() <span class="cov8" title="1">{
-        ed.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{ // note: usual is Click..
-                if !ed.StateIs(states.Focused) </span><span class="cov0" title="0">{
-                        ed.SetFocus()
-                }</span>
-                <span class="cov0" title="0">pt := ed.PointToRelPos(e.Pos())
-                newPos := ed.PixelToCursor(pt)
-                switch e.MouseButton() </span>{
-                case events.Left:<span class="cov0" title="0">
-                        ed.SetState(true, states.Focused)
-                        ed.setCursorFromMouse(pt, newPos, e.SelectMode())
-                        ed.savePosHistory(ed.CursorPos)</span>
-                case events.Middle:<span class="cov0" title="0">
-                        if !ed.IsReadOnly() </span><span class="cov0" title="0">{
-                                ed.setCursorFromMouse(pt, newPos, e.SelectMode())
-                                ed.savePosHistory(ed.CursorPos)
-                        }</span>
-                }
-        })
-        <span class="cov8" title="1">ed.On(events.MouseUp, func(e events.Event) </span><span class="cov0" title="0">{ // note: usual is Click..
+        ed.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                ed.SetFocus()
                 pt := ed.PointToRelPos(e.Pos())
                 newPos := ed.PixelToCursor(pt)
                 switch e.MouseButton() </span>{
                 case events.Left:<span class="cov0" title="0">
-                        ed.OpenLinkAt(newPos)</span>
+                        _, got := ed.OpenLinkAt(newPos)
+                        if !got </span><span class="cov0" title="0">{
+                                ed.setCursorFromMouse(pt, newPos, e.SelectMode())
+                                ed.savePosHistory(ed.CursorPos)
+                        }</span>
                 case events.Middle:<span class="cov0" title="0">
                         if !ed.IsReadOnly() </span><span class="cov0" title="0">{
                                 ed.Paste()
@@ -119074,15 +119070,28 @@ func (ed *Editor) handleMouse() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov0" title="0">ed.NeedsRender()</span>
         })
+        <span class="cov8" title="1">ed.On(events.SlideStart, func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
+                ed.SetState(true, states.Sliding)
+                pt := ed.PointToRelPos(e.Pos())
+                newPos := ed.PixelToCursor(pt)
+                if ed.selectMode || e.SelectMode() != events.SelectOne </span><span class="cov0" title="0">{ // extend existing select
+                        ed.setCursorFromMouse(pt, newPos, e.SelectMode())
+                }</span> else<span class="cov0" title="0"> {
+                        ed.CursorPos = newPos
+                        if !ed.selectMode </span><span class="cov0" title="0">{
+                                ed.selectModeToggle()
+                        }</span>
+                }
+                <span class="cov0" title="0">ed.savePosHistory(ed.CursorPos)</span>
+        })
         <span class="cov8" title="1">ed.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
                 e.SetHandled()
-                if !ed.selectMode </span><span class="cov0" title="0">{
-                        ed.selectModeToggle()
-                }</span>
-                <span class="cov0" title="0">pt := ed.PointToRelPos(e.Pos())
+                ed.selectMode = true
+                pt := ed.PointToRelPos(e.Pos())
                 newPos := ed.PixelToCursor(pt)
-                ed.setCursorFromMouse(pt, newPos, events.SelectOne)</span>
-        })
+                ed.setCursorFromMouse(pt, newPos, events.SelectOne)
+        }</span>)
 }
 
 func (ed *Editor) handleLinkCursor() <span class="cov8" title="1">{
