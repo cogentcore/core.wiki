@@ -491,7 +491,7 @@
 				
 				<option value="file217">cogentcore.org/core/core/render.go (77.0%)</option>
 				
-				<option value="file218">cogentcore.org/core/core/renderwindow.go (54.1%)</option>
+				<option value="file218">cogentcore.org/core/core/renderwindow.go (48.3%)</option>
 				
 				<option value="file219">cogentcore.org/core/core/scene.go (69.5%)</option>
 				
@@ -529,7 +529,7 @@
 				
 				<option value="file236">cogentcore.org/core/core/table.go (51.7%)</option>
 				
-				<option value="file237">cogentcore.org/core/core/tabs.go (70.0%)</option>
+				<option value="file237">cogentcore.org/core/core/tabs.go (69.1%)</option>
 				
 				<option value="file238">cogentcore.org/core/core/testing.go (100.0%)</option>
 				
@@ -563,7 +563,7 @@
 				
 				<option value="file253">cogentcore.org/core/core/windowgeometry.go (12.0%)</option>
 				
-				<option value="file254">cogentcore.org/core/core/windowlists.go (13.7%)</option>
+				<option value="file254">cogentcore.org/core/core/windowlists.go (5.9%)</option>
 				
 				<option value="file255">cogentcore.org/core/cursors/cursorimg/cursorimg.go (87.1%)</option>
 				
@@ -43193,7 +43193,7 @@ func (w *renderWindow) resized() <span class="cov8" title="1">{
 // and receive focus. If it is minimized, it will be un-minimized. This
 // is the only supported mechanism for un-minimizing. This also sets
 // [currentRenderWindow] to the window.
-func (w *renderWindow) Raise() <span class="cov8" title="1">{
+func (w *renderWindow) Raise() <span class="cov0" title="0">{
         w.SystemWindow.Raise()
         setCurrentRenderWindow(w)
 }</span>
@@ -43216,19 +43216,19 @@ func (w *renderWindow) closeReq() <span class="cov8" title="1">{
 }</span>
 
 // closed frees any resources after the window has been closed.
-func (w *renderWindow) closed() <span class="cov8" title="1">{
+func (w *renderWindow) closed() <span class="cov0" title="0">{
         AllRenderWindows.delete(w)
         mainRenderWindows.delete(w)
         dialogRenderWindows.delete(w)
         if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v Closed\n", w.name)
         }</span>
-        <span class="cov8" title="1">if len(AllRenderWindows) &gt; 0 </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">if len(AllRenderWindows) &gt; 0 </span><span class="cov0" title="0">{
                 pfw := AllRenderWindows[len(AllRenderWindows)-1]
                 if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("Win: %v getting restored focus after: %v closed\n", pfw.name, w.name)
                 }</span>
-                <span class="cov8" title="1">pfw.Raise()</span>
+                <span class="cov0" title="0">pfw.Raise()</span>
         }
 }
 
@@ -43265,12 +43265,12 @@ func (w *renderWindow) sendWinFocusEvent(act events.WinActions) {<span class="co
 // events for the window and dispatches them to receiving nodes, and manages
 // other state etc (popups, etc).
 func (w *renderWindow) eventLoop() <span class="cov8" title="1">{
-        defer func() </span><span class="cov8" title="1">{ system.HandleRecover(recover()) }</span>()
+        defer func() </span><span class="cov0" title="0">{ system.HandleRecover(recover()) }</span>()
 
         <span class="cov8" title="1">d := &amp;w.SystemWindow.Events().Deque
 
         for </span><span class="cov8" title="1">{
-                if w.stopEventLoop </span><span class="cov8" title="1">{
+                if w.stopEventLoop </span><span class="cov0" title="0">{
                         w.stopEventLoop = false
                         break</span>
                 }
@@ -43284,10 +43284,10 @@ func (w *renderWindow) eventLoop() <span class="cov8" title="1">{
                         w.noEventsChan &lt;- struct{}{}
                 }</span>
         }
-        <span class="cov8" title="1">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if DebugSettings.WindowEventTrace </span><span class="cov0" title="0">{
                 fmt.Printf("Win: %v out of event loop\n", w.name)
         }</span>
-        <span class="cov8" title="1">windowWait.Done()
+        <span class="cov0" title="0">windowWait.Done()
         // our last act must be self destruction!
         w.mains.deleteAll()</span>
 }
@@ -43338,7 +43338,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) <span class="cov8" tit
         case events.Window:<span class="cov8" title="1">
                 ev := e.(*events.WindowEvent)
                 switch ev.Action </span>{
-                case events.WinClose:<span class="cov8" title="1">
+                case events.WinClose:<span class="cov0" title="0">
                         // fmt.Printf("got close event for window %v \n", w.Name)
                         e.SetHandled()
                         w.stopEventLoop = true
@@ -50547,6 +50547,13 @@ func (tb *Tab) tabs() *Tabs <span class="cov0" title="0">{
                 return tbr.AsCoreTabs()
         }</span>
         <span class="cov0" title="0">return nil</span>
+}
+
+func (tb *Tab) Label() string <span class="cov0" title="0">{
+        if tb.Text != "" </span><span class="cov0" title="0">{
+                return tb.Text
+        }</span>
+        <span class="cov0" title="0">return tb.Name</span>
 }
 </pre>
 		
@@ -59620,10 +59627,10 @@ func (wl *renderWindowList) add(w *renderWindow) <span class="cov8" title="1">{
 }</span>
 
 // delete removes a window from the list.
-func (wl *renderWindowList) delete(w *renderWindow) <span class="cov8" title="1">{
+func (wl *renderWindowList) delete(w *renderWindow) <span class="cov0" title="0">{
         renderWindowGlobalMu.Lock()
         defer renderWindowGlobalMu.Unlock()
-        *wl = slices.DeleteFunc(*wl, func(rw *renderWindow) bool </span><span class="cov8" title="1">{
+        *wl = slices.DeleteFunc(*wl, func(rw *renderWindow) bool </span><span class="cov0" title="0">{
                 return rw == w
         }</span>)
 }
