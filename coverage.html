@@ -467,7 +467,7 @@
 				
 				<option value="file205">cogentcore.org/core/core/handle.go (78.3%)</option>
 				
-				<option value="file206">cogentcore.org/core/core/html.go (53.9%)</option>
+				<option value="file206">cogentcore.org/core/core/html.go (53.2%)</option>
 				
 				<option value="file207">cogentcore.org/core/core/icon.go (82.9%)</option>
 				
@@ -1171,17 +1171,17 @@
 				
 				<option value="file557">cogentcore.org/core/text/parse/parser/typegen.go (9.1%)</option>
 				
-				<option value="file558">cogentcore.org/core/text/parse/syms/cache.go (56.2%)</option>
+				<option value="file558">cogentcore.org/core/text/parse/syms/cache.go (67.2%)</option>
 				
 				<option value="file559">cogentcore.org/core/text/parse/syms/complete.go (0.0%)</option>
 				
-				<option value="file560">cogentcore.org/core/text/parse/syms/enumgen.go (0.0%)</option>
+				<option value="file560">cogentcore.org/core/text/parse/syms/enumgen.go (22.2%)</option>
 				
 				<option value="file561">cogentcore.org/core/text/parse/syms/kinds.go (63.2%)</option>
 				
-				<option value="file562">cogentcore.org/core/text/parse/syms/symbol.go (29.0%)</option>
+				<option value="file562">cogentcore.org/core/text/parse/syms/symbol.go (31.8%)</option>
 				
-				<option value="file563">cogentcore.org/core/text/parse/syms/symmap.go (17.1%)</option>
+				<option value="file563">cogentcore.org/core/text/parse/syms/symmap.go (14.6%)</option>
 				
 				<option value="file564">cogentcore.org/core/text/parse/syms/symstack.go (42.9%)</option>
 				
@@ -36746,7 +36746,6 @@ var htmlElementNames = map[string]string{
         "slider":     "input",
         "meter":      "progress",
         "chooser":    "select",
-        "editor":     "textarea",
         "pre":        "textarea",
         "switches":   "div",
         "switch":     "input",
@@ -36784,6 +36783,8 @@ func toHTML(w Widget, e *xml.Encoder, b *bytes.Buffer) error <span class="cov8" 
         <span class="cov8" title="1">switch typ.Name </span>{
         case "cogentcore.org/cogent/canvas.Canvas", "cogentcore.org/cogent/code.Code":<span class="cov0" title="0">
                 se.Name.Local = "div"</span>
+        case "cogentcore.org/core/textcore.Editor":<span class="cov0" title="0">
+                se.Name.Local = "textarea"</span>
         }
         <span class="cov8" title="1">if se.Name.Local == "textarea" </span><span class="cov0" title="0">{
                 wb.Styles.Min.X.Pw(95)
@@ -53761,7 +53762,7 @@ func (tf *TextField) renderCursor(on bool) <span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if !on </span><span class="cov8" title="1">{
-                if tf.Scene == nil </span><span class="cov0" title="0">{
+                if tf.Scene == nil || tf.Scene.Stage == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov8" title="1">ms := tf.Scene.Stage.Main
@@ -127632,13 +127633,13 @@ func GoRelPath(filename string) (string, error) <span class="cov8" title="1">{
         <span class="cov8" title="1">relfn := absfn
         got := false
         for _, srcDir := range build.Default.SrcDirs() </span><span class="cov8" title="1">{
-                if strings.HasPrefix(absfn, srcDir) </span><span class="cov0" title="0">{
+                if strings.HasPrefix(absfn, srcDir) </span><span class="cov8" title="1">{
                         relfn = strings.TrimPrefix(absfn, srcDir)
                         got = true
                         break</span>
                 }
         }
-        <span class="cov8" title="1">if got </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if got </span><span class="cov8" title="1">{
                 return relfn, nil
         }</span>
         <span class="cov8" title="1">usr, err := user.Current()
@@ -127713,7 +127714,7 @@ func OpenSymCache(lang fileinfo.Known, filename string) (*Symbol, time.Time, err
         if os.IsNotExist(err) </span><span class="cov8" title="1">{
                 return nil, time.Time{}, err
         }</span>
-        <span class="cov0" title="0">sy := &amp;Symbol{}
+        <span class="cov8" title="1">sy := &amp;Symbol{}
         err = sy.OpenJSON(cfile)
         return sy, info.ModTime(), err</span>
 }
@@ -127833,7 +127834,7 @@ func (i Kinds) String() string <span class="cov0" title="0">{ return enums.Strin
 
 // SetString sets the Kinds value from its string representation,
 // and returns an error if the string is invalid.
-func (i *Kinds) SetString(s string) error <span class="cov0" title="0">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
+func (i *Kinds) SetString(s string) error <span class="cov8" title="1">{ return enums.SetString(i, s, _KindsValueMap, "Kinds") }</span>
 
 // Int64 returns the Kinds value as an int64.
 func (i Kinds) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
@@ -127854,7 +127855,7 @@ func (i Kinds) Values() []enums.Enum <span class="cov0" title="0">{ return enums
 func (i Kinds) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Kinds) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
+func (i *Kinds) UnmarshalText(text []byte) error <span class="cov8" title="1">{ return enums.UnmarshalText(i, text, "Kinds") }</span>
 </pre>
 		
 		<pre class="file" id="file561" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -128454,12 +128455,12 @@ func (sy *Symbol) CopyFromScope(src *Symbol) <span class="cov8" title="1">{
 }</span>
 
 // OpenJSON opens from a JSON-formatted file.
-func (sy *Symbol) OpenJSON(filename string) error <span class="cov0" title="0">{
+func (sy *Symbol) OpenJSON(filename string) error <span class="cov8" title="1">{
         b, err := os.ReadFile(filename)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, sy)</span>
+        <span class="cov8" title="1">return json.Unmarshal(b, sy)</span>
 }
 
 // SaveJSON saves to a JSON-formatted file.
@@ -128686,12 +128687,12 @@ func (sm *SymMap) FindName(nm string) (*Symbol, bool) <span class="cov0" title="
 
 // FindNameScoped looks for given symbol name within this map and any children on the map
 // that are of subcategory token.NameScope (i.e., namespace, module, package, library)
-func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov8" title="1">{
+func (sm *SymMap) FindNameScoped(nm string) (*Symbol, bool) <span class="cov0" title="0">{
         if *sm == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
-        <span class="cov8" title="1">sy, has := (*sm)[nm]
-        if has </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sy, has := (*sm)[nm]
+        if has </span><span class="cov0" title="0">{
                 return sy, has
         }</span>
         <span class="cov0" title="0">for _, ss := range *sm </span><span class="cov0" title="0">{
