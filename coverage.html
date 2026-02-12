@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/content/buttons.go (10.3%)</option>
 				
-				<option value="file184">cogentcore.org/core/content/content.go (44.8%)</option>
+				<option value="file184">cogentcore.org/core/content/content.go (49.5%)</option>
 				
 				<option value="file185">cogentcore.org/core/content/examples/basic/basic.go (0.0%)</option>
 				
@@ -431,7 +431,7 @@
 				
 				<option value="file187">cogentcore.org/core/content/handlers.go (37.0%)</option>
 				
-				<option value="file188">cogentcore.org/core/content/history.go (5.6%)</option>
+				<option value="file188">cogentcore.org/core/content/history.go (20.4%)</option>
 				
 				<option value="file189">cogentcore.org/core/content/settings.go (21.1%)</option>
 				
@@ -453,7 +453,7 @@
 				
 				<option value="file198">cogentcore.org/core/core/canvas.go (100.0%)</option>
 				
-				<option value="file199">cogentcore.org/core/core/chooser.go (73.6%)</option>
+				<option value="file199">cogentcore.org/core/core/chooser.go (67.8%)</option>
 				
 				<option value="file200">cogentcore.org/core/core/collapser.go (0.0%)</option>
 				
@@ -461,7 +461,7 @@
 				
 				<option value="file202">cogentcore.org/core/core/colorpicker.go (6.0%)</option>
 				
-				<option value="file203">cogentcore.org/core/core/completer.go (46.1%)</option>
+				<option value="file203">cogentcore.org/core/core/completer.go (38.2%)</option>
 				
 				<option value="file204">cogentcore.org/core/core/dialog.go (37.7%)</option>
 				
@@ -511,7 +511,7 @@
 				
 				<option value="file227">cogentcore.org/core/core/pages.go (0.0%)</option>
 				
-				<option value="file228">cogentcore.org/core/core/popupstage.go (46.2%)</option>
+				<option value="file228">cogentcore.org/core/core/popupstage.go (44.8%)</option>
 				
 				<option value="file229">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
@@ -29806,17 +29806,17 @@ func (ct *Content) Init() <span class="cov8" title="1">{
                 <span class="cov8" title="1">tree.Add(p, func(w *core.Frame) </span><span class="cov8" title="1">{
                         ct.rightFrame = w
                         w.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
-                                if core.TheApp.Platform() == system.Web || core.GenerateHTML != nil </span><span class="cov8" title="1">{
+                                if core.TheApp.Platform() == system.Web || system.GenerateHTMLArg() </span><span class="cov0" title="0">{
                                         ct.pageMaker(p, 0)
-                                }</span> else<span class="cov0" title="0"> {
-                                        tree.Add(p, func(w *core.Tabs) </span><span class="cov0" title="0">{
+                                }</span> else<span class="cov8" title="1"> {
+                                        tree.Add(p, func(w *core.Tabs) </span><span class="cov8" title="1">{
                                                 ct.tabs = w
                                                 w.SetType(core.FunctionalTabs).SetNewTabButton(true)
                                                 w.NewTabFunc = func(index int) </span><span class="cov0" title="0">{
                                                         ct.newTab(ct.tabs.TabAtIndex(index))
                                                         ct.open("", true)
                                                 }</span>
-                                                <span class="cov0" title="0">w.CloseTabFunc = func(index int) </span><span class="cov0" title="0">{
+                                                <span class="cov8" title="1">w.CloseTabFunc = func(index int) </span><span class="cov0" title="0">{
                                                         ct.history = slices.Delete(ct.history, index, index+1)
                                                         _, ci := ct.tabs.CurrentTab()
                                                         h := ct.history[ci]
@@ -29826,11 +29826,11 @@ func (ct *Content) Init() <span class="cov8" title="1">{
                                                                 ct.toolbar.Update()
                                                         }</span>
                                                 }
-                                                <span class="cov0" title="0">fr, _ := w.NewTab("Content")
+                                                <span class="cov8" title="1">fr, _ := w.NewTab("Content")
                                                 h := &amp;History{}
                                                 h.Save(ct.current.Clone())
                                                 ct.history = []*History{h}
-                                                fr.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{ ct.pageMaker(p, 0) }</span>)
+                                                fr.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{ ct.pageMaker(p, 0) }</span>)
                                         })
                                 }
                         })
@@ -29846,10 +29846,10 @@ func (ct *Content) Init() <span class="cov8" title="1">{
 
 // pageFrame returns the current frame for rendering the page.
 func (ct *Content) pageFrame() *core.Frame <span class="cov8" title="1">{
-        if ct.tabs == nil </span><span class="cov8" title="1">{
+        if ct.tabs == nil </span><span class="cov0" title="0">{
                 return ct.rightFrame
         }</span>
-        <span class="cov0" title="0">w, _ := ct.tabs.CurrentTab()
+        <span class="cov8" title="1">w, _ := ct.tabs.CurrentTab()
         return w.(*core.Frame)</span>
 }
 
@@ -29867,12 +29867,12 @@ func (ct *Content) pageMaker(p *tree.Plan, tabIdx int) <span class="cov8" title=
                         }
                 })
                 <span class="cov8" title="1">w.Maker(func(p *tree.Plan) </span><span class="cov8" title="1">{
-                        if ct.tabs != nil </span><span class="cov0" title="0">{
+                        if ct.tabs != nil </span><span class="cov8" title="1">{
                                 _, ci := ct.tabs.CurrentTab()
                                 if ci != tabIdx </span><span class="cov0" title="0">{
                                         return
                                 }</span>
-                                <span class="cov0" title="0">h := ct.history[tabIdx]
+                                <span class="cov8" title="1">h := ct.history[tabIdx]
                                 lc := h.Records[h.Index]
                                 ct.current = *lc</span>
                         }
@@ -29967,7 +29967,7 @@ func (ct *Content) SetSource(source fs.FS) *Content <span class="cov8" title="1"
         }))
         <span class="cov8" title="1">ct.categories = maps.Keys(ct.pagesByCategory)
         slices.SortFunc(ct.categories, func(a, b string) int </span><span class="cov8" title="1">{
-                if a == "Other" </span><span class="cov8" title="1">{
+                if a == "Other" </span><span class="cov0" title="0">{
                         return 1
                 }</span>
                 <span class="cov8" title="1">if b == "Other" </span><span class="cov8" title="1">{
@@ -31005,7 +31005,7 @@ func (lc *Location) String() string <span class="cov0" title="0">{
         <span class="cov0" title="0">return fmt.Sprintf("%q", lc.URL)</span>
 }
 
-func (lc *Location) Clone() *Location <span class="cov0" title="0">{
+func (lc *Location) Clone() *Location <span class="cov8" title="1">{
         nc := &amp;Location{}
         *nc = *lc
         return nc
@@ -31022,8 +31022,8 @@ type History struct {
         Records []*Location
 }
 
-func (hs *History) Save(lc *Location) <span class="cov0" title="0">{
-        if hs.Records == nil </span><span class="cov0" title="0">{
+func (hs *History) Save(lc *Location) <span class="cov8" title="1">{
+        if hs.Records == nil </span><span class="cov8" title="1">{
                 hs.Records = make([]*Location, 1)
                 hs.Index = 0
                 hs.Records[0] = lc
@@ -32294,12 +32294,12 @@ func (ch *Chooser) Init() <span class="cov8" title="1">{
                                         s.Max.X.Zero()          // constrained by parent
                                         s.SetTextWrap(false)
                                 }</span>)
-                                <span class="cov8" title="1">w.SetValidator(func() error </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">w.SetValidator(func() error </span><span class="cov0" title="0">{
                                         err := ch.setCurrentText(w.Text())
-                                        if err == nil </span><span class="cov8" title="1">{
+                                        if err == nil </span><span class="cov0" title="0">{
                                                 ch.SendChange()
                                         }</span>
-                                        <span class="cov8" title="1">return err</span>
+                                        <span class="cov0" title="0">return err</span>
                                 })
                                 <span class="cov8" title="1">w.OnFocus(func(e events.Event) </span><span class="cov8" title="1">{
                                         if ch.IsReadOnly() </span><span class="cov0" title="0">{
@@ -32311,7 +32311,7 @@ func (ch *Chooser) Init() <span class="cov8" title="1">{
                                         ch.CallItemsFuncs()
                                         w.offerComplete()
                                 }</span>)
-                                <span class="cov8" title="1">w.OnKeyChord(func(e events.Event) </span><span class="cov8" title="1">{
+                                <span class="cov8" title="1">w.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                                         kf := keymap.Of(e.KeyChord())
                                         if kf == keymap.Abort </span><span class="cov0" title="0">{
                                                 if w.error != nil </span><span class="cov0" title="0">{
@@ -32498,26 +32498,26 @@ func (ch *Chooser) SetCurrentIndex(index int) *Chooser <span class="cov8" title=
 
 // setCurrentText sets the current index and item based on the given text string.
 // It can only be used for editable choosers.
-func (ch *Chooser) setCurrentText(text string) error <span class="cov8" title="1">{
-        for i, item := range ch.Items </span><span class="cov8" title="1">{
+func (ch *Chooser) setCurrentText(text string) error <span class="cov0" title="0">{
+        for i, item := range ch.Items </span><span class="cov0" title="0">{
                 if text == item.GetText() </span><span class="cov0" title="0">{
                         ch.SetCurrentIndex(i)
                         return nil
                 }</span>
         }
-        <span class="cov8" title="1">if !(ch.AllowNew || ch.DefaultNew) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if !(ch.AllowNew || ch.DefaultNew) </span><span class="cov0" title="0">{
                 return errors.New("unknown value")
         }</span>
-        <span class="cov8" title="1">ch.Items = append(ch.Items, ChooserItem{Value: text})
+        <span class="cov0" title="0">ch.Items = append(ch.Items, ChooserItem{Value: text})
         ch.SetCurrentIndex(len(ch.Items) - 1)
         return nil</span>
 }
 
 // showCurrentItem updates the display to present the current item.
 func (ch *Chooser) showCurrentItem() *Chooser <span class="cov8" title="1">{
-        if ch.Editable </span><span class="cov8" title="1">{
+        if ch.Editable </span><span class="cov0" title="0">{
                 tf := ch.textField
-                if tf != nil </span><span class="cov8" title="1">{
+                if tf != nil </span><span class="cov0" title="0">{
                         tf.SetText(ch.CurrentItem.GetText())
                 }</span>
         } else<span class="cov8" title="1"> {
@@ -32651,9 +32651,9 @@ func (ch *Chooser) completeMatch(data any, text string, posLine, posChar int) (m
                 }
         }</span>
         <span class="cov8" title="1">md.Matches = complete.MatchSeedCompletion(comps, md.Seed)
-        if ch.AllowNew &amp;&amp; text != "" &amp;&amp; !slices.ContainsFunc(md.Matches, func(c complete.Completion) bool </span><span class="cov8" title="1">{
+        if ch.AllowNew &amp;&amp; text != "" &amp;&amp; !slices.ContainsFunc(md.Matches, func(c complete.Completion) bool </span><span class="cov0" title="0">{
                 return c.Text == text
-        }</span>) <span class="cov8" title="1">{
+        }</span>) <span class="cov0" title="0">{
                 md.Matches = append(md.Matches, complete.Completion{
                         Text:  text,
                         Label: "Add " + text,
@@ -33135,7 +33135,7 @@ func (c *Complete) Show(ctx Widget, pos image.Point, text string) <span class="c
                 return
         }</span>
         <span class="cov8" title="1">wait := TimingSettings.CompleteWaitDuration
-        if c.stage != nil </span><span class="cov8" title="1">{
+        if c.stage != nil </span><span class="cov0" title="0">{
                 c.Cancel()
         }</span>
         <span class="cov8" title="1">if wait == 0 </span><span class="cov8" title="1">{
@@ -33205,7 +33205,7 @@ func (c *Complete) showNowImpl(ctx Widget, pos image.Point, text string) bool <s
         for i := 0; i &lt; len(c.completions); i++ </span><span class="cov8" title="1">{
                 cmp := &amp;c.completions[i]
                 text := cmp.Text
-                if cmp.Label != "" </span><span class="cov8" title="1">{
+                if cmp.Label != "" </span><span class="cov0" title="0">{
                         text = cmp.Label
                 }</span>
                 <span class="cov8" title="1">icon := cmp.Icon
@@ -33234,11 +33234,11 @@ func (c *Complete) showNowImpl(ctx Widget, pos image.Point, text string) bool <s
 // Cancel cancels any existing or pending completion.
 // Call when new events nullify prior completions.
 // Returns true if canceled.
-func (c *Complete) Cancel() bool <span class="cov8" title="1">{
+func (c *Complete) Cancel() bool <span class="cov0" title="0">{
         if c.stage == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">st := c.stage
+        <span class="cov0" title="0">st := c.stage
         c.stage = nil
         st.ClosePopup()
         return true</span>
@@ -44527,12 +44527,12 @@ func (st *Stage) closePopupAsync() <span class="cov0" title="0">{
 }</span>
 
 // ClosePopup closes this stage as a popup, returning whether it was closed.
-func (st *Stage) ClosePopup() bool <span class="cov8" title="1">{
+func (st *Stage) ClosePopup() bool <span class="cov0" title="0">{
         // NOTE: this is critical for Completer to not crash due to async closing
         if st.Main == nil || st.popups == nil || st.Mains == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">return st.popups.deleteStage(st)</span>
+        <span class="cov0" title="0">return st.popups.deleteStage(st)</span>
 }
 
 // closePopupAndBelow closes this stage as a popup,
