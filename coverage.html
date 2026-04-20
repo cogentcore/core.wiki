@@ -22986,28 +22986,28 @@ func (ld *linuxDistro) String() string <span class="cov8" title="1">{
 // based on https://docs.fyne.io/started.
 var linuxDistros = []*linuxDistro{
         {name: "Debian/Ubuntu", sudo: true, tool: "apt", command: []string{"install"}, packages: []string{
-                "gcc", "libgl1-mesa-dev", "libegl1-mesa-dev", "mesa-vulkan-drivers", "xorg-dev",
+                "gcc", "libgl1-mesa-dev", "libegl1-mesa-dev", "mesa-vulkan-drivers", "xorg-dev", "libwayland-dev", "libxkbcommon-dev",
         }},
         {name: "Fedora", sudo: true, tool: "dnf", command: []string{"install"}, packages: []string{
-                "gcc", "libX11-devel", "libXcursor-devel", "libXrandr-devel", "libXinerama-devel", "mesa-libGL-devel", "libXi-devel", "libXxf86vm-devel", "mesa-vulkan-drivers",
+                "gcc", "libX11-devel", "libXcursor-devel", "libXrandr-devel", "libXinerama-devel", "mesa-libGL-devel", "libXi-devel", "libXxf86vm-devel", "mesa-vulkan-drivers", "wayland-devel", "libxkbcommon-devel",
         }},
         {name: "Arch", sudo: true, tool: "pacman", command: []string{"-S"}, packages: []string{
-                "xorg-server-devel", "libxcursor", "libxrandr", "libxinerama", "libxi", "vulkan-swrast",
+                "xorg-server-devel", "libxcursor", "libxrandr", "libxinerama", "libxi", "vulkan-swrast", "wayland", "libxkbcommon",
         }},
         {name: "Solus", sudo: true, tool: "eopkg", command: []string{"it", "-c"}, packages: []string{
-                "system.devel", "mesalib-devel", "libxrandr-devel", "libxcursor-devel", "libxi-devel", "libxinerama-devel", "vulkan",
+                "system.devel", "mesalib-devel", "libxrandr-devel", "libxcursor-devel", "libxi-devel", "libxinerama-devel", "vulkan", "wayland-devel", "libxkbcommon-devel",
         }},
         {name: "openSUSE", sudo: true, tool: "zypper", command: []string{"install"}, packages: []string{
-                "gcc", "libXcursor-devel", "libXrandr-devel", "Mesa-libGL-devel", "libXi-devel", "libXinerama-devel", "libXxf86vm-devel", "libvulkan1",
+                "gcc", "libXcursor-devel", "libXrandr-devel", "libxkbcommon", "Mesa-libGL-devel", "libXi-devel", "libXinerama-devel", "libXxf86vm-devel", "libvulkan1", "wayland-devel",
         }},
         {name: "Void", sudo: true, tool: "xbps-install", command: []string{"-S"}, packages: []string{
-                "base-devel", "xorg-server-devel", "libXrandr-devel", "libXcursor-devel", "libXinerama-devel", "vulkan-loader",
+                "base-devel", "xorg-server-devel", "libXrandr-devel", "libXcursor-devel", "libXinerama-devel", "vulkan-loader", "wayland-devel", "libxkbcommon-devel",
         }},
         {name: "Alpine", sudo: true, tool: "apk", command: []string{"add"}, packages: []string{
-                "gcc", "libxcursor-dev", "libxrandr-dev", "libxinerama-dev", "libxi-dev", "linux-headers", "mesa-dev", "vulkan-loader",
+                "gcc", "libxcursor-dev", "libxrandr-dev", "libxinerama-dev", "libxi-dev", "linux-headers", "mesa-dev", "vulkan-loader", "wayland-dev", "libxkbcommon-dev",
         }},
         {name: "NixOS", sudo: false, tool: "nix-shell", command: []string{"-p"}, packages: []string{
-                "libGL", "pkg-config", "xorg.libX11.dev", "xorg.libXcursor", "xorg.libXi", "xorg.libXinerama", "xorg.libXrandr", "xorg.libXxf86vm", "mesa.drivers", "vulkan-loader",
+                "libGL", "pkg-config", "xorg.libX11.dev", "xorg.libXcursor", "xorg.libXi", "xorg.libXinerama", "xorg.libXrandr", "xorg.libXxf86vm", "mesa.drivers", "vulkan-loader", "wayland", "libxkbcommon",
         }},
 }
 </pre>
@@ -97608,18 +97608,15 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
                 pos := off.Add(math32.Vec2(math32.FromFixed(g.XOffset), -math32.FromFixed(g.YOffset)))
                 bb := run.GlyphBoundsBox(g).Translate(off)
                 // rs.StrokeBounds(ctx, bb, colors.Yellow)
-
-                data := run.Face.GlyphData(g.GlyphID)
-                switch format := data.(type) </span>{
-                case font.GlyphOutline:<span class="cov0" title="0">
-                        rs.GlyphOutline(ctx, run, g, format, fill, stroke, bb, pos, identity)</span>
-                case font.GlyphBitmap:<span class="cov0" title="0">
-                        rs.GlyphBitmap(ctx, run, g, format, fill, stroke, bb, pos, identity)</span>
-                case font.GlyphSVG:<span class="cov0" title="0">
-                        rs.GlyphSVG(ctx, run, g, format.Source, bb, pos, identity)</span>
-                default:<span class="cov0" title="0">
-                        fmt.Printf("unrecognized glyph data: %T\n", data)</span>
-                }
+                if data, ok := run.Face.GlyphDataSVG(g.GlyphID); ok </span><span class="cov0" title="0">{
+                        rs.GlyphSVG(ctx, run, g, data.Source, bb, pos, identity)
+                }</span> else<span class="cov0" title="0"> if data, ok := run.Face.GlyphDataBitmap(g.GlyphID); ok </span><span class="cov0" title="0">{
+                        rs.GlyphBitmap(ctx, run, g, data, fill, stroke, bb, pos, identity)
+                }</span> else<span class="cov0" title="0"> if data, ok := run.Face.GlyphDataOutline(g.GlyphID); ok </span><span class="cov0" title="0">{
+                        rs.GlyphOutline(ctx, run, g, data, fill, stroke, bb, pos, identity)
+                }</span> else<span class="cov0" title="0"> {
+                        fmt.Printf("unrecognized glyph data for glyphID: %v, face: %v\n", g.GlyphID, run.Face.Describe().Family)
+                }</span>
                 <span class="cov0" title="0">off.X += math32.FromFixed(g.XAdvance)
                 off.Y -= math32.FromFixed(g.YAdvance)</span>
         }
@@ -115360,7 +115357,7 @@ func (ls *Lines) SetWidth(vid int, wd int) bool <span class="cov0" title="0">{
         defer ls.Unlock()
         vw := ls.view(vid)
         if vw != nil </span><span class="cov0" title="0">{
-                if vw.width == wd </span><span class="cov0" title="0">{
+                if vw.width == wd || wd == 0 </span><span class="cov0" title="0">{
                         return false
                 }</span>
                 <span class="cov0" title="0">vw.width = wd
