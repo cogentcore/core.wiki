@@ -1091,7 +1091,7 @@
 				
 				<option value="file517">cogentcore.org/core/text/lines/file.go (9.3%)</option>
 				
-				<option value="file518">cogentcore.org/core/text/lines/layout.go (85.0%)</option>
+				<option value="file518">cogentcore.org/core/text/lines/layout.go (84.5%)</option>
 				
 				<option value="file519">cogentcore.org/core/text/lines/lines.go (65.2%)</option>
 				
@@ -117648,10 +117648,14 @@ func (ls *Lines) layoutViewLine(ln, width int, txt []rune, mu rich.Text) ([]rich
         }</span>
         <span class="cov8" title="1">muls := make([]rich.Text, 0, nb+1)
         last := 0
+        ltn := len(lt)
         for _, si := range breaks </span><span class="cov8" title="1">{
-                muls = append(muls, lt[last:si])
-                last = si
-        }</span>
+                if si &lt; last || si &gt; ltn </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">muls = append(muls, lt[last:si])
+                last = si</span>
+        }
         <span class="cov8" title="1">muls = append(muls, lt[last:])
         return muls, vst</span>
 }
