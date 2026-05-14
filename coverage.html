@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/content/buttons.go (10.3%)</option>
 				
-				<option value="file184">cogentcore.org/core/content/content.go (49.8%)</option>
+				<option value="file184">cogentcore.org/core/content/content.go (48.6%)</option>
 				
 				<option value="file185">cogentcore.org/core/content/examples/basic/basic.go (0.0%)</option>
 				
@@ -807,7 +807,7 @@
 				
 				<option value="file375">cogentcore.org/core/paint/pdf/pdf.go (62.1%)</option>
 				
-				<option value="file376">cogentcore.org/core/paint/pdf/text.go (64.8%)</option>
+				<option value="file376">cogentcore.org/core/paint/pdf/text.go (65.8%)</option>
 				
 				<option value="file377">cogentcore.org/core/paint/pdf/writer.go (63.3%)</option>
 				
@@ -29907,11 +29907,27 @@ func (ct *Content) pageMaker(p *tree.Plan, tabIdx int) <span class="cov8" title=
                                         }</span>)
                                 })
                         }
+                        <span class="cov8" title="1">if !ct.inPDFRender &amp;&amp; len(ct.current.Page.Affiliations) &gt; 0 </span><span class="cov0" title="0">{
+                                tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                                        w.SetType(core.TextBodyLarge)
+                                        w.Updater(func() </span><span class="cov0" title="0">{
+                                                w.SetText(ct.current.Page.Affiliations)
+                                        }</span>)
+                                })
+                        }
                         <span class="cov8" title="1">if !ct.inPDFRender &amp;&amp; !ct.current.Page.Date.IsZero() </span><span class="cov0" title="0">{
                                 tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                                         w.SetType(core.TextTitleMedium)
                                         w.Updater(func() </span><span class="cov0" title="0">{
                                                 w.SetText(ct.current.Page.Date.Format("January 2, 2006"))
+                                        }</span>)
+                                })
+                        }
+                        <span class="cov8" title="1">if !ct.inPDFRender &amp;&amp; len(ct.current.Page.Abstract) &gt; 0 </span><span class="cov0" title="0">{
+                                tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                                        w.SetType(core.TextBodyLarge)
+                                        w.Updater(func() </span><span class="cov0" title="0">{
+                                                w.SetText("&lt;b&gt;Abstract:&lt;/b&gt; " + ct.current.Page.Abstract)
                                         }</span>)
                                 })
                         }
@@ -29985,7 +30001,7 @@ func (ct *Content) SetSource(source fs.FS) *Content <span class="cov8" title="1"
                 if a == "Other" </span><span class="cov8" title="1">{
                         return 1
                 }</span>
-                <span class="cov8" title="1">if b == "Other" </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if b == "Other" </span><span class="cov0" title="0">{
                         return -1
                 }</span>
                 <span class="cov8" title="1">v := cmp.Compare(len(ct.pagesByCategory[b]), len(ct.pagesByCategory[a]))
@@ -83808,7 +83824,6 @@ func (r *PDF) textRunRegions(m math32.Matrix2, run *shapedgt.Run, ln *shaped.Lin
 func (r *PDF) textRun(style *styles.Paint, m math32.Matrix2, run *shapedgt.Run, ln *shaped.Line, lns *shaped.Lines, runes []rune, clr image.Image, off math32.Vector2) <span class="cov8" title="1">{
         // dir := run.Direction
         region := run.Runes()
-        offTrans := math32.Translate2D(off.X, off.Y)
         rbb := run.MaxBounds.Translate(off)
         fill := clr
         if run.FillColor != nil </span><span class="cov8" title="1">{
@@ -83817,13 +83832,23 @@ func (r *PDF) textRun(style *styles.Paint, m math32.Matrix2, run *shapedgt.Run, 
         <span class="cov8" title="1">fsz := math32.FromFixed(run.Size)
         lineW := max(fsz/16, 1) // 1 at 16, bigger if biggerr
         if run.Math.Path != nil </span><span class="cov8" title="1">{
-                r.w.PushTransform(offTrans)
+                r.w.PushTransform(math32.Translate2D(off.X, off.Y))
                 psty := *style
                 psty.Stroke.Color = run.StrokeColor
                 psty.Fill.Color = fill
                 r.Path(*run.Math.Path, &amp;psty, math32.Identity2())
                 r.w.PopStack()
                 return
+        }</span>
+        <span class="cov8" title="1">sty := run.Font.Style(&amp;style.Text)
+        // https://en.wikipedia.org/wiki/Subscript_and_superscript: latex does -.14 sub, .25 super
+        // others often use -.33 and .33
+        if sty.Special == rich.Super </span><span class="cov8" title="1">{
+                off.X += 0.05 * fsz // tends to be cramped otherwise
+                off.Y -= 0.25 * fsz
+        }</span> else<span class="cov8" title="1"> if sty.Special == rich.Sub </span><span class="cov8" title="1">{
+                off.X += 0.05 * fsz // tends to be cramped otherwise
+                off.Y += 0.14 * fsz
         }</span>
 
         <span class="cov8" title="1">idm := math32.Identity2()
@@ -83846,7 +83871,7 @@ func (r *PDF) textRun(style *styles.Paint, m math32.Matrix2, run *shapedgt.Run, 
                 }</span>
         }
 
-        <span class="cov8" title="1">r.w.StartTextObject(offTrans)
+        <span class="cov8" title="1">r.w.StartTextObject(math32.Translate2D(off.X, off.Y))
         r.setTextStyle(&amp;run.Font, style, fill, run.StrokeColor, math32.FromFixed(run.Size), lns.LineHeight)
         raw := string(runes[region.Start:region.End])
         r.w.WriteText(raw)
@@ -97636,6 +97661,15 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
                 rf.Draw()
                 rf.Clear()
                 return
+        }</span>
+
+        <span class="cov0" title="0">sty := run.Font.Style(&amp;ctx.Style.Text)
+        // https://en.wikipedia.org/wiki/Subscript_and_superscript: latex does -.14 sub, .25 super
+        // others often use -.33 and .33
+        if sty.Special == rich.Super </span><span class="cov0" title="0">{
+                off.Y -= 0.25 * fsz
+        }</span> else<span class="cov0" title="0"> if sty.Special == rich.Sub </span><span class="cov0" title="0">{
+                off.Y += 0.14 * fsz
         }</span>
 
         <span class="cov0" title="0">if run.Decoration.HasFlag(rich.Underline) || run.Decoration.HasFlag(rich.DottedUnderline) </span><span class="cov0" title="0">{
