@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/stage.go (73.5%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/stages.go (66.2%)</option>
+				<option value="file247">cogentcore.org/core/core/stages.go (65.5%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/style.go (92.0%)</option>
 				
@@ -51658,7 +51658,7 @@ func (sm *stages) runDeferred() <span class="cov8" title="1">{
                         continue</span>
                 }
                 <span class="cov8" title="1">sc := st.Scene
-                if sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
+                if sc.hasFlag(sceneContentSizing) </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov8" title="1">if sc.hasFlag(sceneHasDeferred) </span><span class="cov8" title="1">{
@@ -109478,6 +109478,14 @@ func NewKeyList(items []Item) *KeyList <span class="cov0" title="0">{
         <span class="cov0" title="0">return kl</span>
 }
 
+// AddItems adds items to this KeyList, replacing any duplicates with new items.
+func (kl *KeyList) AddItems(items []Item) <span class="cov0" title="0">{
+        for i := range items </span><span class="cov0" title="0">{
+                it := &amp;items[i]
+                kl.Set(it.CitationKey, it)
+        }</span>
+}
+
 // AlphaKeys returns an alphabetically sorted list of keys (case insensitive).
 func (kl *KeyList) AlphaKeys() []string <span class="cov0" title="0">{
         ks := slices.Clone(kl.Keys)
@@ -109619,8 +109627,9 @@ import (
 
 type Config struct {
 
-        // CSL JSON formatted file with the library of references to lookup citations in.
-        Refs string `flag:"r,refs" posarg:"0"`
+        // CSL JSON formatted file(s) (comma-separated list) with the library
+        // of references to lookup citations in.
+        Refs []string `flag:"r,refs" posarg:"0"`
 
         // Directory with markdown files to extract citations from.
         // Defaults to current directory if empty.
@@ -109646,13 +109655,20 @@ type Config struct {
 
 // Generate extracts citations and generates resulting references file.
 func Generate(c *Config) error <span class="cov0" title="0">{
-        refs, err := csl.Open(c.Refs)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">kl := csl.NewKeyList(refs)
+        var kl *csl.KeyList
+        for _, rf := range c.Refs </span><span class="cov0" title="0">{
+                refs, err := csl.Open(rf)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">if kl == nil </span><span class="cov0" title="0">{
+                        kl = csl.NewKeyList(refs)
+                }</span> else<span class="cov0" title="0"> {
+                        kl.AddItems(refs)
+                }</span>
+        }
 
-        if c.Dir == "" </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if c.Dir == "" </span><span class="cov0" title="0">{
                 c.Dir = "." + string(filepath.Separator)
         }</span>
         <span class="cov0" title="0">mds := fsx.Filenames(c.Dir, ".md")
