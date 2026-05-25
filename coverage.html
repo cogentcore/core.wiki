@@ -423,13 +423,13 @@
 				
 				<option value="file183">cogentcore.org/core/content/buttons.go (10.3%)</option>
 				
-				<option value="file184">cogentcore.org/core/content/content.go (48.3%)</option>
+				<option value="file184">cogentcore.org/core/content/content.go (47.9%)</option>
 				
 				<option value="file185">cogentcore.org/core/content/examples/basic/basic.go (0.0%)</option>
 				
 				<option value="file186">cogentcore.org/core/content/generatehtml.go (3.8%)</option>
 				
-				<option value="file187">cogentcore.org/core/content/handlers.go (36.1%)</option>
+				<option value="file187">cogentcore.org/core/content/handlers.go (35.7%)</option>
 				
 				<option value="file188">cogentcore.org/core/content/history.go (19.8%)</option>
 				
@@ -567,7 +567,7 @@
 				
 				<option value="file255">cogentcore.org/core/core/text.go (51.1%)</option>
 				
-				<option value="file256">cogentcore.org/core/core/textcursor.go (84.3%)</option>
+				<option value="file256">cogentcore.org/core/core/textcursor.go (76.5%)</option>
 				
 				<option value="file257">cogentcore.org/core/core/textfield.go (48.4%)</option>
 				
@@ -691,7 +691,7 @@
 				
 				<option value="file317">cogentcore.org/core/filetree/vcslog.go (0.0%)</option>
 				
-				<option value="file318">cogentcore.org/core/htmlcore/context.go (61.3%)</option>
+				<option value="file318">cogentcore.org/core/htmlcore/context.go (60.2%)</option>
 				
 				<option value="file319">cogentcore.org/core/htmlcore/examples/html/html.go (0.0%)</option>
 				
@@ -799,7 +799,7 @@
 				
 				<option value="file371">cogentcore.org/core/paint/pdf/layer.go (91.3%)</option>
 				
-				<option value="file372">cogentcore.org/core/paint/pdf/links.go (96.2%)</option>
+				<option value="file372">cogentcore.org/core/paint/pdf/links.go (96.3%)</option>
 				
 				<option value="file373">cogentcore.org/core/paint/pdf/page.go (18.9%)</option>
 				
@@ -807,7 +807,7 @@
 				
 				<option value="file375">cogentcore.org/core/paint/pdf/pdf.go (62.1%)</option>
 				
-				<option value="file376">cogentcore.org/core/paint/pdf/text.go (65.8%)</option>
+				<option value="file376">cogentcore.org/core/paint/pdf/text.go (66.2%)</option>
 				
 				<option value="file377">cogentcore.org/core/paint/pdf/writer.go (63.3%)</option>
 				
@@ -1119,7 +1119,7 @@
 				
 				<option value="file531">cogentcore.org/core/text/paginate/pdf.go (81.8%)</option>
 				
-				<option value="file532">cogentcore.org/core/text/paginate/runners.go (81.7%)</option>
+				<option value="file532">cogentcore.org/core/text/paginate/runners.go (78.9%)</option>
 				
 				<option value="file533">cogentcore.org/core/text/parse/cmd/parse/parse.go (0.0%)</option>
 				
@@ -29248,6 +29248,12 @@ type Page struct {
         // DateString is only used for parsing the date from the TOML front matter.
         DateString string `toml:"Date" json:"-"`
 
+        // Version is a version string, e.g., for pages that have some kind of publication
+        // status. Typically reserve for major changes, with the Date being used to track
+        // minor changes (typo fixes etc). Will be rendered with "Version: " prepended,
+        // in the same line as the date if date is set.
+        Version string
+
         // Authors are the optional author(s) of the page.
         Authors string
 
@@ -29921,7 +29927,19 @@ func (ct *Content) pageMaker(p *tree.Plan, tabIdx int) <span class="cov8" title=
                                 tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                                         w.SetType(core.TextTitleMedium)
                                         w.Updater(func() </span><span class="cov0" title="0">{
-                                                w.SetText(ct.current.Page.Date.Format("January 2, 2006"))
+                                                if ct.current.Page.Version != "" </span><span class="cov0" title="0">{
+                                                        w.SetText(ct.current.Page.Date.Format("January 2, 2006") + ", Version: " + ct.current.Page.Version)
+                                                }</span> else<span class="cov0" title="0"> {
+                                                        w.SetText(ct.current.Page.Date.Format("January 2, 2006"))
+                                                }</span>
+                                        })
+                                })
+                        }
+                        <span class="cov8" title="1">if !ct.inPDFRender &amp;&amp; ct.current.Page.Date.IsZero() &amp;&amp; ct.current.Page.Version != "" </span><span class="cov0" title="0">{
+                                tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                                        w.SetType(core.TextTitleMedium)
+                                        w.Updater(func() </span><span class="cov0" title="0">{
+                                                w.SetText(" Version: " + ct.current.Page.Version)
                                         }</span>)
                                 })
                         }
@@ -30011,7 +30029,7 @@ func (ct *Content) SetSource(source fs.FS) *Content <span class="cov8" title="1"
                 if a == "Other" </span><span class="cov8" title="1">{
                         return 1
                 }</span>
-                <span class="cov8" title="1">if b == "Other" </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if b == "Other" </span><span class="cov8" title="1">{
                         return -1
                 }</span>
                 <span class="cov8" title="1">v := cmp.Compare(len(ct.pagesByCategory[b]), len(ct.pagesByCategory[a]))
@@ -30489,7 +30507,12 @@ func (ct *Content) htmlIDAttributeHandler(ctx *htmlcore.Context, w io.Writer, no
                 return false
         }</span>
         <span class="cov0" title="0">if entering </span><span class="cov0" title="0">{
-                cp := "\n&lt;span id=\"" + value + "\"&gt;&lt;b&gt;" + lbl + ":&lt;/b&gt;"
+                cp := "\n&lt;span id=\"" + value + "\""
+                style := htmlcore.MDGetAttr(node, "style")
+                if style != "" </span><span class="cov0" title="0">{
+                        cp += fmt.Sprintf(" style=%q", style)
+                }</span>
+                <span class="cov0" title="0">cp += "&gt;&lt;b&gt;" + lbl + ":&lt;/b&gt;"
                 title := htmlcore.MDGetAttr(node, "title")
                 if title != "" </span><span class="cov0" title="0">{
                         cp += " " + title
@@ -31247,7 +31270,7 @@ func (s *SettingsData) Defaults() <span class="cov8" title="1">{
                 }</span> else<span class="cov0" title="0"> {
                         dt = time.Now().Format("January 2, 2006")
                 }</span>
-                <span class="cov0" title="0">ps.PDF.Title = paginate.CenteredTitle(pt, curPage.Authors, curPage.Affiliations, ura, dt, curPage.Reference, curPage.Abstract)
+                <span class="cov0" title="0">ps.PDF.Title = paginate.CenteredTitle(pt, curPage.Authors, curPage.Affiliations, ura, dt, curPage.Version, curPage.Reference, curPage.Abstract)
                 ps.PDF.TextStyler = paginate.APAHeaders
                 return ps</span>
         }
@@ -54749,7 +54772,7 @@ func TextCursor(on bool, w *WidgetBase, lastW *tree.Node, name string, width, he
                         return
                 }</span>
                 <span class="cov8" title="1">turnOn := sp.Properties["turnOn"].(bool) // force on
-                if !turnOn </span><span class="cov8" title="1">{
+                if !turnOn </span><span class="cov0" title="0">{
                         isOn := sp.Properties["on"].(bool)
                         lastSwitch := sp.Properties["lastSwitch"].(time.Time)
                         if TheApp.Platform() != system.Offscreen &amp;&amp; TimingSettings.CursorBlinkTime &gt; 0 &amp;&amp; time.Since(lastSwitch) &gt; TimingSettings.CursorBlinkTime </span><span class="cov0" title="0">{
@@ -54757,7 +54780,7 @@ func TextCursor(on bool, w *WidgetBase, lastW *tree.Node, name string, width, he
                                 sp.Properties["on"] = isOn
                                 sp.Properties["lastSwitch"] = time.Now()
                         }</span>
-                        <span class="cov8" title="1">if !isOn </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">if !isOn </span><span class="cov0" title="0">{
                                 return
                         }</span>
                 }
@@ -71743,7 +71766,7 @@ func (c *Context) config(w core.Widget) <span class="cov8" title="1">{
                         wb.SetName(attr.Val)
                         wb.SetProperty("id", attr.Val)</span>
                 case "style":<span class="cov0" title="0">
-                        c.setStyleAttr(c.Node, attr.Val)</span>
+                        c.SetStyleAttr(c.Node, attr.Val)</span>
                 default:<span class="cov8" title="1">
                         wb.SetProperty(attr.Key, attr.Val)</span>
                 }
@@ -71751,7 +71774,7 @@ func (c *Context) config(w core.Widget) <span class="cov8" title="1">{
         <span class="cov8" title="1">wb.SetProperty("tag", c.Node.Data)</span> // this is needed by handleWidget in general
 }
 
-func (c *Context) setStyleAttr(node *html.Node, style string) error <span class="cov0" title="0">{
+func (c *Context) SetStyleAttr(node *html.Node, style string) error <span class="cov0" title="0">{
         // our CSS parser is strict about semicolons, but
         // they aren't needed in normal inline styles in HTML
         if !strings.HasSuffix(style, ";") </span><span class="cov0" title="0">{
@@ -71855,9 +71878,13 @@ func (c *Context) applyStyleRules(node *html.Node, w core.Widget) <span class="c
         wb.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 for _, rule := range rules </span><span class="cov8" title="1">{
                         for _, decl := range rule.Declarations </span><span class="cov8" title="1">{
+                                if strings.HasPrefix(decl.Property, "paginate-") </span><span class="cov0" title="0">{
+                                        wb.SetProperty(decl.Property, decl.Value)
+                                        continue</span>
+                                }
                                 // TODO(kai/styproperties): parent style and context
-                                s.FromProperty(s, decl.Property, decl.Value, colors.BaseContext(colors.ToUniform(s.Color)))
-                        }</span>
+                                <span class="cov8" title="1">s.FromProperty(s, decl.Property, decl.Value, colors.BaseContext(colors.ToUniform(s.Color)))</span>
+                        }
                 }
         })
 }
@@ -71984,7 +72011,7 @@ func handleElement(ctx *Context) <span class="cov8" title="1">{
         }
 
         <span class="cov8" title="1">if slices.Contains(textTags, tag) </span><span class="cov0" title="0">{
-                handleTextTag(ctx)
+                ctx.handleWidget(ctx.Node, handleTextTag(ctx))
                 return
         }</span>
 
@@ -72253,7 +72280,7 @@ func handleImage(ctx *Context, tag string) core.Widget <span class="cov0" title=
         src := GetAttr(n, "src")
         alt := GetAttr(n, "alt")
         if pstyle != "" </span><span class="cov0" title="0">{
-                ctx.setStyleAttr(n, pstyle)
+                ctx.SetStyleAttr(n, pstyle)
         }</span>
         <span class="cov0" title="0">var newWidget core.Widget
         var resp *http.Response
@@ -82918,10 +82945,14 @@ func (w *pdfPage) AddAnchor(name string, pos math32.Vector2) <span class="cov8" 
 func (w *pdfPage) AddLink(uri string, rect math32.Box2) <span class="cov8" title="1">{
         ms := math32.Scale2D(w.pdf.globalScale, w.pdf.globalScale)
         rect = rect.MulMatrix2(ms)
+        bs := pdfDict{
+                "W": 0,
+        }
         annot := pdfDict{
                 "Type":    pdfName("Annot"),
                 "Subtype": pdfName("Link"),
-                "Border":  pdfArray{0, 0, 0},
+                "BS":      bs,
+                "C":       pdfArray{0.8, 0.8, 1.0},
                 "Rect":    pdfArray{rect.Min.X, w.height - rect.Max.Y, rect.Max.X, w.height - rect.Min.Y},
         }
         if len(uri) &gt; 0 &amp;&amp; uri[0] == '#' </span><span class="cov8" title="1">{ // local anchor actions
@@ -82929,6 +82960,7 @@ func (w *pdfPage) AddLink(uri string, rect math32.Box2) <span class="cov8" title
         }</span> else<span class="cov0" title="0"> {
                 annot["Contents"] = uri
                 annot["A"] = pdfDict{
+                        "Type":         pdfName("Action"),
                         "S":            pdfName("URI"),
                         pdfName("URI"): uri,
                 }
@@ -83950,6 +83982,10 @@ func (r *PDF) textRun(style *styles.Paint, m math32.Matrix2, run *shapedgt.Run, 
         <span class="cov8" title="1">r.w.StartTextObject(math32.Translate2D(off.X, off.Y))
         r.setTextStyle(&amp;run.Font, style, fill, run.StrokeColor, math32.FromFixed(run.Size), lns.LineHeight)
         raw := string(runes[region.Start:region.End])
+        raw = strings.ReplaceAll(raw, "https://", "https.//") // links need to be obfuscated, to prevent PDF auto-link detection!
+        raw = strings.ReplaceAll(raw, "http://", "http.//")   // links need to be obfuscated, to prevent PDF auto-link detection!
+        raw = strings.ReplaceAll(raw, "www.", "www:")
+        raw = strings.ReplaceAll(raw, "doi.", "doi:")
         r.w.WriteText(raw)
         r.w.EndTextObject()
 
@@ -84033,10 +84069,13 @@ func (r *PDF) links(lns *shaped.Lines, m math32.Matrix2, pos math32.Vector2) <sp
                 // note: link coordinates are in default user space, not current transform.
                 srb := lns.RuneBounds(lk.Range.Start)
                 erb := lns.RuneBounds(lk.Range.End)
+                rb := srb
                 if erb.Max.X &gt; srb.Max.X </span><span class="cov8" title="1">{
-                        srb.Max.X = erb.Max.X
+                        rb.Max.X = erb.Max.X
+                }</span> else<span class="cov0" title="0"> {
+                        rb.Max.X = lns.Bounds.Max.X
                 }</span>
-                <span class="cov8" title="1">rb := srb.Translate(pos)
+                <span class="cov8" title="1">rb = rb.Translate(pos)
                 rb = rb.MulMatrix2(m)
                 r.w.AddLink(lk.URL, rb)</span>
         }
@@ -120870,7 +120909,7 @@ func HeaderLeftPageNumber(header string) func(frame *core.Frame, opts *Options, 
 }
 
 // CenteredTitle inserts centered text elements for each element if non-empty.
-func CenteredTitle(title, authors, affiliations, url, date, reference, abstract string) func(frame *core.Frame, opts *Options) <span class="cov8" title="1">{
+func CenteredTitle(title, authors, affiliations, url, date, version, reference, abstract string) func(frame *core.Frame, opts *Options) <span class="cov8" title="1">{
         return func(frame *core.Frame, opts *Options) </span><span class="cov8" title="1">{
                 fr := core.NewFrame(frame)
                 fr.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
@@ -120912,7 +120951,17 @@ func CenteredTitle(title, authors, affiliations, url, date, reference, abstract 
                 <span class="cov8" title="1">core.NewSpace(fr).Styler(func(s *styles.Style) </span><span class="cov8" title="1">{ s.Min.Y.Em(1) }</span>)
 
                 <span class="cov8" title="1">if date != "" </span><span class="cov8" title="1">{
-                        core.NewText(fr).SetText(date).Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                        txt := date
+                        if version != "" </span><span class="cov8" title="1">{
+                                txt += ", Version: " + version
+                        }</span>
+                        <span class="cov8" title="1">core.NewText(fr).SetText(txt).Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+                                TextStyler(s)
+                                s.Font.Size = printer.Settings.FontSize
+                                s.Text.Align = text.Center
+                        }</span>)
+                } else<span class="cov0" title="0"> if version != "" </span><span class="cov0" title="0">{
+                        core.NewText(fr).SetText("Version: " + version).Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 TextStyler(s)
                                 s.Font.Size = printer.Settings.FontSize
                                 s.Text.Align = text.Center
