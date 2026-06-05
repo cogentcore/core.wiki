@@ -433,7 +433,7 @@
 				
 				<option value="file188">cogentcore.org/core/content/history.go (19.8%)</option>
 				
-				<option value="file189">cogentcore.org/core/content/settings.go (21.1%)</option>
+				<option value="file189">cogentcore.org/core/content/settings.go (19.0%)</option>
 				
 				<option value="file190">cogentcore.org/core/content/strings.go (0.0%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/keyedlist.go (66.9%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/layout.go (85.7%)</option>
+				<option value="file222">cogentcore.org/core/core/layout.go (85.6%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/list.go (25.0%)</option>
 				
@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/render.go (64.8%)</option>
+				<option value="file230">cogentcore.org/core/core/render.go (65.2%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/render_notjs.go (36.8%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/scene.go (70.1%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/scroll.go (37.8%)</option>
+				<option value="file235">cogentcore.org/core/core/scroll.go (45.7%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/search.go (0.0%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/sizeclasses.go (100.0%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/slider.go (78.5%)</option>
+				<option value="file241">cogentcore.org/core/core/slider.go (78.9%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/snackbar.go (87.5%)</option>
 				
@@ -549,11 +549,11 @@
 				
 				<option value="file246">cogentcore.org/core/core/stage.go (73.5%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/stages.go (66.2%)</option>
+				<option value="file247">cogentcore.org/core/core/stages.go (65.5%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/style.go (92.0%)</option>
 				
-				<option value="file249">cogentcore.org/core/core/svg.go (50.7%)</option>
+				<option value="file249">cogentcore.org/core/core/svg.go (0.0%)</option>
 				
 				<option value="file250">cogentcore.org/core/core/switch.go (95.1%)</option>
 				
@@ -569,7 +569,7 @@
 				
 				<option value="file256">cogentcore.org/core/core/textcursor.go (84.3%)</option>
 				
-				<option value="file257">cogentcore.org/core/core/textfield.go (48.4%)</option>
+				<option value="file257">cogentcore.org/core/core/textfield.go (48.5%)</option>
 				
 				<option value="file258">cogentcore.org/core/core/timepicker.go (21.0%)</option>
 				
@@ -581,7 +581,7 @@
 				
 				<option value="file262">cogentcore.org/core/core/treesync.go (12.5%)</option>
 				
-				<option value="file263">cogentcore.org/core/core/typegen.go (47.2%)</option>
+				<option value="file263">cogentcore.org/core/core/typegen.go (46.9%)</option>
 				
 				<option value="file264">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -29286,6 +29286,10 @@ type Page struct {
         // Draft indicates that the page is a draft and should not be visible on the web.
         Draft bool
 
+        // NoURLinPDF turns off the generation of the page URL when generating the PDF
+        // version of a page.
+        NoURLinPDF bool
+
         // Categories are the categories that the page belongs to.
         Categories []string
 
@@ -31280,7 +31284,10 @@ func (s *SettingsData) Defaults() <span class="cov8" title="1">{
                 <span class="cov0" title="0">ps.PDF.Header = paginate.NoFirst(paginate.HeaderLeftPageNumber(pt))
                 ur := ct.getPrintURL() + "/" + curPage.URL
                 ura := `&lt;a href="` + ur + `"&gt;` + ur + `&lt;/a&gt;`
-                dt := ""
+                if curPage.NoURLinPDF </span><span class="cov0" title="0">{
+                        ura = ""
+                }</span>
+                <span class="cov0" title="0">dt := ""
                 if !curPage.Date.IsZero() </span><span class="cov0" title="0">{
                         dt = curPage.Date.Format("January 2, 2006")
                 }</span> else<span class="cov0" title="0"> {
@@ -39624,7 +39631,7 @@ func (ls *GeomState) String() string <span class="cov0" title="0">{
 
 // contentRangeDim returns the Content bounding box min, max
 // along given dimension
-func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov0" title="0">{
+func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov8" title="1">{
         cmin = float32(math32.PointDim(ls.ContentBBox.Min, d))
         cmax = float32(math32.PointDim(ls.ContentBBox.Max, d))
         return
@@ -40583,11 +40590,11 @@ func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt; 0.5 </span><span class="cov8" title="1">{
-                                if fr.HasScroll[d] </span><span class="cov8" title="1">{
+                                if fr.HasScroll[d] </span><span class="cov0" title="0">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(fr, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov8" title="1">change = true
+                                        <span class="cov0" title="0">change = true
                                         fr.HasScroll[d] = false
                                         fr.layout.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -45098,7 +45105,7 @@ func (wb *WidgetBase) doNeedsRender() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">if ly := AsFrame(cw); ly != nil </span><span class="cov8" title="1">{
                         for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov0" title="0">{
+                                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov8" title="1">{
                                         ly.Scrolls[d].doNeedsRender()
                                 }</span>
                         }
@@ -47273,7 +47280,7 @@ func (wb *WidgetBase) parentScrollFrame() *Frame <span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">fr := ly.AsFrame()
-        if fr.hasAnyScroll() </span><span class="cov0" title="0">{
+        if fr.hasAnyScroll() </span><span class="cov8" title="1">{
                 return fr
         }</span>
         <span class="cov8" title="1">return fr.parentScrollFrame()</span>
@@ -47289,7 +47296,7 @@ func (wb *WidgetBase) ScrollToThis() bool <span class="cov8" title="1">{
         if fr == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">return fr.scrollToWidget(wb.This.(Widget))</span>
+        <span class="cov8" title="1">return fr.scrollToWidget(wb.This.(Widget))</span>
 }
 
 // ScrollThisToTop tells this widget's parent frame to scroll so the top
@@ -47309,13 +47316,13 @@ func (wb *WidgetBase) ScrollThisToTop() bool <span class="cov0" title="0">{
 
 // scrollToWidget scrolls the layout to ensure that the given widget is in view.
 // It returns whether scrolling was needed.
-func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov0" title="0">{
+func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov8" title="1">{
         // note: critical to NOT use BBox b/c it is zero for invisible items!
         box := w.AsWidget().Geom.totalRect()
         if box.Size() == (image.Point{}) </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return fr.ScrollToBox(box)</span>
+        <span class="cov8" title="1">return fr.ScrollToBox(box)</span>
 }
 
 // autoScrollDim auto-scrolls along one dimension, based on a position value
@@ -47376,20 +47383,20 @@ func (fr *Frame) AutoScroll(pos math32.Vector2) bool <span class="cov0" title="0
 
 // scrollToBoxDim scrolls to ensure that given target [min..max] range
 // along one dimension is in view. Returns true if scrolling was needed
-func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov0" title="0">{
+func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov8" title="1">{
         if !fr.HasScroll[d] || fr.Scrolls[d] == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">sb := fr.Scrolls[d]
+        <span class="cov8" title="1">sb := fr.Scrolls[d]
         if sb == nil || sb.This == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">tmin, tmax := float32(tmini), float32(tmaxi)
+        <span class="cov8" title="1">tmin, tmax := float32(tmini), float32(tmaxi)
         cmin, cmax := fr.Geom.contentRangeDim(d)
         if tmin &gt;= cmin &amp;&amp; tmax &lt;= cmax </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">h := fr.Styles.Font.Size.Dots
+        <span class="cov8" title="1">h := fr.Styles.Font.Size.Dots
         if tmin &lt; cmin </span><span class="cov0" title="0">{ // favors scrolling to start
                 trg := sb.Value + tmin - cmin - h
                 if trg &lt; 0 </span><span class="cov0" title="0">{
@@ -47398,30 +47405,30 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span clas
                 <span class="cov0" title="0">sb.setValueEvent(trg)
                 return true</span>
         }
-        <span class="cov0" title="0">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
+        <span class="cov8" title="1">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
                 trg := sb.Value + float32(tmax-cmax) + h
                 sb.setValueEvent(trg)
                 return true
         }</span>
-        <span class="cov0" title="0">return false</span>
+        <span class="cov8" title="1">return false</span>
 }
 
 // ScrollToBox scrolls the layout to ensure that given rect box is in view.
 // Returns true if scrolling was needed
-func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov0" title="0">{
+func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov8" title="1">{
         did := false
         if fr.HasScroll[math32.Y] &amp;&amp; fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
                 did = did || fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
-        }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.Y] </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if fr.HasScroll[math32.Y] </span><span class="cov8" title="1">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
         }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
         }</span>
-        <span class="cov0" title="0">if did </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if did </span><span class="cov0" title="0">{
                 fr.NeedsRender()
         }</span>
-        <span class="cov0" title="0">return did</span>
+        <span class="cov8" title="1">return did</span>
 }
 
 // ScrollDimToStart scrolls to put the given child coordinate position (eg.,
@@ -49129,7 +49136,7 @@ func (sr *Slider) effectiveMax() float32 <span class="cov8" title="1">{
 
 // scrollThumbValue returns the current scroll VisiblePct
 // in terms of the Min - Max range of values.
-func (sr *Slider) scrollThumbValue() float32 <span class="cov0" title="0">{
+func (sr *Slider) scrollThumbValue() float32 <span class="cov8" title="1">{
         return math32.Clamp(sr.visiblePercent, 0, 1) * (sr.Max - sr.Min)
 }</span>
 
@@ -51717,7 +51724,7 @@ func (sm *stages) runDeferred() <span class="cov8" title="1">{
                         continue</span>
                 }
                 <span class="cov8" title="1">sc := st.Scene
-                if sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
+                if sc.hasFlag(sceneContentSizing) </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov8" title="1">if sc.hasFlag(sceneHasDeferred) </span><span class="cov8" title="1">{
@@ -52020,13 +52027,13 @@ type SVG struct {
         prevSize image.Point `xml:"-" json:"-" set:"-"`
 }
 
-func (sv *SVG) Init() <span class="cov8" title="1">{
+func (sv *SVG) Init() <span class="cov0" title="0">{
         sv.WidgetBase.Init()
         sz := math32.Vec2(10, 10)
         sv.SVG = svg.NewSVG(sz)
         sv.renderer = paint.NewImageRenderer(sz)
         sv.SetReadOnly(true)
-        sv.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
+        sv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Min.Set(units.Dp(256))
 
                 ro := sv.IsReadOnly()
@@ -52040,11 +52047,11 @@ func (sv *SVG) Init() <span class="cov8" title="1">{
                         }</span>
                 }
         })
-        <span class="cov8" title="1">sv.FinalStyler(func(s *styles.Style) </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">sv.FinalStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 sv.SVG.Root.ViewBox.PreserveAspectRatio.SetFromStyle(s)
         }</span>)
 
-        <span class="cov8" title="1">sv.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">sv.On(events.SlideMove, func(e events.Event) </span><span class="cov0" title="0">{
                 if sv.IsReadOnly() </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -52052,7 +52059,7 @@ func (sv *SVG) Init() <span class="cov8" title="1">{
                 sv.SVG.Translate.SetAdd(math32.FromPoint(e.PrevDelta()))
                 sv.NeedsRender()</span>
         })
-        <span class="cov8" title="1">sv.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">sv.On(events.Scroll, func(e events.Event) </span><span class="cov0" title="0">{
                 if sv.IsReadOnly() </span><span class="cov0" title="0">{
                         return
                 }</span>
@@ -52064,7 +52071,7 @@ func (sv *SVG) Init() <span class="cov8" title="1">{
 }
 
 // Open opens an XML-formatted SVG file
-func (sv *SVG) Open(filename Filename) error <span class="cov8" title="1">{ //types:add
+func (sv *SVG) Open(filename Filename) error <span class="cov0" title="0">{ //types:add
         return sv.SVG.OpenXML(string(filename))
 }</span>
 
@@ -52084,7 +52091,7 @@ func (sv *SVG) ReadBytes(b []byte) error <span class="cov0" title="0">{
 }</span>
 
 // ReadString reads an XML-formatted SVG file from the given string.
-func (sv *SVG) ReadString(s string) error <span class="cov8" title="1">{
+func (sv *SVG) ReadString(s string) error <span class="cov0" title="0">{
         return sv.SVG.ReadXML(strings.NewReader(s))
 }</span>
 
@@ -52099,7 +52106,7 @@ func (sv *SVG) SaveImage(filename Filename) error <span class="cov0" title="0">{
         return sv.SVG.SaveImage(string(filename))
 }</span>
 
-func (sv *SVG) SizeFinal() <span class="cov8" title="1">{
+func (sv *SVG) SizeFinal() <span class="cov0" title="0">{
         sv.WidgetBase.SizeFinal()
         sz := sv.Geom.Size.Actual.Content
         sv.SVG.SetSize(sz)
@@ -52107,26 +52114,26 @@ func (sv *SVG) SizeFinal() <span class="cov8" title="1">{
 }</span>
 
 // renderSVG renders the SVG
-func (sv *SVG) renderSVG() <span class="cov8" title="1">{
+func (sv *SVG) renderSVG() <span class="cov0" title="0">{
         if sv.SVG == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">sv.SVG.TextShaper = sv.Scene.TextShaper()
+        <span class="cov0" title="0">sv.SVG.TextShaper = sv.Scene.TextShaper()
         sv.renderer.Render(sv.SVG.Render(nil).RenderDone())
         sv.image = imagex.WrapJS(sv.renderer.Image())
         sv.prevSize = sv.image.Bounds().Size()</span>
 }
 
-func (sv *SVG) Render() <span class="cov8" title="1">{
+func (sv *SVG) Render() <span class="cov0" title="0">{
         sv.WidgetBase.Render()
         if sv.SVG == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov8" title="1">needsRender := !sv.IsReadOnly() || sv.NeedsRebuild()
-        if !needsRender </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">needsRender := !sv.IsReadOnly() || sv.NeedsRebuild()
+        if !needsRender </span><span class="cov0" title="0">{
                 if sv.image == nil </span><span class="cov0" title="0">{
                         needsRender = true
-                }</span> else<span class="cov8" title="1"> {
+                }</span> else<span class="cov0" title="0"> {
                         sv.SVG.UpdateSize()
                         sz := sv.SVG.Geom.Size
                         if sz != sv.prevSize || sv.image.Bounds().Size() == (image.Point{}) </span><span class="cov0" title="0">{
@@ -52134,10 +52141,10 @@ func (sv *SVG) Render() <span class="cov8" title="1">{
                         }</span>
                 }
         }
-        <span class="cov8" title="1">if needsRender </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">if needsRender </span><span class="cov0" title="0">{
                 sv.renderSVG()
         }</span>
-        <span class="cov8" title="1">r := sv.Geom.ContentBBox
+        <span class="cov0" title="0">r := sv.Geom.ContentBBox
         sp := sv.Geom.ScrollOffset()
         sv.Scene.Painter.DrawImage(sv.image, nil, r, sp, draw.Over)</span>
 }
@@ -56041,7 +56048,7 @@ var (
 
 // startCursor starts the cursor blinking and renders it
 func (tf *TextField) startCursor() <span class="cov8" title="1">{
-        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov0" title="0">{
+        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if tf.IsReadOnly() || !tf.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
@@ -60733,7 +60740,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.SVG", IDNa
 // SVG is a Widget that renders an [svg.SVG] object.
 // If it is not [states.ReadOnly], the user can pan and zoom the display.
 // By default, it is [states.ReadOnly].
-func NewSVG(parent ...tree.Node) *SVG <span class="cov8" title="1">{ return tree.New[SVG](parent...) }</span>
+func NewSVG(parent ...tree.Node) *SVG <span class="cov0" title="0">{ return tree.New[SVG](parent...) }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Switch", IDName: "switch", Doc: "Switch is a widget that can toggle between an on and off state.\nIt can be displayed as a switch, chip, checkbox, radio button,\nor segmented button.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the styling type of switch.\nIt must be set using [Switch.SetType]."}, {Name: "Text", Doc: "Text is the optional text of the switch."}, {Name: "IconOn", Doc: "IconOn is the icon to use for the on, checked state of the switch."}, {Name: "IconOff", Doc: "Iconoff is the icon to use for the off, unchecked state of the switch."}, {Name: "IconIndeterminate", Doc: "IconIndeterminate is the icon to use for the indeterminate (unknown) state."}}})
 
@@ -95511,6 +95518,11 @@ var (
 )
 
 const (
+        // glyphMinSize is the min size in height to use the cached values.
+        // small glyphs end up with bad aliasing artifacts when rendered
+        // from the cache.
+        glyphMinSize = 12
+
         // glyphMaxSize is the max size in either dim for the render mask.
         glyphMaxSize = 128
 
@@ -95570,7 +95582,7 @@ func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, outline font.Glyp
 
         fsize := image.Point{X: int(g.Width.Round()), Y: -int(g.Height.Round())}
         size := fsize.Add(image.Point{2 * glyphMaskBorder, 2 * glyphMaskBorder})
-        if size.X &lt;= 0 || size.X &gt; glyphMaxSize || size.Y &lt;= 0 || size.Y &gt; glyphMaxSize </span><span class="cov0" title="0">{
+        if size.X &lt;= 0 || size.X &gt; glyphMaxSize || size.Y &lt;= 0 || size.Y &gt; glyphMaxSize || size.Y &lt; glyphMinSize </span><span class="cov0" title="0">{
                 return nil, image.Point{}
         }</span>
         // fmt.Println(face.Describe().Family, g.GlyphID, "wd, ht:", math32.FromFixed(g.Width), -math32.FromFixed(g.Height), "size:", size)
