@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/content/buttons.go (10.3%)</option>
 				
-				<option value="file184">cogentcore.org/core/content/content.go (47.9%)</option>
+				<option value="file184">cogentcore.org/core/content/content.go (47.6%)</option>
 				
 				<option value="file185">cogentcore.org/core/content/examples/basic/basic.go (0.0%)</option>
 				
@@ -467,7 +467,7 @@
 				
 				<option value="file205">cogentcore.org/core/core/enumgen.go (11.3%)</option>
 				
-				<option value="file206">cogentcore.org/core/core/events.go (32.8%)</option>
+				<option value="file206">cogentcore.org/core/core/events.go (32.7%)</option>
 				
 				<option value="file207">cogentcore.org/core/core/filepicker.go (3.6%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/keyedlist.go (66.9%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/layout.go (85.7%)</option>
+				<option value="file222">cogentcore.org/core/core/layout.go (85.6%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/list.go (25.0%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/scene.go (70.1%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/scroll.go (37.8%)</option>
+				<option value="file235">cogentcore.org/core/core/scroll.go (45.7%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/search.go (0.0%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/sizeclasses.go (100.0%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/slider.go (78.5%)</option>
+				<option value="file241">cogentcore.org/core/core/slider.go (78.9%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/snackbar.go (87.5%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/stage.go (73.5%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/stages.go (65.5%)</option>
+				<option value="file247">cogentcore.org/core/core/stages.go (63.3%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/style.go (92.0%)</option>
 				
@@ -569,7 +569,7 @@
 				
 				<option value="file256">cogentcore.org/core/core/textcursor.go (84.3%)</option>
 				
-				<option value="file257">cogentcore.org/core/core/textfield.go (48.4%)</option>
+				<option value="file257">cogentcore.org/core/core/textfield.go (48.5%)</option>
 				
 				<option value="file258">cogentcore.org/core/core/timepicker.go (21.0%)</option>
 				
@@ -791,7 +791,7 @@
 				
 				<option value="file367">cogentcore.org/core/paint/boxmodel.go (64.3%)</option>
 				
-				<option value="file368">cogentcore.org/core/paint/painter.go (71.1%)</option>
+				<option value="file368">cogentcore.org/core/paint/painter.go (76.0%)</option>
 				
 				<option value="file369">cogentcore.org/core/paint/pdf/context.go (100.0%)</option>
 				
@@ -30049,7 +30049,7 @@ func (ct *Content) SetSource(source fs.FS) *Content <span class="cov8" title="1"
                 if a == "Other" </span><span class="cov8" title="1">{
                         return 1
                 }</span>
-                <span class="cov8" title="1">if b == "Other" </span><span class="cov8" title="1">{
+                <span class="cov8" title="1">if b == "Other" </span><span class="cov0" title="0">{
                         return -1
                 }</span>
                 <span class="cov8" title="1">v := cmp.Compare(len(ct.pagesByCategory[b]), len(ct.pagesByCategory[a]))
@@ -34447,6 +34447,7 @@ import (
 
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/iox/imagex"
+        "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
@@ -35655,11 +35656,13 @@ func (em *Events) managerKeyChordEvents(e events.Event) <span class="cov0" title
                 e.SetHandled()</span>
         case keymap.WinSnapshot:<span class="cov0" title="0">
                 img := sc.Renderer.Image()
+                scnm := strings.ReplaceAll(strings.ReplaceAll(strcase.ToKebab(sc.Name), "/", "-"), "•", "-")
                 dstr := time.Now().Format(time.DateOnly + "-" + "15-04-05")
+                bnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+scnm+"-"+dstr)
                 var sz string
                 if img != nil </span><span class="cov0" title="0">{
                         sz = fmt.Sprint(img.Bounds().Size())
-                        fnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+sc.Name+"-"+dstr+".png")
+                        fnm := bnm + ".png"
                         if errors.Log(imagex.Save(img, fnm)) == nil </span><span class="cov0" title="0">{
                                 MessageSnackbar(sc, "Saved screenshot to: "+strings.ReplaceAll(fnm, " ", `\ `)+sz)
                         }</span>
@@ -35670,11 +35673,11 @@ func (em *Events) managerKeyChordEvents(e events.Event) <span class="cov0" title
                 rend := sc.Painter.RenderDone()
                 svr := paint.NewSVGRenderer(sc.Painter.Size)
                 sv := svr.Render(rend).Source()
-                fnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+sc.Name+"-"+dstr+".svg")
+                fnm := bnm + ".svg"
                 errors.Log(os.WriteFile(fnm, sv, 0666))
                 pdr := paint.NewPDFRenderer(sc.Painter.Size, &amp;sc.Painter.Context().Style.UnitContext)
                 pd := pdr.Render(rend).Source()
-                fnm = filepath.Join(TheApp.AppDataDir(), "screenshot-"+sc.Name+"-"+dstr+".pdf")
+                fnm = bnm + ".pdf"
                 errors.Log(os.WriteFile(fnm, pd, 0666))
 
                 sc.SetScene(sc)
@@ -39631,7 +39634,7 @@ func (ls *GeomState) String() string <span class="cov0" title="0">{
 
 // contentRangeDim returns the Content bounding box min, max
 // along given dimension
-func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov0" title="0">{
+func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov8" title="1">{
         cmin = float32(math32.PointDim(ls.ContentBBox.Min, d))
         cmax = float32(math32.PointDim(ls.ContentBBox.Max, d))
         return
@@ -40590,11 +40593,11 @@ func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt; 0.5 </span><span class="cov8" title="1">{
-                                if fr.HasScroll[d] </span><span class="cov8" title="1">{
+                                if fr.HasScroll[d] </span><span class="cov0" title="0">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(fr, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov8" title="1">change = true
+                                        <span class="cov0" title="0">change = true
                                         fr.HasScroll[d] = false
                                         fr.layout.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -47280,7 +47283,7 @@ func (wb *WidgetBase) parentScrollFrame() *Frame <span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">fr := ly.AsFrame()
-        if fr.hasAnyScroll() </span><span class="cov0" title="0">{
+        if fr.hasAnyScroll() </span><span class="cov8" title="1">{
                 return fr
         }</span>
         <span class="cov8" title="1">return fr.parentScrollFrame()</span>
@@ -47296,7 +47299,7 @@ func (wb *WidgetBase) ScrollToThis() bool <span class="cov8" title="1">{
         if fr == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov0" title="0">return fr.scrollToWidget(wb.This.(Widget))</span>
+        <span class="cov8" title="1">return fr.scrollToWidget(wb.This.(Widget))</span>
 }
 
 // ScrollThisToTop tells this widget's parent frame to scroll so the top
@@ -47316,13 +47319,13 @@ func (wb *WidgetBase) ScrollThisToTop() bool <span class="cov0" title="0">{
 
 // scrollToWidget scrolls the layout to ensure that the given widget is in view.
 // It returns whether scrolling was needed.
-func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov0" title="0">{
+func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov8" title="1">{
         // note: critical to NOT use BBox b/c it is zero for invisible items!
         box := w.AsWidget().Geom.totalRect()
         if box.Size() == (image.Point{}) </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">return fr.ScrollToBox(box)</span>
+        <span class="cov8" title="1">return fr.ScrollToBox(box)</span>
 }
 
 // autoScrollDim auto-scrolls along one dimension, based on a position value
@@ -47383,20 +47386,20 @@ func (fr *Frame) AutoScroll(pos math32.Vector2) bool <span class="cov0" title="0
 
 // scrollToBoxDim scrolls to ensure that given target [min..max] range
 // along one dimension is in view. Returns true if scrolling was needed
-func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov0" title="0">{
+func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov8" title="1">{
         if !fr.HasScroll[d] || fr.Scrolls[d] == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">sb := fr.Scrolls[d]
+        <span class="cov8" title="1">sb := fr.Scrolls[d]
         if sb == nil || sb.This == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">tmin, tmax := float32(tmini), float32(tmaxi)
+        <span class="cov8" title="1">tmin, tmax := float32(tmini), float32(tmaxi)
         cmin, cmax := fr.Geom.contentRangeDim(d)
         if tmin &gt;= cmin &amp;&amp; tmax &lt;= cmax </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">h := fr.Styles.Font.Size.Dots
+        <span class="cov8" title="1">h := fr.Styles.Font.Size.Dots
         if tmin &lt; cmin </span><span class="cov0" title="0">{ // favors scrolling to start
                 trg := sb.Value + tmin - cmin - h
                 if trg &lt; 0 </span><span class="cov0" title="0">{
@@ -47405,30 +47408,30 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span clas
                 <span class="cov0" title="0">sb.setValueEvent(trg)
                 return true</span>
         }
-        <span class="cov0" title="0">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
+        <span class="cov8" title="1">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
                 trg := sb.Value + float32(tmax-cmax) + h
                 sb.setValueEvent(trg)
                 return true
         }</span>
-        <span class="cov0" title="0">return false</span>
+        <span class="cov8" title="1">return false</span>
 }
 
 // ScrollToBox scrolls the layout to ensure that given rect box is in view.
 // Returns true if scrolling was needed
-func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov0" title="0">{
+func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov8" title="1">{
         did := false
         if fr.HasScroll[math32.Y] &amp;&amp; fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
                 did = did || fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
-        }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.Y] </span><span class="cov0" title="0">{
+        }</span> else<span class="cov8" title="1"> if fr.HasScroll[math32.Y] </span><span class="cov8" title="1">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
         }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
         }</span>
-        <span class="cov0" title="0">if did </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if did </span><span class="cov0" title="0">{
                 fr.NeedsRender()
         }</span>
-        <span class="cov0" title="0">return did</span>
+        <span class="cov8" title="1">return did</span>
 }
 
 // ScrollDimToStart scrolls to put the given child coordinate position (eg.,
@@ -49136,7 +49139,7 @@ func (sr *Slider) effectiveMax() float32 <span class="cov8" title="1">{
 
 // scrollThumbValue returns the current scroll VisiblePct
 // in terms of the Min - Max range of values.
-func (sr *Slider) scrollThumbValue() float32 <span class="cov0" title="0">{
+func (sr *Slider) scrollThumbValue() float32 <span class="cov8" title="1">{
         return math32.Clamp(sr.visiblePercent, 0, 1) * (sr.Max - sr.Min)
 }</span>
 
@@ -51664,9 +51667,9 @@ func (sm *stages) resize(rg math32.Geom2DInt) bool <span class="cov8" title="1">
                                 st.Sprites.reset()
                                 resized = true
                         }</span>
-                } else<span class="cov8" title="1"> {
+                } else<span class="cov0" title="0"> {
                         did := st.Scene.fitInWindow(rg)
-                        if did </span><span class="cov8" title="1">{
+                        if did </span><span class="cov0" title="0">{
                                 resized = true
                         }</span>
                 }
@@ -56048,7 +56051,7 @@ var (
 
 // startCursor starts the cursor blinking and renders it
 func (tf *TextField) startCursor() <span class="cov8" title="1">{
-        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov0" title="0">{
+        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">if tf.IsReadOnly() || !tf.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
@@ -82391,12 +82394,13 @@ func (pc *Painter) DrawImageAnchored(src, orig image.Image, x, y, ax, ay float32
         s := src.Bounds().Size()
         x -= ax * float32(s.X)
         y -= ay * float32(s.Y)
-        m := pc.Cumulative().Translate(x, y)
+        m := math32.Translate2D(x, y)
+        cm := pc.Cumulative().Mul(m)
         var pim *pimage.Params
         if pc.Mask == nil </span><span class="cov8" title="1">{
-                pim = pimage.NewTransform(m, src.Bounds(), src, orig, draw.Over)
+                pim = pimage.NewTransform(m, cm, src.Bounds(), src, orig, draw.Over)
         }</span> else<span class="cov0" title="0"> {
-                pim = pimage.NewTransformMask(m, src.Bounds(), src, orig, draw.Over, pc.Mask, image.Point{})
+                pim = pimage.NewTransformMask(m, cm, src.Bounds(), src, orig, draw.Over, pc.Mask, image.Point{})
         }</span>
         <span class="cov8" title="1">pc.Render.Add(pim)
         return pim</span>
@@ -82406,19 +82410,20 @@ func (pc *Painter) DrawImageAnchored(src, orig image.Image, x, y, ax, ay float32
 // orig = original source image, which is used for high-resolution rendering,
 // such that the size of the image is rendered as specified by w, h parameters
 // (an additional scaling is applied to the transform matrix used in rendering)
-func (pc *Painter) DrawImageScaled(src, orig image.Image, x, y, w, h float32) *pimage.Params <span class="cov0" title="0">{
+func (pc *Painter) DrawImageScaled(src, orig image.Image, x, y, w, h float32) *pimage.Params <span class="cov8" title="1">{
         s := src.Bounds().Size()
         isz := math32.FromPoint(s)
         isc := math32.Vec2(w, h).Div(isz)
 
-        m := pc.Cumulative().Translate(x, y).Scale(isc.X, isc.Y)
+        m := math32.Translate2D(x, y).Scale(isc.X, isc.Y)
+        cm := pc.Cumulative().Mul(m)
         var pim *pimage.Params
-        if pc.Mask == nil </span><span class="cov0" title="0">{
-                pim = pimage.NewTransform(m, src.Bounds(), src, orig, draw.Over)
+        if pc.Mask == nil </span><span class="cov8" title="1">{
+                pim = pimage.NewTransform(m, cm, src.Bounds(), src, orig, draw.Over)
         }</span> else<span class="cov0" title="0"> {
-                pim = pimage.NewTransformMask(m, src.Bounds(), src, orig, draw.Over, pc.Mask, image.Point{})
+                pim = pimage.NewTransformMask(m, cm, src.Bounds(), src, orig, draw.Over, pc.Mask, image.Point{})
         }</span>
-        <span class="cov0" title="0">pc.Render.Add(pim)
+        <span class="cov8" title="1">pc.Render.Add(pim)
         return pim</span>
 }
 
@@ -85008,8 +85013,11 @@ type Params struct {
         // MaskPos is the position for the mask
         MaskPos image.Point
 
-        // Transform for image transform.
+        // Transform for image transform, just for the image.
         Transform math32.Matrix2
+
+        // Cumulative is the cumulative image transform including all prior transforms.
+        Cumulative math32.Matrix2
 
         // BlurRadius is the Gaussian standard deviation for Blur function
         BlurRadius float32
@@ -85052,23 +85060,25 @@ func NewDrawMask(rect image.Rectangle, src, orig image.Image, sp image.Point, op
         return pr</span>
 }
 
-// NewTransform returns a new Transform operation with given parameters.
+// NewTransform returns a new Transform operation with given parameters,
+// where m is the specific Transform for the image, and cm is the Cumulative including it.
 // Does nothing if rect is empty.
-func NewTransform(m math32.Matrix2, rect image.Rectangle, src, orig image.Image, op draw.Op) *Params <span class="cov0" title="0">{
+func NewTransform(m, cm math32.Matrix2, rect image.Rectangle, src, orig image.Image, op draw.Op) *Params <span class="cov0" title="0">{
         if rect == (image.Rectangle{}) </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pr := &amp;Params{Cmd: Transform, Transform: m, Rect: rect, Source: imagex.WrapJS(src), Original: orig, Op: op}
+        <span class="cov0" title="0">pr := &amp;Params{Cmd: Transform, Transform: m, Cumulative: cm, Rect: rect, Source: imagex.WrapJS(src), Original: orig, Op: op}
         return pr</span>
 }
 
 // NewTransformMask returns a new Transform Mask operation with given parameters.
+// where m is the specific Transform for the image, and cm is the Cumulative including it.
 // Does nothing if rect is empty.
-func NewTransformMask(m math32.Matrix2, rect image.Rectangle, src, orig image.Image, op draw.Op, mask image.Image, mp image.Point) *Params <span class="cov0" title="0">{
+func NewTransformMask(m, cm math32.Matrix2, rect image.Rectangle, src, orig image.Image, op draw.Op, mask image.Image, mp image.Point) *Params <span class="cov0" title="0">{
         if rect == (image.Rectangle{}) </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">pr := &amp;Params{Cmd: Transform, Transform: m, Rect: rect, Source: imagex.WrapJS(src), Original: orig, Op: op, Mask: imagex.WrapJS(mask), MaskPos: mp}
+        <span class="cov0" title="0">pr := &amp;Params{Cmd: Transform, Transform: m, Cumulative: cm, Rect: rect, Source: imagex.WrapJS(src), Original: orig, Op: op, Mask: imagex.WrapJS(mask), MaskPos: mp}
         return pr</span>
 }
 
@@ -85105,7 +85115,7 @@ func (pr *Params) Render(dest *image.RGBA) <span class="cov0" title="0">{
                         <span class="cov0" title="0">draw.Draw(dest, pr.Rect, imagex.Unwrap(pr.Source), pr.SourcePos, pr.Op)</span>
                 }
         case Transform:<span class="cov0" title="0">
-                m := pr.Transform
+                m := pr.Cumulative
                 s2d := f64.Aff3{float64(m.XX), float64(m.XY), float64(m.X0), float64(m.YX), float64(m.YY), float64(m.Y0)}
                 tdraw := draw.BiLinear
                 if pr.Mask != nil </span><span class="cov0" title="0">{
@@ -94620,9 +94630,11 @@ func (rs *Renderer) RenderImage(pr *pimage.Params) <span class="cov0" title="0">
                 // todo: handle:
                 return
         }</span>
-
-        <span class="cov0" title="0">m := math32.Translate2D(float32(pr.Rect.Min.X), float32(pr.Rect.Min.Y))
-        rimg := usrc
+        <span class="cov0" title="0">m := math32.Translate2D(float32(pr.Rect.Min.X+pr.SourcePos.X), float32(pr.Rect.Min.Y+pr.SourcePos.Y))
+        if pr.Cmd == pimage.Transform </span><span class="cov0" title="0">{
+                m = pr.Transform.Mul(m)
+        }</span>
+        <span class="cov0" title="0">rimg := usrc
         if pr.Original != nil </span><span class="cov0" title="0">{
                 uorig := imagex.Unwrap(pr.Original)
                 if !reflectx.IsNil(reflect.ValueOf(uorig)) </span><span class="cov0" title="0">{
@@ -98439,7 +98451,11 @@ func (rs *Renderer) RenderImage(pr *pimage.Params) <span class="cov0" title="0">
         <span class="cov0" title="0">simg := svg.NewImage(cg)
         simg.SetImage(rimg, 0, 0)
         simg.Size.Set(float32(sz.X), float32(sz.Y))
-        simg.Pos = math32.FromPoint(pr.Rect.Min)</span>
+        simg.Pos = math32.FromPoint(pr.Rect.Min.Add(pr.SourcePos))
+        if pr.Cmd == pimage.Transform </span><span class="cov0" title="0">{
+                simg.Paint.Transform = pr.Transform
+                simg.SetTransformProperty()
+        }</span>
         // todo: ViewBox?
 }
 </pre>
