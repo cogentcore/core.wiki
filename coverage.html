@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/content/buttons.go (10.3%)</option>
 				
-				<option value="file184">cogentcore.org/core/content/content.go (47.6%)</option>
+				<option value="file184">cogentcore.org/core/content/content.go (47.9%)</option>
 				
 				<option value="file185">cogentcore.org/core/content/examples/basic/basic.go (0.0%)</option>
 				
@@ -499,7 +499,7 @@
 				
 				<option value="file221">cogentcore.org/core/core/keyedlist.go (66.9%)</option>
 				
-				<option value="file222">cogentcore.org/core/core/layout.go (85.6%)</option>
+				<option value="file222">cogentcore.org/core/core/layout.go (85.7%)</option>
 				
 				<option value="file223">cogentcore.org/core/core/list.go (25.0%)</option>
 				
@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/render.go (65.2%)</option>
+				<option value="file230">cogentcore.org/core/core/render.go (64.8%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/render_notjs.go (36.8%)</option>
 				
@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/scene.go (70.1%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/scroll.go (45.7%)</option>
+				<option value="file235">cogentcore.org/core/core/scroll.go (37.8%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/search.go (0.0%)</option>
 				
@@ -537,7 +537,7 @@
 				
 				<option value="file240">cogentcore.org/core/core/sizeclasses.go (100.0%)</option>
 				
-				<option value="file241">cogentcore.org/core/core/slider.go (78.9%)</option>
+				<option value="file241">cogentcore.org/core/core/slider.go (78.5%)</option>
 				
 				<option value="file242">cogentcore.org/core/core/snackbar.go (87.5%)</option>
 				
@@ -549,7 +549,7 @@
 				
 				<option value="file246">cogentcore.org/core/core/stage.go (73.5%)</option>
 				
-				<option value="file247">cogentcore.org/core/core/stages.go (63.3%)</option>
+				<option value="file247">cogentcore.org/core/core/stages.go (66.2%)</option>
 				
 				<option value="file248">cogentcore.org/core/core/style.go (92.0%)</option>
 				
@@ -565,11 +565,11 @@
 				
 				<option value="file254">cogentcore.org/core/core/testing.go (100.0%)</option>
 				
-				<option value="file255">cogentcore.org/core/core/text.go (51.1%)</option>
+				<option value="file255">cogentcore.org/core/core/text.go (49.6%)</option>
 				
 				<option value="file256">cogentcore.org/core/core/textcursor.go (84.3%)</option>
 				
-				<option value="file257">cogentcore.org/core/core/textfield.go (48.5%)</option>
+				<option value="file257">cogentcore.org/core/core/textfield.go (48.4%)</option>
 				
 				<option value="file258">cogentcore.org/core/core/timepicker.go (21.0%)</option>
 				
@@ -30049,7 +30049,7 @@ func (ct *Content) SetSource(source fs.FS) *Content <span class="cov8" title="1"
                 if a == "Other" </span><span class="cov8" title="1">{
                         return 1
                 }</span>
-                <span class="cov8" title="1">if b == "Other" </span><span class="cov0" title="0">{
+                <span class="cov8" title="1">if b == "Other" </span><span class="cov8" title="1">{
                         return -1
                 }</span>
                 <span class="cov8" title="1">v := cmp.Compare(len(ct.pagesByCategory[b]), len(ct.pagesByCategory[a]))
@@ -31830,8 +31830,8 @@ type Button struct { //core:embedder
         // Menu is a menu constructor function used to build and display
         // a menu whenever the button is clicked. There will be no menu
         // if it is nil. The constructor function should add buttons
-        // to the Scene that it is passed.
-        Menu func(m *Scene) `json:"-" xml:"-"`
+        // to the Scene that it is passed. Position is mouse click position.
+        Menu func(m *Scene, pos image.Point) `json:"-" xml:"-"`
 }
 
 // ButtonTypes is an enum containing the
@@ -32749,7 +32749,7 @@ func (ch *Chooser) ClearError() <span class="cov0" title="0">{
 
 // makeItemsMenu constructs a menu of all the items.
 // It is used when the chooser is clicked.
-func (ch *Chooser) makeItemsMenu(m *Scene) <span class="cov8" title="1">{
+func (ch *Chooser) makeItemsMenu(m *Scene, pos image.Point) <span class="cov8" title="1">{
         ch.CallItemsFuncs()
         for i, it := range ch.Items </span><span class="cov8" title="1">{
                 if it.SeparatorBefore </span><span class="cov0" title="0">{
@@ -35718,7 +35718,7 @@ func (em *Events) getShortcutsIn(parent Widget) <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">if bt.HasMenu() </span><span class="cov8" title="1">{
                         tmps := NewScene()
-                        bt.Menu(tmps)
+                        bt.Menu(tmps, image.Point{})
                         em.getShortcutsIn(tmps)
                 }</span>
                 <span class="cov8" title="1">return tree.Break</span> // there are no buttons in buttons
@@ -36183,7 +36183,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) <span class="cov0" title="0">{
                         }
                 })
                 <span class="cov0" title="0">w.ContextMenus = nil
-                w.AddContextMenu(func(m *Scene) </span><span class="cov0" title="0">{
+                w.AddContextMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                         open := NewButton(m).SetText("Open").SetIcon(icons.Open)
                         open.SetTooltip("Open the selected file using the default app")
                         open.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -38599,6 +38599,7 @@ func init() <span class="cov8" title="1">{
 package core
 
 import (
+        "image"
         "reflect"
         "strconv"
 
@@ -38642,7 +38643,7 @@ func (il *InlineList) Init() <span class="cov8" title="1">{
                                 <span class="cov8" title="1">if il.IsReadOnly() </span><span class="cov0" title="0">{
                                         wb.SetReadOnly(true)
                                 }</span> else<span class="cov8" title="1"> {
-                                        wb.AddContextMenu(func(m *Scene) </span><span class="cov0" title="0">{
+                                        wb.AddContextMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                                                 il.contextMenu(m, i)
                                         }</span>)
                                 }
@@ -39045,6 +39046,8 @@ func makeInspector(b *Body, n tree.Node) <span class="cov0" title="0">{
 package core
 
 import (
+        "image"
+
         "cogentcore.org/core/events"
         "cogentcore.org/core/events/key"
         "cogentcore.org/core/icons"
@@ -39100,7 +39103,7 @@ func (kc *KeyChordButton) Init() <span class="cov0" title="0">{
         <span class="cov0" title="0">kc.Updater(func() </span><span class="cov0" title="0">{
                 kc.SetText(kc.Chord.Label())
         }</span>)
-        <span class="cov0" title="0">kc.AddContextMenu(func(m *Scene) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">kc.AddContextMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                 NewButton(m).SetText("Clear").SetIcon(icons.ClearAll).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         kc.Chord = ""
                         kc.UpdateChange()
@@ -39117,6 +39120,7 @@ package core
 
 import (
         "fmt"
+        "image"
         "reflect"
 
         "cogentcore.org/core/base/reflectx"
@@ -39198,7 +39202,7 @@ func (kl *KeyedList) Init() <span class="cov8" title="1">{
                                 <span class="cov8" title="1">wb.SetReadOnly(kl.IsReadOnly())
                                 wb.OnInput(kl.HandleEvent)
                                 if !kl.IsReadOnly() </span><span class="cov8" title="1">{
-                                        wb.AddContextMenu(func(m *Scene) </span><span class="cov0" title="0">{
+                                        wb.AddContextMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                                                 kl.contextMenu(m, key)
                                         }</span>)
                                 }
@@ -39221,7 +39225,7 @@ func (kl *KeyedList) Init() <span class="cov8" title="1">{
                                         s.SetTextWrap(false)
                                 }</span>)
                                 <span class="cov8" title="1">if !kl.IsReadOnly() </span><span class="cov8" title="1">{
-                                        wb.AddContextMenu(func(m *Scene) </span><span class="cov0" title="0">{
+                                        wb.AddContextMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                                                 kl.contextMenu(m, key)
                                         }</span>)
                                 }
@@ -39634,7 +39638,7 @@ func (ls *GeomState) String() string <span class="cov0" title="0">{
 
 // contentRangeDim returns the Content bounding box min, max
 // along given dimension
-func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov8" title="1">{
+func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov0" title="0">{
         cmin = float32(math32.PointDim(ls.ContentBBox.Min, d))
         cmax = float32(math32.PointDim(ls.ContentBBox.Max, d))
         return
@@ -40593,11 +40597,11 @@ func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt; 0.5 </span><span class="cov8" title="1">{
-                                if fr.HasScroll[d] </span><span class="cov0" title="0">{
+                                if fr.HasScroll[d] </span><span class="cov8" title="1">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(fr, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov0" title="0">change = true
+                                        <span class="cov8" title="1">change = true
                                         fr.HasScroll[d] = false
                                         fr.layout.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -42666,7 +42670,7 @@ func (lb *ListBase) pasteIndex(idx int) <span class="cov0" title="0">{ //types:a
 }
 
 // makePasteMenu makes the menu of options for paste events
-func (lb *ListBase) makePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) <span class="cov0" title="0">{
+func (lb *ListBase) makePasteMenu(m *Scene, pos image.Point, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) <span class="cov0" title="0">{
         ls := lb.This.(Lister)
         if mod == events.DropCopy </span><span class="cov0" title="0">{
                 NewButton(m).SetText("Assign to").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -42695,8 +42699,8 @@ func (lb *ListBase) makePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod even
 // a menu to determine what specifically to do
 func (lb *ListBase) pasteMenu(md mimedata.Mimes, idx int) <span class="cov0" title="0">{
         lb.unselectAllIndexes()
-        mf := func(m *Scene) </span><span class="cov0" title="0">{
-                lb.makePasteMenu(m, md, idx, events.DropCopy, nil)
+        mf := func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
+                lb.makePasteMenu(m, pos, md, idx, events.DropCopy, nil)
         }</span>
         <span class="cov0" title="0">pos := lb.indexPos(idx)
         NewMenu(mf, lb.This.(Widget), pos).Run()</span>
@@ -42810,9 +42814,9 @@ func (lb *ListBase) dragDrop(e events.Event) <span class="cov0" title="0">{
                 lb.tmpIndex = idx
                 lb.saveDraggedIndexes(idx)
                 md := de.Data.(mimedata.Mimes)
-                mf := func(m *Scene) </span><span class="cov0" title="0">{
+                mf := func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                         lb.Scene.Events.DragMenuAddModText(m, de.DropMod)
-                        lb.makePasteMenu(m, md, idx, de.DropMod, func() </span><span class="cov0" title="0">{
+                        lb.makePasteMenu(m, pos, md, idx, de.DropMod, func() </span><span class="cov0" title="0">{
                                 lb.dropFinalize(de)
                         }</span>)
                 }
@@ -42861,7 +42865,7 @@ func (lb *ListBase) saveDraggedIndexes(idx int) <span class="cov0" title="0">{
         }
 }
 
-func (lb *ListBase) contextMenu(m *Scene) <span class="cov0" title="0">{
+func (lb *ListBase) contextMenu(m *Scene, pos image.Point) <span class="cov0" title="0">{
         if lb.IsReadOnly() || lb.isArray </span><span class="cov0" title="0">{
                 NewButton(m).SetText("Copy").SetIcon(icons.Copy).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         lb.copyIndexes(true)
@@ -43943,14 +43947,14 @@ func StyleMenuScene(msc *Scene) <span class="cov8" title="1">{
 // newMenuScene constructs a [Scene] for displaying a menu, using the
 // given menu constructor function. If no name is provided, it defaults
 // to "menu".  If no menu items added, returns nil.
-func newMenuScene(menu func(m *Scene), name ...string) *Scene <span class="cov8" title="1">{
+func newMenuScene(menu func(m *Scene, pos image.Point), pos image.Point, name ...string) *Scene <span class="cov8" title="1">{
         nm := "menu"
         if len(name) &gt; 0 </span><span class="cov8" title="1">{
                 nm = name[0] + "-menu"
         }</span>
         <span class="cov8" title="1">msc := NewScene(nm)
         StyleMenuScene(msc)
-        menu(msc)
+        menu(msc, pos)
         if !msc.HasChildren() </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -44004,8 +44008,8 @@ func NewMenuStage(sc *Scene, ctx Widget, pos image.Point) *Stage <span class="co
 // Make further configuration choices using Set* methods, which
 // can be chained directly after the New call.
 // Use Run call at the end to start the Stage running.
-func NewMenu(menu func(m *Scene), ctx Widget, pos image.Point) *Stage <span class="cov8" title="1">{
-        return NewMenuStage(newMenuScene(menu, ctx.AsTree().Name), ctx, pos)
+func NewMenu(menu func(m *Scene, pos image.Point), ctx Widget, pos image.Point) *Stage <span class="cov8" title="1">{
+        return NewMenuStage(newMenuScene(menu, pos, ctx.AsTree().Name), ctx, pos)
 }</span>
 
 // AddContextMenu adds the given context menu to [WidgetBase.ContextMenus].
@@ -44013,20 +44017,20 @@ func NewMenu(menu func(m *Scene), ctx Widget, pos image.Point) *Stage <span clas
 // Context menu functions are run in reverse order, and separators are
 // automatically added between each context menu function. [Scene.ContextMenus]
 // apply to all widgets in the scene.
-func (wb *WidgetBase) AddContextMenu(menu func(m *Scene)) <span class="cov8" title="1">{
+func (wb *WidgetBase) AddContextMenu(menu func(m *Scene, pos image.Point)) <span class="cov8" title="1">{
         wb.ContextMenus = append(wb.ContextMenus, menu)
 }</span>
 
 // applyContextMenus adds the [WidgetBase.ContextMenus] and [Scene.ContextMenus]
 // to the given menu scene in reverse order. It also adds separators between each
 // context menu function.
-func (wb *WidgetBase) applyContextMenus(m *Scene) <span class="cov0" title="0">{
-        do := func(cms []func(m *Scene)) </span><span class="cov0" title="0">{
+func (wb *WidgetBase) applyContextMenus(m *Scene, pos image.Point) <span class="cov0" title="0">{
+        do := func(cms []func(m *Scene, pos image.Point)) </span><span class="cov0" title="0">{
                 for i := len(cms) - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                         if m.NumChildren() &gt; 0 </span><span class="cov0" title="0">{
                                 NewSeparator(m)
                         }</span>
-                        <span class="cov0" title="0">cms[i](m)</span>
+                        <span class="cov0" title="0">cms[i](m, pos)</span>
                 }
         }
         <span class="cov0" title="0">do(wb.ContextMenus)
@@ -44069,7 +44073,7 @@ func (wb *WidgetBase) ShowContextMenu(e events.Event) <span class="cov0" title="
 // calling the given function with the index of the selected string.
 // if string == sel, that menu item is selected initially.
 func NewMenuFromStrings(strs []string, sel string, fun func(idx int)) *Scene <span class="cov0" title="0">{
-        return newMenuScene(func(m *Scene) </span><span class="cov0" title="0">{
+        return newMenuScene(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                 for i, s := range strs </span><span class="cov0" title="0">{
                         b := NewButton(m).SetText(s)
                         b.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -44079,7 +44083,7 @@ func NewMenuFromStrings(strs []string, sel string, fun func(idx int)) *Scene <sp
                                 b.SetSelected(true)
                         }</span>
                 }
-        })
+        }, image.Point{})
 }
 
 var (
@@ -44098,7 +44102,7 @@ type MenuSearcher interface {
 }
 
 // standardContextMenu adds standard context menu items for the [Scene].
-func (sc *Scene) standardContextMenu(m *Scene) <span class="cov0" title="0">{ //types:add
+func (sc *Scene) standardContextMenu(m *Scene, pos image.Point) <span class="cov0" title="0">{ //types:add
         sdesc := "Search for text within all widgets in current scene."
         NewButton(m).SetText("Search").SetIcon(icons.Search).SetKey(keymap.Find).SetTooltip(sdesc).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 Search(sc, LastSearch, LastUseCase)
@@ -44141,7 +44145,7 @@ func (sc *Scene) standardContextMenu(m *Scene) <span class="cov0" title="0">{ //
         <span class="cov0" title="0">if TheApp.Platform().IsMobile() &amp;&amp; TheApp.Platform() != system.Web </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">NewButton(m).SetText("Window").SetMenu(func(m *Scene) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">NewButton(m).SetText("Window").SetMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                 if sc.IsFullscreen() </span><span class="cov0" title="0">{
                         NewButton(m).SetText("Exit fullscreen").SetIcon(icons.Fullscreen).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 sc.SetFullscreen(false)
@@ -44211,7 +44215,7 @@ func (sc *Scene) MenuSearchDialog(title, text string) <span class="cov0" title="
         <span class="cov0" title="0">w.AddItemsFunc(func() </span><span class="cov0" title="0">{
                 addButtonItems(&amp;w.Items, sc, "")
                 tmps := NewScene()
-                sc.applyContextMenus(tmps)
+                sc.applyContextMenus(tmps, image.Point{})
                 addButtonItems(&amp;w.Items, tmps, "")
         }</span>)
         <span class="cov0" title="0">w.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
@@ -44251,7 +44255,7 @@ func addButtonItems(items *[]ChooserItem, parent tree.Node, path string) <span c
                 }</span>
                 <span class="cov0" title="0">if bt.HasMenu() </span><span class="cov0" title="0">{
                         tmps := NewScene()
-                        bt.Menu(tmps)
+                        bt.Menu(tmps, image.Point{})
                         npath := path
                         if npath != "" </span><span class="cov0" title="0">{
                                 npath += " &gt; "
@@ -45108,7 +45112,7 @@ func (wb *WidgetBase) doNeedsRender() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">if ly := AsFrame(cw); ly != nil </span><span class="cov8" title="1">{
                         for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov8" title="1">{
+                                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov0" title="0">{
                                         ly.Scrolls[d].doNeedsRender()
                                 }</span>
                         }
@@ -46754,7 +46758,7 @@ func (sc *Scene) Init() <span class="cov8" title="1">{
                 // since buttons may be added or removed dynamically.
                 <span class="cov0" title="0">sc.Events.shortcuts = nil
                 tmps := NewScene()
-                sc.applyContextMenus(tmps)
+                sc.applyContextMenus(tmps, image.Point{})
                 sc.Events.getShortcutsIn(tmps)</span>
         })
         <span class="cov8" title="1">if TheApp.SceneInit != nil </span><span class="cov8" title="1">{
@@ -47283,7 +47287,7 @@ func (wb *WidgetBase) parentScrollFrame() *Frame <span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">fr := ly.AsFrame()
-        if fr.hasAnyScroll() </span><span class="cov8" title="1">{
+        if fr.hasAnyScroll() </span><span class="cov0" title="0">{
                 return fr
         }</span>
         <span class="cov8" title="1">return fr.parentScrollFrame()</span>
@@ -47299,7 +47303,7 @@ func (wb *WidgetBase) ScrollToThis() bool <span class="cov8" title="1">{
         if fr == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov8" title="1">return fr.scrollToWidget(wb.This.(Widget))</span>
+        <span class="cov0" title="0">return fr.scrollToWidget(wb.This.(Widget))</span>
 }
 
 // ScrollThisToTop tells this widget's parent frame to scroll so the top
@@ -47319,13 +47323,13 @@ func (wb *WidgetBase) ScrollThisToTop() bool <span class="cov0" title="0">{
 
 // scrollToWidget scrolls the layout to ensure that the given widget is in view.
 // It returns whether scrolling was needed.
-func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov8" title="1">{
+func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov0" title="0">{
         // note: critical to NOT use BBox b/c it is zero for invisible items!
         box := w.AsWidget().Geom.totalRect()
         if box.Size() == (image.Point{}) </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">return fr.ScrollToBox(box)</span>
+        <span class="cov0" title="0">return fr.ScrollToBox(box)</span>
 }
 
 // autoScrollDim auto-scrolls along one dimension, based on a position value
@@ -47386,20 +47390,20 @@ func (fr *Frame) AutoScroll(pos math32.Vector2) bool <span class="cov0" title="0
 
 // scrollToBoxDim scrolls to ensure that given target [min..max] range
 // along one dimension is in view. Returns true if scrolling was needed
-func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov8" title="1">{
+func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov0" title="0">{
         if !fr.HasScroll[d] || fr.Scrolls[d] == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">sb := fr.Scrolls[d]
+        <span class="cov0" title="0">sb := fr.Scrolls[d]
         if sb == nil || sb.This == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">tmin, tmax := float32(tmini), float32(tmaxi)
+        <span class="cov0" title="0">tmin, tmax := float32(tmini), float32(tmaxi)
         cmin, cmax := fr.Geom.contentRangeDim(d)
         if tmin &gt;= cmin &amp;&amp; tmax &lt;= cmax </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">h := fr.Styles.Font.Size.Dots
+        <span class="cov0" title="0">h := fr.Styles.Font.Size.Dots
         if tmin &lt; cmin </span><span class="cov0" title="0">{ // favors scrolling to start
                 trg := sb.Value + tmin - cmin - h
                 if trg &lt; 0 </span><span class="cov0" title="0">{
@@ -47408,30 +47412,30 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span clas
                 <span class="cov0" title="0">sb.setValueEvent(trg)
                 return true</span>
         }
-        <span class="cov8" title="1">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
+        <span class="cov0" title="0">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
                 trg := sb.Value + float32(tmax-cmax) + h
                 sb.setValueEvent(trg)
                 return true
         }</span>
-        <span class="cov8" title="1">return false</span>
+        <span class="cov0" title="0">return false</span>
 }
 
 // ScrollToBox scrolls the layout to ensure that given rect box is in view.
 // Returns true if scrolling was needed
-func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov8" title="1">{
+func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov0" title="0">{
         did := false
         if fr.HasScroll[math32.Y] &amp;&amp; fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
                 did = did || fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
-        }</span> else<span class="cov8" title="1"> if fr.HasScroll[math32.Y] </span><span class="cov8" title="1">{
+        }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.Y] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
         }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
         }</span>
-        <span class="cov8" title="1">if did </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if did </span><span class="cov0" title="0">{
                 fr.NeedsRender()
         }</span>
-        <span class="cov8" title="1">return did</span>
+        <span class="cov0" title="0">return did</span>
 }
 
 // ScrollDimToStart scrolls to put the given child coordinate position (eg.,
@@ -48640,6 +48644,8 @@ func (db *DebugSettingsData) Apply() {<span class="cov8" title="1">
 package core
 
 import (
+        "image"
+
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/tree"
@@ -48675,7 +48681,7 @@ func SettingsEditor(b *Body) <span class="cov0" title="0">{
                 for _, se := range AllSettings </span><span class="cov0" title="0">{
                         tb.Maker(se.MakeToolbar)
                 }</span>
-                <span class="cov0" title="0">tb.AddOverflowMenu(func(m *Scene) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tb.AddOverflowMenu(func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                         NewFuncButton(m).SetFunc(resetAllSettings).SetConfirm(true).SetText("Reset settings").SetIcon(icons.Delete)
                         NewFuncButton(m).SetFunc(AppearanceSettings.deleteSavedWindowGeometries).SetConfirm(true).SetIcon(icons.Delete)
                         NewFuncButton(m).SetFunc(ProfileToggle).SetShortcut("Control+Alt+R").SetText("Profile performance").SetIcon(icons.Analytics)
@@ -49139,7 +49145,7 @@ func (sr *Slider) effectiveMax() float32 <span class="cov8" title="1">{
 
 // scrollThumbValue returns the current scroll VisiblePct
 // in terms of the Min - Max range of values.
-func (sr *Slider) scrollThumbValue() float32 <span class="cov8" title="1">{
+func (sr *Slider) scrollThumbValue() float32 <span class="cov0" title="0">{
         return math32.Clamp(sr.visiblePercent, 0, 1) * (sr.Max - sr.Min)
 }</span>
 
@@ -51667,9 +51673,9 @@ func (sm *stages) resize(rg math32.Geom2DInt) bool <span class="cov8" title="1">
                                 st.Sprites.reset()
                                 resized = true
                         }</span>
-                } else<span class="cov0" title="0"> {
+                } else<span class="cov8" title="1"> {
                         did := st.Scene.fitInWindow(rg)
-                        if did </span><span class="cov0" title="0">{
+                        if did </span><span class="cov8" title="1">{
                                 resized = true
                         }</span>
                 }
@@ -51727,7 +51733,7 @@ func (sm *stages) runDeferred() <span class="cov8" title="1">{
                         continue</span>
                 }
                 <span class="cov8" title="1">sc := st.Scene
-                if sc.hasFlag(sceneContentSizing) </span><span class="cov0" title="0">{
+                if sc.hasFlag(sceneContentSizing) </span><span class="cov8" title="1">{
                         continue</span>
                 }
                 <span class="cov8" title="1">if sc.hasFlag(sceneHasDeferred) </span><span class="cov8" title="1">{
@@ -52777,6 +52783,7 @@ package core
 
 import (
         "fmt"
+        "image"
         "log/slog"
         "reflect"
         "strconv"
@@ -53331,7 +53338,7 @@ func (tb *Table) editIndex(idx int) <span class="cov0" title="0">{
         <span class="cov0" title="0">d.RunWindowDialog(tb)</span>
 }
 
-func (tb *Table) contextMenu(m *Scene) <span class="cov0" title="0">{
+func (tb *Table) contextMenu(m *Scene, pos image.Point) <span class="cov0" title="0">{
         e := NewButton(m)
         if tb.IsReadOnly() </span><span class="cov0" title="0">{
                 e.SetText("View").SetIcon(icons.Visibility)
@@ -54510,9 +54517,20 @@ func (tx *Text) WidgetTooltip(pos image.Point) (string, image.Point) <span class
         <span class="cov0" title="0">return tl.URL, bounds.Min</span>
 }
 
-func (tx *Text) contextMenu(m *Scene) <span class="cov0" title="0">{
-        NewFuncButton(m).SetFunc(tx.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(tx.hasSelection())
-}</span>
+func (tx *Text) contextMenu(m *Scene, pos image.Point) <span class="cov0" title="0">{
+        tl, _ := tx.findLink(pos)
+        if tl != nil </span><span class="cov0" title="0">{
+                bt := NewButton(m).SetIcon(icons.Copy).SetText("Copy link")
+                bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        em := tx.Events()
+                        if em != nil </span><span class="cov0" title="0">{
+                                md := mimedata.NewText(tl.URL)
+                                em.Clipboard().Write(md)
+                        }</span>
+                })
+        }
+        <span class="cov0" title="0">NewFuncButton(m).SetFunc(tx.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(tx.hasSelection())</span>
+}
 
 func (tx *Text) copy() <span class="cov0" title="0">{ //types:add
         if !tx.hasSelection() </span><span class="cov0" title="0">{
@@ -55844,7 +55862,7 @@ func (tf *TextField) insertAtCursor(str string) <span class="cov8" title="1">{
         tf.cursorForward(rsl)</span>
 }
 
-func (tf *TextField) contextMenu(m *Scene) <span class="cov0" title="0">{
+func (tf *TextField) contextMenu(m *Scene, pos image.Point) <span class="cov0" title="0">{
         NewFuncButton(m).SetFunc(tf.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetState(tf.NoEcho || !tf.hasSelection(), states.Disabled)
         if !tf.IsReadOnly() </span><span class="cov0" title="0">{
                 NewFuncButton(m).SetFunc(tf.cut).SetIcon(icons.Cut).SetKey(keymap.Cut).SetState(tf.NoEcho || !tf.hasSelection(), states.Disabled)
@@ -56051,7 +56069,7 @@ var (
 
 // startCursor starts the cursor blinking and renders it
 func (tf *TextField) startCursor() <span class="cov8" title="1">{
-        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov8" title="1">{
+        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">if tf.IsReadOnly() || !tf.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
@@ -57196,6 +57214,8 @@ var durationUnitsMap = map[string]time.Duration{
 package core
 
 import (
+        "image"
+
         "cogentcore.org/core/colors"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
@@ -57218,7 +57238,7 @@ type Toolbar struct {
         // toolbar. You can use [Toolbar.AddOverflowMenu] to add them.
         // These are processed in reverse order (last in, first called)
         // so that the default items are added last.
-        OverflowMenus []func(m *Scene) `set:"-" json:"-" xml:"-"`
+        OverflowMenus []func(m *Scene, pos image.Point) `set:"-" json:"-" xml:"-"`
 
         // allItemsPlan has all the items, during layout sizing
         allItemsPlan *tree.Plan
@@ -57394,7 +57414,7 @@ func (tb *Toolbar) setOverflowMenuVisibility() <span class="cov8" title="1">{
 }
 
 // overflowMenu adds the overflow menu to the given Scene.
-func (tb *Toolbar) overflowMenu(m *Scene) <span class="cov8" title="1">{
+func (tb *Toolbar) overflowMenu(m *Scene, pos image.Point) <span class="cov8" title="1">{
         nm := len(tb.OverflowMenus)
         ni := len(tb.overflowItems)
         if ni &gt; 0 </span><span class="cov0" title="0">{
@@ -57408,14 +57428,14 @@ func (tb *Toolbar) overflowMenu(m *Scene) <span class="cov8" title="1">{
         // reverse order so defaults are last
         <span class="cov8" title="1">for i := nm - 1; i &gt;= 0; i-- </span><span class="cov0" title="0">{
                 fn := tb.OverflowMenus[i]
-                fn(m)
+                fn(m, pos)
         }</span>
 }
 
 // AddOverflowMenu adds the given menu function to the overflow menu list.
 // These functions are called in reverse order such that the last added function
 // is called first when constructing the menu.
-func (tb *Toolbar) AddOverflowMenu(fun func(m *Scene)) <span class="cov0" title="0">{
+func (tb *Toolbar) AddOverflowMenu(fun func(m *Scene, pos image.Point)) <span class="cov0" title="0">{
         tb.OverflowMenus = append(tb.OverflowMenus, fun)
 }</span>
 
@@ -58788,7 +58808,7 @@ func (tr *Tree) contextMenuReadOnly(m *Scene) <span class="cov0" title="0">{
                 SetEnabled(tr.HasSelection())
 }</span>
 
-func (tr *Tree) contextMenu(m *Scene) <span class="cov0" title="0">{
+func (tr *Tree) contextMenu(m *Scene, pos image.Point) <span class="cov0" title="0">{
         if tr.IsReadOnly() || tr.rootIsReadOnly() </span><span class="cov0" title="0">{
                 tr.contextMenuReadOnly(m)
                 return
@@ -58947,8 +58967,8 @@ func (tr *Tree) Paste() <span class="cov0" title="0">{ //types:add
 // by popping up a menu to determine what specifically to do.
 func (tr *Tree) pasteMenu(md mimedata.Mimes) <span class="cov0" title="0">{
         tr.UnselectAll()
-        mf := func(m *Scene) </span><span class="cov0" title="0">{
-                tr.makePasteMenu(m, md, nil)
+        mf := func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
+                tr.makePasteMenu(m, pos, md, nil)
         }</span>
         <span class="cov0" title="0">pos := tr.ContextMenuPos(nil)
         NewMenu(mf, tr.This.(Widget), pos).Run()</span>
@@ -58957,7 +58977,7 @@ func (tr *Tree) pasteMenu(md mimedata.Mimes) <span class="cov0" title="0">{
 // makePasteMenu makes the menu of options for paste events
 // Optional function is typically the DropFinalize but could also be other actions
 // to take after each optional action.
-func (tr *Tree) makePasteMenu(m *Scene, md mimedata.Mimes, fun func()) <span class="cov0" title="0">{
+func (tr *Tree) makePasteMenu(m *Scene, pos image.Point, md mimedata.Mimes, fun func()) <span class="cov0" title="0">{
         NewButton(m).SetText("Assign To").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 tr.PasteAssign(md)
                 if fun != nil </span><span class="cov0" title="0">{
@@ -59135,9 +59155,9 @@ func (tr *Tree) DragDrop(e events.Event) <span class="cov0" title="0">{
                 stv.dragClearStates()
         }</span>
         <span class="cov0" title="0">md := de.Data.(mimedata.Mimes)
-        mf := func(m *Scene) </span><span class="cov0" title="0">{
+        mf := func(m *Scene, pos image.Point) </span><span class="cov0" title="0">{
                 tr.Scene.Events.DragMenuAddModText(m, de.DropMod)
-                tr.makePasteMenu(m, md, func() </span><span class="cov0" title="0">{
+                tr.makePasteMenu(m, pos, md, func() </span><span class="cov0" title="0">{
                         tr.DropFinalize(de)
                 }</span>)
         }
@@ -59860,7 +59880,7 @@ func (t *App) SetSceneInit(v func(sc *Scene)) *App <span class="cov8" title="1">
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Body", IDName: "body", Doc: "Body holds the primary content of a [Scene].\nIt is the main container for app content.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Title", Doc: "Title is the title of the body, which is also\nused for the window title where relevant."}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Button", IDName: "button", Doc: "Button is an interactive button with text, an icon, an indicator, a shortcut,\nand/or a menu. The standard behavior is to register a click event handler with\n[WidgetBase.OnClick].", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of button."}, {Name: "Text", Doc: "Text is the text for the button.\nIf it is blank, no text is shown."}, {Name: "Icon", Doc: "Icon is the icon for the button.\nIf it is \"\" or [icons.None], no icon is shown."}, {Name: "Indicator", Doc: "Indicator is the menu indicator icon to present.\nIf it is \"\" or [icons.None],, no indicator is shown.\nIt is automatically set to [icons.KeyboardArrowDown]\nwhen there is a Menu elements present unless it is\nset to [icons.None]."}, {Name: "Shortcut", Doc: "Shortcut is an optional shortcut keyboard chord to trigger this button,\nactive in window-wide scope. Avoid conflicts with other shortcuts\n(a log message will be emitted if so). Shortcuts are processed after\nall other processing of keyboard input. Command is automatically translated\ninto Meta on macOS and Control on all other platforms. Also see [Button.SetKey]."}, {Name: "Menu", Doc: "Menu is a menu constructor function used to build and display\na menu whenever the button is clicked. There will be no menu\nif it is nil. The constructor function should add buttons\nto the Scene that it is passed."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Button", IDName: "button", Doc: "Button is an interactive button with text, an icon, an indicator, a shortcut,\nand/or a menu. The standard behavior is to register a click event handler with\n[WidgetBase.OnClick].", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of button."}, {Name: "Text", Doc: "Text is the text for the button.\nIf it is blank, no text is shown."}, {Name: "Icon", Doc: "Icon is the icon for the button.\nIf it is \"\" or [icons.None], no icon is shown."}, {Name: "Indicator", Doc: "Indicator is the menu indicator icon to present.\nIf it is \"\" or [icons.None],, no indicator is shown.\nIt is automatically set to [icons.KeyboardArrowDown]\nwhen there is a Menu elements present unless it is\nset to [icons.None]."}, {Name: "Shortcut", Doc: "Shortcut is an optional shortcut keyboard chord to trigger this button,\nactive in window-wide scope. Avoid conflicts with other shortcuts\n(a log message will be emitted if so). Shortcuts are processed after\nall other processing of keyboard input. Command is automatically translated\ninto Meta on macOS and Control on all other platforms. Also see [Button.SetKey]."}, {Name: "Menu", Doc: "Menu is a menu constructor function used to build and display\na menu whenever the button is clicked. There will be no menu\nif it is nil. The constructor function should add buttons\nto the Scene that it is passed. Position is mouse click position."}}})
 
 // NewButton returns a new [Button] with the given optional parent:
 // Button is an interactive button with text, an icon, an indicator, a shortcut,
@@ -59919,8 +59939,8 @@ func (t *Button) SetShortcut(v key.Chord) *Button <span class="cov8" title="1">{
 // Menu is a menu constructor function used to build and display
 // a menu whenever the button is clicked. There will be no menu
 // if it is nil. The constructor function should add buttons
-// to the Scene that it is passed.
-func (t *Button) SetMenu(v func(m *Scene)) *Button <span class="cov8" title="1">{ t.Menu = v; return t }</span>
+// to the Scene that it is passed. Position is mouse click position.
+func (t *Button) SetMenu(v func(m *Scene, pos image.Point)) *Button <span class="cov8" title="1">{ t.Menu = v; return t }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. The paint context\nis automatically normalized to the size of the canvas,\nso you should specify points on a 0-1 scale."}, {Name: "painter", Doc: "painter is the paint painter used for drawing."}}})
 
@@ -60430,7 +60450,7 @@ func NewPages(parent ...tree.Node) *Pages <span class="cov0" title="0">{ return 
 // Page is the currently open page.
 func (t *Pages) SetPage(v string) *Pages <span class="cov0" title="0">{ t.Page = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,\nwhich renders into its own [paint.Painter]. The [Scene] is set in a\n[Stage], which the [Scene] has a pointer to.\n\nEach [Scene] contains state specific to its particular usage\nwithin a given [Stage] and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Methods: []types.Method{{Name: "standardContextMenu", Doc: "standardContextMenu adds standard context menu items for the [Scene].", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"m"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na [Body], you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "WidgetInit", Doc: "WidgetInit is a function called on every newly created [Widget].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [App.SceneInit]."}, {Name: "Bars", Doc: "Bars are functions for creating control bars,\nattached to different sides of a [Scene]. Functions\nare called in forward order so first added are called first."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "Painter", Doc: "painter for rendering all widgets in the scene."}, {Name: "Events", Doc: "event manager for this scene."}, {Name: "Stage", Doc: "current stage in which this Scene is set."}, {Name: "Animations", Doc: "Animations are the currently active [Animation]s in this scene."}, {Name: "renderBBoxes", Doc: "renderBBoxes indicates to render colored bounding boxes for all of the widgets\nin the scene. This is enabled by the [Inspector] in select element mode."}, {Name: "renderBBoxHue", Doc: "renderBBoxHue is current hue for rendering bounding box in [Scene.RenderBBoxes] mode."}, {Name: "selectedWidget", Doc: "selectedWidget is the currently selected/hovered widget through the [Inspector] selection mode\nthat should be highlighted with a background color."}, {Name: "selectedWidgetChan", Doc: "selectedWidgetChan is the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting."}, {Name: "selectedText", Doc: "selectedText is a list of [Text] elements that have been selected,\nto support multi-text selection."}, {Name: "Renderer", Doc: "source renderer for rendering the scene"}, {Name: "lastRender", Doc: "lastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "showIter", Doc: "showIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "directRenders", Doc: "directRenders are widgets that render directly to the [RenderWindow]\ninstead of rendering into the Scene Painter."}, {Name: "textShaper", Doc: "this is our own text shaper in case we don't have a render context"}, {Name: "flags", Doc: "flags are atomic bit flags for [Scene] state."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,\nwhich renders into its own [paint.Painter]. The [Scene] is set in a\n[Stage], which the [Scene] has a pointer to.\n\nEach [Scene] contains state specific to its particular usage\nwithin a given [Stage] and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Methods: []types.Method{{Name: "standardContextMenu", Doc: "standardContextMenu adds standard context menu items for the [Scene].", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"m", "pos"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na [Body], you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "WidgetInit", Doc: "WidgetInit is a function called on every newly created [Widget].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [App.SceneInit]."}, {Name: "Bars", Doc: "Bars are functions for creating control bars,\nattached to different sides of a [Scene]. Functions\nare called in forward order so first added are called first."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "Painter", Doc: "painter for rendering all widgets in the scene."}, {Name: "Events", Doc: "event manager for this scene."}, {Name: "Stage", Doc: "current stage in which this Scene is set."}, {Name: "Animations", Doc: "Animations are the currently active [Animation]s in this scene."}, {Name: "renderBBoxes", Doc: "renderBBoxes indicates to render colored bounding boxes for all of the widgets\nin the scene. This is enabled by the [Inspector] in select element mode."}, {Name: "renderBBoxHue", Doc: "renderBBoxHue is current hue for rendering bounding box in [Scene.RenderBBoxes] mode."}, {Name: "selectedWidget", Doc: "selectedWidget is the currently selected/hovered widget through the [Inspector] selection mode\nthat should be highlighted with a background color."}, {Name: "selectedWidgetChan", Doc: "selectedWidgetChan is the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting."}, {Name: "selectedText", Doc: "selectedText is a list of [Text] elements that have been selected,\nto support multi-text selection."}, {Name: "Renderer", Doc: "source renderer for rendering the scene"}, {Name: "lastRender", Doc: "lastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "showIter", Doc: "showIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "directRenders", Doc: "directRenders are widgets that render directly to the [RenderWindow]\ninstead of rendering into the Scene Painter."}, {Name: "textShaper", Doc: "this is our own text shaper in case we don't have a render context"}, {Name: "flags", Doc: "flags are atomic bit flags for [Scene] state."}}})
 
 // SetWidgetInit sets the [Scene.WidgetInit]:
 // WidgetInit is a function called on every newly created [Widget].
@@ -62214,7 +62234,7 @@ type WidgetBase struct {
         // Context menus should be added through [WidgetBase.AddContextMenu].
         // Separators will be added between each context menu function.
         // [Scene.ContextMenus] apply to all widgets in the scene.
-        ContextMenus []func(m *Scene) `copier:"-" json:"-" xml:"-" set:"-" edit:"-"`
+        ContextMenus []func(m *Scene, pos image.Point) `copier:"-" json:"-" xml:"-" set:"-" edit:"-"`
 
         // Deferred is a slice of functions to call after the next [Scene] update/render.
         // In each function event sending etc will work as expected. Use
@@ -68209,7 +68229,7 @@ func buttons(ts *core.Tabs) <span class="cov0" title="0">{
         rowt := makeRow(tab)
         rowi := makeRow(tab)
 
-        menu := func(m *core.Scene) </span><span class="cov0" title="0">{
+        menu := func(m *core.Scene, pos image.Point) </span><span class="cov0" title="0">{
                 m1 := core.NewButton(m).SetText("Menu Item 1").SetIcon(icons.Save).SetShortcut("Control+Shift+1")
                 m1.SetTooltip("A standard menu item with an icon")
                 m1.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -68219,7 +68239,7 @@ func buttons(ts *core.Tabs) <span class="cov0" title="0">{
                 <span class="cov0" title="0">m2 := core.NewButton(m).SetText("Menu Item 2").SetIcon(icons.Open)
                 m2.SetTooltip("A menu item with an icon and a sub menu")
 
-                m2.Menu = func(m *core.Scene) </span><span class="cov0" title="0">{
+                m2.Menu = func(m *core.Scene, pos image.Point) </span><span class="cov0" title="0">{
                         sm2 := core.NewButton(m).SetText("Sub Menu Item 2").SetIcon(icons.InstallDesktop).
                                 SetTooltip("A sub menu item with an icon")
                         sm2.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -69819,6 +69839,7 @@ func (fn *Node) LatestFileMod(cat fileinfo.Categories) time.Time <span class="co
 package filetree
 
 import (
+        "image"
         "strings"
 
         "cogentcore.org/core/base/vcs"
@@ -69839,7 +69860,7 @@ func vcsLabelFunc(fn *Node, label string) string <span class="cov0" title="0">{
         <span class="cov0" title="0">return label</span>
 }
 
-func (fn *Node) VCSContextMenu(m *core.Scene) <span class="cov0" title="0">{
+func (fn *Node) VCSContextMenu(m *core.Scene, pos image.Point) <span class="cov0" title="0">{
         if fn.FileRoot().FS != nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -69875,7 +69896,7 @@ func (fn *Node) VCSContextMenu(m *core.Scene) <span class="cov0" title="0">{
                 }</span>)
 }
 
-func (fn *Node) contextMenu(m *core.Scene) <span class="cov0" title="0">{
+func (fn *Node) contextMenu(m *core.Scene, pos image.Point) <span class="cov0" title="0">{
         core.NewFuncButton(m).SetFunc(fn.showFileInfo).SetText("Info").
                 SetIcon(icons.Info).SetEnabled(fn.HasSelection())
 
@@ -69920,7 +69941,7 @@ func (fn *Node) contextMenu(m *core.Scene) <span class="cov0" title="0">{
 
         core.NewSeparator(m)
 
-        fn.VCSContextMenu(m)
+        fn.VCSContextMenu(m, pos)
         core.NewSeparator(m)
 
         core.NewFuncButton(m).SetFunc(fn.removeFromExterns).
@@ -71384,6 +71405,7 @@ func (fn *Node) UpdateAllVCS() <span class="cov0" title="0">{
 package filetree
 
 import (
+        "image"
         "log/slog"
 
         "cogentcore.org/core/base/errors"
@@ -71444,7 +71466,7 @@ func (lv *VCSLog) Init() <span class="cov0" title="0">{
         <span class="cov0" title="0">tree.AddChildAt(lv, "log", func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;lv.Log)
-                w.AddContextMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
+                w.AddContextMenu(func(m *core.Scene, pos image.Point) </span><span class="cov0" title="0">{
                         core.NewButton(m).SetText("Set Revision A").
                                 SetTooltip("Set Buffer A's revision to this").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -110192,6 +110214,7 @@ func (br *Browser) ViewDiff(fn *Node) *textcore.DiffEditor <span class="cov0" ti
 package diffbrowser
 
 import (
+        "image"
         "log/slog"
         "os"
         "path/filepath"
@@ -110261,7 +110284,7 @@ func (tn *Node) Browser() *Browser <span class="cov0" title="0">{
         return tree.ParentByType[*Browser](tn)
 }</span>
 
-func (tn *Node) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
+func (tn *Node) ContextMenu(m *core.Scene, pos image.Point) <span class="cov0" title="0">{
         vd := core.NewButton(m).SetText("View Diffs").SetIcon(icons.Add)
         vd.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetState(!tn.HasSelection(), states.Disabled)
@@ -144401,6 +144424,7 @@ package textcore
 
 import (
         "fmt"
+        "image"
         "unicode"
 
         "cogentcore.org/core/base/fileinfo"
@@ -145124,7 +145148,7 @@ func (ed *Editor) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
 }
 
 // contextMenu builds the text editor context menu
-func (ed *Editor) contextMenu(m *core.Scene) <span class="cov0" title="0">{
+func (ed *Editor) contextMenu(m *core.Scene, pos image.Point) <span class="cov0" title="0">{
         core.NewButton(m).SetText("Copy").SetIcon(icons.ContentCopy).
                 SetKey(keymap.Copy).SetState(!ed.HasSelection(), states.Disabled).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
