@@ -501,7 +501,7 @@
 				
 				<option value="file222">cogentcore.org/core/core/keyedlist.go (66.9%)</option>
 				
-				<option value="file223">cogentcore.org/core/core/layout.go (85.6%)</option>
+				<option value="file223">cogentcore.org/core/core/layout.go (85.7%)</option>
 				
 				<option value="file224">cogentcore.org/core/core/list.go (25.0%)</option>
 				
@@ -517,7 +517,7 @@
 				
 				<option value="file230">cogentcore.org/core/core/recover.go (5.7%)</option>
 				
-				<option value="file231">cogentcore.org/core/core/render.go (65.2%)</option>
+				<option value="file231">cogentcore.org/core/core/render.go (64.8%)</option>
 				
 				<option value="file232">cogentcore.org/core/core/render_notjs.go (36.8%)</option>
 				
@@ -527,7 +527,7 @@
 				
 				<option value="file235">cogentcore.org/core/core/scene.go (70.1%)</option>
 				
-				<option value="file236">cogentcore.org/core/core/scroll.go (45.7%)</option>
+				<option value="file236">cogentcore.org/core/core/scroll.go (37.8%)</option>
 				
 				<option value="file237">cogentcore.org/core/core/search.go (0.0%)</option>
 				
@@ -539,7 +539,7 @@
 				
 				<option value="file241">cogentcore.org/core/core/sizeclasses.go (100.0%)</option>
 				
-				<option value="file242">cogentcore.org/core/core/slider.go (78.9%)</option>
+				<option value="file242">cogentcore.org/core/core/slider.go (78.5%)</option>
 				
 				<option value="file243">cogentcore.org/core/core/snackbar.go (87.5%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/textcursor.go (84.3%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/textfield.go (48.5%)</option>
+				<option value="file258">cogentcore.org/core/core/textfield.go (48.4%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/timepicker.go (21.0%)</option>
 				
@@ -38642,9 +38642,9 @@ func (im *Image) SizeUp() <span class="cov8" title="1">{
                 csz := sz.Actual.Content
                 // if only one min size is specified, then allow the other to expand
                 if im.Styles.Min.Y.Value != 0 &amp;&amp; im.Styles.Min.X.Value == 0 </span><span class="cov0" title="0">{
-                        csz.X = obj.X
+                        csz.X = math32.Floor((im.Styles.Min.Y.Dots / obj.Y) * obj.X)
                 }</span> else<span class="cov8" title="1"> if im.Styles.Min.X.Value != 0 &amp;&amp; im.Styles.Min.Y.Value == 0 </span><span class="cov0" title="0">{
-                        csz.Y = obj.Y
+                        csz.Y = math32.Floor((im.Styles.Min.X.Dots / obj.X) * obj.Y)
                 }</span> else<span class="cov8" title="1"> if im.Styles.Min.X.Value == 0 &amp;&amp; im.Styles.Min.Y.Value == 0 </span><span class="cov8" title="1">{
                         pwd := float32(0)
                         pwb := im.parentWidget()
@@ -38654,10 +38654,10 @@ func (im *Image) SizeUp() <span class="cov8" title="1">{
                         }</span>
                         <span class="cov8" title="1">if pwd &gt; 0 </span><span class="cov8" title="1">{
                                 csz.X = min(obj.X, pwd)
+                                csz.Y = math32.Floor((csz.X / obj.X) * obj.Y)
                         }</span> else<span class="cov8" title="1"> {
-                                csz.X = obj.X
+                                csz = obj
                         }</span>
-                        <span class="cov8" title="1">csz.Y = obj.Y</span>
                 }
                 <span class="cov8" title="1">osz := styles.ObjectSizeFromFit(im.Styles.ObjectFit, obj, csz)
                 sz.Actual.Content = osz
@@ -39782,7 +39782,7 @@ func (ls *GeomState) String() string <span class="cov0" title="0">{
 
 // contentRangeDim returns the Content bounding box min, max
 // along given dimension
-func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov8" title="1">{
+func (ls *GeomState) contentRangeDim(d math32.Dims) (cmin, cmax float32) <span class="cov0" title="0">{
         cmin = float32(math32.PointDim(ls.ContentBBox.Min, d))
         cmax = float32(math32.PointDim(ls.ContentBBox.Max, d))
         return
@@ -40741,11 +40741,11 @@ func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool <span class="cov
                 // fmt.Println(ly, "OverflowVisible ERROR -- shouldn't have overflow:", d, ofd)
                 case styles.OverflowAuto:<span class="cov8" title="1">
                         if ofd &lt; 0.5 </span><span class="cov8" title="1">{
-                                if fr.HasScroll[d] </span><span class="cov0" title="0">{
+                                if fr.HasScroll[d] </span><span class="cov8" title="1">{
                                         if DebugSettings.LayoutTrace </span><span class="cov0" title="0">{
                                                 fmt.Println(fr, "turned off scroll", d)
                                         }</span>
-                                        <span class="cov0" title="0">change = true
+                                        <span class="cov8" title="1">change = true
                                         fr.HasScroll[d] = false
                                         fr.layout.ScrollSize.SetDim(d.Other(), 0)</span>
                                 }
@@ -45256,7 +45256,7 @@ func (wb *WidgetBase) doNeedsRender() <span class="cov8" title="1">{
                 }</span>
                 <span class="cov8" title="1">if ly := AsFrame(cw); ly != nil </span><span class="cov8" title="1">{
                         for d := math32.X; d &lt;= math32.Y; d++ </span><span class="cov8" title="1">{
-                                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov8" title="1">{
+                                if ly.HasScroll[d] &amp;&amp; ly.Scrolls[d] != nil </span><span class="cov0" title="0">{
                                         ly.Scrolls[d].doNeedsRender()
                                 }</span>
                         }
@@ -47431,7 +47431,7 @@ func (wb *WidgetBase) parentScrollFrame() *Frame <span class="cov8" title="1">{
                 return nil
         }</span>
         <span class="cov8" title="1">fr := ly.AsFrame()
-        if fr.hasAnyScroll() </span><span class="cov8" title="1">{
+        if fr.hasAnyScroll() </span><span class="cov0" title="0">{
                 return fr
         }</span>
         <span class="cov8" title="1">return fr.parentScrollFrame()</span>
@@ -47447,7 +47447,7 @@ func (wb *WidgetBase) ScrollToThis() bool <span class="cov8" title="1">{
         if fr == nil </span><span class="cov8" title="1">{
                 return false
         }</span>
-        <span class="cov8" title="1">return fr.scrollToWidget(wb.This.(Widget))</span>
+        <span class="cov0" title="0">return fr.scrollToWidget(wb.This.(Widget))</span>
 }
 
 // ScrollThisToTop tells this widget's parent frame to scroll so the top
@@ -47467,13 +47467,13 @@ func (wb *WidgetBase) ScrollThisToTop() bool <span class="cov0" title="0">{
 
 // scrollToWidget scrolls the layout to ensure that the given widget is in view.
 // It returns whether scrolling was needed.
-func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov8" title="1">{
+func (fr *Frame) scrollToWidget(w Widget) bool <span class="cov0" title="0">{
         // note: critical to NOT use BBox b/c it is zero for invisible items!
         box := w.AsWidget().Geom.totalRect()
         if box.Size() == (image.Point{}) </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">return fr.ScrollToBox(box)</span>
+        <span class="cov0" title="0">return fr.ScrollToBox(box)</span>
 }
 
 // autoScrollDim auto-scrolls along one dimension, based on a position value
@@ -47534,20 +47534,20 @@ func (fr *Frame) AutoScroll(pos math32.Vector2) bool <span class="cov0" title="0
 
 // scrollToBoxDim scrolls to ensure that given target [min..max] range
 // along one dimension is in view. Returns true if scrolling was needed
-func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov8" title="1">{
+func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span class="cov0" title="0">{
         if !fr.HasScroll[d] || fr.Scrolls[d] == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">sb := fr.Scrolls[d]
+        <span class="cov0" title="0">sb := fr.Scrolls[d]
         if sb == nil || sb.This == nil </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">tmin, tmax := float32(tmini), float32(tmaxi)
+        <span class="cov0" title="0">tmin, tmax := float32(tmini), float32(tmaxi)
         cmin, cmax := fr.Geom.contentRangeDim(d)
         if tmin &gt;= cmin &amp;&amp; tmax &lt;= cmax </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov8" title="1">h := fr.Styles.Font.Size.Dots
+        <span class="cov0" title="0">h := fr.Styles.Font.Size.Dots
         if tmin &lt; cmin </span><span class="cov0" title="0">{ // favors scrolling to start
                 trg := sb.Value + tmin - cmin - h
                 if trg &lt; 0 </span><span class="cov0" title="0">{
@@ -47556,30 +47556,30 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool <span clas
                 <span class="cov0" title="0">sb.setValueEvent(trg)
                 return true</span>
         }
-        <span class="cov8" title="1">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
+        <span class="cov0" title="0">if (tmax - tmin) &lt; sb.scrollThumbValue() </span><span class="cov0" title="0">{ // only if whole thing fits
                 trg := sb.Value + float32(tmax-cmax) + h
                 sb.setValueEvent(trg)
                 return true
         }</span>
-        <span class="cov8" title="1">return false</span>
+        <span class="cov0" title="0">return false</span>
 }
 
 // ScrollToBox scrolls the layout to ensure that given rect box is in view.
 // Returns true if scrolling was needed
-func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov8" title="1">{
+func (fr *Frame) ScrollToBox(box image.Rectangle) bool <span class="cov0" title="0">{
         did := false
         if fr.HasScroll[math32.Y] &amp;&amp; fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
                 did = did || fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
-        }</span> else<span class="cov8" title="1"> if fr.HasScroll[math32.Y] </span><span class="cov8" title="1">{
+        }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.Y] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.Y, box.Min.Y, box.Max.Y)
         }</span> else<span class="cov0" title="0"> if fr.HasScroll[math32.X] </span><span class="cov0" title="0">{
                 did = fr.scrollToBoxDim(math32.X, box.Min.X, box.Max.X)
         }</span>
-        <span class="cov8" title="1">if did </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if did </span><span class="cov0" title="0">{
                 fr.NeedsRender()
         }</span>
-        <span class="cov8" title="1">return did</span>
+        <span class="cov0" title="0">return did</span>
 }
 
 // ScrollDimToStart scrolls to put the given child coordinate position (eg.,
@@ -49289,7 +49289,7 @@ func (sr *Slider) effectiveMax() float32 <span class="cov8" title="1">{
 
 // scrollThumbValue returns the current scroll VisiblePct
 // in terms of the Min - Max range of values.
-func (sr *Slider) scrollThumbValue() float32 <span class="cov8" title="1">{
+func (sr *Slider) scrollThumbValue() float32 <span class="cov0" title="0">{
         return math32.Clamp(sr.visiblePercent, 0, 1) * (sr.Max - sr.Min)
 }</span>
 
@@ -56213,7 +56213,7 @@ var (
 
 // startCursor starts the cursor blinking and renders it
 func (tf *TextField) startCursor() <span class="cov8" title="1">{
-        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov8" title="1">{
+        if tf == nil || tf.This == nil || !tf.IsVisible() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov8" title="1">if tf.IsReadOnly() || !tf.AbilityIs(abilities.Focusable) </span><span class="cov0" title="0">{
