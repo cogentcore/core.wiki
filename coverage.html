@@ -423,7 +423,7 @@
 				
 				<option value="file183">cogentcore.org/core/content/bcontent/page.go (0.0%)</option>
 				
-				<option value="file184">cogentcore.org/core/content/buttons.go (10.3%)</option>
+				<option value="file184">cogentcore.org/core/content/buttons.go (2.3%)</option>
 				
 				<option value="file185">cogentcore.org/core/content/content.go (46.7%)</option>
 				
@@ -1349,7 +1349,7 @@
 				
 				<option value="file646">cogentcore.org/core/text/textcore/outputbuffer.go (0.0%)</option>
 				
-				<option value="file647">cogentcore.org/core/text/textcore/render.go (68.5%)</option>
+				<option value="file647">cogentcore.org/core/text/textcore/render.go (67.8%)</option>
 				
 				<option value="file648">cogentcore.org/core/text/textcore/select.go (3.7%)</option>
 				
@@ -29737,10 +29737,10 @@ func (ct *Content) MenuSearch(items *[]core.ChooserItem) <span class="cov0" titl
 
 // makeBottomButtons makes the previous and next buttons if relevant.
 func (ct *Content) makeBottomButtons(p *tree.Plan) <span class="cov8" title="1">{
-        if len(ct.current.Page.Categories) == 0 </span><span class="cov0" title="0">{
+        if len(ct.current.Page.Categories) == 0 || ct.current.Page.URL == "" </span><span class="cov8" title="1">{
                 return
         }</span>
-        <span class="cov8" title="1">cat := ct.current.Page.Categories[0]
+        <span class="cov0" title="0">cat := ct.current.Page.Categories[0]
         pages := ct.pagesByCategory[cat]
         idx := slices.Index(pages, ct.current.Page)
 
@@ -29749,11 +29749,11 @@ func (ct *Content) makeBottomButtons(p *tree.Plan) <span class="cov8" title="1">
         if idx &gt; 0 </span><span class="cov0" title="0">{
                 ct.prevPage = pages[idx-1]
         }</span>
-        <span class="cov8" title="1">if idx &lt; len(pages)-1 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if idx &lt; len(pages)-1 </span><span class="cov0" title="0">{
                 ct.nextPage = pages[idx+1]
         }</span>
 
-        <span class="cov8" title="1">if ct.prevPage == nil &amp;&amp; ct.nextPage == nil </span><span class="cov8" title="1">{
+        <span class="cov0" title="0">if ct.prevPage == nil &amp;&amp; ct.nextPage == nil </span><span class="cov0" title="0">{
                 return
         }</span>
 
@@ -64311,7 +64311,6 @@ import (
         "reflect"
 
         "cogentcore.org/core/base/errors"
-        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/content"
         "cogentcore.org/core/core"
@@ -64321,8 +64320,6 @@ import (
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/units"
-        "cogentcore.org/core/text/rich"
-        "cogentcore.org/core/text/text"
         "cogentcore.org/core/text/textcore"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/yaegicore"
@@ -64456,51 +64453,8 @@ func main() <span class="cov0" title="0">{
         <span class="cov0" title="0">b.RunMainWindow()</span>
 }
 
-var home *core.Frame
-
-func makeBlock[T tree.NodeValue](title, txt string, graphic func(w *T), url ...string) <span class="cov0" title="0">{
-        if len(url) &gt; 0 </span><span class="cov0" title="0">{
-                title = `&lt;a target="_blank" href="` + url[0] + `"&gt;` + title + `&lt;/a&gt;`
-        }</span>
-        <span class="cov0" title="0">tree.AddChildAt(home, title, func(w *core.Frame) </span><span class="cov0" title="0">{
-                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Gap.Set(units.Em(1))
-                        s.Grow.Set(1, 0)
-                        if home.SizeClass() == core.SizeCompact </span><span class="cov0" title="0">{
-                                s.Direction = styles.Column
-                        }</span>
-                })
-                <span class="cov0" title="0">w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
-                        graphicFirst := w.IndexInParent()%2 != 0 &amp;&amp; w.SizeClass() != core.SizeCompact
-                        if graphicFirst </span><span class="cov0" title="0">{
-                                tree.Add(p, graphic)
-                        }</span>
-                        <span class="cov0" title="0">tree.Add(p, func(w *core.Frame) </span><span class="cov0" title="0">{
-                                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                        s.Direction = styles.Column
-                                        s.Text.Align = text.Start
-                                        s.Grow.Set(1, 1)
-                                }</span>)
-                                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
-                                        w.SetType(core.TextHeadlineLarge).SetText(title)
-                                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                                s.Font.Weight = rich.Bold
-                                                s.Color = colors.Scheme.Primary.Base
-                                        }</span>)
-                                })
-                                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
-                                        w.SetType(core.TextTitleLarge).SetText(txt)
-                                }</span>)
-                        })
-                        <span class="cov0" title="0">if !graphicFirst </span><span class="cov0" title="0">{
-                                tree.Add(p, graphic)
-                        }</span>
-                })
-        })
-}
-
 func homePage(ctx *htmlcore.Context) bool <span class="cov0" title="0">{
-        home = core.NewFrame(ctx.BlockParent)
+        home := core.NewFrame(ctx.BlockParent)
         home.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
                 s.Grow.Set(1, 1)
@@ -64522,7 +64476,7 @@ func homePage(ctx *htmlcore.Context) bool <span class="cov0" title="0">{
                 })
         })
         <span class="cov0" title="0">tree.AddChild(home, func(w *core.Text) </span><span class="cov0" title="0">{
-                w.SetType(core.TextHeadlineMedium).SetText("A cross-platform framework for building powerful, fast, elegant 2D and 3D apps")
+                w.SetType(core.TextHeadlineMedium).SetText("Interactive documentation for Cogent Core, built using the framework and deployed with WebAssembly")
         }</span>)
         <span class="cov0" title="0">tree.AddChild(home, func(w *core.Frame) </span><span class="cov0" title="0">{
                 tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
@@ -64534,115 +64488,6 @@ func homePage(ctx *htmlcore.Context) bool <span class="cov0" title="0">{
                         w.SetText("Install").SetType(core.ButtonTonal)
                 }</span>)
         })
-
-        <span class="cov0" title="0">initIcon := func(w *core.Icon) *core.Icon </span><span class="cov0" title="0">{
-                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.IconSize.Set(units.Dp(256))
-                        s.Color = colors.Scheme.Primary.Base
-                }</span>)
-                <span class="cov0" title="0">return w</span>
-        }
-
-        <span class="cov0" title="0">makeBlock("CODE ONCE, RUN EVERYWHERE (CORE)", "With Cogent Core, you can write your app once and it will run on macOS, Windows, Linux, iOS, Android, and the web, automatically scaling to any screen. Instead of struggling with platform-specific code in multiple languages, you can write and maintain a single Go codebase.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.Devices)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("EFFORTLESS ELEGANCE", "Cogent Core is built on Go, a high-level language designed for building elegant, readable, and scalable code with type safety and a robust design that doesn't get in your way. Cogent Core makes it easy to get started with cross-platform app development in just two commands and three lines of simple code.", func(w *textcore.Editor) </span><span class="cov0" title="0">{
-                w.Lines.SetLanguage(fileinfo.Go).SetString(`b := core.NewBody()
-core.NewButton(b).SetText("Hello, World!")
-b.RunMainWindow()`)
-                w.SetReadOnly(true)
-                w.Lines.Settings.LineNumbers = false
-                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        if w.SizeClass() != core.SizeCompact </span><span class="cov0" title="0">{
-                                s.Min.X.Em(20)
-                        }</span>
-                })
-        })
-
-        <span class="cov0" title="0">makeBlock("COMPLETELY CUSTOMIZABLE", "Cogent Core allows developers and users to customize apps to fit their needs and preferences through a robust styling system and powerful color settings.", func(w *core.Form) </span><span class="cov0" title="0">{
-                w.SetStruct(core.AppearanceSettings)
-                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                        core.UpdateSettings(w, core.AppearanceSettings)
-                }</span>)
-
-        })
-
-        <span class="cov0" title="0">makeBlock("POWERFUL FEATURES", "Cogent Core supports text editors, video players, interactive 3D graphics, customizable data plots, Markdown and HTML rendering, SVG and canvas vector graphics, and automatic views of any Go data structure for data binding and app inspection.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.ScatterPlot)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("OPTIMIZED EXPERIENCE", "Cogent Core has editable, interactive, example-based documentation, video tutorials, command line tools, and support from the developers.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.PlayCircle)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("EXTREMELY FAST", "Cogent Core is powered by WebGPU, a modern, cross-platform, high-performance graphics framework that allows apps to run at high speeds. Apps compile to machine code, allowing them to run without overhead.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.Bolt)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("FREE AND OPEN SOURCE", "Cogent Core is completely free and open source under the permissive BSD-3 License, allowing you to use Cogent Core for any purpose, commercially or personally.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.Code)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("USED AROUND THE WORLD", "Over seven years of development, Cogent Core has been used and tested by developers and scientists around the world for various use cases. Cogent Core is an advanced framework used to power everything from end-user apps to scientific research.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.GlobeAsia)
-        }</span>)
-
-        <span class="cov0" title="0">tree.AddChild(home, func(w *core.Text) </span><span class="cov0" title="0">{
-                w.SetType(core.TextDisplaySmall).SetText("&lt;b&gt;What can Cogent Core do?&lt;/b&gt;")
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("COGENT CODE", "Cogent Code is a Go IDE with support for syntax highlighting, code completion, symbol lookup, building and debugging, version control, keyboard shortcuts, and many other features.", func(w *core.SVG) </span><span class="cov0" title="0">{
-                errors.Log(w.OpenFS(resources, "code-icon.svg"))
-        }</span>, "https://cogentcore.org/cogent/code")
-
-        <span class="cov0" title="0">makeBlock("COGENT CANVAS", "Cogent Canvas is a vector graphics editor with support for shapes, paths, curves, text, images, gradients, groups, alignment, styling, importing, exporting, undo, redo, and various other features.", func(w *core.SVG) </span><span class="cov0" title="0">{
-                errors.Log(w.OpenFS(resources, "canvas-icon.svg"))
-        }</span>, "https://cogentcore.org/cogent/canvas")
-
-        <span class="cov0" title="0">makeBlock("COGENT LAB", "Cogent Lab is an extensible math, data science, and statistics platform and language.", func(w *core.SVG) </span><span class="cov0" title="0">{
-                errors.Log(w.OpenFS(resources, "numbers-icon.svg"))
-        }</span>, "https://cogentcore.org/lab")
-
-        <span class="cov0" title="0">makeBlock("COGENT MAIL", "Cogent Mail is a customizable email client with built-in Markdown support, automatic mail filtering, and keyboard shortcuts for mail filing.", func(w *core.SVG) </span><span class="cov0" title="0">{
-                errors.Log(w.OpenFS(resources, "mail-icon.svg"))
-        }</span>, "https://github.com/cogentcore/cogent/tree/main/mail")
-
-        <span class="cov0" title="0">makeBlock("COGENT CRAFT", "Cogent Craft is a 3D modeling app with support for creating, loading, and editing 3D object files using an interactive WYSIWYG editor.", func(w *core.SVG) </span><span class="cov0" title="0">{
-                errors.Log(w.OpenFS(resources, "craft-icon.svg"))
-        }</span>, "https://github.com/cogentcore/cogent/tree/main/craft")
-
-        <span class="cov0" title="0">makeBlock("EMERGENT", "Emergent is a collection of biologically based 3D neural network models of the brain that power ongoing research in computational cognitive neuroscience.", func(w *core.SVG) </span><span class="cov0" title="0">{
-                errors.Log(w.OpenFS(resources, "emergent-icon.svg"))
-        }</span>, "https://emersim.org")
-
-        // makeBlock("WELD", "WELD is a set of 3D computational models of a new approach to quantum physics based on the de Broglie-Bohm pilot wave theory.", func(w *core.Image) {
-        //         errors.Log(w.OpenFS(resources, "weld-icon.png"))
-        //         w.Styler(func(s *styles.Style) {
-        //                 s.Min.Set(units.Dp(256))
-        //         })
-        // }, "https://github.com/WaveELD/WELDBook/blob/main/textmd/ch01_intro.md")
-
-        <span class="cov0" title="0">tree.AddChild(home, func(w *core.Text) </span><span class="cov0" title="0">{
-                w.SetType(core.TextDisplaySmall).SetText("&lt;b&gt;Why Cogent Core instead of something else?&lt;/b&gt;")
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("THE PROBLEM", "After using other frameworks built on HTML and Qt for years to make apps ranging from simple tools to complex scientific models, we realized that we were spending more time dealing with excessive boilerplate, browser inconsistencies, and dependency management issues than actual app development.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.Problem)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("THE SOLUTION", "We decided to make a framework that would allow us to focus on app content and logic by providing a consistent API that automatically handles cross-platform support, user customization, and app packaging and deployment.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.Lightbulb)
-        }</span>)
-
-        <span class="cov0" title="0">makeBlock("THE RESULT", "Instead of constantly jumping through hoops to create a consistent, easy-to-use, cross-platform app, you can now take advantage of a powerful featureset on all platforms and simplify your development experience.", func(w *core.Icon) </span><span class="cov0" title="0">{
-                initIcon(w).SetIcon(icons.Check)
-        }</span>)
-
-        <span class="cov0" title="0">tree.AddChild(home, func(w *core.Button) </span><span class="cov0" title="0">{
-                ctx.LinkButton(w, "basics")
-                w.SetText("Get started")
-        }</span>)
 
         <span class="cov0" title="0">return true</span>
 }
@@ -148274,7 +148119,7 @@ func (ed *Base) renderLine(li, ln int, rpos math32.Vector2, vsel textpos.Region,
         <span class="cov8" title="1">shapeSpan := func(stx rich.Text, ssz math32.Vector2) *shaped.Lines </span><span class="cov8" title="1">{
                 txt := stx.Join()
                 rc := ed.lineRenders[li]
-                if rc.lns != nil &amp;&amp; slices.Compare(rc.tx, txt) == 0 </span><span class="cov8" title="1">{
+                if rc.lns != nil &amp;&amp; slices.Compare(rc.tx, txt) == 0 </span><span class="cov0" title="0">{
                         return rc.lns
                 }</span>
                 <span class="cov8" title="1">lns := sh.WrapLines(stx, sty, tsty, ssz)
@@ -148401,7 +148246,7 @@ func (ed *Base) renderLineNumber(pos math32.Vector2, li, ln int) <span class="co
         var lns *shaped.Lines
         rc := ed.lineNoRenders[li]
         tx := rich.NewText(sty, []rune(lnstr))
-        if rc.lns != nil &amp;&amp; slices.Compare(rc.tx, tx[0]) == 0 </span><span class="cov8" title="1">{ // captures styling
+        if rc.lns != nil &amp;&amp; slices.Compare(rc.tx, tx[0]) == 0 </span><span class="cov0" title="0">{ // captures styling
                 lns = rc.lns
         }</span> else<span class="cov8" title="1"> {
                 lns = sh.WrapLines(tx, sty, tsty, sz)
