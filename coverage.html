@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/rendersource.go (95.7%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/renderwindow.go (55.9%)</option>
+				<option value="file235">cogentcore.org/core/core/renderwindow.go (57.3%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/scene.go (70.1%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/text.go (49.6%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/textcursor.go (84.3%)</option>
+				<option value="file258">cogentcore.org/core/core/textcursor.go (86.3%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/textfield.go (48.4%)</option>
 				
@@ -751,11 +751,11 @@
 				
 				<option value="file347">cogentcore.org/core/math32/math.go (36.2%)</option>
 				
-				<option value="file348">cogentcore.org/core/math32/matrix2.go (64.5%)</option>
+				<option value="file348">cogentcore.org/core/math32/matrix2.go (65.8%)</option>
 				
-				<option value="file349">cogentcore.org/core/math32/matrix3.go (87.0%)</option>
+				<option value="file349">cogentcore.org/core/math32/matrix3.go (91.7%)</option>
 				
-				<option value="file350">cogentcore.org/core/math32/matrix4.go (81.2%)</option>
+				<option value="file350">cogentcore.org/core/math32/matrix4.go (82.9%)</option>
 				
 				<option value="file351">cogentcore.org/core/math32/minmax/avgmax.go (0.0%)</option>
 				
@@ -771,7 +771,7 @@
 				
 				<option value="file357">cogentcore.org/core/math32/plane.go (17.1%)</option>
 				
-				<option value="file358">cogentcore.org/core/math32/quaternion.go (52.8%)</option>
+				<option value="file358">cogentcore.org/core/math32/quaternion.go (54.3%)</option>
 				
 				<option value="file359">cogentcore.org/core/math32/ray.go (63.3%)</option>
 				
@@ -46555,12 +46555,12 @@ func (w *renderWindow) renderContext() *renderContext <span class="cov8" title="
 // there is a moment for other goroutines to acquire the lock and get necessary
 // updates through (such as in offscreen testing).
 func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
-        if atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span><span class="cov0" title="0">{ // still working
+        if atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span><span class="cov8" title="1">{ // still working
                 w.flags.SetFlag(true, winRenderSkipped)
                 if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                         log.Printf("RenderWindow: still rendering, skipped: %v\n", w.name)
                 }</span>
-                <span class="cov0" title="0">return</span>
+                <span class="cov8" title="1">return</span>
         }
 
         <span class="cov8" title="1">offscreen := TheApp.Platform() == system.Offscreen
@@ -46584,7 +46584,7 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
 
         stageMods, sceneMods := w.mains.updateAll() // handles all Scene / Widget updates!
         top := w.mains.top()
-        if top == nil || w.mains.stack.Len() == 0 </span><span class="cov0" title="0">{
+        if top == nil || w.mains.stack.Len() == 0 </span><span class="cov8" title="1">{
                 return
         }</span>
         <span class="cov8" title="1">spriteMods := top.Sprites.IsModified()
@@ -46598,7 +46598,7 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">if !spriteMods &amp;&amp; !rebuild &amp;&amp; !stageMods &amp;&amp; !sceneMods </span><span class="cov8" title="1">{ // nothing to do!
-                if w.flags.HasFlag(winRenderSkipped) </span><span class="cov0" title="0">{
+                if w.flags.HasFlag(winRenderSkipped) </span><span class="cov8" title="1">{
                         w.flags.SetFlag(false, winRenderSkipped)
                 }</span> else<span class="cov8" title="1"> {
                         return
@@ -55047,7 +55047,7 @@ func TextCursor(on bool, w *WidgetBase, lastW *tree.Node, name string, width, he
         }
         <span class="cov8" title="1">var sp *Sprite
         sp = NewSprite(name, func(pc *paint.Painter) </span><span class="cov8" title="1">{
-                if !sp.Active || w == nil || w.This == nil || !w.IsVisible() </span><span class="cov0" title="0">{
+                if !sp.Active || w == nil || w.This == nil || !w.IsVisible() </span><span class="cov8" title="1">{
                         return
                 }</span>
                 <span class="cov8" title="1">turnOn := sp.Properties["turnOn"].(bool) // force on
@@ -76094,7 +76094,7 @@ func (a *Matrix2) SetMul(b Matrix2) <span class="cov0" title="0">{
 
 // MulVector multiplies the Vector2 as a vector without adding translations.
 // This is for directional vectors and not points.
-func (a Matrix2) MulVector(v Vector2) Vector2 <span class="cov0" title="0">{
+func (a Matrix2) MulVector(v Vector2) Vector2 <span class="cov8" title="1">{
         tx := a.XX*v.X + a.XY*v.Y
         ty := a.YX*v.X + a.YY*v.Y
         return Vec2(tx, ty)
@@ -76553,13 +76553,18 @@ package math32
 import "errors"
 
 // Matrix3 is 3x3 matrix organized internally as column matrix,
-// with columns as the inner dimension.
+// with columns as the inner dimension: element (row i, column j) is at
+// index j*3+i.
+//
+// All of the Mul methods multiply the vector or point on the right
+// (m * v), as in [Matrix2], [Matrix4] and the WGSL mat3x3f type, so a
+// chain of [Matrix3.Mul] calls applies its transforms right to left.
 type Matrix3 [9]float32
 
 // note: matrix indexes and dimensions are row,column.
 
 // Mat3 constructs a new Matrix3 from given values, in column-wise order.
-func Mat3(n11, n21, n31, n12, n22, n32, n13, n23, n33 float32) Matrix3 <span class="cov0" title="0">{
+func Mat3(n11, n21, n31, n12, n22, n32, n13, n23, n33 float32) Matrix3 <span class="cov8" title="1">{
         m := Matrix3{}
         m.Set(n11, n21, n31, n12, n22, n32, n13, n23, n33)
         return m
@@ -76622,15 +76627,14 @@ func (m *Matrix3) SetFromMatrix4(src *Matrix4) <span class="cov8" title="1">{
         )
 }</span>
 
-// note: following use of [2], [5] for translation works
-// exactly as the 2x3 Matrix2 case works.  But vulkan and wikipedia
-// use [6][7] for translation.  Not sure exactly what is going on.
-
-// SetFromMatrix2 sets the matrix elements based on a Matrix2.
+// SetFromMatrix2 sets the matrix elements based on a Matrix2,
+// as a standard homogeneous 2D affine matrix with the translation
+// in the third column, so that [Matrix3.MulPoint] on the result
+// matches [Matrix2.MulPoint] on the source.
 func (m *Matrix3) SetFromMatrix2(src Matrix2) <span class="cov8" title="1">{
         m.Set(
-                src.XX, src.XY, src.X0,
-                src.YX, src.YY, src.Y0,
+                src.XX, src.YX, 0,
+                src.XY, src.YY, 0,
                 src.X0, src.Y0, 1,
         )
 }</span>
@@ -76669,7 +76673,10 @@ func (m *Matrix3) CopyFrom(src Matrix3) <span class="cov0" title="0">{
         copy(m[:], src[:])
 }</span>
 
-// MulMatrices sets ths matrix as matrix multiplication a by b (i.e., a*b).
+// MulMatrices sets this matrix as the matrix multiplication a * b,
+// in the standard sense: element (row i, column j) of the result is
+// row i of a dotted with column j of b. This matches
+// [Matrix4.MulMatrices] and the WGSL mat3x3f * operator.
 func (m *Matrix3) MulMatrices(a, b Matrix3) <span class="cov8" title="1">{
         a11 := a[0]
         a21 := a[1]
@@ -76691,28 +76698,31 @@ func (m *Matrix3) MulMatrices(a, b Matrix3) <span class="cov8" title="1">{
         b23 := b[7]
         b33 := b[8]
 
-        m[0] = b11*a11 + b12*a21 + b13*a31
-        m[1] = b21*a11 + b22*a21 + b23*a31
-        m[2] = b31*a11 + b32*a21 + b33*a31
+        m[0] = a11*b11 + a12*b21 + a13*b31
+        m[1] = a21*b11 + a22*b21 + a23*b31
+        m[2] = a31*b11 + a32*b21 + a33*b31
 
-        m[3] = b11*a12 + b12*a22 + b13*a32
-        m[4] = b21*a12 + b22*a22 + b23*a32
-        m[5] = b31*a12 + b32*a22 + b33*a32
+        m[3] = a11*b12 + a12*b22 + a13*b32
+        m[4] = a21*b12 + a22*b22 + a23*b32
+        m[5] = a31*b12 + a32*b22 + a33*b32
 
-        m[6] = b11*a13 + b12*a23 + b13*a33
-        m[7] = b21*a13 + b22*a23 + b23*a33
-        m[8] = b31*a13 + b32*a23 + b33*a33
+        m[6] = a11*b13 + a12*b23 + a13*b33
+        m[7] = a21*b13 + a22*b23 + a23*b33
+        m[8] = a31*b13 + a32*b23 + a33*b33
 }</span>
 
-// Mul returns this matrix times other matrix (this matrix is unchanged)
+// Mul returns this matrix times other matrix, as the standard product
+// m * other (this matrix is unchanged). Because the Mul methods multiply
+// the vector or point on the right, the transform of other is applied
+// before the transform of this matrix.
 func (m Matrix3) Mul(other Matrix3) Matrix3 <span class="cov8" title="1">{
         nm := Matrix3{}
         nm.MulMatrices(m, other)
         return nm
 }</span>
 
-// SetMul sets this matrix to this matrix * other
-func (m *Matrix3) SetMul(other Matrix3) <span class="cov0" title="0">{
+// SetMul sets this matrix to the standard product of this matrix * other.
+func (m *Matrix3) SetMul(other Matrix3) <span class="cov8" title="1">{
         m.MulMatrices(*m, other)
 }</span>
 
@@ -76738,21 +76748,22 @@ func (m *Matrix3) SetMulScalar(s float32) <span class="cov8" title="1">{
 
 // MulVector multiplies the Vector2 as a vector without adding translations.
 // This is for directional vectors and not points.
-func (a Matrix3) MulVector(v Vector2) Vector2 <span class="cov0" title="0">{
-        tx := a[0]*v.X + a[1]*v.Y
-        ty := a[3]*v.X + a[4]*v.Y
+func (a Matrix3) MulVector(v Vector2) Vector2 <span class="cov8" title="1">{
+        tx := a[0]*v.X + a[3]*v.Y
+        ty := a[1]*v.X + a[4]*v.Y
         return Vec2(tx, ty)
 }</span>
 
 // MulPoint multiplies the Vector2 as a point, including adding translations.
 func (a Matrix3) MulPoint(v Vector2) Vector2 <span class="cov8" title="1">{
-        tx := a[0]*v.X + a[1]*v.Y + a[2]
-        ty := a[3]*v.X + a[4]*v.Y + a[5]
+        tx := a[0]*v.X + a[3]*v.Y + a[6]
+        ty := a[1]*v.X + a[4]*v.Y + a[7]
         return Vec2(tx, ty)
 }</span>
 
-// MulVector3 multiplies the Vector3 on the right, as a standard matrix multiply.
-func (a Matrix3) MulVector3(v Vector3) Vector3 <span class="cov0" title="0">{
+// MulVector3 multiplies the Vector3 on the right (a * v),
+// as a standard matrix multiply.
+func (a Matrix3) MulVector3(v Vector3) Vector3 <span class="cov8" title="1">{
         return Vec3(a[0]*v.X+a[3]*v.Y+a[6]*v.Z,
                 a[1]*v.X+a[4]*v.Y+a[7]*v.Z,
                 a[2]*v.X+a[5]*v.Y+a[8]*v.Z)
@@ -76943,7 +76954,7 @@ import "errors"
 type Matrix4 [16]float32
 
 // Identity4 returns a new identity [Matrix4] matrix.
-func Identity4() *Matrix4 <span class="cov0" title="0">{
+func Identity4() *Matrix4 <span class="cov8" title="1">{
         m := &amp;Matrix4{}
         m.SetIdentity()
         return m
@@ -76993,7 +77004,7 @@ func (m *Matrix4) ToArray(array []float32, offset int) <span class="cov0" title=
 }</span>
 
 // SetIdentity sets this matrix as the identity matrix.
-func (m *Matrix4) SetIdentity() <span class="cov0" title="0">{
+func (m *Matrix4) SetIdentity() <span class="cov8" title="1">{
         m.Set(
                 1, 0, 0, 0,
                 0, 1, 0, 0,
@@ -77101,7 +77112,7 @@ func (m *Matrix4) MulMatrices(a, b *Matrix4) <span class="cov8" title="1">{
 }</span>
 
 // Mul returns this matrix times other matrix (this matrix is unchanged)
-func (m *Matrix4) Mul(other *Matrix4) *Matrix4 <span class="cov0" title="0">{
+func (m *Matrix4) Mul(other *Matrix4) *Matrix4 <span class="cov8" title="1">{
         nm := &amp;Matrix4{}
         nm.MulMatrices(m, other)
         return nm
@@ -78588,7 +78599,7 @@ func NewQuatIdentity() Quat <span class="cov0" title="0">{
 }</span>
 
 // NewQuatAxisAngle returns a new quaternion from given axis and angle rotation (radians).
-func NewQuatAxisAngle(axis Vector3, angle float32) Quat <span class="cov0" title="0">{
+func NewQuatAxisAngle(axis Vector3, angle float32) Quat <span class="cov8" title="1">{
         nq := Quat{}
         nq.SetFromAxisAngle(axis, angle)
         return nq
@@ -141425,6 +141436,8 @@ const (
         CMSY
         CMEX
         CMTT
+        AMSAM
+        AMSBM
 )
 
 func (cm charMaps) Table() map[uint32]rune <span class="cov0" title="0">{
@@ -141439,6 +141452,10 @@ func (cm charMaps) Table() map[uint32]rune <span class="cov0" title="0">{
                 return cmapCMEX</span>
         case CMTT:<span class="cov0" title="0">
                 return cmapCMTT</span>
+        case AMSAM:<span class="cov0" title="0">
+                return cmapAMSAM</span>
+        case AMSBM:<span class="cov0" title="0">
+                return cmapAMSBM</span>
         }
         <span class="cov0" title="0">return nil</span>
 }
@@ -141968,10 +141985,10 @@ var cmapCMEX = map[uint32]rune{
         0x77: '\u2225', // ∥
         0x78: '\u2191', // ↑
         0x79: '\u2193', // ↓
-        0x7A: '\u23DC', // ⏜ only left half
-        0x7B: '\u23DC', // ⏜ only right half
-        0x7C: '\u23DD', //
-        0x7D: '\u23DD', // ⏝ only right
+        0x7A: '\u252C', // '\u0331', // '\u23DC', // right bottom middle
+        0x7B: '\u2524', // '\u2581', // '\u23DC', // left bottom middle
+        0x7C: '\u250C', // '\u23DD', // left bottom brack
+        0x7D: '\u2524', // \u23DD', // right bottom brack
         0x7E: '\u21D1', // ⇑
         0x7F: '\u21D3', // ⇓
 }
@@ -142105,6 +142122,169 @@ var cmapCMTT = map[uint32]rune{
         0x7D: '\u007D',
         0x7E: '\u0303',
         0x7F: '\u0308',
+}
+
+// AMS A math symbols (font 5)
+var cmapAMSAM = map[uint32]rune{
+        0x00: '\u22A1', // \boxdot
+        0x01: '\u229E', // \boxplus
+        0x02: '\u22A0', // \boxtimes
+        0x03: '\u25A1', // \Box
+        0x04: '\u2588', // \blacksquare
+        0x05: '\u25AA', // \centerdot
+        0x06: '\u25CA', // \Diamond
+        0x07: '\u2666', // \blacklozenge
+
+        0x0C: '\u229F', // \boxminus
+        0x0D: '\u22A9', // \Vdash
+        0x0E: '\u22AA', // \Vvdash
+        0x0F: '\u22A8', // \vDash
+
+        0x24: '\u2257', // \circeq
+        0x25: '\u227F', // \succsim
+
+        0x28: '\u22B8', // \multimap
+        0x29: '\u2234', // \therefore
+        0x2A: '\u2235', // \because
+        0x2B: '\u2251', // \doteqdot
+
+        0x2D: '\u227E', // \precsim
+
+        0x32: '\u22DE', // \curlyeqprec
+        0x33: '\u22DF', // \curlyeqsucc
+        0x34: '\u227C', // \preccurlyeq
+
+        0x38: '\u2035', // \backprime
+
+        0x3A: '\u2253', // \risingdotseq
+        0x3B: '\u2252', // \fallingdotseq
+        0x3C: '\u227D', // \succcurlyeq
+
+        0x40: '\u228F', // \sqsubset
+        0x41: '\u2290', // \sqsupset
+        0x42: '\u22B3', // \rhd
+        0x43: '\u22B2', // \lhd
+        0x44: '\u22B5', // \unrhd
+        0x45: '\u22B4', // \unlhd
+        0x46: '\u22C6', // \bigstar
+        0x47: '\u226C', // \between
+        0x48: '\u25BC', // \blacktriangledown
+
+        0x4D: '\u25B3', // \vartriangle  note: not var
+        0x4E: '\u25B2', // \blacktriangle
+        0x4F: '\u25BD', // \triangledown
+        0x50: '\u2256', // \eqcirc
+
+        0x59: '\u22BB', // \veebar
+        0x5A: '\u22BC', // \barwedge
+        0x5B: '\u22BC', // \doublebarwedge  todo: not found! render as \bar \barwedge!
+        0x5C: '\u2220', // \angle
+        0x5D: '\u2221', // \measuredangle
+        0x5E: '\u2222', // \sphericalangle
+        0x5F: '\u221D', // \varpropto  note: not var -- just regular
+        0x60: '\u2323', // \smallsmile
+        0x61: '\u2322', // \smallfrown
+        0x62: '\u22D0', // \Subset
+        0x63: '\u22D1', // \Supset
+        0x64: '\u22D3', // \Cup
+        0x65: '\u22D2', // \Cap
+        0x66: '\u22CF', // \curlywedge
+        0x67: '\u22CE', // \curlyvee
+        0x68: '\u22CB', // \leftthreetimes
+        0x69: '\u22CC', // \rightthreetimes
+        0x6A: '\u2286', // \subseteqq  note: subseteq
+        0x6B: '\u2287', // \supseteqq  note: supseteq
+        0x6C: '\u224F', // \bumpeq
+        0x6D: '\u224E', // \Bumpeq
+
+        0x70: '\u231C', //  \ulcorner
+        0x71: '\u231D', //  \urcorner
+        0x72: '\u00AE', //  \circledR
+        0x73: '\u2120', //  \circledS   todo: draw as an S inside circle -- this is SM
+        0x74: '\u22D2', //  \pitchfork  todo: not right -- using \Cap
+        0x75: '\u2214', //  \dotplus
+        0x76: '\u223D', //  \backsim
+        0x77: '\u224C', //  \backsimeq  note: not correct but semantically ok
+        0x78: '\u231E', //  \llcorner
+        0x79: '\u231F', //  \lrcorner
+
+        0x7B: '\u2201', // \complement
+        0x7C: '\u22A4', // \intercal    note: not as bold as should be
+        0x7D: '\u229A', // \circledcirc
+        0x7E: '\u229B', // \circledast
+        0x7F: '\u229D', // \circleddash
+}
+
+// AMS B math symbols (font 6)
+var cmapAMSBM = map[uint32]rune{
+
+        0x06: '\u2280', // \nprec
+        0x07: '\u2281', // \nsucc
+
+        0x0E: '\u22E0', // \npreceq note: actually npreccurlyeq
+        0x0F: '\u22E1', // \nsucceq note: actually nsucccurlyeq
+        0x10: '\u22E8', // \precnsim
+        0x11: '\u22E9', // \succnsim
+
+        0x18: '\u22E8', // \precnapprox note: actually precnsim
+        0x19: '\u22E9', // \succnapprox note: actually succnsim
+
+        0x1C: '\u2241', // \nsim
+        0x1D: '\u2247', // \ncong
+        0x1E: '\u2215', // \diagup
+        0x1F: '\u2216', // \diagdown
+        0x20: '\u228A', // \varsubsetneq \subsetneq -- no var
+        0x21: '\u228B', // \varsupsetneq \supsetneq -- no var
+
+        0x23: '\u2289', // \nsupseteqq note: actually nsupseteq
+        0x24: '\u228A', // \subsetneqq note: actually subsetneq
+        0x25: '\u228B', // \supsetneqq note: actually supsetneq
+        0x26: '\u228A', // \varsubsetneqq note: actually subsetneq -- no var
+        0x27: '\u228B', // \varsupsetneqq note: actually supsetneq -- no var
+        0x28: '\u228A', // \subsetneq
+        0x29: '\u228B', // \supsetneq
+        0x2A: '\u2288', // \nsubseteq
+        0x2B: '\u2289', // \nsupseteq
+        0x2C: '\u2226', // \nparallel
+        0x2D: '\u2224', // \nmid
+        0x2E: '\u2224', // \nshortmid // note: no short!
+        0x2F: '\u2226', // \nshortparallel // note: no short!
+
+        0x30: '\u22AC', // \nvdash
+        0x32: '\u22AD', // \nvDash
+        0x33: '\u22AF', // \nVDash
+
+        0x3E: '\u203B', // \divideontimes
+        0x3F: '\u2300', // \varnothing
+        0x40: '\u2204', // \nexists
+
+        0x60: '\u22A7', // \Finv  note: not correct -- looks kinda close
+        0x61: '\u0122', // \Game  note: not correct -- using cyrillic G
+
+        0x66: '\u2127', // \mho
+        0x67: '\u2202', // \eth note: using partial -- needs a bar
+
+        0x69: '\u2136', // \beth
+        0x6A: '\u2137', // \gimel
+        0x6B: '\u2138', // \daleth
+
+        0x6E: '\u22C9', // \ltimes
+        0x6F: '\u22CA', // \rtimes
+        0x70: '\u23D0', // \shortmid
+        0x71: '\u2225', // \shortparallel todo: not short!
+        0x72: '\u2216', // \smallsetminus todo: probably not quite right -- more backslash
+        0x73: '\u223C', // \thicksim    note: no thick avail
+        0x74: '\u2248', // \thickapprox note: no thick avail
+        0x75: '\u224A', // \approxeq
+        0x76: '\u227F', // \succapprox  note: using succsim -- no approx
+        0x77: '\u227E', // \precapprox  note: using precsim -- no approx
+
+        0x7A: '\u0046', // \digamma note: using F
+        0x7B: '\u03F0', // \varkappa  note: using kappa
+        0x7C: '\u212A', // \Bbbk  note: not the right double-outlined font
+        0x7D: '\u210F', // \hslash
+        0x7E: '\u210F', // \hbar  note: not correct: using /hslash
+        0x7F: '\u220D', // \backepsilon  todo: not quite right but same shape
 }
 </pre>
 		
@@ -142897,6 +143077,16 @@ func (fs *dviFonts) Get(name string, scale float32) *dviFont <span class="cov0" 
                         }</span>
                 //case "cmvtt":
                 //cmap = cmapCTT
+                case "msam":<span class="cov0" title="0">
+                        cmap = AMSAM
+                        fontSizes = map[float32][]byte{
+                                fontsize: lmmath.TTF,
+                        }</span>
+                case "msbm":<span class="cov0" title="0">
+                        cmap = AMSBM
+                        fontSizes = map[float32][]byte{
+                                fontsize: lmmath.TTF,
+                        }</span>
                 default:<span class="cov0" title="0">
                         fmt.Println("WARNING: unknown font", fontname)</span>
                 }
@@ -143240,6 +143430,7 @@ var (
         // standalone cannot use standard \begin{equation} so using $\displaymath
         preamble = `\documentclass{standalone}
 \usepackage{amsmath}
+\usepackage{amssymb}
 \begin{document}
 `
         postamble = `
