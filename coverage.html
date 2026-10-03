@@ -525,7 +525,7 @@
 				
 				<option value="file234">cogentcore.org/core/core/rendersource.go (95.7%)</option>
 				
-				<option value="file235">cogentcore.org/core/core/renderwindow.go (57.3%)</option>
+				<option value="file235">cogentcore.org/core/core/renderwindow.go (56.2%)</option>
 				
 				<option value="file236">cogentcore.org/core/core/scene.go (70.1%)</option>
 				
@@ -545,7 +545,7 @@
 				
 				<option value="file244">cogentcore.org/core/core/snackbar.go (87.5%)</option>
 				
-				<option value="file245">cogentcore.org/core/core/spinner.go (75.8%)</option>
+				<option value="file245">cogentcore.org/core/core/spinner.go (74.5%)</option>
 				
 				<option value="file246">cogentcore.org/core/core/splits.go (68.9%)</option>
 				
@@ -571,7 +571,7 @@
 				
 				<option value="file257">cogentcore.org/core/core/text.go (49.6%)</option>
 				
-				<option value="file258">cogentcore.org/core/core/textcursor.go (86.3%)</option>
+				<option value="file258">cogentcore.org/core/core/textcursor.go (84.3%)</option>
 				
 				<option value="file259">cogentcore.org/core/core/textfield.go (48.4%)</option>
 				
@@ -585,7 +585,7 @@
 				
 				<option value="file264">cogentcore.org/core/core/treesync.go (12.5%)</option>
 				
-				<option value="file265">cogentcore.org/core/core/typegen.go (46.9%)</option>
+				<option value="file265">cogentcore.org/core/core/typegen.go (46.7%)</option>
 				
 				<option value="file266">cogentcore.org/core/core/update.go (94.7%)</option>
 				
@@ -46555,12 +46555,12 @@ func (w *renderWindow) renderContext() *renderContext <span class="cov8" title="
 // there is a moment for other goroutines to acquire the lock and get necessary
 // updates through (such as in offscreen testing).
 func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
-        if atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span><span class="cov8" title="1">{ // still working
+        if atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span><span class="cov0" title="0">{ // still working
                 w.flags.SetFlag(true, winRenderSkipped)
                 if DebugSettings.WindowRenderTrace </span><span class="cov0" title="0">{
                         log.Printf("RenderWindow: still rendering, skipped: %v\n", w.name)
                 }</span>
-                <span class="cov8" title="1">return</span>
+                <span class="cov0" title="0">return</span>
         }
 
         <span class="cov8" title="1">offscreen := TheApp.Platform() == system.Offscreen
@@ -46598,7 +46598,7 @@ func (w *renderWindow) renderWindow() <span class="cov8" title="1">{
         }</span>
 
         <span class="cov8" title="1">if !spriteMods &amp;&amp; !rebuild &amp;&amp; !stageMods &amp;&amp; !sceneMods </span><span class="cov8" title="1">{ // nothing to do!
-                if w.flags.HasFlag(winRenderSkipped) </span><span class="cov8" title="1">{
+                if w.flags.HasFlag(winRenderSkipped) </span><span class="cov0" title="0">{
                         w.flags.SetFlag(false, winRenderSkipped)
                 }</span> else<span class="cov8" title="1"> {
                         return
@@ -49739,6 +49739,7 @@ import (
 
         "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/events"
+        "cogentcore.org/core/events/key"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
@@ -49780,10 +49781,16 @@ type Spinner struct {
         // is always a multiple of [Spinner.Step].
         EnforceStep bool
 
-        // PageStep is the amount that the PageUp and PageDown keys
-        // increment/decrement the value by.
-        // It defaults to 0.2, and will be at least as big as [Spinner.Step].
+        // PageStep is the multiplier on Step for the PageUp and PageDown keys
+        // to increment/decrement the value by. It defaults to 10.
         PageStep float32
+
+        // StepFunc is an optional function to return the new value
+        // after incrementing the value by given number of steps (+ or -).
+        // This allows for custom stepping functions (e.g., that use logarithmic
+        // step increments). The returned value is subject to the Min/Max and
+        // EnforceStep settings (generally set EnforceStep = false here).
+        StepFunc func(sp *Spinner, steps float32) float32
 
         // Precision specifies the precision of decimal places
         // (total, not after the decimal point) to use in
@@ -49827,12 +49834,20 @@ func (sp *Spinner) OnBind(value any, tags reflect.StructTag) <span class="cov8" 
 
 func (sp *Spinner) Init() <span class="cov8" title="1">{
         sp.TextField.Init()
-        sp.SetStep(0.1).SetPageStep(0.2).SetPrecision(6).SetFormat("%g")
+        sp.SetStep(0.1).SetPageStep(10).SetPrecision(6).SetFormat("%g")
         sp.SetLeadingIcon(icons.Remove, func(e events.Event) </span><span class="cov8" title="1">{
-                sp.incrementValue(-1)
-        }</span>).SetTrailingIcon(icons.Add, func(e events.Event) <span class="cov8" title="1">{
-                sp.incrementValue(1)
-        }</span>)
+                if e.HasAnyModifier(key.Shift, key.Alt) </span><span class="cov0" title="0">{
+                        sp.pageIncrementValue(-1)
+                }</span> else<span class="cov8" title="1"> {
+                        sp.incrementValue(-1)
+                }</span>
+        }).SetTrailingIcon(icons.Add, func(e events.Event) <span class="cov8" title="1">{
+                if e.HasAnyModifier(key.Shift, key.Alt) </span><span class="cov0" title="0">{
+                        sp.pageIncrementValue(1)
+                }</span> else<span class="cov8" title="1"> {
+                        sp.incrementValue(1)
+                }</span>
+        })
         <span class="cov8" title="1">sp.Updater(sp.setTextToValue)
         sp.Styler(func(s *styles.Style) </span><span class="cov8" title="1">{
                 s.SetTextWrap(false)
@@ -49956,24 +49971,20 @@ func (sp *Spinner) incrementValue(steps float32) *Spinner <span class="cov8" tit
                 return sp
         }</span>
         <span class="cov8" title="1">val := sp.Value + steps*sp.Step
-        val = sp.wrapAround(val)
-        return sp.setValueEvent(val)</span>
+        if sp.StepFunc != nil </span><span class="cov0" title="0">{
+                val = sp.StepFunc(sp, steps)
+        }</span> else<span class="cov8" title="1"> {
+                val = sp.wrapAround(val)
+        }</span>
+        <span class="cov8" title="1">return sp.setValueEvent(val)</span>
 }
 
 // pageIncrementValue increments the value by given number of page steps (+ or -),
 // and enforces it to be an even multiple of the step size (snap-to-value),
 // and sends a change event.
 func (sp *Spinner) pageIncrementValue(steps float32) *Spinner <span class="cov8" title="1">{
-        if sp.IsReadOnly() </span><span class="cov0" title="0">{
-                return sp
-        }</span>
-        <span class="cov8" title="1">if sp.PageStep &lt; sp.Step </span><span class="cov8" title="1">{
-                sp.PageStep = 2 * sp.Step
-        }</span>
-        <span class="cov8" title="1">val := sp.Value + steps*sp.PageStep
-        val = sp.wrapAround(val)
-        return sp.setValueEvent(val)</span>
-}
+        return sp.incrementValue(steps * sp.PageStep)
+}</span>
 
 // wrapAround, if the spinner has a min and a max, converts values less
 // than min to max and values greater than max to min.
@@ -55047,7 +55058,7 @@ func TextCursor(on bool, w *WidgetBase, lastW *tree.Node, name string, width, he
         }
         <span class="cov8" title="1">var sp *Sprite
         sp = NewSprite(name, func(pc *paint.Painter) </span><span class="cov8" title="1">{
-                if !sp.Active || w == nil || w.This == nil || !w.IsVisible() </span><span class="cov8" title="1">{
+                if !sp.Active || w == nil || w.This == nil || !w.IsVisible() </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov8" title="1">turnOn := sp.Properties["turnOn"].(bool) // force on
@@ -60791,7 +60802,7 @@ func (t *Slider) SetThumbColor(v image.Image) *Slider <span class="cov0" title="
 // in other scrollbars.
 func (t *Slider) SetStayInView(v bool) *Slider <span class="cov0" title="0">{ t.StayInView = v; return t }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Spinner", IDName: "spinner", Doc: "Spinner is a [TextField] for editing numerical values. It comes with\nfields, methods, buttons, and shortcuts to enhance numerical value editing.", Embeds: []types.Field{{Name: "TextField"}}, Fields: []types.Field{{Name: "Value", Doc: "Value is the current value."}, {Name: "HasMin", Doc: "HasMin is whether there is a minimum value to enforce.\nIt should be set using [Spinner.SetMin]."}, {Name: "Min", Doc: "Min, if [Spinner.HasMin] is true, is the the minimum value in range.\nIt should be set using [Spinner.SetMin]."}, {Name: "HasMax", Doc: "HaxMax is whether there is a maximum value to enforce.\nIt should be set using [Spinner.SetMax]."}, {Name: "Max", Doc: "Max, if [Spinner.HasMax] is true, is the maximum value in range.\nIt should be set using [Spinner.SetMax]."}, {Name: "Step", Doc: "Step is the amount that the up and down buttons and arrow keys\nincrement/decrement the value by. It defaults to 0.1."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value of the spinner\nis always a multiple of [Spinner.Step]."}, {Name: "PageStep", Doc: "PageStep is the amount that the PageUp and PageDown keys\nincrement/decrement the value by.\nIt defaults to 0.2, and will be at least as big as [Spinner.Step]."}, {Name: "Precision", Doc: "Precision specifies the precision of decimal places\n(total, not after the decimal point) to use in\nrepresenting the number. This helps to truncate\nsmall weird floating point values."}, {Name: "Format", Doc: "Format is the format string to use for printing the value.\nIf it unset, %g is used. If it is decimal based\n(ends in d, b, c, o, O, q, x, X, or U) then the value is\nconverted to decimal prior to printing."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/core/core.Spinner", IDName: "spinner", Doc: "Spinner is a [TextField] for editing numerical values. It comes with\nfields, methods, buttons, and shortcuts to enhance numerical value editing.", Embeds: []types.Field{{Name: "TextField"}}, Fields: []types.Field{{Name: "Value", Doc: "Value is the current value."}, {Name: "HasMin", Doc: "HasMin is whether there is a minimum value to enforce.\nIt should be set using [Spinner.SetMin]."}, {Name: "Min", Doc: "Min, if [Spinner.HasMin] is true, is the the minimum value in range.\nIt should be set using [Spinner.SetMin]."}, {Name: "HasMax", Doc: "HaxMax is whether there is a maximum value to enforce.\nIt should be set using [Spinner.SetMax]."}, {Name: "Max", Doc: "Max, if [Spinner.HasMax] is true, is the maximum value in range.\nIt should be set using [Spinner.SetMax]."}, {Name: "Step", Doc: "Step is the amount that the up and down buttons and arrow keys\nincrement/decrement the value by. It defaults to 0.1."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value of the spinner\nis always a multiple of [Spinner.Step]."}, {Name: "PageStep", Doc: "PageStep is the amount that the PageUp and PageDown keys\nincrement/decrement the value by.\nIt defaults to 0.2, and will be at least as big as [Spinner.Step]."}, {Name: "StepFunc", Doc: "StepFunc is an optional function to return the new value\nafter incrementing the value by given number of steps (+ or -).\nThis allows for custom stepping functions (e.g., that use logarithmic\nstep increments). The returned value is subject to the Min/Max and\nEnforceStep settings (generally set EnforceStep = false here)."}, {Name: "Precision", Doc: "Precision specifies the precision of decimal places\n(total, not after the decimal point) to use in\nrepresenting the number. This helps to truncate\nsmall weird floating point values."}, {Name: "Format", Doc: "Format is the format string to use for printing the value.\nIf it unset, %g is used. If it is decimal based\n(ends in d, b, c, o, O, q, x, X, or U) then the value is\nconverted to decimal prior to printing."}}})
 
 // NewSpinner returns a new [Spinner] with the given optional parent:
 // Spinner is a [TextField] for editing numerical values. It comes with
@@ -60813,6 +60824,17 @@ func (t *Spinner) SetEnforceStep(v bool) *Spinner <span class="cov8" title="1">{
 // increment/decrement the value by.
 // It defaults to 0.2, and will be at least as big as [Spinner.Step].
 func (t *Spinner) SetPageStep(v float32) *Spinner <span class="cov8" title="1">{ t.PageStep = v; return t }</span>
+
+// SetStepFunc sets the [Spinner.StepFunc]:
+// StepFunc is an optional function to return the new value
+// after incrementing the value by given number of steps (+ or -).
+// This allows for custom stepping functions (e.g., that use logarithmic
+// step increments). The returned value is subject to the Min/Max and
+// EnforceStep settings (generally set EnforceStep = false here).
+func (t *Spinner) SetStepFunc(v func(sp *Spinner, steps float32) float32) *Spinner <span class="cov0" title="0">{
+        t.StepFunc = v
+        return t
+}</span>
 
 // SetPrecision sets the [Spinner.Precision]:
 // Precision specifies the precision of decimal places
