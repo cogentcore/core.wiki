@@ -615,7 +615,7 @@
 				
 				<option value="file279">cogentcore.org/core/core/tabs.go (72.1%)</option>
 				
-				<option value="file280">cogentcore.org/core/core/testing.go (96.0%)</option>
+				<option value="file280">cogentcore.org/core/core/testing.go (94.0%)</option>
 				
 				<option value="file281">cogentcore.org/core/core/text.go (52.6%)</option>
 				
@@ -1125,7 +1125,7 @@
 				
 				<option value="file534">cogentcore.org/core/text/highlighting/enumgen.go (22.2%)</option>
 				
-				<option value="file535">cogentcore.org/core/text/highlighting/highlighter.go (69.8%)</option>
+				<option value="file535">cogentcore.org/core/text/highlighting/highlighter.go (69.7%)</option>
 				
 				<option value="file536">cogentcore.org/core/text/highlighting/html.go (76.1%)</option>
 				
@@ -61220,7 +61220,7 @@ func (b *Body) runAndShowNewWindow() {
 // composed in another goroutine (see [renderWindow.renderAsync]) is done.
 func (w *renderWindow) waitRenderDone() {
         <span class="cov8" title="1">for atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span>{
-                <span class="cov8" title="1">time.Sleep(time.Millisecond)
+                <span class="cov0" title="0">time.Sleep(time.Millisecond)
 </span>        }
 }
 
@@ -126748,12 +126748,22 @@ import (
 // cogentcore.org/core/text/parse/supportedlanguages to register them.
 var UseParse = false
 
+// ParseFilter, if set, further restricts [UseParse] to the languages for
+// which it returns true, so that a program can use [parse] for some
+// languages and other means (such as a language server) for the rest.
+// It can be called from any goroutine. Buffers pick up a change the next
+// time their file info is set (lines.Lines.SetFileInfo).
+var ParseFilter func(known fileinfo.Known) bool
+
 // ParseLanguage returns the [parse] language properties for the given
-// known file type if [UseParse] is on and the language is registered,
-// and nil otherwise.
+// known file type if [UseParse] is on, [ParseFilter] allows it, and the
+// language is registered, and nil otherwise.
 func ParseLanguage(known fileinfo.Known) *parse.LanguageProperties {
         <span class="cov8" title="1">if !UseParse || known == fileinfo.Unknown </span>{
                 <span class="cov8" title="1">return nil
+</span>        }
+        <span class="cov8" title="1">if ParseFilter != nil &amp;&amp; !ParseFilter(known) </span>{
+                <span class="cov0" title="0">return nil
 </span>        }
         <span class="cov8" title="1">lp, err := parse.LanguageSupport.Properties(known)
         if err != nil || lp.Lang == nil </span>{
@@ -126842,11 +126852,15 @@ func (hi *Highlighter) Init(info *fileinfo.FileInfo, pist *parse.FileStates) {
                 hi.lastStyle = hi.StyleName
 </span>        }
 
-        <span class="cov8" title="1">if hi.lexer != nil &amp;&amp; hi.language != hi.lastLanguage </span>{
+        <span class="cov8" title="1">if hi.lexer != nil </span>{
+                // always coalesce the newly matched lexer, which can also follow
+                // a switch from parse back to chroma for the same language
                 <span class="cov8" title="1">hi.lexer = chroma.Coalesce(GetLexer(hi.language))
-                hi.formatter = html.New(html.WithClasses(true), html.TabWidth(hi.TabSize))
-                hi.lastLanguage = hi.language
-</span>        }
+                if hi.language != hi.lastLanguage || hi.formatter == nil </span>{
+                        <span class="cov8" title="1">hi.formatter = html.New(html.WithClasses(true), html.TabWidth(hi.TabSize))
+                        hi.lastLanguage = hi.language
+</span>                }
+        }
 }
 
 // SetStyle sets the highlighting style and updates corresponding settings
