@@ -475,7 +475,7 @@
 				
 				<option value="file209">cogentcore.org/core/content/content.go (56.6%)</option>
 				
-				<option value="file210">cogentcore.org/core/content/contentcode/contentcode.go (77.2%)</option>
+				<option value="file210">cogentcore.org/core/content/contentcode/contentcode.go (77.5%)</option>
 				
 				<option value="file211">cogentcore.org/core/content/contentcode/goal.go (5.3%)</option>
 				
@@ -583,7 +583,7 @@
 				
 				<option value="file263">cogentcore.org/core/core/rendersource.go (96.3%)</option>
 				
-				<option value="file264">cogentcore.org/core/core/renderwindow.go (62.6%)</option>
+				<option value="file264">cogentcore.org/core/core/renderwindow.go (62.3%)</option>
 				
 				<option value="file265">cogentcore.org/core/core/scene.go (84.9%)</option>
 				
@@ -625,7 +625,7 @@
 				
 				<option value="file284">cogentcore.org/core/core/tabs.go (72.1%)</option>
 				
-				<option value="file285">cogentcore.org/core/core/testing.go (94.0%)</option>
+				<option value="file285">cogentcore.org/core/core/testing.go (96.0%)</option>
 				
 				<option value="file286">cogentcore.org/core/core/text.go (52.6%)</option>
 				
@@ -19614,6 +19614,14 @@ type ContentCode struct { //types:add
         // interpreter of Cogent Lab (cogentcore.org/lab/mvmlab) does. Turn it
         // off for sites whose Goal interpreter does not.
         GoalRecord bool `default:"true"`
+
+        // Interpret are pages whose code blocks are not compiled into the app,
+        // so that they run in the interpreter, as markdown files in the content
+        // directory, with or without the .md extension, which can have the
+        // wildcards of path.Match. On the web, an interpreter that is in
+        // Web.DeferredFunctions is then loaded, with the packages that the code
+        // uses, only when such a page is shown.
+        Interpret []string
 }
 
 func (c *Config) OnConfig(cmd string) error {
@@ -19900,6 +19908,7 @@ func ContentCode(dir string, cc *config.ContentCode) error {
 </span>                }
         }
         <span class="cov0" title="0">c.GoalRecord = c.GoalRecord &amp;&amp; cc.GoalRecord
+        c.Interpret = append(c.Interpret, cc.Interpret...)
         if _, err := contentcode.Generate(c); err != nil </span>{
                 <span class="cov0" title="0">return fmt.Errorf("compiling the code blocks of the content: %w", err)
 </span>        }
@@ -35941,6 +35950,7 @@ import (
         "io/fs"
         "os"
         "os/exec"
+        "path"
         "path/filepath"
         "regexp"
         "slices"
@@ -36041,8 +36051,33 @@ type Config struct {
         // sites whose interpreter does not (such as plain goal).
         GoalRecord bool
 
+        // Interpret are the pages whose code blocks are not compiled into the
+        // app, so that they run in the interpreter, as markdown file paths in
+        // the content directory, with or without the .md extension, which can
+        // have the wildcards of [path.Match], such as neuron-*. On the web, an
+        // interpreter that is a deferred function is then loaded with the
+        // packages that the code uses only when such a page is shown, which
+        // keeps code that few pages use out of the startup of the app.
+        Interpret []string
+
         // Force generates the output even if it is up to date.
         Force bool
+}
+
+// interpreted returns whether the code blocks of the given markdown file,
+// relative to the package directory with slashes, run in the interpreter
+// (see [Config.Interpret]).
+func (c *Config) interpreted(file string) bool {
+        <span class="cov8" title="1">rel := strings.TrimPrefix(file, path.Clean(filepath.ToSlash(c.Content))+"/")
+        for _, pat := range c.Interpret </span>{
+                <span class="cov8" title="1">pat = strings.TrimPrefix(pat, "/")
+                for _, name := range []string{rel, strings.TrimSuffix(rel, ".md")} </span>{
+                        <span class="cov8" title="1">if ok, _ := path.Match(pat, name); ok </span>{
+                                <span class="cov8" title="1">return true
+</span>                        }
+                }
+        }
+        <span class="cov8" title="1">return false</span>
 }
 
 type importFlags []string
@@ -36060,6 +36095,7 @@ func ParseArgs(name string, args []string) (*Config, error) {
         fs.StringVar(&amp;c.Tags, "tags", "", "build tags for type checking")
         fs.Var((*importFlags)(&amp;c.Imports), "import", "extra package that code can use: path or name=path (repeatable)")
         fs.BoolVar(&amp;c.GoalRecord, "goal-record", true, "record the variables of Goal math mode in tensorfs and list tensorfs to the output, as Lab's mvmlab interpreter does")
+        fs.Var((*importFlags)(&amp;c.Interpret), "interpret", "page whose code blocks run in the interpreter instead of being compiled: a markdown file in the content directory, with or without .md, which can have wildcards (repeatable)")
         fs.BoolVar(&amp;c.Force, "force", false, "generate even if the output is up to date")
         if err := fs.Parse(args); err != nil </span>{
                 <span class="cov0" title="0">return nil, err
@@ -36206,6 +36242,8 @@ func Generate(c *Config) (bool, error) {
         if err != nil </span>{
                 <span class="cov0" title="0">return false, err
 </span>        }
+        <span class="cov8" title="1">blocks = slices.DeleteFunc(blocks, func(b *block) bool </span>{ <span class="cov8" title="1">return c.interpreted(b.file) }</span>)
+        <span class="cov8" title="1">pages = slices.DeleteFunc(pages, func(pg *goalPage) bool </span>{ <span class="cov0" title="0">return c.interpreted(pg.file) }</span>)
         <span class="cov8" title="1">old, _ := os.ReadFile(output)
         if len(blocks) == 0 &amp;&amp; len(pages) == 0 </span>{
                 <span class="cov8" title="1">if bytes.HasPrefix(old, []byte(header)) </span>{
@@ -54438,7 +54476,7 @@ func (w *renderWindow) renderWindow() {
         <span class="cov8" title="1">stageMods, sceneMods := w.mains.updateAll() // handles all Scene / Widget updates!
         top := w.mains.top()
         if top == nil || w.mains.stack.Len() == 0 </span>{
-                <span class="cov8" title="1">return
+                <span class="cov0" title="0">return
 </span>        }
         <span class="cov8" title="1">spriteMods := top.Sprites.IsModified()
 </span>
@@ -62368,7 +62406,7 @@ func (b *Body) runAndShowNewWindow() {
 // composed in another goroutine (see [renderWindow.renderAsync]) is done.
 func (w *renderWindow) waitRenderDone() {
         <span class="cov8" title="1">for atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span>{
-                <span class="cov0" title="0">time.Sleep(time.Millisecond)
+                <span class="cov8" title="1">time.Sleep(time.Millisecond)
 </span>        }
 }
 
