@@ -1219,7 +1219,7 @@
 				
 				<option value="file581">cogentcore.org/core/text/highlighting/enumgen.go (22.2%)</option>
 				
-				<option value="file582">cogentcore.org/core/text/highlighting/highlighter.go (69.7%)</option>
+				<option value="file582">cogentcore.org/core/text/highlighting/highlighter.go (70.2%)</option>
 				
 				<option value="file583">cogentcore.org/core/text/highlighting/html.go (76.1%)</option>
 				
@@ -131817,7 +131817,10 @@ func chromaTagsForLine(tags *lexer.Line, toks []chroma.Token) {
                         <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov8" title="1">ep := cp + slen
-                if tok.Type &lt; chroma.Text </span>{
+</span>                // chroma marks the characters that a lexer does not know as errors,
+                // such as the # and $ of Goal, which is highlighted as Go: they are
+                // plain text, not the Error tags of diagnostics.
+                <span class="cov8" title="1">if tok.Type &lt; chroma.Text &amp;&amp; tok.Type != chroma.Error </span>{
                         <span class="cov8" title="1">ht := TokenFromChroma(tok.Type)
                         tags.AddLex(token.KeyToken{Token: ht}, cp, ep)
 </span>                }
