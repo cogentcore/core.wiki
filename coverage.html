@@ -633,7 +633,7 @@
 				
 				<option value="file288">cogentcore.org/core/core/tabs.go (72.1%)</option>
 				
-				<option value="file289">cogentcore.org/core/core/testing.go (96.0%)</option>
+				<option value="file289">cogentcore.org/core/core/testing.go (94.0%)</option>
 				
 				<option value="file290">cogentcore.org/core/core/text.go (52.6%)</option>
 				
@@ -755,7 +755,7 @@
 				
 				<option value="file349">cogentcore.org/core/filetree/menu.go (0.0%)</option>
 				
-				<option value="file350">cogentcore.org/core/filetree/node.go (63.4%)</option>
+				<option value="file350">cogentcore.org/core/filetree/node.go (63.1%)</option>
 				
 				<option value="file351">cogentcore.org/core/filetree/tree.go (60.2%)</option>
 				
@@ -1605,7 +1605,7 @@
 				
 				<option value="file774">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file775">cogentcore.org/core/types/typegen/generator.go (87.4%)</option>
+				<option value="file775">cogentcore.org/core/types/typegen/generator.go (86.4%)</option>
 				
 				<option value="file776">cogentcore.org/core/types/types.go (45.9%)</option>
 				
@@ -63272,7 +63272,7 @@ func (b *Body) runAndShowNewWindow() {
 // composed in another goroutine (see [renderWindow.renderAsync]) is done.
 func (w *renderWindow) waitRenderDone() {
         <span class="cov8" title="1">for atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span>{
-                <span class="cov8" title="1">time.Sleep(time.Millisecond)
+                <span class="cov0" title="0">time.Sleep(time.Millisecond)
 </span>        }
 }
 
@@ -84743,7 +84743,7 @@ func (fn *Node) InitFileInfo() error {
                 <span class="cov8" title="1">var ls os.FileInfo
                 ls, err = os.Lstat(string(fn.Filepath))
                 if errors.Log(err) != nil </span>{
-                        <span class="cov8" title="1">return err
+                        <span class="cov0" title="0">return err
 </span>                }
                 <span class="cov8" title="1">if ls.Mode()&amp;os.ModeSymlink != 0 </span>{
                         <span class="cov0" title="0">effpath, err := filepath.EvalSymlinks(string(fn.Filepath))
@@ -175181,23 +175181,53 @@ func (g *Generator) Find() error {
 
 // GetInterfaces sets [Generator.Interfaces] based on
 // [Generator.Config.InterfaceConfigs]. It should typically not
-// be called by end-user code.
+// be called by end-user code. The interfaces are looked up in
+// the package and all of its dependencies, so the package does
+// not need to reference them directly.
 func (g *Generator) GetInterfaces() error {
         <span class="cov8" title="1">if g.Config.InterfaceConfigs.Len() == 0 </span>{
                 <span class="cov0" title="0">return nil
 </span>        }
-        <span class="cov8" title="1">for _, typ := range g.Pkg.TypesInfo.Types </span>{
-                <span class="cov8" title="1">nm := typ.Type.String()
-                if _, ok := g.Config.InterfaceConfigs.ValueByKeyTry(nm); ok </span>{
-                        <span class="cov8" title="1">utyp := typ.Type.Underlying()
-                        iface, ok := utyp.(*types.Interface)
-                        if !ok </span>{
-                                <span class="cov0" title="0">return fmt.Errorf("invalid InterfaceConfigs value: type %q is not a *types.Interface but a %T (type value %v)", nm, utyp, utyp)
-</span>                        }
-                        <span class="cov8" title="1">g.Interfaces.Add(nm, iface)</span>
+        <span class="cov8" title="1">for _, kv := range g.Config.InterfaceConfigs.Order </span>{
+                <span class="cov8" title="1">nm := kv.Key
+                li := strings.LastIndex(nm, ".")
+                if li &lt; 0 </span>{
+                        <span class="cov0" title="0">return fmt.Errorf("invalid InterfaceConfigs key: %q is not a fully qualified type name", nm)
+</span>                }
+                <span class="cov8" title="1">pkg := findPackage(g.Pkg, nm[:li], map[*packages.Package]bool{})
+                if pkg == nil || pkg.Types == nil </span>{
+                        <span class="cov0" title="0">continue</span>
                 }
+                <span class="cov8" title="1">obj := pkg.Types.Scope().Lookup(nm[li+1:])
+                if obj == nil </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov8" title="1">utyp := obj.Type().Underlying()
+                iface, ok := utyp.(*types.Interface)
+                if !ok </span>{
+                        <span class="cov0" title="0">return fmt.Errorf("invalid InterfaceConfigs value: type %q is not a *types.Interface but a %T (type value %v)", nm, utyp, utyp)
+</span>                }
+                <span class="cov8" title="1">g.Interfaces.Add(nm, iface)</span>
         }
         <span class="cov8" title="1">return nil</span>
+}
+
+// findPackage returns the package with the given path among
+// the given package and its dependencies, or nil if there is none.
+func findPackage(pkg *packages.Package, path string, visited map[*packages.Package]bool) *packages.Package {
+        <span class="cov8" title="1">if pkg.PkgPath == path </span>{
+                <span class="cov8" title="1">return pkg
+</span>        }
+        <span class="cov8" title="1">visited[pkg] = true
+        for _, ip := range pkg.Imports </span>{
+                <span class="cov8" title="1">if visited[ip] </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
+                        <span class="cov8" title="1">return fp
+</span>                }
+        }
+        <span class="cov0" title="0">return nil</span>
 }
 
 // AllowedEnumTypes are the types that can be used for enums
