@@ -365,7 +365,7 @@
 				
 				<option value="file154">cogentcore.org/core/cmd/run.go (0.0%)</option>
 				
-				<option value="file155">cogentcore.org/core/cmd/setup.go (26.5%)</option>
+				<option value="file155">cogentcore.org/core/cmd/setup.go (22.5%)</option>
 				
 				<option value="file156">cogentcore.org/core/cmd/setupwindows.go (18.5%)</option>
 				
@@ -599,7 +599,7 @@
 				
 				<option value="file271">cogentcore.org/core/core/rendersource.go (96.3%)</option>
 				
-				<option value="file272">cogentcore.org/core/core/renderwindow.go (63.3%)</option>
+				<option value="file272">cogentcore.org/core/core/renderwindow.go (62.4%)</option>
 				
 				<option value="file273">cogentcore.org/core/core/scene.go (84.9%)</option>
 				
@@ -641,7 +641,7 @@
 				
 				<option value="file292">cogentcore.org/core/core/tabs.go (72.1%)</option>
 				
-				<option value="file293">cogentcore.org/core/core/testing.go (96.0%)</option>
+				<option value="file293">cogentcore.org/core/core/testing.go (94.0%)</option>
 				
 				<option value="file294">cogentcore.org/core/core/text.go (52.6%)</option>
 				
@@ -759,7 +759,7 @@
 				
 				<option value="file351">cogentcore.org/core/filetree/copypaste.go (59.3%)</option>
 				
-				<option value="file352">cogentcore.org/core/filetree/dir.go (25.4%)</option>
+				<option value="file352">cogentcore.org/core/filetree/dir.go (32.8%)</option>
 				
 				<option value="file353">cogentcore.org/core/filetree/enumgen.go (38.5%)</option>
 				
@@ -1273,7 +1273,7 @@
 				
 				<option value="file608">cogentcore.org/core/text/htmltext/tohtml.go (0.0%)</option>
 				
-				<option value="file609">cogentcore.org/core/text/lines/api.go (24.3%)</option>
+				<option value="file609">cogentcore.org/core/text/lines/api.go (25.0%)</option>
 				
 				<option value="file610">cogentcore.org/core/text/lines/cells.go (95.1%)</option>
 				
@@ -1299,9 +1299,9 @@
 				
 				<option value="file621">cogentcore.org/core/text/lines/util.go (0.0%)</option>
 				
-				<option value="file622">cogentcore.org/core/text/lines/view.go (75.5%)</option>
+				<option value="file622">cogentcore.org/core/text/lines/view.go (77.7%)</option>
 				
-				<option value="file623">cogentcore.org/core/text/lines/virtual.go (84.2%)</option>
+				<option value="file623">cogentcore.org/core/text/lines/virtual.go (84.7%)</option>
 				
 				<option value="file624">cogentcore.org/core/text/paginate/extract.go (87.9%)</option>
 				
@@ -1667,7 +1667,7 @@
 				
 				<option value="file805">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file806">cogentcore.org/core/types/typegen/generator.go (86.4%)</option>
+				<option value="file806">cogentcore.org/core/types/typegen/generator.go (87.1%)</option>
 				
 				<option value="file807">cogentcore.org/core/types/types.go (45.9%)</option>
 				
@@ -26920,9 +26920,23 @@ import (
         "cogentcore.org/core/cmd/config"
 )
 
-// Setup installs platform-specific dependencies for the current platform.
+// Setup installs platform-specific dependencies for the current platform,
+// and the latest versions of the Go tools for developing with Cogent Core:
+// goimports, goalimports, and goalls (which core update keeps updated).
 // It only needs to be called once per system.
 func Setup(c *config.Config) error { //types:add
+        <span class="cov0" title="0">err := setupPlatform()
+        for _, t := range goDevTools() </span>{
+                <span class="cov0" title="0">logx.PrintlnWarn("installing " + t.name)
+                if terr := installGoTool(t); terr != nil </span>{
+                        <span class="cov0" title="0">err = errors.Join(err, fmt.Errorf("%s: %w", t.name, terr))
+</span>                }
+        }
+        <span class="cov0" title="0">return err</span>
+}
+
+// setupPlatform installs platform-specific dependencies for the current platform.
+func setupPlatform() error {
         <span class="cov0" title="0">vc := exec.Verbose().SetBuffer(false)
         switch runtime.GOOS </span>{
         case "darwin":
@@ -27319,14 +27333,45 @@ type goTool struct {
 
         // path is the path of the installed command, or "" if it is not installed.
         path string
+
+        // install is whether to install the command if it is not installed.
+        install bool
 }
+
+// goDevTools returns the Go tools for developing with Cogent Core, which
+// core setup installs, and core update updates, installing them if they
+// are not installed: goimports, which formats Go code and fixes its
+// imports, and goalimports and goalls, which do that for Goal code, and
+// are the language server for Go and Goal code, a proxy for gopls (see
+// cogentcore.org/lab/goal).
+func goDevTools() []goTool {
+        <span class="cov0" title="0">tools := []goTool{
+                {name: "goimports", pkg: "golang.org/x/tools/cmd/goimports", module: "golang.org/x/tools"},
+                {name: "goalimports", pkg: "cogentcore.org/lab/goal/cmd/goalimports", module: "cogentcore.org/lab"},
+                {name: "goalls", pkg: "cogentcore.org/lab/goal/cmd/goalls", module: "cogentcore.org/lab"},
+</span>        }
+        <span class="cov0" title="0">for i := range tools </span>{
+                <span class="cov0" title="0">t := &amp;tools[i]
+                t.query = "latest"
+                t.install = true
+                t.path = web.ToolPath(t.name)
+</span>        }
+        <span class="cov0" title="0">return tools</span>
+}
+
+// installGoTool installs the latest version of the given tool.
+func installGoTool(t goTool) error {
+        <span class="cov0" title="0">return exec.Verbose().SetBuffer(false).SetDir(os.TempDir()).Run("go", "install", t.pkg+"@"+t.query)
+</span>}
 
 // Update updates the core command and the tools that it uses to their
 // latest versions: the core command itself (from the main branch, as it is
-// installed), and the GoScript compiler and bun that the js platform uses, if
-// they are installed. A tool built from a local source checkout is not
-// replaced unless the force option is set, and the check option only
-// reports which tools have updates.
+// installed), the GoScript compiler and bun that the js platform uses, if
+// they are installed, and the Go tools for developing with Cogent Core
+// (goimports, goalimports, and goalls), which it installs if they are not
+// installed. A tool built from a local source checkout is not replaced
+// unless the force option is set, and the check option only reports
+// which tools have updates.
 func Update(c *config.Config) error { //types:add
         <span class="cov0" title="0">core, err := os.Executable()
         if err != nil </span>{
@@ -27336,7 +27381,8 @@ func Update(c *config.Config) error { //types:add
                 {name: "core", pkg: "cogentcore.org/core", module: "cogentcore.org/core", query: "main", path: core},
                 {name: "goscript", pkg: web.GoscriptPackage, module: "github.com/s4wave/goscript", query: "latest", path: web.ToolPath("goscript")},
 </span>        }
-        <span class="cov0" title="0">var errs []error
+        <span class="cov0" title="0">tools = append(tools, goDevTools()...)
+        var errs []error
         for _, t := range tools </span>{
                 <span class="cov0" title="0">if err := updateGoTool(c, t); err != nil </span>{
                         <span class="cov0" title="0">errs = append(errs, fmt.Errorf("%s: %w", t.name, err))
@@ -27353,10 +27399,17 @@ func Update(c *config.Config) error { //types:add
 func updateGoTool(c *config.Config, t goTool) error {
         // The installed version is the version of the main module of the
         // command; a command built from a local source checkout has no sum.
-        <span class="cov0" title="0">if t.path == "" </span>{
+        <span class="cov0" title="0">switch </span>{
+        case t.path == "" &amp;&amp; t.install &amp;&amp; c.Update.Check:
+                <span class="cov0" title="0">fmt.Println(t.name + " is not installed; it can be installed")
+                return nil</span>
+        case t.path == "" &amp;&amp; t.install:
+                <span class="cov0" title="0">logx.PrintlnWarn("installing " + t.name)
+                return installGoTool(t)</span>
+        case t.path == "":
                 <span class="cov0" title="0">fmt.Println(t.name + " is not installed")
-                return nil
-</span>        }
+                return nil</span>
+        }
         <span class="cov0" title="0">info, err := buildinfo.ReadFile(t.path)
         if err != nil </span>{
                 <span class="cov0" title="0">return fmt.Errorf("reading the version of %s: %w", t.path, err)
@@ -27388,7 +27441,7 @@ func updateGoTool(c *config.Config, t goTool) error {
                 return nil</span>
         }
         <span class="cov0" title="0">logx.PrintlnWarn(fmt.Sprintf("updating %s from %s to %s", t.name, installed, latest))
-        return exec.Verbose().SetBuffer(false).SetDir(os.TempDir()).Run("go", "install", t.pkg+"@"+t.query)</span>
+        return installGoTool(t)</span>
 }
 
 // latestModuleVersion returns the version of the given module for the given
@@ -56221,11 +56274,11 @@ func (w *renderWindow) renderContext() *renderContext {
 // updates through (such as in offscreen testing).
 func (w *renderWindow) renderWindow() {
         <span class="cov8" title="1">if atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span>{ // still working
-                <span class="cov8" title="1">w.flags.SetFlag(true, winRenderSkipped)
+                <span class="cov0" title="0">w.flags.SetFlag(true, winRenderSkipped)
                 if DebugSettings.WindowRenderTrace </span>{
                         <span class="cov0" title="0">log.Printf("RenderWindow: still rendering, skipped: %v\n", w.name)
 </span>                }
-                <span class="cov8" title="1">return</span>
+                <span class="cov0" title="0">return</span>
         }
 
         <span class="cov8" title="1">offscreen := TheApp.Platform() == system.Offscreen
@@ -56265,7 +56318,7 @@ func (w *renderWindow) renderWindow() {
 
         <span class="cov8" title="1">if !spriteMods &amp;&amp; !rebuild &amp;&amp; !stageMods &amp;&amp; !sceneMods </span>{ // nothing to do!
                 <span class="cov8" title="1">if w.flags.HasFlag(winRenderSkipped) </span>{
-                        <span class="cov8" title="1">w.flags.SetFlag(false, winRenderSkipped)
+                        <span class="cov0" title="0">w.flags.SetFlag(false, winRenderSkipped)
 </span>                } else {
                         <span class="cov8" title="1">return
 </span>                }
@@ -64193,7 +64246,7 @@ func (b *Body) runAndShowNewWindow() {
 // composed in another goroutine (see [renderWindow.renderAsync]) is done.
 func (w *renderWindow) waitRenderDone() {
         <span class="cov8" title="1">for atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span>{
-                <span class="cov8" title="1">time.Sleep(time.Millisecond)
+                <span class="cov0" title="0">time.Sleep(time.Millisecond)
 </span>        }
 }
 
@@ -84709,12 +84762,12 @@ type DirFlagMap struct {
 
 // Copy copies flag map from another map, safely avoiding copying the mutex.
 func (dm *DirFlagMap) Copy(cp *DirFlagMap) {
-        <span class="cov0" title="0">dm.init()
+        <span class="cov8" title="1">dm.init()
+        defer dm.Unlock()
         if cp.Map == nil </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
-        <span class="cov0" title="0">maps.Copy(dm.Map, cp.Map)
-        dm.Unlock()</span>
+        <span class="cov8" title="1">maps.Copy(dm.Map, cp.Map)</span>
 }
 
 // init initializes the map, and sets the Mutex lock; must unlock manually.
@@ -136833,13 +136886,13 @@ func (ls *Lines) ViewLineRegionNoLock(vid int, vln int) textpos.Region {
 
 // RegionToView converts the given region in source coordinates into view coordinates.
 func (ls *Lines) RegionToView(vid int, reg textpos.Region) textpos.Region {
-        <span class="cov0" title="0">ls.Lock()
+        <span class="cov8" title="1">ls.Lock()
         defer ls.Unlock()
         vw := ls.view(vid)
         if vw == nil </span>{
                 <span class="cov0" title="0">return textpos.Region{}
 </span>        }
-        <span class="cov0" title="0">return ls.regionToView(vw, reg)</span>
+        <span class="cov8" title="1">return ls.regionToView(vw, reg)</span>
 }
 
 // RegionFromView converts the given region in view coordinates into source coordinates.
@@ -141595,9 +141648,17 @@ func (ls *Lines) posFromView(vw *view, vp textpos.Pos) textpos.Pos {
 }
 
 // regionToView converts the given region in source coordinates into view coordinates.
+// The text of a region starts after any virtual text at its start, which
+// is not in it, as the cursor is shown before it.
 func (ls *Lines) regionToView(vw *view, reg textpos.Region) textpos.Region {
-        <span class="cov0" title="0">return textpos.Region{Start: ls.posToView(vw, reg.Start), End: ls.posToView(vw, reg.End)}
-</span>}
+        <span class="cov8" title="1">st := ls.posToView(vw, reg.Start)
+        ed := ls.posToView(vw, reg.End)
+        if n := ls.virtualLenAt(vw, reg.Start); n &gt; 0 &amp;&amp; reg.Start.IsLess(reg.End) </span>{
+                <span class="cov8" title="1">d := ls.srcToDisplay(vw, reg.Start.Line, reg.Start.Char) + n
+                st = ls.displayToView(vw, textpos.Pos{Line: reg.Start.Line, Char: d})
+</span>        }
+        <span class="cov8" title="1">return textpos.Region{Start: st, End: ed}</span>
+}
 
 // regionFromView converts the given region in view coordinates into source coordinates.
 func (ls *Lines) regionFromView(vw *view, reg textpos.Region) textpos.Region {
@@ -141882,6 +141943,19 @@ func (ls *Lines) displayLineLen(vw *view, ln int) int {
         for i := range ls.virtualAt(ln) </span>{
                 <span class="cov8" title="1">vt := &amp;ls.virtual[ln][i]
                 if vt.shownIn(vw) </span>{
+                        <span class="cov8" title="1">n += vt.len()
+</span>                }
+        }
+        <span class="cov8" title="1">return n</span>
+}
+
+// virtualLenAt returns the length of the virtual text at the given
+// source position that is shown in the given view.
+func (ls *Lines) virtualLenAt(vw *view, pos textpos.Pos) int {
+        <span class="cov8" title="1">n := 0
+        for i := range ls.virtualAt(pos.Line) </span>{
+                <span class="cov8" title="1">vt := &amp;ls.virtual[pos.Line][i]
+                if vt.char == pos.Char &amp;&amp; vt.shownIn(vw) </span>{
                         <span class="cov8" title="1">n += vt.len()
 </span>                }
         }
@@ -181955,13 +182029,13 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
 </span>                }
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // AllowedEnumTypes are the types that can be used for enums
