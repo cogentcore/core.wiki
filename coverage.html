@@ -629,7 +629,7 @@
 				
 				<option value="file286">cogentcore.org/core/core/spinner.go (74.5%)</option>
 				
-				<option value="file287">cogentcore.org/core/core/splits.go (72.4%)</option>
+				<option value="file287">cogentcore.org/core/core/splits.go (72.6%)</option>
 				
 				<option value="file288">cogentcore.org/core/core/sprite.go (26.2%)</option>
 				
@@ -1675,7 +1675,7 @@
 				
 				<option value="file809">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file810">cogentcore.org/core/types/typegen/generator.go (86.4%)</option>
+				<option value="file810">cogentcore.org/core/types/typegen/generator.go (87.1%)</option>
 				
 				<option value="file811">cogentcore.org/core/types/types.go (45.9%)</option>
 				
@@ -60913,7 +60913,10 @@ func (sl *Splits) Init() {
 </span>        })
         <span class="cov8" title="1">parts := sl.newParts()
         parts.Maker(func(p *tree.Plan) </span>{
-                // handles are organized first between tiles, then within tiles.
+                // The tiles are updated for the children, which are made after the
+                // updater of the splits runs, the first time.
+                <span class="cov8" title="1">sl.updateSplits()
+</span>                // handles are organized first between tiles, then within tiles.
                 <span class="cov8" title="1">sl.styleSplits()
                 addHand := func(hidx int) </span>{
                         <span class="cov8" title="1">tree.AddAt(p, "handle-"+strconv.Itoa(hidx), func(w *Handle) </span>{
@@ -183304,13 +183307,13 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
 </span>                }
         }
-        <span class="cov0" title="0">return nil</span>
+        <span class="cov8" title="1">return nil</span>
 }
 
 // AllowedEnumTypes are the types that can be used for enums
