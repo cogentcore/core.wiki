@@ -515,7 +515,7 @@
 				
 				<option value="file229">cogentcore.org/core/core/animate.go (11.1%)</option>
 				
-				<option value="file230">cogentcore.org/core/core/app.go (95.3%)</option>
+				<option value="file230">cogentcore.org/core/core/app.go (96.7%)</option>
 				
 				<option value="file231">cogentcore.org/core/core/bars.go (62.3%)</option>
 				
@@ -1533,11 +1533,11 @@
 				
 				<option value="file738">cogentcore.org/core/text/terminal/pty/pty_unix.go (70.0%)</option>
 				
-				<option value="file739">cogentcore.org/core/text/terminal/terminal.go (87.0%)</option>
+				<option value="file739">cogentcore.org/core/text/terminal/terminal.go (87.3%)</option>
 				
 				<option value="file740">cogentcore.org/core/text/terminal/typegen.go (41.7%)</option>
 				
-				<option value="file741">cogentcore.org/core/text/terminal/view.go (50.3%)</option>
+				<option value="file741">cogentcore.org/core/text/terminal/view.go (51.8%)</option>
 				
 				<option value="file742">cogentcore.org/core/text/terminal/vt/cell.go (82.5%)</option>
 				
@@ -1667,7 +1667,7 @@
 				
 				<option value="file805">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file806">cogentcore.org/core/types/typegen/generator.go (87.1%)</option>
+				<option value="file806">cogentcore.org/core/types/typegen/generator.go (86.4%)</option>
 				
 				<option value="file807">cogentcore.org/core/types/types.go (45.9%)</option>
 				
@@ -40488,8 +40488,9 @@ type App struct { //types:add -setters
 // appIconImagesCache is a cached version of [appIconImages].
 var appIconImagesCache []image.Image
 
-// appIconImages returns a slice of images of sizes 16x16, 32x32, and 48x48
-// rendered from [AppIcon]. It returns nil if [AppIcon] is "" or if there is
+// appIconImages returns a slice of images of sizes 16x16, 32x32, 48x48,
+// and 512x512 rendered from [AppIcon], the largest of which is the app icon
+// in the Dock on macOS. It returns nil if [AppIcon] is "" or if there is
 // an error. It automatically logs any errors. It caches the result for future
 // calls.
 func appIconImages() []image.Image {
@@ -40500,7 +40501,7 @@ func appIconImages() []image.Image {
                 <span class="cov0" title="0">return nil
 </span>        }
 
-        <span class="cov8" title="1">res := make([]image.Image, 3)
+        <span class="cov8" title="1">res := make([]image.Image, 4)
 </span>
         <span class="cov8" title="1">sv := svg.NewSVG(math32.Vec2(16, 16))
         sv.DefaultFill = colors.Uniform(colors.FromRGB(66, 133, 244)) // Google Blue (#4285f4)
@@ -40516,6 +40517,9 @@ func appIconImages() []image.Image {
 </span>
         <span class="cov8" title="1">sv.SetSize(math32.Vec2(48, 48))
         res[2] = sv.RenderImage()
+</span>
+        <span class="cov8" title="1">sv.SetSize(math32.Vec2(512, 512))
+        res[3] = sv.RenderImage()
 </span>
         <span class="cov8" title="1">appIconImagesCache = res
         return res</span>
@@ -166438,6 +166442,9 @@ func (tm *Terminal) sync() {
 </span>
         <span class="cov8" title="1">toEnd := tm.toEnd || lv.IsScrolledToEnd()
         tm.toEnd = false
+</span>        // the text being composed with an input method is virtual text at the
+        // cursor, which is lost when the lines are replaced, so it is shown again
+        <span class="cov8" title="1">lvIME, gvIME := lv.VirtualText(imeLayer), gv.VirtualText(imeLayer)
         if screen != nil </span>{
                 <span class="cov8" title="1">tm.syncLines(cm, scrolled, cleared, screen, pcur, !md.CursorHidden &amp;&amp; !alt)
 </span>        }
@@ -166445,7 +166452,9 @@ func (tm *Terminal) sync() {
                 <span class="cov8" title="1">gv.Lines.ReplaceLinesMarkup(0, -1, gridText, gridMarkup)
                 gv.NeedsRender()
 </span>        }
-        <span class="cov8" title="1">if alt != tm.altShown </span>{
+        <span class="cov8" title="1">lv.restoreComposition(lvIME)
+        gv.restoreComposition(gvIME)
+        if alt != tm.altShown </span>{
                 <span class="cov8" title="1">tm.altShown = alt
                 focused := lv.StateIs(states.Focused) || gv.StateIs(states.Focused)
                 tm.StackTop = 0
@@ -166680,6 +166689,7 @@ import (
         "cogentcore.org/core/styles/abilities"
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/styles/units"
+        "cogentcore.org/core/text/lines"
         "cogentcore.org/core/text/terminal/vt"
         "cogentcore.org/core/text/textcore"
         "cogentcore.org/core/text/textpos"
@@ -166773,6 +166783,27 @@ func (vw *View) inputPos() (textpos.Pos, bool) {
                 <span class="cov0" title="0">return tm.gridCursor, tm.altShown
 </span>        }
         <span class="cov8" title="1">return tm.linesCursor, !tm.altShown &amp;&amp; tm.linesCursor.Line &gt;= 0</span>
+}
+
+// imeLayer is the layer of the virtual text of the text being composed
+// with an input method, as in textcore.
+const imeLayer = "ime"
+
+// restoreComposition shows the given virtual text of the text being
+// composed with an input method again at the input position, after the
+// lines have been replaced, unless there is no input there any more.
+func (vw *View) restoreComposition(vts []lines.VirtualText) {
+        <span class="cov8" title="1">if len(vts) == 0 || len(vw.VirtualText(imeLayer)) &gt; 0 </span>{
+                <span class="cov8" title="1">return
+</span>        }
+        <span class="cov8" title="1">pos, ok := vw.inputPos()
+        if !ok </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov8" title="1">for i := range vts </span>{
+                <span class="cov8" title="1">vts[i].Pos = pos
+</span>        }
+        <span class="cov8" title="1">vw.SetVirtualText(imeLayer, vts...)</span>
 }
 
 // contextMenu adds the items of the terminal to the context menu.
@@ -182063,13 +182094,13 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov8" title="1">continue</span>
+                        <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
 </span>                }
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // AllowedEnumTypes are the types that can be used for enums
