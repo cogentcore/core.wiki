@@ -657,7 +657,7 @@
 				
 				<option value="file300">cogentcore.org/core/core/testing.go (92.6%)</option>
 				
-				<option value="file301">cogentcore.org/core/core/text.go (56.4%)</option>
+				<option value="file301">cogentcore.org/core/core/text.go (59.0%)</option>
 				
 				<option value="file302">cogentcore.org/core/core/textcursor.go (87.3%)</option>
 				
@@ -797,7 +797,7 @@
 				
 				<option value="file370">cogentcore.org/core/filetree/watch.go (79.9%)</option>
 				
-				<option value="file371">cogentcore.org/core/filetree/watch_fswatcher.go (92.5%)</option>
+				<option value="file371">cogentcore.org/core/filetree/watch_fswatcher.go (94.3%)</option>
 				
 				<option value="file372">cogentcore.org/core/htmlcore/browser.go (91.9%)</option>
 				
@@ -807,7 +807,7 @@
 				
 				<option value="file375">cogentcore.org/core/htmlcore/columns.go (94.4%)</option>
 				
-				<option value="file376">cogentcore.org/core/htmlcore/context.go (51.9%)</option>
+				<option value="file376">cogentcore.org/core/htmlcore/context.go (51.5%)</option>
 				
 				<option value="file377">cogentcore.org/core/htmlcore/details.go (97.4%)</option>
 				
@@ -1549,7 +1549,7 @@
 				
 				<option value="file746">cogentcore.org/core/text/spell/dict/dtool.go (0.0%)</option>
 				
-				<option value="file747">cogentcore.org/core/text/spell/model.go (53.7%)</option>
+				<option value="file747">cogentcore.org/core/text/spell/model.go (57.5%)</option>
 				
 				<option value="file748">cogentcore.org/core/text/spell/native.go (0.0%)</option>
 				
@@ -41486,8 +41486,10 @@ import (
 // widget with such a tag with its text in it (as in the browser style of
 // htmlcore), which is the widget of the heading (as for scrolling to it).
 func headingOf(w core.Widget) (level int, text string, ok bool) {
-        <span class="cov8" title="1">tag, _ := w.AsWidget().Property("tag").(string)
-        if len(tag) != 2 || tag[0] != 'h' </span>{
+        // note: checking ok first, as a failed assertion of a nil value to a
+        // string is null instead of "" under goscript (js)
+        <span class="cov8" title="1">tag, ok := w.AsWidget().Property("tag").(string)
+        if !ok || len(tag) != 2 || tag[0] != 'h' </span>{
                 <span class="cov8" title="1">return 0, "", false
 </span>        }
         <span class="cov8" title="1">level, err := strconv.Atoi(tag[1:])
@@ -67572,8 +67574,8 @@ func (tx *Text) Init() {
                 <span class="cov0" title="0">system.TheApp.OpenURL(tl.URL)
 </span>        })
         <span class="cov8" title="1">tx.OnFocusLost(func(e events.Event) </span>{
-                <span class="cov0" title="0">if !(tx.Scene.selectedText != nil &amp;&amp; !e.HasAnyModifier(key.Shift, key.Meta)) </span>{
-                        <span class="cov0" title="0">tx.selectReset()
+                <span class="cov8" title="1">if !(tx.Scene.selectedText != nil &amp;&amp; !e.HasAnyModifier(key.Shift, key.Meta)) </span>{
+                        <span class="cov8" title="1">tx.selectReset()
 </span>                }
         })
         <span class="cov8" title="1">tx.OnKeyChord(func(e events.Event) </span>{
@@ -67808,15 +67810,15 @@ func (tx *Text) hasSelection() bool {
 // selectReset resets any current selection, including for the multi-text
 // Scene selectedText.
 func (tx *Text) selectReset() {
-        <span class="cov0" title="0">reset := func(t *Text) </span>{
-                <span class="cov0" title="0">t.selectRange.Start = 0
+        <span class="cov8" title="1">reset := func(t *Text) </span>{
+                <span class="cov8" title="1">t.selectRange.Start = 0
                 t.selectRange.End = 0
                 t.NeedsRender()
 </span>        }
-        <span class="cov0" title="0">for _, st := range tx.Scene.selectedText </span>{
+        <span class="cov8" title="1">for _, st := range tx.Scene.selectedText </span>{
                 <span class="cov0" title="0">reset(st)
 </span>        }
-        <span class="cov0" title="0">reset(tx)
+        <span class="cov8" title="1">reset(tx)
         tx.Scene.selectedText = nil</span>
 }
 
@@ -92597,7 +92599,7 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
                 <span class="cov8" title="1">select </span>{
                 case &lt;-ready:<span class="cov8" title="1"></span>
                 case &lt;-ctx.Done():
-                        <span class="cov0" title="0">return</span>
+                        <span class="cov8" title="1">return</span>
                 }
                 <span class="cov8" title="1">for </span>{
                         <span class="cov8" title="1">select </span>{
@@ -96134,9 +96136,13 @@ func TextElement(tx *core.Text) *core.WidgetBase {
 // text of (see [TextElement]), such as "h2" for the text of a heading,
 // or "" if there is none.
 func TextTag(tx *core.Text) string {
-        <span class="cov0" title="0">tag, _ := TextElement(tx).Property("tag").(string)
-        return tag
-</span>}
+        // note: checking ok, as a failed assertion of a nil value to a
+        // string is null instead of "" under goscript (js)
+        <span class="cov0" title="0">if tag, ok := TextElement(tx).Property("tag").(string); ok </span>{
+                <span class="cov0" title="0">return tag
+</span>        }
+        <span class="cov0" title="0">return ""</span>
+}
 
 // TagTexts gives each text in the given widget the "tag" and "id"
 // properties of the HTML element that it is the text of (see
@@ -174909,7 +174915,7 @@ func (md *Model) addSuggestionsForWords(terms []string) {
                 <span class="cov8" title="1">md.createSuggestKeys(term)
 </span>        }
         // fmt.Println("train took:", time.Since(st)) // about 500 msec for 32k words, 5 sec for 235k
-        <span class="cov0" title="0">md.Unlock()</span>
+        <span class="cov8" title="1">md.Unlock()</span>
 }
 
 // AddWord adds a new word to user dictionary,
@@ -175036,9 +175042,9 @@ func (md *Model) suggestPotential(input string) []string {
 </span>
         // 1 - See if the input matches a "suggest" key
         <span class="cov8" title="1">if sugg, ok := md.Suggest[input]; ok </span>{
-                <span class="cov0" title="0">for _, pot := range sugg </span>{
-                        <span class="cov0" title="0">if !ss.Exists(pot) </span>{
-                                <span class="cov0" title="0">sord = append(sord, pot)
+                <span class="cov8" title="1">for _, pot := range sugg </span>{
+                        <span class="cov8" title="1">if !ss.Exists(pot) </span>{
+                                <span class="cov8" title="1">sord = append(sord, pot)
                                 ss.Add(pot)
 </span>                        }
                 }
