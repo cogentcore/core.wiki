@@ -565,7 +565,7 @@
 				
 				<option value="file254">cogentcore.org/core/core/flags.go (63.6%)</option>
 				
-				<option value="file255">cogentcore.org/core/core/float.go (91.9%)</option>
+				<option value="file255">cogentcore.org/core/core/float.go (92.6%)</option>
 				
 				<option value="file256">cogentcore.org/core/core/form.go (71.6%)</option>
 				
@@ -589,9 +589,9 @@
 				
 				<option value="file266">cogentcore.org/core/core/keyedlist.go (67.0%)</option>
 				
-				<option value="file267">cogentcore.org/core/core/layout.go (88.5%)</option>
+				<option value="file267">cogentcore.org/core/core/layout.go (88.6%)</option>
 				
-				<option value="file268">cogentcore.org/core/core/layoutintrinsic.go (95.5%)</option>
+				<option value="file268">cogentcore.org/core/core/layoutintrinsic.go (96.2%)</option>
 				
 				<option value="file269">cogentcore.org/core/core/list.go (45.4%)</option>
 				
@@ -609,7 +609,7 @@
 				
 				<option value="file276">cogentcore.org/core/core/recover.go (2.8%)</option>
 				
-				<option value="file277">cogentcore.org/core/core/render.go (65.1%)</option>
+				<option value="file277">cogentcore.org/core/core/render.go (66.3%)</option>
 				
 				<option value="file278">cogentcore.org/core/core/render_notjs.go (60.4%)</option>
 				
@@ -665,13 +665,13 @@
 				
 				<option value="file304">cogentcore.org/core/core/textfield.go (66.0%)</option>
 				
-				<option value="file305">cogentcore.org/core/core/textfieldime.go (93.0%)</option>
+				<option value="file305">cogentcore.org/core/core/textfieldime.go (72.1%)</option>
 				
 				<option value="file306">cogentcore.org/core/core/textinput.go (90.0%)</option>
 				
 				<option value="file307">cogentcore.org/core/core/timepicker.go (28.2%)</option>
 				
-				<option value="file308">cogentcore.org/core/core/toolbar.go (86.9%)</option>
+				<option value="file308">cogentcore.org/core/core/toolbar.go (87.6%)</option>
 				
 				<option value="file309">cogentcore.org/core/core/tooltip.go (100.0%)</option>
 				
@@ -799,13 +799,13 @@
 				
 				<option value="file371">cogentcore.org/core/filetree/watch.go (79.9%)</option>
 				
-				<option value="file372">cogentcore.org/core/filetree/watch_fswatcher.go (92.5%)</option>
+				<option value="file372">cogentcore.org/core/filetree/watch_fswatcher.go (94.3%)</option>
 				
 				<option value="file373">cogentcore.org/core/htmlcore/cascade.go (92.1%)</option>
 				
 				<option value="file374">cogentcore.org/core/htmlcore/color.go (90.8%)</option>
 				
-				<option value="file375">cogentcore.org/core/htmlcore/columns.go (92.4%)</option>
+				<option value="file375">cogentcore.org/core/htmlcore/columns.go (93.5%)</option>
 				
 				<option value="file376">cogentcore.org/core/htmlcore/context.go (51.5%)</option>
 				
@@ -827,7 +827,7 @@
 				
 				<option value="file385">cogentcore.org/core/htmlcore/hints.go (80.0%)</option>
 				
-				<option value="file386">cogentcore.org/core/htmlcore/html.go (90.8%)</option>
+				<option value="file386">cogentcore.org/core/htmlcore/html.go (91.0%)</option>
 				
 				<option value="file387">cogentcore.org/core/htmlcore/ico.go (72.2%)</option>
 				
@@ -845,11 +845,11 @@
 				
 				<option value="file394">cogentcore.org/core/htmlcore/md.go (74.1%)</option>
 				
-				<option value="file395">cogentcore.org/core/htmlcore/media.go (93.3%)</option>
+				<option value="file395">cogentcore.org/core/htmlcore/media.go (93.4%)</option>
 				
 				<option value="file396">cogentcore.org/core/htmlcore/properties.go (90.8%)</option>
 				
-				<option value="file397">cogentcore.org/core/htmlcore/resolve.go (97.7%)</option>
+				<option value="file397">cogentcore.org/core/htmlcore/resolve.go (98.4%)</option>
 				
 				<option value="file398">cogentcore.org/core/htmlcore/styler.go (94.4%)</option>
 				
@@ -1571,7 +1571,7 @@
 				
 				<option value="file757">cogentcore.org/core/text/spell/dict/dtool.go (0.0%)</option>
 				
-				<option value="file758">cogentcore.org/core/text/spell/model.go (57.5%)</option>
+				<option value="file758">cogentcore.org/core/text/spell/model.go (54.5%)</option>
 				
 				<option value="file759">cogentcore.org/core/text/spell/native.go (0.0%)</option>
 				
@@ -48166,6 +48166,11 @@ type floatLayout struct {
         // size is the size of the content of the column,
         // with the floats and the space that clearing them adds.
         size math32.Vector2
+
+        // floatsWidth is the width that the floats take, on the left and the
+        // right side, which is the width of a column that only has floats
+        // (see [Frame.onlyFloats]).
+        floatsWidth float32
 }
 
 // hasFloats returns whether the frame is a column with floating children.
@@ -48182,6 +48187,20 @@ func (fr *Frame) hasFloats() bool {
                 <span class="cov8" title="1">return tree.Continue</span>
         })
         <span class="cov8" title="1">return has</span>
+}
+
+// onlyFloats returns whether the frame is a column with floating children
+// and no other children in the flow of its layout.
+func (fr *Frame) onlyFloats() bool {
+        <span class="cov8" title="1">if !fr.hasFloats() </span>{
+                <span class="cov8" title="1">return false
+</span>        }
+        <span class="cov8" title="1">flow := false
+        fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span>{
+                <span class="cov8" title="1">flow = true
+                return tree.Break
+</span>        })
+        <span class="cov8" title="1">return !flow</span>
 }
 
 // layoutFloats computes the [floatLayout] of the frame from the current
@@ -48226,6 +48245,7 @@ func (fr *Frame) layoutFloats() bool {
                 <span class="cov8" title="1">return b</span>
         }
         <span class="cov8" title="1">changed := false
+        var maxLeft, maxRight float32
         y := float32(0)
         floatTop := float32(0) // the top of the last float
         fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span>{
@@ -48245,7 +48265,13 @@ func (fr *Frame) layoutFloats() bool {
                 <span class="cov8" title="1">if cwb.isFloat() </span>{
                         // a float that clears is moved down, but not the flow after it
                         <span class="cov8" title="1">w := min(ksz.Actual.Total.X, width)
-                        h := ksz.Actual.Total.Y
+                        if cf := AsFrame(cw); cf != nil &amp;&amp; cf.onlyFloats() </span>{
+                                // A float that only has floats in it (which have no size
+                                // in its flow) is as wide as its content (shrink-to-fit,
+                                // as in CSS): its preferred width, within the column.
+                                <span class="cov8" title="1">w = min(max(w, ksz.prefWidth), width)
+</span>                        }
+                        <span class="cov8" title="1">h := ksz.Actual.Total.Y
                         left := cwb.Styles.Float == styles.FloatLeft
 </span>                        // a float is not higher than the floats before it, as in CSS
                         <span class="cov8" title="1">fy := max(cy, floatTop)
@@ -48279,7 +48305,12 @@ func (fr *Frame) layoutFloats() bool {
                         ksz.SetContentFromTotal(&amp;ksz.Alloc)
                         fl.places[i] = floatPlace{pos: math32.Vec2(x, fy), width: w}
                         fl.size.Y = max(fl.size.Y, fy+h)
-                        return tree.Continue</span>
+                        if left </span>{ // the widths that the floats take on each side
+                                <span class="cov8" title="1">maxLeft = max(maxLeft, x+w)
+</span>                        } else {
+                                <span class="cov8" title="1">maxRight = max(maxRight, width-x)
+</span>                        }
+                        <span class="cov8" title="1">return tree.Continue</span>
                 }
                 <span class="cov8" title="1">y = cy
                 l, r := edges(y)
@@ -48298,6 +48329,7 @@ func (fr *Frame) layoutFloats() bool {
         })
         <span class="cov8" title="1">fl.size.Y = max(fl.size.Y, y-gap)
         fl.size.X = width
+        fl.floatsWidth = maxLeft + maxRight
         fr.layout.floats = fl
         return changed</span>
 }
@@ -50911,6 +50943,7 @@ import (
         "fmt"
         "image"
         "log/slog"
+        "slices"
 
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
@@ -52133,7 +52166,22 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
         <span class="cov8" title="1">ksz := li.cellsSize()
         if fl := li.floats; fl != nil </span>{ // the column is as tall as its floats
                 <span class="cov8" title="1">ksz.Y = max(ksz.Y, fl.size.Y-li.GapSize.Y)
-</span>        }
+                if fr.onlyFloats() </span>{ // and as wide, when it only has floats
+                        <span class="cov8" title="1">ksz.X = max(ksz.X, fl.floatsWidth)
+</span>                }
+        }
+        <span class="cov8" title="1">sizing := fr.Scene != nil &amp;&amp; fr.Scene.hasFlag(sceneContentSizing)
+        if pass &gt; SizeUpPass &amp;&amp; li.Wraps != nil &amp;&amp; li.MainAxis == math32.X &amp;&amp; !sizing </span>{
+                // The lines of a wrapped row whose items are wider than it only by
+                // the rounding of their sizes to whole dots, which sizeDownWrap
+                // allows, fit it (as their exact sizes do), so that it does not
+                // overflow by those dots (except when the scene is sized to fit
+                // its content, which it is then as wide as).
+                <span class="cov8" title="1">fit := fr.Geom.Size.Alloc.Content.X
+                if over := ksz.X - fit; over &gt; 0 &amp;&amp; over &lt;= float32(slices.Max(li.Wraps)) </span>{
+                        <span class="cov8" title="1">ksz.X = fit
+</span>                }
+        }
         <span class="cov8" title="1">return ksz</span>
 }
 
@@ -52731,7 +52779,14 @@ func (fr *Frame) sizeDownWrap(iter int) bool {
         var wraps []int
         fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span>{
                 <span class="cov8" title="1">ksz := cwb.Geom.Size.Actual.Total
-                if first </span>{
+                if d == math32.X &amp;&amp; cwb.HasChildren() </span>{
+                        // A frame in a wrapped row is as wide as it can be in it
+                        // (see sizeDownAllocActualCells): its preferred width, within
+                        // the row, which its line needs room for, as for the
+                        // hypothetical main size of a flex item in CSS.
+                        <span class="cov8" title="1">ksz.X = max(ksz.X, min(cwb.Geom.Size.preferred.X, fit))
+</span>                }
+                <span class="cov8" title="1">if first </span>{
                         <span class="cov8" title="1">n = 1
                         sum = ksz.Dim(d) + gap
                         first = false
@@ -53580,6 +53635,22 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
                 <span class="cov8" title="1">minw = max(minw, fl.size.X)
                 prefw = max(prefw, fl.size.X)
 </span>        }
+        <span class="cov8" title="1">if fr.onlyFloats() </span>{
+                // A column that only has floats is as wide as the widest one at
+                // least, and has them side by side when there is room for all of
+                // them (as in CSS, in which the max-content width of a block has
+                // its floats on one line), as for a float of floats.
+                <span class="cov8" title="1">var fmin, fpref float32
+                fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span>{
+                        <span class="cov8" title="1">if cwb.isFloat() </span>{
+                                <span class="cov8" title="1">fmin = max(fmin, cwb.Geom.Size.minWidth)
+                                fpref += cwb.Geom.Size.prefWidth
+</span>                        }
+                        <span class="cov8" title="1">return tree.Continue</span>
+                })
+                <span class="cov8" title="1">minw = max(minw, fmin)
+                prefw = max(prefw, fpref)</span>
+        }
         <span class="cov8" title="1">return minw, prefw</span>
 }
 
@@ -53704,14 +53775,21 @@ func (fr *Frame) growMaxWidth(cwb *WidgetBase) float32 {
 // overflow of its own beyond its size, and the content of a frame only
 // overflows it beyond a Max, as its actual size otherwise fits it (the
 // content size of wrapped layouts can be ahead of their actual size).
+// The overflow of a child only counts beyond the room that it has in the
+// content of the frame (see [Frame.overflowRoom]).
 func (fr *Frame) sizeOverflow() {
         <span class="cov8" title="1">sz := &amp;fr.Geom.Size
         var excess math32.Vector2
+        room := fr.overflowRoom()
         fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool </span>{
                 <span class="cov8" title="1">ksz := &amp;cwb.Geom.Size
-                excess.SetMax(ksz.extent.Sub(ksz.Actual.Total))
-                return tree.Continue
-</span>        })
+                over := ksz.extent.Sub(ksz.Actual.Total)
+                if r := room(cwb); over.X &gt; 0 || over.Y &gt; 0 </span>{
+                        <span class="cov8" title="1">over = over.Sub(r)
+</span>                }
+                <span class="cov8" title="1">excess.SetMax(over)
+                return tree.Continue</span>
+        })
         <span class="cov8" title="1">fr.layout.overflow = sz.Internal.Add(excess)
         sz.extent = sz.Actual.Total
         for d := math32.X; d &lt;= math32.Y; d++ </span>{
@@ -53727,6 +53805,38 @@ func (fr *Frame) sizeOverflow() {
                 }
                 <span class="cov8" title="1">sz.extent.SetDim(d, max(sz.extent.Dim(d), ov+sz.Space.Dim(d)))</span>
         }
+}
+
+// overflowRoom returns a function that returns the room that each child
+// of the frame, called in order, has after it in the content of the frame,
+// in each dimension, which content that overflows the child visibly can
+// take without overflowing the frame. In a flex layout on one line, the
+// position of a child along its axis follows from the sizes of the
+// children before it, and that across it from its alignment. For a grid,
+// wrapped lines, and distributed justification, the positions are not known
+// when it is sized, so there is no room.
+func (fr *Frame) overflowRoom() func(cwb *WidgetBase) math32.Vector2 {
+        <span class="cov8" title="1">sz := &amp;fr.Geom.Size
+        jc := fr.Styles.Justify.Content
+        if fr.Styles.Display != styles.Flex || fr.Styles.Wrap ||
+                jc == styles.SpaceBetween || jc == styles.SpaceAround || jc == styles.SpaceEvenly </span>{
+                <span class="cov8" title="1">return func(cwb *WidgetBase) math32.Vector2 </span>{ <span class="cov8" title="1">return math32.Vector2{} }</span>
+        }
+        <span class="cov8" title="1">content := sz.Actual.Content
+        ma := fr.Styles.Direction.Dim()
+        ca := ma.Other()
+        gap := fr.layout.Gap.Dim(ma)
+        pos := styles.AlignPos(jc, sz.Internal.Dim(ma), content.Dim(ma))
+        return func(cwb *WidgetBase) math32.Vector2 </span>{
+                <span class="cov8" title="1">size := cwb.Geom.Size.Actual.Total
+                var room math32.Vector2
+                room.SetDim(ma, max(content.Dim(ma)-pos-size.Dim(ma), 0))
+                align := styles.ItemAlign(fr.Styles.Align.Items, cwb.Styles.Align.Self)
+                cpos := styles.AlignPos(align, size.Dim(ca), content.Dim(ca))
+                room.SetDim(ca, max(content.Dim(ca)-cpos-size.Dim(ca), 0))
+                pos += size.Dim(ma) + gap
+                return room
+</span>        }
 }
 
 // growWidths returns the given widths of the columns of the frame (from
@@ -58040,16 +58150,31 @@ func (fr *Frame) layoutFrame(size math32.Vector2) {
         if DebugSettings.LayoutTrace </span>{
                 <span class="cov0" title="0">fmt.Println("\n############################\nSizeDown start:", fr)
 </span>        }
-        <span class="cov8" title="1">maxIter := 3
-        for iter := 0; iter &lt; maxIter; iter++ </span>{ // 3  &gt; 2; 4 same as 3
+        // The layout takes up to maxIter iterations while it needs to redo.
+        // After those, it continues (up to maxSettle in all) only while the
+        // sizes of the widgets are still changing, as when the heights of
+        // nested blocks of text follow widths that changed in the previous
+        // iteration, which otherwise leaves them (and their parents) higher
+        // than their final content. The redo of some widgets is always true,
+        // so it is not enough to know that they have settled. Sizes that
+        // alternate (as a scrollbar that is added and removed) stop it too.
+        <span class="cov8" title="1">const maxIter, maxSettle = layoutIters, 6
+        var sizes, prev, prev2 float64
+        for iter := 0; iter &lt; maxSettle; iter++ </span>{
                 <span class="cov8" title="1">redo := fr.SizeDown(iter)
-                if redo &amp;&amp; iter &lt; maxIter-1 </span>{
-                        <span class="cov8" title="1">if DebugSettings.LayoutTrace </span>{
-                                <span class="cov0" title="0">fmt.Println("\n############################\nSizeDown redo:", fr, "iter:", iter+1)
-</span>                        }
-                } else {
+                if !redo </span>{
                         <span class="cov8" title="1">break</span>
                 }
+                <span class="cov8" title="1">if iter &gt;= maxIter-2 </span>{
+                        <span class="cov8" title="1">prev2, prev = prev, sizes
+                        sizes = fr.sizesSum()
+                        if iter &gt;= maxIter-1 &amp;&amp; (sizes == prev || sizes == prev2) </span>{
+                                <span class="cov8" title="1">break</span>
+                        }
+                }
+                <span class="cov8" title="1">if DebugSettings.LayoutTrace </span>{
+                        <span class="cov0" title="0">fmt.Println("\n############################\nSizeDown redo:", fr, "iter:", iter+1)
+</span>                }
         }
         <span class="cov8" title="1">if DebugSettings.LayoutTrace </span>{
                 <span class="cov0" title="0">fmt.Println("\n############################\nSizeFinal start:", fr)
@@ -58062,6 +58187,24 @@ func (fr *Frame) layoutFrame(size math32.Vector2) {
         if DebugSettings.LayoutTrace </span>{
                 <span class="cov0" title="0">fmt.Println("\n############################\nScenePos start:", fr)
 </span>        }
+}
+
+// layoutIters is the number of SizeDown iterations that a layout takes
+// while it needs to redo, after which it only continues while the sizes of
+// the widgets are still changing (see [Frame.layoutFrame]).
+const layoutIters = 3
+
+// sizesSum returns the sum of the actual sizes of the frame and the
+// widgets in it, which changes when any of them changes (practically),
+// for knowing whether the layout has settled.
+func (fr *Frame) sizesSum() float64 {
+        <span class="cov8" title="1">sum := float64(0)
+        fr.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool </span>{
+                <span class="cov8" title="1">sz := cwb.Geom.Size.Actual.Total
+                sum += float64(sz.X)*1.0001 + float64(sz.Y)
+                return tree.Continue
+</span>        })
+        <span class="cov8" title="1">return sum</span>
 }
 
 // layoutFrame does a layout on the given Frame using given size.
@@ -70321,7 +70464,7 @@ func (tf *TextField) layoutCurrent() {
         tsty.Color = colors.ToUniform(clr)
         tx := rich.NewText(sty, cur)
         if tf.composition.active &amp;&amp; !tf.NoEcho &amp;&amp; len(tf.editText) &gt; 0 </span>{
-                <span class="cov8" title="1">tx = tf.compositionText(sty, cur)
+                <span class="cov0" title="0">tx = tf.compositionText(sty, cur)
 </span>        }
         <span class="cov8" title="1">tf.renderVisible = tf.Scene.TextShaper().WrapLines(tx, sty, tsty, availSz)
         tf.renderedRange = tf.dispRange</span>
@@ -70478,13 +70621,13 @@ func (tf *TextField) endComposition() {
 // compositionText returns the visible text as rich text,
 // with the part of it that is being composed underlined.
 func (tf *TextField) compositionText(sty *rich.Style, cur []rune) rich.Text {
-        <span class="cov8" title="1">cp := &amp;tf.composition
+        <span class="cov0" title="0">cp := &amp;tf.composition
         st := max(cp.start-tf.dispRange.Start, 0)
         ed := min(cp.start+cp.n-tf.dispRange.Start, len(cur))
         if st &gt;= ed </span>{
                 <span class="cov0" title="0">return rich.NewText(sty, cur)
 </span>        }
-        <span class="cov8" title="1">usty := *sty
+        <span class="cov0" title="0">usty := *sty
         usty.SetDecoration(rich.Underline)
         var tx rich.Text
         tx.AddSpan(sty, cur[:st]).AddSpan(&amp;usty, cur[st:ed]).AddSpan(sty, cur[ed:])
@@ -71180,7 +71323,10 @@ func (tb *Toolbar) SizeDown(iter int) bool {
         if iter == 0 </span>{
                 <span class="cov8" title="1">return true // ensure a second pass
 </span>        }
-        <span class="cov8" title="1">if tb.Scene.showIter &gt; 0 </span>{
+        // The items that do not fit are moved to the overflow menu in the
+        // iterations of the layout that redo (not in those after them, in
+        // which it only settles), as they are only moved and not moved back.
+        <span class="cov8" title="1">if tb.Scene.showIter &gt; 0 &amp;&amp; iter &lt; layoutIters </span>{
                 <span class="cov8" title="1">tb.moveToOverflow()
 </span>        }
         <span class="cov8" title="1">return redo</span>
@@ -71270,7 +71416,7 @@ func (tb *Toolbar) moveToOverflow() {
                 <span class="cov8" title="1">ksz := cwb.Geom.Size.Alloc.Total.Dim(ma)
                 if cwb.Styles.Grow.Dim(ma) &gt; 0 &amp;&amp; cwb.Geom.Size.preferred.Dim(ma) &gt; 0 </span>{
                         // one that grows takes only its size before growing
-                        <span class="cov0" title="0">ksz = min(ksz, cwb.Geom.Size.preferred.Dim(ma))
+                        <span class="cov8" title="1">ksz = min(ksz, cwb.Geom.Size.preferred.Dim(ma))
 </span>                }
                 <span class="cov8" title="1">szsum += ksz
                 if szsum &gt; avsz </span>{
@@ -92933,7 +93079,7 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
                 <span class="cov8" title="1">select </span>{
                 case &lt;-ready:<span class="cov8" title="1"></span>
                 case &lt;-ctx.Done():
-                        <span class="cov0" title="0">return</span>
+                        <span class="cov8" title="1">return</span>
                 }
                 <span class="cov8" title="1">for </span>{
                         <span class="cov8" title="1">select </span>{
@@ -93903,8 +94049,14 @@ func (c *Context) columnCount(n *html.Node) int {
                 <span class="cov8" title="1">fit = min(fit, count)
 </span>        }
         <span class="cov8" title="1">if fit &lt; 2 </span>{
-                <span class="cov0" title="0">return 0
+                <span class="cov8" title="1">fit = 0
 </span>        }
+        <span class="cov8" title="1">if !c.checkingMedia </span>{ // it depends on the width of the viewport
+                <span class="cov8" title="1">if c.columnUses == nil </span>{
+                        <span class="cov8" title="1">c.columnUses = map[*html.Node]int{}
+</span>                }
+                <span class="cov8" title="1">c.columnUses[n] = fit</span>
+        }
         <span class="cov8" title="1">return fit</span>
 }
 
@@ -94221,6 +94373,14 @@ type pageState struct {
 
         // blocks has the margin collapsing state of the block widgets.
         blocks map[core.Widget]*blockState
+
+        // mediaUses has the media query lists evaluated in reading the pages,
+        // with their results, and columnUses the numbers of columns estimated
+        // from the width of the viewport, for [Context.MediaChanged], while
+        // checkingMedia is whether it is evaluating them for another width.
+        mediaUses     map[string]bool
+        columnUses    map[*html.Node]int
+        checkingMedia bool
 }
 
 // readState is the state of a read of HTML by [ReadHTML].
@@ -96065,6 +96225,7 @@ func ReadHTML(ctx *Context, parent core.Widget, r io.Reader) error {
         <span class="cov8" title="1">ctx.readState = readState{}
 </span>        // the style sheets of the new page are imported again, and it has its title
         <span class="cov8" title="1">ctx.cssImports = nil
+        ctx.mediaUses, ctx.columnUses = nil, nil // of the new page
         ctx.Title = ""
         ctx.reading = true
         defer func() </span>{ <span class="cov8" title="1">ctx.reading = false }</span>()
@@ -97862,12 +98023,56 @@ func ScreenMediaWidth() float32 {
         <span class="cov0" title="0">return 1024</span>
 }
 
-// mediaMatches returns whether the given media query list matches.
+// mediaMatches returns whether the given media query list matches,
+// recording its result for [Context.MediaChanged].
 func (c *Context) mediaMatches(query string) bool {
         <span class="cov8" title="1">query = strings.ToLower(strings.TrimSpace(query))
         if query == "" </span>{
                 <span class="cov8" title="1">return true
 </span>        }
+        <span class="cov8" title="1">m := c.mediaListMatches(query)
+        if !c.checkingMedia </span>{
+                <span class="cov8" title="1">if c.mediaUses == nil </span>{
+                        <span class="cov8" title="1">c.mediaUses = map[string]bool{}
+</span>                }
+                <span class="cov8" title="1">c.mediaUses[query] = m</span>
+        }
+        <span class="cov8" title="1">return m</span>
+}
+
+// MediaChanged returns whether the HTML read with the context would be
+// read differently for a viewport of the given width in CSS px (dp):
+// whether a media query of its style sheets (as of an @media rule) or a
+// number of columns estimated from the width (for column-width) has
+// another result for it. An app that shows pages in a viewport whose
+// width can change, as when its window is resized, can then read the
+// page again with a new context (see [Context.NewPage]) with that
+// [Context.MediaWidth], as browsers apply the rules of the new width.
+// It must be called in the goroutine that styles the widgets of the page,
+// once the page has been read.
+func (c *Context) MediaChanged(width float32) bool {
+        <span class="cov8" title="1">if width &lt;= 0 </span>{
+                <span class="cov0" title="0">return false
+</span>        }
+        <span class="cov8" title="1">saved := c.MediaWidth
+        c.MediaWidth, c.checkingMedia = width, true
+        defer func() </span>{ <span class="cov8" title="1">c.MediaWidth, c.checkingMedia = saved, false }</span>()
+        <span class="cov8" title="1">for q, m := range c.mediaUses </span>{
+                <span class="cov8" title="1">if c.mediaListMatches(q) != m </span>{
+                        <span class="cov8" title="1">return true
+</span>                }
+        }
+        <span class="cov8" title="1">for n, count := range c.columnUses </span>{
+                <span class="cov8" title="1">if c.columnCount(n) != count </span>{
+                        <span class="cov8" title="1">return true
+</span>                }
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// mediaListMatches returns whether the given (non-empty, lowercase)
+// media query list matches.
+func (c *Context) mediaListMatches(query string) bool {
         <span class="cov8" title="1">for _, q := range strings.Split(query, ",") </span>{
                 <span class="cov8" title="1">if c.mediaQueryMatches(strings.TrimSpace(q)) </span>{
                         <span class="cov8" title="1">return true
@@ -99233,6 +99438,15 @@ func (r *resolver) sizes() {
                         <span class="cov8" title="1">s.Min.X = units.Value{}
                         s.Grow.X = 1
 </span>                }
+                <span class="cov8" title="1">nowrap := s.Text.WhiteSpace == text.WrapNever || s.Text.WhiteSpace == text.WhiteSpacePre
+                if st.display == "table-cell" &amp;&amp; st.width.Unit == units.UnitPw &amp;&amp; nowrap </span>{
+                        // The column of a table cell is at least as wide as its content,
+                        // as in CSS, which for text that does not wrap is its whole
+                        // width: then a percentage width is not a limit (as for a cell
+                        // with a width of 1% to be as narrow as its text). Text that
+                        // wraps fits the percentage, which is kept (as for halves).
+                        <span class="cov8" title="1">s.Max.X = units.Value{}
+</span>                }
         }
         // A percentage height is only of a parent with a definite height,
         // and the viewport is definite. Content that overflows a height is
@@ -99259,7 +99473,7 @@ func (r *resolver) sizes() {
                                 <span class="cov8" title="1">*h = new(units.Value)
                                 **h = units.Dp(v * c.MediaHeight / 100)
 </span>                        } else {
-                                <span class="cov0" title="0">*h = new(units.Value)
+                                <span class="cov8" title="1">*h = new(units.Value)
                                 **h = units.Vh(v)
 </span>                        }
                 }
@@ -175850,9 +176064,9 @@ func (md *Model) suggestPotential(input string) []string {
 </span>
         // 1 - See if the input matches a "suggest" key
         <span class="cov8" title="1">if sugg, ok := md.Suggest[input]; ok </span>{
-                <span class="cov8" title="1">for _, pot := range sugg </span>{
-                        <span class="cov8" title="1">if !ss.Exists(pot) </span>{
-                                <span class="cov8" title="1">sord = append(sord, pot)
+                <span class="cov0" title="0">for _, pot := range sugg </span>{
+                        <span class="cov0" title="0">if !ss.Exists(pot) </span>{
+                                <span class="cov0" title="0">sord = append(sord, pot)
                                 ss.Add(pot)
 </span>                        }
                 }
