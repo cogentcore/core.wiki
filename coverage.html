@@ -939,7 +939,7 @@
 				
 				<option value="file441">cogentcore.org/core/htmlcore/tohtml/generate.go (80.0%)</option>
 				
-				<option value="file442">cogentcore.org/core/htmlcore/tohtml/tohtml.go (48.4%)</option>
+				<option value="file442">cogentcore.org/core/htmlcore/tohtml/tohtml.go (48.5%)</option>
 				
 				<option value="file443">cogentcore.org/core/htmlcore/transition.go (87.0%)</option>
 				
@@ -1681,7 +1681,7 @@
 				
 				<option value="file812">cogentcore.org/core/text/terminal/examples/basic/main.go (0.0%)</option>
 				
-				<option value="file813">cogentcore.org/core/text/terminal/input.go (89.3%)</option>
+				<option value="file813">cogentcore.org/core/text/terminal/input.go (96.4%)</option>
 				
 				<option value="file814">cogentcore.org/core/text/terminal/keyfunc.go (100.0%)</option>
 				
@@ -120106,6 +120106,7 @@ import (
         "encoding/xml"
         "fmt"
         "reflect"
+        "slices"
         "strconv"
         "strings"
 
@@ -120124,6 +120125,7 @@ import (
 //   - "id": the HTML id, which is otherwise only set for headings.
 //   - "class": the HTML class.
 //   - "href" and "src": the corresponding HTML attributes.
+//   - "data-*": the data attributes of the element (as htmlcore sets them).
 //   - "html": HTML that is used for the widget and its children instead.
 func Widget(w core.Widget) ([]byte, error) {
         <span class="cov8" title="1">b := &amp;bytes.Buffer{}
@@ -120150,7 +120152,6 @@ var htmlElementNames = map[string]string{
         "slider":     "input",
         "meter":      "progress",
         "chooser":    "div", // a select element can only contain option elements
-        "pre":        "textarea",
         "switches":   "div",
         "switch":     "input",
         "splits":     "div",
@@ -120188,6 +120189,13 @@ func toHTML(w core.Widget, e *xml.Encoder, b *bytes.Buffer) error {
                         <span class="cov0" title="0">if _, ok := pw.Property("tag").(string); ok || strings.HasPrefix(pw.Name, "inline-container") </span>{
                                 <span class="cov0" title="0">if err := e.Flush(); err != nil </span>{
                                         <span class="cov0" title="0">return err
+</span>                                }
+                                // Text of a fixed width (as the marker of a list item) keeps it.
+                                <span class="cov0" title="0">if width, mx := tx.Styles.Min.X, tx.Styles.Max.X; width.Value &gt; 0 &amp;&amp; mx.Value == width.Value &amp;&amp; mx.Unit == width.Unit </span>{
+                                        <span class="cov0" title="0">fmt.Fprintf(b, `&lt;span style="display:inline-block;flex:none;width:%s"&gt;`, styles.ToCSSLength(&amp;tx.Styles, width))
+                                        b.WriteString(textParagraphReplacer.Replace(tx.Text))
+                                        b.WriteString("&lt;/span&gt;")
+                                        return nil
 </span>                                }
                                 <span class="cov0" title="0">b.WriteString(textParagraphReplacer.Replace(tx.Text))
                                 return nil</span>
@@ -120241,9 +120249,25 @@ func toHTML(w core.Widget, e *xml.Encoder, b *bytes.Buffer) error {
                 addAttr(se, "alt", wb.Tooltip)
                 addAttr(se, "style", imageCSS(&amp;wb.Styles))</span>
         default:
-                <span class="cov8" title="1">css := styles.ToCSS(&amp;wb.Styles, idName, se.Name.Local) + growCSS(wb)
-                if _, ok := w.(*core.Button); ok &amp;&amp; se.Name.Local == "a" </span>{
+                // An element of only inline text (as a paragraph in the browser
+                // style of htmlcore) has no layout of its own, so its text is inline.
+                // A container of floats has block layout, as floats have no effect
+                // in a flex layout.
+                <span class="cov8" title="1">cssID := idName
+                floats := hasFloats(wb)
+                if inlineOnly(wb) || floats </span>{
+                        <span class="cov0" title="0">cssID = "text"
+</span>                }
+                <span class="cov8" title="1">css := styles.ToCSS(&amp;wb.Styles, cssID, se.Name.Local) + growCSS(wb)
+                if floats </span>{
+                        <span class="cov0" title="0">css += ";display:flow-root" // a block that contains its floats
+</span>                }
+                <span class="cov8" title="1">if _, ok := w.(*core.Button); ok &amp;&amp; se.Name.Local == "a" </span>{
                         <span class="cov0" title="0">css += ";text-decoration:none" // link button
+</span>                }
+                // A widget of an inline element (as a span with a width) is a box.
+                <span class="cov8" title="1">if inlineElements[se.Name.Local] </span>{
+                        <span class="cov0" title="0">css += ";display:inline-block"
 </span>                }
                 <span class="cov8" title="1">addAttr(se, "style", strings.TrimPrefix(css, ";"))</span>
         }
@@ -120253,7 +120277,8 @@ func toHTML(w core.Widget, e *xml.Encoder, b *bytes.Buffer) error {
         <span class="cov8" title="1">if href, ok := wb.Property("href").(string); ok </span>{
                 <span class="cov0" title="0">addAttr(se, "href", href)
 </span>        }
-
+        <span class="cov8" title="1">addDataAttrs(se, wb)
+</span>
         <span class="cov8" title="1">handleChildren := true
 </span>
         <span class="cov8" title="1">switch w := w.(type) </span>{
@@ -120345,11 +120370,62 @@ func toHTML(w core.Widget, e *xml.Encoder, b *bytes.Buffer) error {
                         <span class="cov0" title="0">return err
 </span>                }
         }
-        <span class="cov8" title="1">err = e.EncodeToken(xml.EndElement{se.Name})
+        <span class="cov8" title="1">err = e.EncodeToken(xml.EndElement{Name: se.Name})
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
         <span class="cov8" title="1">return e.Flush()</span>
+}
+
+// hasFloats returns whether any of the children of the widget float.
+func hasFloats(wb *core.WidgetBase) bool {
+        <span class="cov8" title="1">floats := false
+        wb.ForWidgetChildren(func(i int, cw core.Widget, cwb *core.WidgetBase) bool </span>{
+                <span class="cov8" title="1">floats = cwb.Styles.Float != styles.FloatNone
+                return !floats
+</span>        })
+        <span class="cov8" title="1">return floats</span>
+}
+
+// inlineElements are the HTML elements that are inline by default, which
+// are boxes ("inline-block") when they are widgets of their own.
+var inlineElements = map[string]bool{"span": true, "a": true, "b": true, "i": true, "em": true,
+        "strong": true, "code": true, "small": true, "label": true, "mark": true, "sub": true, "sup": true}
+
+// inlineOnly returns whether all of the children of the widget are inline
+// text: [core.Text] without a tag of its own and inline containers of it,
+// which [toHTML] writes as the content of the element.
+func inlineOnly(wb *core.WidgetBase) bool {
+        <span class="cov8" title="1">if _, ok := wb.Property("tag").(string); !ok || wb.NumChildren() == 0 </span>{
+                <span class="cov8" title="1">return false
+</span>        }
+        <span class="cov0" title="0">only := true
+        wb.ForWidgetChildren(func(i int, cw core.Widget, cwb *core.WidgetBase) bool </span>{
+                <span class="cov0" title="0">_, tagged := cwb.Property("tag").(string)
+                _, isText := cw.(*core.Text)
+                inline := !tagged &amp;&amp; (isText || strings.HasPrefix(cwb.Name, "inline-container"))
+                if !inline </span>{
+                        <span class="cov0" title="0">only = false
+                        return tree.Break
+</span>                }
+                <span class="cov0" title="0">return tree.Continue</span>
+        })
+        <span class="cov0" title="0">return only</span>
+}
+
+// addDataAttrs adds the data attributes of the widget, which are its
+// string properties with a data- prefix, in sorted order.
+func addDataAttrs(se *xml.StartElement, wb *core.WidgetBase) {
+        <span class="cov8" title="1">var names []string
+        for k, v := range wb.Properties </span>{
+                <span class="cov8" title="1">if _, ok := v.(string); ok &amp;&amp; strings.HasPrefix(k, "data-") </span>{
+                        <span class="cov0" title="0">names = append(names, k)
+</span>                }
+        }
+        <span class="cov8" title="1">slices.Sort(names)
+        for _, k := range names </span>{
+                <span class="cov0" title="0">addAttr(se, k, wb.Properties[k].(string))
+</span>        }
 }
 
 // textParagraphReplacer removes paragraph tags within [core.Text.Text] in [Widget].
@@ -120374,6 +120450,9 @@ func imageCSS(s *styles.Style) string {
 </span>        }
         <span class="cov0" title="0">if s.Max.Y.Value &gt; 0 </span>{
                 <span class="cov0" title="0">parts = append(parts, "max-height:"+s.Max.Y.StringCSSDp())
+</span>        }
+        <span class="cov0" title="0">if s.ObjectFit != styles.FitFill </span>{
+                <span class="cov0" title="0">parts = append(parts, "object-fit:"+s.ObjectFit.String())
 </span>        }
         <span class="cov0" title="0">return strings.Join(parts, ";")</span>
 }
@@ -120463,9 +120542,12 @@ func growCSS(wb *core.WidgetBase) string {
                 <span class="cov8" title="1">main, cross = cross, main
 </span>        }
         <span class="cov8" title="1">css := fmt.Sprintf(";flex-grow:%g", main)
-        if cross &gt; 0 </span>{
-                <span class="cov0" title="0">css += ";align-self:stretch"
-</span>        }
+        switch </span>{
+        case wb.Styles.Align.Self != styles.Auto: // as for auto margins in htmlcore
+                <span class="cov0" title="0">css += ";align-self:" + wb.Styles.Align.Self.String()</span>
+        case cross &gt; 0:
+                <span class="cov0" title="0">css += ";align-self:stretch"</span>
+        }
         <span class="cov8" title="1">return css</span>
 }
 </pre>
@@ -151875,10 +151957,12 @@ import (
         "strings"
 
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/styles/units"
         "cogentcore.org/core/text/rich"
+        "cogentcore.org/core/text/text"
 )
 
 // ToCSS converts the given [Style] object to a semicolon-separated CSS string.
@@ -151891,6 +151975,13 @@ func ToCSS(s *Style, idName, htmlName string) string {
                         <span class="cov0" title="0">return
 </span>                }
                 <span class="cov0" title="0">parts = append(parts, key+":"+value)</span>
+        }
+        <span class="cov0" title="0">length := func(v units.Value) string </span>{ <span class="cov0" title="0">return ToCSSLength(s, v) }</span>
+        // addAlign adds an alignment that is not the default (auto or start).
+        <span class="cov0" title="0">addAlign := func(key string, a Aligns) </span>{
+                <span class="cov0" title="0">if a != Auto &amp;&amp; a != Start </span>{
+                        <span class="cov0" title="0">add(key, a.String())
+</span>                }
         }
 
         <span class="cov0" title="0">add("color", colorToCSS(s.Color))
@@ -151909,53 +152000,224 @@ func ToCSS(s *Style, idName, htmlName string) string {
                 add("flex-grow", fmt.Sprintf("%g", s.Grow.Y))
                 add("justify-content", s.Justify.Content.String())
                 add("align-items", s.Align.Items.String())
-                add("columns", strconv.Itoa(s.Columns))
-                add("gap", s.Gap.X.StringCSSDp())</span>
+                if s.Display == Grid &amp;&amp; s.Columns &gt; 0 </span>{
+                        <span class="cov0" title="0">add("grid-template-columns", fmt.Sprintf("repeat(%d,auto)", s.Columns))
+</span>                }
+                <span class="cov0" title="0">add("row-gap", length(s.Gap.Y))
+                add("column-gap", length(s.Gap.X))
+                if s.Wrap </span>{
+                        <span class="cov0" title="0">add("flex-wrap", "wrap")
+</span>                }
+                <span class="cov0" title="0">if s.Shrink.X &gt; 0 &amp;&amp; s.Shrink.X != 1 </span>{ // 0 is a factor of 1, as in CSS
+                        <span class="cov0" title="0">add("flex-shrink", fmt.Sprintf("%g", s.Shrink.X))
+</span>                }
+                <span class="cov0" title="0">if s.FlexBasis.Value &gt; 0 </span>{
+                        <span class="cov0" title="0">add("flex-basis", length(s.FlexBasis))
+</span>                }
+                <span class="cov0" title="0">addAlign("align-content", s.Align.Content)
+                addAlign("justify-items", s.Justify.Items)
+                addAlign("justify-self", s.Justify.Self)
+                if s.Overflow.X != OverflowVisible </span>{
+                        <span class="cov0" title="0">add("overflow-x", s.Overflow.X.String())
+</span>                }
+                <span class="cov0" title="0">if s.Overflow.Y != OverflowVisible </span>{
+                        <span class="cov0" title="0">add("overflow-y", s.Overflow.Y.String())
+</span>                }
         }
-        <span class="cov0" title="0">add("min-width", s.Min.X.StringCSSDp())
-        add("min-height", s.Min.Y.StringCSSDp())
-        add("max-width", s.Max.X.StringCSSDp())
-        add("max-height", s.Max.Y.StringCSSDp())
+        <span class="cov0" title="0">add("box-sizing", s.BoxSizing.String())
+        if s.AspectRatio &gt; 0 </span>{
+                <span class="cov0" title="0">add("aspect-ratio", fmt.Sprintf("%g", s.AspectRatio))
+</span>        }
+        <span class="cov0" title="0">if s.ColSpan &gt; 1 </span>{
+                <span class="cov0" title="0">add("grid-column", fmt.Sprintf("span %d", s.ColSpan))
+</span>        }
+        <span class="cov0" title="0">if s.RowSpan &gt; 1 </span>{
+                <span class="cov0" title="0">add("grid-row", fmt.Sprintf("span %d", s.RowSpan))
+</span>        }
+
+        // The position of the widget, out of the layout or moved in it.
+        <span class="cov0" title="0">if s.Position != PositionStatic </span>{
+                <span class="cov0" title="0">add("position", s.Position.String())
+                set, inset := s.InsetSet, s.Inset
+                for i, v := range []units.Value{inset.Top, inset.Right, inset.Bottom, inset.Left} </span>{
+                        <span class="cov0" title="0">if []bool{set.Top, set.Right, set.Bottom, set.Left}[i] </span>{
+                                <span class="cov0" title="0">add(cssSides[i], length(v))
+</span>                        }
+                }
+                <span class="cov0" title="0">if s.ZIndex != 0 </span>{
+                        <span class="cov0" title="0">add("z-index", strconv.Itoa(s.ZIndex))
+</span>                }
+        }
+        <span class="cov0" title="0">if s.Float != FloatNone </span>{
+                <span class="cov0" title="0">add("float", s.Float.String())
+</span>        }
+        <span class="cov0" title="0">if s.Clear != ClearNone </span>{
+                <span class="cov0" title="0">add("clear", s.Clear.String())
+</span>        }
+        <span class="cov0" title="0">var transform []string
+        if s.Translate.X.Value != 0 || s.Translate.Y.Value != 0 </span>{
+                <span class="cov0" title="0">transform = append(transform, "translate("+length(s.Translate.X)+","+length(s.Translate.Y)+")")
+</span>        }
+        <span class="cov0" title="0">if s.Rotate != 0 </span>{
+                <span class="cov0" title="0">transform = append(transform, fmt.Sprintf("rotate(%gdeg)", s.Rotate))
+</span>        }
+        <span class="cov0" title="0">add("transform", strings.Join(transform, " "))
+        add("min-width", length(s.Min.X))
+        add("min-height", length(s.Min.Y))
+        add("max-width", length(s.Max.X))
+        add("max-height", length(s.Max.Y))
         if s.Grow == (math32.Vector2{}) </span>{
-                <span class="cov0" title="0">add("width", s.Min.X.StringCSSDp())
-                add("height", s.Min.Y.StringCSSDp())
+                <span class="cov0" title="0">add("width", length(s.Min.X))
+                add("height", length(s.Min.Y))
 </span>        }
-        <span class="cov0" title="0">add("padding-top", s.Padding.Top.StringCSSDp())
-        add("padding-right", s.Padding.Right.StringCSSDp())
-        add("padding-bottom", s.Padding.Bottom.StringCSSDp())
-        add("padding-left", s.Padding.Left.StringCSSDp())
-        add("margin-top", s.Margin.Top.StringCSSDp())
-        add("margin-right", s.Margin.Right.StringCSSDp())
-        add("margin-bottom", s.Margin.Bottom.StringCSSDp())
-        add("margin-left", s.Margin.Left.StringCSSDp())
+        <span class="cov0" title="0">add("padding-top", length(s.Padding.Top))
+        add("padding-right", length(s.Padding.Right))
+        add("padding-bottom", length(s.Padding.Bottom))
+        add("padding-left", length(s.Padding.Left))
+        add("margin-top", length(s.Margin.Top))
+        add("margin-right", length(s.Margin.Right))
+        add("margin-bottom", length(s.Margin.Bottom))
+        add("margin-left", length(s.Margin.Left))
         if s.Font.Size.Value != 16 || s.Font.Size.Unit != units.UnitDp </span>{
-                <span class="cov0" title="0">add("font-size", s.Font.Size.StringCSSDp())
+                <span class="cov0" title="0">add("font-size", length(s.Font.Size))
 </span>        }
-        // todo:
-        // if s.Font.Family != "" &amp;&amp; s.Font.Family != "Roboto" {
-        //         ff := s.Font.Family
-        //         if strings.HasSuffix(ff, "Mono") {
-        //                 ff += ", monospace"
-        //         } else {
-        //                 ff += ", sans-serif"
-        //         }
-        //         add("font-family", ff)
-        // }
-        <span class="cov0" title="0">if s.Font.Weight == rich.Medium </span>{
-                <span class="cov0" title="0">add("font-weight", "500")
-</span>        } else {
-                <span class="cov0" title="0">add("font-weight", s.Font.Weight.String())
+        // The font family of the page is the default sans-serif one.
+        <span class="cov0" title="0">switch </span>{
+        case s.Font.Family == rich.Custom &amp;&amp; s.Font.CustomFont != "":
+                <span class="cov0" title="0">add("font-family", strconv.Quote(string(s.Font.CustomFont)))</span>
+        case s.Font.Family != rich.SansSerif &amp;&amp; s.Font.Family != rich.Custom:
+                <span class="cov0" title="0">add("font-family", s.Font.Family.String())</span>
+        }
+        // A font of zero values (thin and ultra condensed) is not set, as for
+        // widgets that only have the font of their rich text. The weight is
+        // written even when it is normal, as for a heading, which is bold in
+        // CSS; a stretch of zero is not set.
+        <span class="cov0" title="0">if s.Font.Weight != rich.Thin || s.Font.Stretch != rich.UltraCondensed </span>{
+                <span class="cov0" title="0">add("font-weight", strconv.Itoa((int(s.Font.Weight)+1)*100)) // thin is 100
 </span>        }
-        <span class="cov0" title="0">add("line-height", fmt.Sprintf("%g", s.Text.LineHeight))
+        <span class="cov0" title="0">if s.Font.Stretch != rich.StretchNormal &amp;&amp; s.Font.Stretch != rich.UltraCondensed </span>{
+                <span class="cov0" title="0">add("font-stretch", s.Font.Stretch.String())
+</span>        }
+        <span class="cov0" title="0">if s.Font.Slant == rich.Italic </span>{
+                <span class="cov0" title="0">add("font-style", "italic")
+</span>        }
+        <span class="cov0" title="0">add("text-decoration", decorationToCSS(s.Font.Decoration))
+        add("line-height", fmt.Sprintf("%g", s.Text.LineHeight))
         add("text-align", s.Text.Align.String())
-        if s.Border.Width.Top.Value &gt; 0 </span>{
-                <span class="cov0" title="0">add("border-style", s.Border.Style.Top.String())
-                add("border-width", s.Border.Width.Top.StringCSSDp())
-                add("border-color", colorToCSS(s.Border.Color.Top))
+        switch s.Text.WhiteSpace </span>{
+        case text.WrapNever:
+                <span class="cov0" title="0">add("white-space", "nowrap")</span>
+        case text.WhiteSpacePre:
+                <span class="cov0" title="0">add("white-space", "pre")</span>
+        case text.WhiteSpacePreWrap:
+                <span class="cov0" title="0">add("white-space", "pre-wrap")</span>
+        }
+        <span class="cov0" title="0">add("text-indent", length(s.Text.Indent))
+        if s.Text.TabSize &gt; 0 &amp;&amp; s.Text.TabSize != 4 </span>{
+                <span class="cov0" title="0">add("tab-size", strconv.Itoa(s.Text.TabSize))
 </span>        }
-        <span class="cov0" title="0">add("border-radius", s.Border.Radius.Top.StringCSSDp())
-</span>
+        <span class="cov0" title="0">if htmlName == "td" || htmlName == "th" </span>{ // as the valign of a cell
+                <span class="cov0" title="0">switch s.Text.AlignV </span>{
+                case text.Center:
+                        <span class="cov0" title="0">add("vertical-align", "middle")</span>
+                case text.End:
+                        <span class="cov0" title="0">add("vertical-align", "bottom")</span>
+                }
+        }
+
+        // The border, shadows, and opacity of the box.
+        <span class="cov0" title="0">bd := &amp;s.Border
+        widths := []units.Value{bd.Width.Top, bd.Width.Right, bd.Width.Bottom, bd.Width.Left}
+        bstyles := []BorderStyles{bd.Style.Top, bd.Style.Right, bd.Style.Bottom, bd.Style.Left}
+        bcolors := []image.Image{bd.Color.Top, bd.Color.Right, bd.Color.Bottom, bd.Color.Left}
+        for i, w := range widths </span>{
+                <span class="cov0" title="0">if w.Value &gt; 0 </span>{
+                        <span class="cov0" title="0">add("border-"+cssSides[i], length(w)+" "+bstyles[i].String()+" "+colorToCSSOr(bcolors[i], "currentColor"))
+</span>                }
+        }
+        // The radii are of the corners: top-left, top-right, bottom-right, bottom-left.
+        <span class="cov0" title="0">r := []string{length(bd.Radius.Top), length(bd.Radius.Right), length(bd.Radius.Bottom), length(bd.Radius.Left)}
+        if r[0] == r[1] &amp;&amp; r[0] == r[2] &amp;&amp; r[0] == r[3] </span>{
+                <span class="cov0" title="0">add("border-radius", r[0])
+</span>        } else {
+                <span class="cov0" title="0">add("border-radius", strings.Join(r, " "))
+</span>        }
+        <span class="cov0" title="0">var shadows []string
+        for _, sh := range s.BoxShadow </span>{
+                <span class="cov0" title="0">if !sh.HasShadow() </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov0" title="0">css := length(sh.OffsetX) + " " + length(sh.OffsetY) + " " + length(sh.Blur) + " " + length(sh.Spread) + " " + colorToCSSOr(sh.Color, "currentColor")
+                if sh.Inset </span>{
+                        <span class="cov0" title="0">css = "inset " + css
+</span>                }
+                <span class="cov0" title="0">shadows = append(shadows, css)</span>
+        }
+        <span class="cov0" title="0">add("box-shadow", strings.Join(shadows, ","))
+        if s.Opacity &gt; 0 &amp;&amp; s.Opacity &lt; 1 </span>{
+                <span class="cov0" title="0">add("opacity", fmt.Sprintf("%g", s.Opacity))
+</span>        }
+
         <span class="cov0" title="0">return strings.Join(parts, ";")</span>
+}
+
+// ToCSSLength returns the CSS of the given length of the given [Style], as
+// in [ToCSS]: in px for a length in dots, which CSS does not have (as
+// htmlcore sets), using the unit context of the style, or as
+// [units.Value.StringCSSDp] otherwise.
+func ToCSSLength(s *Style, v units.Value) string {
+        <span class="cov0" title="0">if v.Unit == units.UnitDot </span>{
+                <span class="cov0" title="0">px := math32.Round(s.UnitContext.FromDots(v.Value, units.UnitDp)*100) / 100
+                return strconv.FormatFloat(float64(px), 'g', -1, 32) + "px"
+</span>        }
+        <span class="cov0" title="0">return v.StringCSSDp()</span>
+}
+
+// cssSides are the names of the sides in CSS, in the order of [sides.Sides].
+var cssSides = []string{"top", "right", "bottom", "left"}
+
+// decorationToCSS returns the text-decoration of the given decorations.
+func decorationToCSS(d rich.Decorations) string {
+        <span class="cov0" title="0">var parts []string
+        for _, f := range []rich.Decorations{rich.Underline, rich.Overline, rich.LineThrough} </span>{
+                <span class="cov0" title="0">if d.HasFlag(f) </span>{
+                        <span class="cov0" title="0">parts = append(parts, f.String())
+</span>                }
+        }
+        <span class="cov0" title="0">if d.HasFlag(rich.DottedUnderline) </span>{
+                <span class="cov0" title="0">parts = append(parts, "underline dotted")
+</span>        }
+        <span class="cov0" title="0">return strings.Join(parts, " ")</span>
+}
+
+// colorToCSSOr returns the CSS of the given color, or def if it is
+// already the default (as for the color of a border, which is the text
+// color in CSS).
+func colorToCSSOr(c image.Image, def string) string {
+        <span class="cov0" title="0">if css := colorToCSS(c); css != "" </span>{
+                <span class="cov0" title="0">return css
+</span>        }
+        <span class="cov0" title="0">if c == nil </span>{
+                <span class="cov0" title="0">return def
+</span>        }
+        <span class="cov0" title="0">return colors.AsHex(colors.ToUniform(c))</span>
+}
+
+// linearToCSS returns the CSS linear-gradient of a linear gradient whose
+// coordinates are relative to the box of the element.
+func linearToCSS(g *gradient.Linear) string {
+        <span class="cov0" title="0">d := g.End.Sub(g.Start)
+</span>        // The angle of CSS is clockwise from the top (to top is 0deg).
+        <span class="cov0" title="0">angle := math32.RadToDeg(math32.Atan2(d.X, -d.Y))
+        stops := []string{fmt.Sprintf("%gdeg", math32.Round(angle))}
+        for _, st := range g.Stops </span>{
+                <span class="cov0" title="0">c := st.Color
+                if st.Opacity &lt; 1 </span>{
+                        <span class="cov0" title="0">c = colors.ApplyOpacity(c, st.Opacity)
+</span>                }
+                <span class="cov0" title="0">stops = append(stops, fmt.Sprintf("%s %g%%", colors.AsHex(c), math32.Round(st.Pos*1000)/10))</span>
+        }
+        <span class="cov0" title="0">return "linear-gradient(" + strings.Join(stops, ",") + ")"</span>
 }
 
 func colorToCSS(c image.Image) string {
@@ -151975,6 +152237,9 @@ func colorToCSS(c image.Image) string {
         case colors.Scheme.SurfaceContainer, colors.Scheme.SurfaceContainerLowest, colors.Scheme.SurfaceContainerLow, colors.Scheme.SurfaceContainerHigh, colors.Scheme.SurfaceContainerHighest:
                 <span class="cov0" title="0">return "var(--surface-container-color)"</span> // all of them are close enough for this
         default:
+                <span class="cov0" title="0">if g, ok := c.(*gradient.Linear); ok &amp;&amp; g.Units == gradient.ObjectBoundingBox &amp;&amp; len(g.Stops) &gt; 1 </span>{
+                        <span class="cov0" title="0">return linearToCSS(g)
+</span>                }
                 <span class="cov0" title="0">return colors.AsHex(colors.ToUniform(c))</span>
         }
 }
@@ -199342,7 +199607,7 @@ func (iq *inputQueue) write(w io.Writer) {
                 iq.queue = iq.queue[1:]
                 iq.mu.Unlock()
                 if _, err := w.Write(b); err != nil </span>{
-                        <span class="cov0" title="0">iq.stop()
+                        <span class="cov8" title="1">iq.stop()
                         return
 </span>                }
         }
