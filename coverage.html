@@ -227,11 +227,11 @@
 				
 				<option value="file85">cogentcore.org/core/base/reflectx/slices.go (22.4%)</option>
 				
-				<option value="file86">cogentcore.org/core/base/reflectx/structs.go (48.4%)</option>
+				<option value="file86">cogentcore.org/core/base/reflectx/structs.go (54.3%)</option>
 				
 				<option value="file87">cogentcore.org/core/base/reflectx/types.go (20.0%)</option>
 				
-				<option value="file88">cogentcore.org/core/base/reflectx/values.go (15.2%)</option>
+				<option value="file88">cogentcore.org/core/base/reflectx/values.go (15.6%)</option>
 				
 				<option value="file89">cogentcore.org/core/base/sharedfile/sharedfile.go (82.4%)</option>
 				
@@ -331,7 +331,7 @@
 				
 				<option value="file137">cogentcore.org/core/cli/commands/scriptgui.go (74.6%)</option>
 				
-				<option value="file138">cogentcore.org/core/cli/config.go (62.3%)</option>
+				<option value="file138">cogentcore.org/core/cli/config.go (63.9%)</option>
 				
 				<option value="file139">cogentcore.org/core/cli/defaults.go (100.0%)</option>
 				
@@ -343,7 +343,7 @@
 				
 				<option value="file143">cogentcore.org/core/cli/include.go (89.5%)</option>
 				
-				<option value="file144">cogentcore.org/core/cli/io.go (78.3%)</option>
+				<option value="file144">cogentcore.org/core/cli/io.go (82.6%)</option>
 				
 				<option value="file145">cogentcore.org/core/cli/options.go (100.0%)</option>
 				
@@ -675,7 +675,7 @@
 				
 				<option value="file309">cogentcore.org/core/core/rendersource.go (96.3%)</option>
 				
-				<option value="file310">cogentcore.org/core/core/renderwindow.go (60.9%)</option>
+				<option value="file310">cogentcore.org/core/core/renderwindow.go (61.6%)</option>
 				
 				<option value="file311">cogentcore.org/core/core/scene.go (85.6%)</option>
 				
@@ -719,9 +719,9 @@
 				
 				<option value="file331">cogentcore.org/core/core/tabsdrag.go (85.8%)</option>
 				
-				<option value="file332">cogentcore.org/core/core/testing.go (94.4%)</option>
+				<option value="file332">cogentcore.org/core/core/testing.go (92.6%)</option>
 				
-				<option value="file333">cogentcore.org/core/core/text.go (64.5%)</option>
+				<option value="file333">cogentcore.org/core/core/text.go (65.0%)</option>
 				
 				<option value="file334">cogentcore.org/core/core/textcursor.go (87.3%)</option>
 				
@@ -1517,11 +1517,11 @@
 				
 				<option value="file730">cogentcore.org/core/text/parse/languages/golang/funcs.go (0.0%)</option>
 				
-				<option value="file731">cogentcore.org/core/text/parse/languages/golang/golang.go (36.1%)</option>
+				<option value="file731">cogentcore.org/core/text/parse/languages/golang/golang.go (37.5%)</option>
 				
-				<option value="file732">cogentcore.org/core/text/parse/languages/golang/packages.go (0.0%)</option>
+				<option value="file732">cogentcore.org/core/text/parse/languages/golang/packages.go (20.0%)</option>
 				
-				<option value="file733">cogentcore.org/core/text/parse/languages/golang/parsedir.go (0.0%)</option>
+				<option value="file733">cogentcore.org/core/text/parse/languages/golang/parsedir.go (14.2%)</option>
 				
 				<option value="file734">cogentcore.org/core/text/parse/languages/golang/typeinfer.go (0.0%)</option>
 				
@@ -1685,7 +1685,7 @@
 				
 				<option value="file814">cogentcore.org/core/text/terminal/examples/basic/main.go (0.0%)</option>
 				
-				<option value="file815">cogentcore.org/core/text/terminal/input.go (89.3%)</option>
+				<option value="file815">cogentcore.org/core/text/terminal/input.go (96.4%)</option>
 				
 				<option value="file816">cogentcore.org/core/text/terminal/keyfunc.go (100.0%)</option>
 				
@@ -15393,27 +15393,46 @@ func CopyFields(dest, src any, fields ...string) error {
 // SetFieldsFromMap sets given map[string]any values to fields of given object,
 // where the map keys are field paths (with . delimiters for sub-field paths).
 // The value can be any appropriate type that applies to the given field.
-// It prints a message if a parameter fails to be set, and returns an error.
+// A value that is itself a map[string]any, for a field of struct type
+// (or pointer to struct, which is allocated if nil), is applied recursively
+// to the fields of that struct, so nested tables as decoded from TOML or JSON
+// (e.g., PartialRange = {Min = 0.2, Max = 1}) work the same as
+// dotted paths ("PartialRange.Min" = 0.2).
+// It logs a message for each value that fails to be set, including
+// field names that are not found, and returns an error joining all of them.
 func SetFieldsFromMap(obj any, vals map[string]any) error {
         <span class="cov8" title="1">objv := reflect.ValueOf(obj)
         npv := NonPointerValue(objv)
         if npv.Kind() == reflect.Map </span>{
-                <span class="cov0" title="0">err := CopyMapRobust(obj, vals)
-                if errors.Log(err) != nil </span>{
-                        <span class="cov0" title="0">return err
-</span>                }
-        }
+                <span class="cov8" title="1">return errors.Log(CopyMapRobust(obj, vals))
+</span>        }
+        <span class="cov8" title="1">return setFieldsFromMap(objv, vals, "")</span>
+}
+
+// setFieldsFromMap is the recursive implementation of [SetFieldsFromMap],
+// where prefix is the path of objv within the top-level object, for messages.
+// It logs each error at the point of failure.
+func setFieldsFromMap(objv reflect.Value, vals map[string]any, prefix string) error {
         <span class="cov8" title="1">var errs []error
         for k, v := range vals </span>{
-                <span class="cov8" title="1">fld, err := FieldByPath(objv, k)
+                <span class="cov8" title="1">path := prefix + k
+                fld, err := FieldByPath(objv, k)
                 if err != nil </span>{
-                        <span class="cov0" title="0">errs = append(errs, err)
+                        <span class="cov8" title="1">errs = append(errs, errors.Log(fmt.Errorf("SetFieldsFromMap: field: %s: %w", path, err)))
                         continue</span>
+                }
+                <span class="cov8" title="1">if sub, ok := v.(map[string]any); ok &amp;&amp; NonPointerType(fld.Type()).Kind() == reflect.Struct </span>{
+                        <span class="cov8" title="1">if fld.Kind() == reflect.Pointer &amp;&amp; fld.IsNil() </span>{
+                                <span class="cov8" title="1">fld.Set(reflect.New(fld.Type().Elem()))
+</span>                        }
+                        <span class="cov8" title="1">if err := setFieldsFromMap(fld, sub, path+"."); err != nil </span>{
+                                <span class="cov8" title="1">errs = append(errs, err)
+</span>                        }
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">err = SetRobust(PointerValue(fld).Interface(), v)
                 if err != nil </span>{
-                        <span class="cov0" title="0">err = errors.Log(fmt.Errorf("SetFieldsFromMap: was not able to apply value: %v to field: %s", v, k))
-                        errs = append(errs, err)
+                        <span class="cov8" title="1">errs = append(errs, errors.Log(fmt.Errorf("SetFieldsFromMap: was not able to apply value: %v to field: %s: %w", v, path, err)))
 </span>                }
         }
         <span class="cov8" title="1">return errors.Join(errs...)</span>
@@ -15762,7 +15781,7 @@ func ToInt(v any) (int64, error) {
         case string:
                 <span class="cov8" title="1">r, err := strconv.ParseInt(vt, 0, 64)
                 if err != nil </span>{
-                        <span class="cov0" title="0">return 0, err
+                        <span class="cov8" title="1">return 0, err
 </span>                }
                 <span class="cov8" title="1">return r, nil</span>
         case *string:
@@ -16560,7 +16579,7 @@ func SetRobust(to, from any) error {
         case tokind &gt;= reflect.Int &amp;&amp; tokind &lt;= reflect.Int64:
                 <span class="cov8" title="1">fm, err := ToInt(from)
                 if err != nil </span>{
-                        <span class="cov0" title="0">return err
+                        <span class="cov8" title="1">return err
 </span>                }
                 <span class="cov8" title="1">pto.Elem().Set(reflect.ValueOf(fm).Convert(totyp))
                 return nil</span>
@@ -26947,6 +26966,13 @@ func config[T any](opts *Options, cfg T, cmds ...*Cmd[T]) (string, error) {
                 if err == nil </span>{
                         <span class="cov8" title="1">logx.PrintlnDebug("loaded config file:", fn)
                         gotAny = true
+                        continue</span>
+                }
+                // a missing (default) config file is fine, but a file that exists
+                // and fails to load (e.g., a TOML syntax error) must be reported,
+                // instead of silently running with the default config.
+                <span class="cov8" title="1">if !errors.Is(err, errNoConfigFile) </span>{
+                        <span class="cov8" title="1">errs = append(errs, fmt.Errorf("error loading config file %q: %w", fn, err))
 </span>                }
         }
         <span class="cov8" title="1">if !gotAny &amp;&amp; opts.NeedConfigFile </span>{
@@ -27481,11 +27507,16 @@ func includeStackImpl(opts *Options, clone includer, includes []string) ([]strin
 package cli
 
 import (
+        "errors"
         "fmt"
 
         "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/iox/tomlx"
 )
+
+// errNoConfigFile is returned (wrapped) by [openWithIncludes] when the
+// config file is not found, which is not an error for default config files.
+var errNoConfigFile = errors.New("no config file found")
 
 // openWithIncludes reads the config struct from the given config file
 // using the given options, looking on [Options.IncludePaths] for the file.
@@ -27496,11 +27527,11 @@ import (
 func openWithIncludes(opts *Options, cfg any, file string) error {
         <span class="cov8" title="1">files := fsx.FindFilesOnPaths(opts.IncludePaths, file)
         if len(files) == 0 </span>{
-                <span class="cov8" title="1">return fmt.Errorf("OpenWithIncludes: no files found for %q", file)
+                <span class="cov8" title="1">return fmt.Errorf("OpenWithIncludes: %w for %q", errNoConfigFile, file)
 </span>        }
         <span class="cov8" title="1">err := tomlx.OpenFiles(cfg, files...)
         if err != nil </span>{
-                <span class="cov0" title="0">return err
+                <span class="cov8" title="1">return err
 </span>        }
         <span class="cov8" title="1">incfg, ok := cfg.(includer)
         if !ok </span>{
@@ -70230,7 +70261,7 @@ func (w *renderWindow) renderWindow() {
         <span class="cov8" title="1">stageMods, sceneMods := w.mains.updateAll() // handles all Scene / Widget updates!
         top := w.mains.top()
         if top == nil || w.mains.stack.Len() == 0 </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">spriteMods := top.Sprites.IsModified()
 </span>
@@ -70302,7 +70333,7 @@ func (w *renderWindow) renderWindow() {
         }
 
         <span class="cov8" title="1">if winScene == nil </span>{ // the window was closed, leaving other stages such as a dialog
-                <span class="cov0" title="0">w.SystemWindow.Unlock()
+                <span class="cov8" title="1">w.SystemWindow.Unlock()
                 return
 </span>        }
 
@@ -79103,7 +79134,7 @@ func (b *Body) runAndShowNewWindow() {
 // composed in another goroutine (see [renderWindow.renderAsync]) is done.
 func (w *renderWindow) waitRenderDone() {
         <span class="cov8" title="1">for atomic.LoadInt32(&amp;w.winRenderCounter) &gt; 0 </span>{
-                <span class="cov8" title="1">time.Sleep(time.Millisecond)
+                <span class="cov0" title="0">time.Sleep(time.Millisecond)
 </span>        }
 }
 
@@ -79378,8 +79409,8 @@ func (tx *Text) Init() {
                 <span class="cov0" title="0">system.TheApp.OpenURL(tl.URL)
 </span>        })
         <span class="cov8" title="1">tx.OnFocusLost(func(e events.Event) </span>{
-                <span class="cov0" title="0">if !(tx.Scene.selectedText != nil &amp;&amp; !e.HasAnyModifier(key.Shift, key.Meta)) </span>{
-                        <span class="cov0" title="0">tx.selectReset()
+                <span class="cov8" title="1">if !(tx.Scene.selectedText != nil &amp;&amp; !e.HasAnyModifier(key.Shift, key.Meta)) </span>{
+                        <span class="cov8" title="1">tx.selectReset()
 </span>                }
         })
         <span class="cov8" title="1">tx.OnKeyChord(func(e events.Event) </span>{
@@ -182365,7 +182396,7 @@ func (gl *GoLang) ParseFile(fss *parse.FileStates, txt []byte) {
 </span>                // fmt.Printf("main pkg name: %v\n", pkg.Name)
                 <span class="cov8" title="1">pfs.WaitGp.Add(1)
                 go func() </span>{
-                        <span class="cov0" title="0">gl.AddPathToSyms(pfs, path)
+                        <span class="cov8" title="1">gl.AddPathToSyms(pfs, path)
                         gl.AddImportsToExts(fss, pfs, pkg) // will do ResolveTypes when it finishes
 </span>                        // fmt.Println("done import")
                 }()
@@ -182517,7 +182548,7 @@ import (
 // packageGoFile returns the first Go file of the package with the given
 // import path, using [packages.Load], which deals with GOPATH vs. modules, etc.
 func packageGoFile(path string) (string, bool) {
-        <span class="cov0" title="0">pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
+        <span class="cov8" title="1">pkgs, err := packages.Load(&amp;packages.Config{Mode: packages.NeedName | packages.NeedFiles}, path)
         if err != nil </span>{
                 // this is too many errors!
                 // log.Println(err)
@@ -182594,20 +182625,20 @@ var TheParseDirs ParseDirLocks
 // As long as all the symbol resolution etc is all happening outside of the
 // external syms linking, then it does not need to be protected.
 func (pd *ParseDirLocks) ParseDir(gl *GoLang, fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol {
-        <span class="cov0" title="0">pfld := strings.Fields(path)
+        <span class="cov8" title="1">pfld := strings.Fields(path)
         if len(pfld) &gt; 1 </span>{ // remove first alias
                 <span class="cov0" title="0">path = pfld[1]
 </span>        }
-        <span class="cov0" title="0">pd.Mu.Lock()
+        <span class="cov8" title="1">pd.Mu.Lock()
         if pd.Dirs == nil </span>{
-                <span class="cov0" title="0">pd.Dirs = make(map[string]*ParseDirLock)
+                <span class="cov8" title="1">pd.Dirs = make(map[string]*ParseDirLock)
 </span>        }
-        <span class="cov0" title="0">ds, has := pd.Dirs[path]
+        <span class="cov8" title="1">ds, has := pd.Dirs[path]
         if !has </span>{
-                <span class="cov0" title="0">ds = &amp;ParseDirLock{Path: path}
+                <span class="cov8" title="1">ds = &amp;ParseDirLock{Path: path}
                 pd.Dirs[path] = ds
 </span>        }
-        <span class="cov0" title="0">pd.Mu.Unlock()
+        <span class="cov8" title="1">pd.Mu.Unlock()
         ds.Mu.Lock()
         ds.Processing = true
         rsym := gl.ParseDirImpl(fs, path, opts)
@@ -182632,22 +182663,22 @@ var ParseDirExcludes = []string{
 
 // ParseDir is the interface call for parsing a directory
 func (gl *GoLang) ParseDir(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol {
-        <span class="cov0" title="0">if path == "" || path == "C" || path[0] == '_' </span>{
+        <span class="cov8" title="1">if path == "" || path == "C" || path[0] == '_' </span>{
                 <span class="cov0" title="0">return nil
 </span>        }
-        <span class="cov0" title="0">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
+        <span class="cov8" title="1">return TheParseDirs.ParseDir(gl, fs, path, opts)</span>
 }
 
 // ParseDirImpl does the actual work of parsing a directory.
 // Path is assumed to be a package import path or a local file name
 func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.LanguageDirOptions) *syms.Symbol {
-        <span class="cov0" title="0">var files []string
+        <span class="cov8" title="1">var files []string
         var pkgPathAbs string
         gm := os.Getenv("GO111MODULE")
         if filepath.IsAbs(path) </span>{
                 <span class="cov0" title="0">pkgPathAbs = path
 </span>        } else {
-                <span class="cov0" title="0">pkgPathAbs = path
+                <span class="cov8" title="1">pkgPathAbs = path
                 if gm == "off" </span>{ // note: using GOPATH manual mechanism as packages.Load is very slow
                         // fmt.Printf("nomod\n")
                         <span class="cov0" title="0">_, err := os.Stat(pkgPathAbs)
@@ -182665,13 +182696,13 @@ func (gl *GoLang) ParseDirImpl(fs *parse.FileState, path string, opts parse.Lang
 </span>                        }
                         <span class="cov0" title="0">pkgPathAbs, _ = filepath.Abs(pkgPathAbs)</span>
                 } else { // modules mode
-                        <span class="cov0" title="0">fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
+                        <span class="cov8" title="1">fabs, has := fs.PathMapLoad(path) // only use cache for modules mode -- GOPATH is fast
                         if has &amp;&amp; !opts.Rebuild </span>{         // rebuild always re-paths
                                 <span class="cov0" title="0">pkgPathAbs = fabs
 </span>                                // fmt.Printf("using cached path: %s to: %s\n", path, pkgPathAbs)
                         } else {
                                 // fmt.Printf("mod: loading package: %s\n", path)
-                                <span class="cov0" title="0">fgo, ok := packageGoFile(path)
+                                <span class="cov8" title="1">fgo, ok := packageGoFile(path)
                                 if !ok </span>{
                                         <span class="cov0" title="0">return nil
 </span>                                }
@@ -182923,7 +182954,7 @@ func (gl *GoLang) AddImportToExts(fs *parse.FileState, im string, lock bool) {
 // AddPathToSyms adds given path into parse.FileState.Syms list
 // Is called as a separate goroutine in ParseFile with WaitGp
 func (gl *GoLang) AddPathToSyms(fs *parse.FileState, path string) {
-        <span class="cov0" title="0">psym := gl.ParseDir(fs, path, parse.LanguageDirOptions{})
+        <span class="cov8" title="1">psym := gl.ParseDir(fs, path, parse.LanguageDirOptions{})
         if psym != nil </span>{
                 <span class="cov0" title="0">gl.AddPkgToSyms(fs, psym)
 </span>        }
@@ -200684,7 +200715,7 @@ func (iq *inputQueue) write(w io.Writer) {
                 iq.queue = iq.queue[1:]
                 iq.mu.Unlock()
                 if _, err := w.Write(b); err != nil </span>{
-                        <span class="cov0" title="0">iq.stop()
+                        <span class="cov8" title="1">iq.stop()
                         return
 </span>                }
         }
