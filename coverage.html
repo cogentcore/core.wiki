@@ -625,7 +625,7 @@
 				
 				<option value="file284">cogentcore.org/core/core/frame.go (52.0%)</option>
 				
-				<option value="file285">cogentcore.org/core/core/funcbutton.go (68.3%)</option>
+				<option value="file285">cogentcore.org/core/core/funcbutton.go (68.2%)</option>
 				
 				<option value="file286">cogentcore.org/core/core/handle.go (80.8%)</option>
 				
@@ -651,7 +651,7 @@
 				
 				<option value="file297">cogentcore.org/core/core/list.go (50.9%)</option>
 				
-				<option value="file298">cogentcore.org/core/core/mainstage.go (64.3%)</option>
+				<option value="file298">cogentcore.org/core/core/mainstage.go (63.7%)</option>
 				
 				<option value="file299">cogentcore.org/core/core/menu.go (73.9%)</option>
 				
@@ -671,11 +671,11 @@
 				
 				<option value="file307">cogentcore.org/core/core/render.go (74.7%)</option>
 				
-				<option value="file308">cogentcore.org/core/core/render_notjs.go (50.0%)</option>
+				<option value="file308">cogentcore.org/core/core/render_notjs.go (53.8%)</option>
 				
 				<option value="file309">cogentcore.org/core/core/rendersource.go (96.3%)</option>
 				
-				<option value="file310">cogentcore.org/core/core/renderwindow.go (61.6%)</option>
+				<option value="file310">cogentcore.org/core/core/renderwindow.go (61.1%)</option>
 				
 				<option value="file311">cogentcore.org/core/core/scene.go (85.6%)</option>
 				
@@ -719,7 +719,7 @@
 				
 				<option value="file331">cogentcore.org/core/core/tabsdrag.go (85.8%)</option>
 				
-				<option value="file332">cogentcore.org/core/core/testing.go (92.6%)</option>
+				<option value="file332">cogentcore.org/core/core/testing.go (91.3%)</option>
 				
 				<option value="file333">cogentcore.org/core/core/text.go (65.0%)</option>
 				
@@ -743,7 +743,7 @@
 				
 				<option value="file343">cogentcore.org/core/core/treesync.go (35.8%)</option>
 				
-				<option value="file344">cogentcore.org/core/core/treetable.go (86.2%)</option>
+				<option value="file344">cogentcore.org/core/core/treetable.go (85.1%)</option>
 				
 				<option value="file345">cogentcore.org/core/core/typegen.go (48.1%)</option>
 				
@@ -849,7 +849,7 @@
 				
 				<option value="file396">cogentcore.org/core/filetree/find.go (31.7%)</option>
 				
-				<option value="file397">cogentcore.org/core/filetree/fsops.go (91.4%)</option>
+				<option value="file397">cogentcore.org/core/filetree/fsops.go (88.5%)</option>
 				
 				<option value="file398">cogentcore.org/core/filetree/menu.go (88.5%)</option>
 				
@@ -1655,7 +1655,7 @@
 				
 				<option value="file799">cogentcore.org/core/text/shaped/shapers/shapedgt/run.go (21.3%)</option>
 				
-				<option value="file800">cogentcore.org/core/text/shaped/shapers/shapedgt/shapecache.go (87.9%)</option>
+				<option value="file800">cogentcore.org/core/text/shaped/shapers/shapedgt/shapecache.go (86.5%)</option>
 				
 				<option value="file801">cogentcore.org/core/text/shaped/shapers/shapedgt/shaper.go (72.2%)</option>
 				
@@ -1835,7 +1835,7 @@
 				
 				<option value="file889">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file890">cogentcore.org/core/types/typegen/generator.go (87.1%)</option>
+				<option value="file890">cogentcore.org/core/types/typegen/generator.go (86.4%)</option>
 				
 				<option value="file891">cogentcore.org/core/types/types.go (45.9%)</option>
 				
@@ -22511,6 +22511,7 @@ func StandardChooserArgs() map[string]map[string]string {
                         "log " + argsField:          "Git branch",
                         "diff " + argsField:         "Git changed file",
                         "tag --delete":              "Git tag",
+                        "show " + argsField:         "Git tag",
                         "worktree add " + argsField: "Git branch",
                 },
                 "go": {
@@ -50485,7 +50486,7 @@ func (bt *Button) Init() {
         // leaves the menu open
         <span class="cov8" title="1">bt.On(events.MouseDown, func(e events.Event) </span>{
                 <span class="cov8" title="1">bt.menuPressed = false
-                if !bt.HasMenu() || e.MouseButton() != events.Left || TheApp.Platform().IsMobile() </span>{
+                if !bt.HasMenu() || e.MouseButton() != events.Left || TheApp.SystemPlatform().IsMobile() </span>{
                         <span class="cov8" title="1">return
 </span>                }
                 <span class="cov8" title="1">if st := bt.openMenuStage(e); st != nil </span>{
@@ -54163,8 +54164,8 @@ func (em *Events) handlePosEvent(e events.Event) {
                 <span class="cov8" title="1">em.cancelLongPress()
 </span>                // a mouse up event acts also acts as a mouse leave
                 // event on mobile, as that is needed to clear any
-                // hovered state
-                <span class="cov8" title="1">if !tree.IsNil(up) &amp;&amp; TheApp.Platform().IsMobile() </span>{
+                // hovered state (on a touch device, including on the web)
+                <span class="cov8" title="1">if !tree.IsNil(up) &amp;&amp; TheApp.SystemPlatform().IsMobile() </span>{
                         <span class="cov0" title="0">up.AsWidget().Send(events.MouseLeave, e)
 </span>                }
         case events.Scroll:
@@ -57626,9 +57627,12 @@ func (fb *FuncButton) SetText(v string) *FuncButton {
 // given function or method value. For documentation information for
 // the function to be obtained, it must be added to [types].
 func (fb *FuncButton) SetFunc(fun any) *FuncButton {
-        <span class="cov8" title="1">fnm := types.FuncName(fun)
-        if fnm == "" </span>{
+        <span class="cov8" title="1">if fun == nil || reflect.ValueOf(fun).IsNil() </span>{
                 <span class="cov8" title="1">return fb.SetText("None")
+</span>        }
+        <span class="cov8" title="1">fnm := types.FuncName(fun)
+        if fnm == "" </span>{ // (as a closure on the web, compiled by goscript)
+                <span class="cov0" title="0">fnm = "reflect.makeFuncStub" // an anonymous function, as in interpreters
 </span>        }
         <span class="cov8" title="1">fnm = strings.ReplaceAll(fnm, "[...]", "") // remove any labeling for generics
 </span>        // the "-fm" suffix indicates that it is a method
@@ -61458,20 +61462,23 @@ func (fr *Frame) sizeDownGrowCells(iter int, extra math32.Vector2) bool {
                                                 gr = gsum
 </span>                                        }
                                         <span class="cov8" title="1">redo = true
-                                        asz = math32.Round(mx + exd*(gr/gsum))
+                                        share := mx + exd*(gr/gsum)
+                                        asz = math32.Round(share)
                                         oasz := asz
                                         styles.SetClampMax(&amp;asz, ksz.maxTotal().Dim(ma))
                                         if asz &lt; oasz </span>{ // didn't consume its full amount
                                                 <span class="cov8" title="1">ksz.slot.SetDim(ma, oasz)
-                                                if exitr == 0 </span>{
-                                                        <span class="cov8" title="1">maxExtra.SetDim(ma, maxExtra.Dim(ma)+(oasz-asz))
+                                                if exitr == 0 </span>{ // (of its share as it is, not rounded)
+                                                        <span class="cov8" title="1">maxExtra.SetDim(ma, maxExtra.Dim(ma)+(share-asz))
                                                         exn.SetDim(ma, exn.Dim(ma)+gr)
 </span>                                                }
                                         } else {
                                                 <span class="cov8" title="1">if exitr == 1 </span>{ // get more!
                                                         <span class="cov8" title="1">nsum := gsum - exn.Dim(ma)
                                                         if nsum &gt; 0 </span>{
-                                                                <span class="cov8" title="1">asz += math32.Round(maxExtra.Dim(ma) * (gr / nsum))
+                                                                // (rounded with its share, rather than each
+                                                                // rounded up, which overflowed by a pixel)
+                                                                <span class="cov8" title="1">asz = math32.Round(share + maxExtra.Dim(ma)*(gr/nsum))
 </span>                                                        }
                                                 }
                                         }
@@ -66120,12 +66127,21 @@ func (st *Stage) runWindow() *Stage {
                 st.setMains(ms)
 </span>        } else {
                 <span class="cov0" title="0">ms := &amp;cw.mains
-                msc := ms.top().Scene
-                sc.SceneGeom.Size = sz
-                sc.fitInWindow(msc.SceneGeom) // does resize
-                ms.push(st)
-                st.setMains(ms)
-</span>        }
+                if ms.top() == nil </span>{
+                        // a window without stages fills the window, as on mobile and
+                        // the web, where the window stays when its last stage is closed
+                        // (as in the tests, which then run a window again), with its
+                        // title, as a new window
+                        <span class="cov0" title="0">sc.Resize(math32.Geom2DInt{Size: cw.SystemWindow.Size()})
+                        cw.setTitle(st.Title)
+</span>                } else {
+                        <span class="cov0" title="0">msc := ms.top().Scene
+                        sc.SceneGeom.Size = sz
+                        sc.fitInWindow(msc.SceneGeom) // does resize
+</span>                }
+                <span class="cov0" title="0">ms.push(st)
+                st.setMains(ms)</span>
+        }
         <span class="cov0" title="0">return st</span>
 }
 
@@ -69298,6 +69314,7 @@ func endTargetedProfile() {
 package core
 
 import (
+        "cogentcore.org/core/base/iox/imagex"
         "image"
 
         "cogentcore.org/core/colors"
@@ -69407,6 +69424,36 @@ func (w *renderWindow) fillInsets(cp composer.Composer) {
         }
         <span class="cov0" title="0">cp.Add(&amp;fillInsetsSource{rbb: rg.Bounds(), wbb: wg.Bounds(), clr: clr}, w)</span>
 }
+
+// getImager is implemented by offscreen.Drawer for [Body.AssertRender].
+type getImager interface {
+        GetImage() *image.RGBA
+}
+
+// windowImage returns a copy of the rendered image of the given window,
+// for the tests (see [Body.RenderImage]), or nil if it is closed.
+func windowImage(rw *renderWindow) *image.RGBA {
+        // The image is copied under the window lock, which is held while it is
+        // composed, as paint events can still make the event loop render.
+        <span class="cov8" title="1">dw := rw.SystemWindow.Composer().(*composer.ComposerDrawer).Drawer
+        if !rw.SystemWindow.Lock() </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        <span class="cov8" title="1">img := imagex.CloneAsRGBA(dw.(getImager).GetImage())
+        rw.SystemWindow.Unlock()
+        return img</span>
+}
+
+// testImageName returns the name of the test image of the given name in
+// testdata (see [Body.AssertRender]): the same, other than on the web.
+func testImageName(name string) string {
+        <span class="cov8" title="1">return name
+</span>}
+
+// clearTestWindow is for the tests on the web (see the web version), and
+// does nothing elsewhere, where the windows of tests are closed with all
+// of their stages.
+func clearTestWindow() {<span class="cov8" title="1"></span>}
 </pre>
 		
 		<pre class="file" id="file309" style="display: none">// Copyright (c) 2025, Cogent Core. All rights reserved.
@@ -70333,7 +70380,7 @@ func (w *renderWindow) renderWindow() {
         }
 
         <span class="cov8" title="1">if winScene == nil </span>{ // the window was closed, leaving other stages such as a dialog
-                <span class="cov8" title="1">w.SystemWindow.Unlock()
+                <span class="cov0" title="0">w.SystemWindow.Unlock()
                 return
 </span>        }
 
@@ -79040,13 +79087,7 @@ import (
 
         "cogentcore.org/core/base/iox/imagex"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/system/composer"
 )
-
-// getImager is implemented by offscreen.Drawer for [Body.AssertRender].
-type getImager interface {
-        GetImage() *image.RGBA
-}
 
 // AssertRender makes a new window from the body, waits until it is shown
 // and all events have been handled, does any necessary re-rendering,
@@ -79057,14 +79098,15 @@ type getImager interface {
 // window is shown, and all system events are handled before proessing continues.
 // A testdata directory and png file extension are automatically added to
 // the the filename, and forward slashes are automatically replaced with
-// backslashes on Windows.
+// backslashes on Windows. On the web, the images are in testdata/js, as
+// the browser renders text and paths differently (see [testImageName]).
 func (b *Body) AssertRender(t imagex.TestingT, filename string, fun ...func()) {
         <span class="cov8" title="1">img := b.RenderImage(fun...)
         if img == nil </span>{
                 <span class="cov0" title="0">t.Errorf("AssertRender: the window of %s was closed", filename)
                 return
 </span>        }
-        <span class="cov8" title="1">imagex.Assert(t, img, filename)</span>
+        <span class="cov8" title="1">imagex.Assert(t, img, testImageName(filename))</span>
 }
 
 // RenderImage makes a new window from the body, waits until it is shown
@@ -79100,15 +79142,11 @@ func (b *Body) RenderImage(fun ...func()) *image.RGBA {
 </span>        }
         <span class="cov8" title="1">rw.waitRenderDone()
 </span>
-        // The image is copied under the window lock, which is held while it is
-        // composed, as paint events can still make the event loop render.
-        <span class="cov8" title="1">dw := rw.SystemWindow.Composer().(*composer.ComposerDrawer).Drawer
-        if !rw.SystemWindow.Lock() </span>{
+        <span class="cov8" title="1">img := windowImage(rw)
+        if img == nil </span>{
                 <span class="cov0" title="0">return nil
 </span>        }
-        <span class="cov8" title="1">img := imagex.CloneAsRGBA(dw.(getImager).GetImage())
-        rw.SystemWindow.Unlock()
-</span>
+
         // When closing the scene, our access to the render context stops working,
         // so using normal AsyncLock and AsyncUnlock will lead to AsyncLock failing.
         // That leaves the lock on, which prevents the WinClose event from being
@@ -79120,9 +79158,11 @@ func (b *Body) RenderImage(fun ...func()) *image.RGBA {
         return img</span>
 }
 
-// runAndShowNewWindow runs a new window and waits for it to be shown.
+// runAndShowNewWindow runs a new window and waits for it to be shown,
+// in an empty window on the web (see [clearTestWindow]).
 func (b *Body) runAndShowNewWindow() {
-        <span class="cov8" title="1">showed := make(chan struct{})
+        <span class="cov8" title="1">clearTestWindow()
+        showed := make(chan struct{})
         b.OnFinal(events.Show, func(e events.Event) </span>{
                 <span class="cov8" title="1">showed &lt;- struct{}{}
 </span>        })
@@ -86697,7 +86737,24 @@ func (tt *TreeTable) makeTreeCell(p *tree.Plan, i int) {
                         <span class="cov8" title="1">tt.dropDeleteItems()
 </span>                })
                 <span class="cov8" title="1">w.On(events.ContextMenu, tt.rowContextMenu(i))
-                w.Updater(func() </span>{
+                w.OnClick(func(e events.Event) </span>{
+                        // a click on the cell outside of its value (as past the end of
+                        // a short text) selects its row, as a click on the value does
+                        // (see ListBase.MakeValue), with Shift or Command too
+                        <span class="cov0" title="0">mode := e.SelectMode()
+                        if tt.SelectMode &amp;&amp; mode == events.SelectOne </span>{
+                                <span class="cov0" title="0">mode = events.ExtendOne
+</span>                        }
+                        <span class="cov0" title="0">e.SetHandled()
+                        if mode == events.ExtendOne || mode == events.ExtendContinuous </span>{
+                                <span class="cov0" title="0">tt.clickSelectRow(i, mode)
+                                return
+</span>                        }
+                        <span class="cov0" title="0">tt.focusReadOnly()
+                        tt.updateSelectRow(i, mode)
+                        tt.lastClick = i + tt.StartIndex</span>
+                })
+                <span class="cov8" title="1">w.Updater(func() </span>{
                         <span class="cov8" title="1">_, _, invis := tt.SliceIndex(i)
                         w.SetState(invis, states.Invisible)
 </span>                })
@@ -101516,8 +101573,8 @@ func (fn *Node) Cut() { //types:add
 // Paste copies the files on the clipboard, from [Node.Copy] or as
 // absolute paths in text, into this directory, or the directory of this file.
 func (fn *Node) Paste() { //types:add
-        <span class="cov0" title="0">if !fn.canWrite() </span>{
-                <span class="cov0" title="0">core.ErrorSnackbar(fn, errReadOnly)
+        <span class="cov0" title="0">if !fn.canCopy() </span>{
+                <span class="cov0" title="0">core.ErrorSnackbar(fn, errUnsupported)
                 return
 </span>        }
         <span class="cov0" title="0">fn.pasteMimeData(fn.Clipboard().Read([]string{fileinfo.TextPlain}))</span>
@@ -101562,8 +101619,8 @@ func (fn *Node) DragDrop(e events.Event) {
                 case src == nil || src.FileRoot() != fn.FileRoot():
                         <span class="cov8" title="1">core.MessageSnackbar(fn, "Files can only be moved or copied within the same filesystem")
                         return</span>
-                case !fn.canWrite():
-                        <span class="cov0" title="0">core.ErrorSnackbar(fn, errReadOnly)
+                case !fn.canCopy() || (de.DropMod == events.DropMove &amp;&amp; !src.canRemove()):
+                        <span class="cov0" title="0">core.ErrorSnackbar(fn, errUnsupported)
                         return</span>
                 }
         }
@@ -102065,13 +102122,13 @@ import (
         "errors"
         "fmt"
         "os"
-        "path/filepath"
 
         "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/tree"
+        "github.com/hack-pad/hackpadfs"
 )
 
 // Filer is an interface for file tree file actions that all [Node]s satisfy.
@@ -102202,14 +102259,13 @@ func (fn *Node) DeleteFile() error {
         if pari != nil </span>{
                 <span class="cov8" title="1">parent = AsNode(pari)
 </span>        }
-        <span class="cov8" title="1">wfs, err := fn.writeFS()
-        if err != nil </span>{
-                <span class="cov8" title="1">return err
-</span>        }
         <span class="cov8" title="1">repo, _ := fn.Repo()
+        var err error
         switch </span>{
-        case wfs != nil:
-                <span class="cov8" title="1">err = wfs.RemoveAll(string(fn.Filepath))</span>
+        case fn.isFS() &amp;&amp; !fn.canRemove():
+                <span class="cov8" title="1">return errUnsupported</span>
+        case fn.isFS():
+                <span class="cov8" title="1">err = fn.removeAll(string(fn.Filepath))</span>
         case !fn.Info.IsDir() &amp;&amp; repo != nil &amp;&amp; fn.Info.VCS &gt;= vcs.Stored:
                 <span class="cov8" title="1">err = repo.Delete(string(fn.Filepath))
                 if err != nil &amp;&amp; fsx.Exists(string(fn.Filepath)) </span>{ // not in the repository (status not yet known)
@@ -102243,12 +102299,13 @@ func (fn *Node) RenameFile(newpath string) error { //types:add
                 <span class="cov0" title="0">return nil
 </span>        }
         <span class="cov8" title="1">root := fn.FileRoot()
-        wfs, err := fn.writeFS()
-        if err != nil </span>{
-                <span class="cov8" title="1">return err
+        isFS := fn.isFS()
+        if isFS &amp;&amp; !fn.canRename() </span>{
+                <span class="cov8" title="1">return errUnsupported
 </span>        }
-        <span class="cov8" title="1">orgpath := fn.Filepath
-        if wfs != nil </span>{
+        <span class="cov8" title="1">var err error
+        orgpath := fn.Filepath
+        if isFS </span>{
                 <span class="cov8" title="1">newpath, err = fn.fsRenamePath(newpath)
 </span>        } else {
                 <span class="cov8" title="1">newpath, err = fn.Info.RenamePath(newpath) // the rename is done below
@@ -102263,8 +102320,8 @@ func (fn *Node) RenameFile(newpath string) error { //types:add
         }
         <span class="cov8" title="1">repo, _ := fn.Repo()
         switch </span>{
-        case wfs != nil:
-                <span class="cov8" title="1">err = wfs.Rename(string(orgpath), newpath)</span>
+        case isFS:
+                <span class="cov8" title="1">err = fn.rename(string(orgpath), newpath)</span>
         case repo != nil &amp;&amp; (fn.IsDir() || fn.Info.VCS &gt;= vcs.Stored):
                 <span class="cov8" title="1">err = repo.Move(string(orgpath), newpath)
                 if err != nil &amp;&amp; fsx.Exists(string(orgpath)) </span>{ // not in the repository (status not yet known)
@@ -102273,7 +102330,7 @@ func (fn *Node) RenameFile(newpath string) error { //types:add
         default:
                 <span class="cov8" title="1">err = os.Rename(string(orgpath), newpath)</span>
         }
-        <span class="cov8" title="1">if err == nil &amp;&amp; wfs != nil </span>{
+        <span class="cov8" title="1">if err == nil &amp;&amp; isFS </span>{
                 <span class="cov8" title="1">fn.Filepath = core.Filename(newpath)
                 err = fn.This.(Filer).GetFileInfo()
 </span>        } else <span class="cov8" title="1">if err == nil </span>{
@@ -102338,13 +102395,24 @@ func (fn *Node) newFile(filename string, addToVCS bool) { //types:add
 </span>        }
         <span class="cov8" title="1">ppath := string(fn.Filepath)
         if !fn.IsDir() </span>{
-                <span class="cov0" title="0">ppath, _ = filepath.Split(ppath)
+                <span class="cov0" title="0">ppath = fn.dirOf(ppath)
 </span>        }
-        <span class="cov8" title="1">np := filepath.Join(ppath, filename)
-        f, err := os.OpenFile(np, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0666) // not truncating an existing file
-        if err == nil </span>{
-                <span class="cov8" title="1">err = f.Close()
-</span>        }
+        <span class="cov8" title="1">np := fn.joinPath(ppath, filename)
+        var err error
+        switch </span>{
+        case fn.isFS() &amp;&amp; !fn.canCreate():
+                <span class="cov0" title="0">err = errUnsupported</span>
+        case fn.isFS() &amp;&amp; fn.pathExists(np): // not truncating an existing file
+                <span class="cov0" title="0">err = fmt.Errorf("cannot make %s: it already exists", np)</span>
+        case fn.isFS():
+                <span class="cov8" title="1">err = fsErr(hackpadfs.WriteFullFile(fn.FileRoot().FS, np, nil, 0o666))</span>
+        default:
+                <span class="cov8" title="1">var f *os.File
+                f, err = os.OpenFile(np, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0666) // not truncating an existing file
+                if err == nil </span>{
+                        <span class="cov8" title="1">err = f.Close()
+</span>                }
+        }
         <span class="cov8" title="1">if err != nil </span>{
                 <span class="cov8" title="1">core.ErrorSnackbar(fn, err, "Error creating file")
                 return
@@ -102381,11 +102449,13 @@ func (fn *Node) newFolder(foldername string) { //types:add
                 <span class="cov0" title="0">ppath = fn.dirOf(ppath)
 </span>        }
         <span class="cov8" title="1">np := fn.joinPath(ppath, foldername)
-        wfs, err := fn.writeFS()
+        var err error
         switch </span>{
-        case wfs != nil:
-                <span class="cov8" title="1">err = wfs.MkdirAll(np)</span>
-        case err == nil:
+        case fn.isFS() &amp;&amp; !fn.canMkdir():
+                <span class="cov8" title="1">err = errUnsupported</span>
+        case fn.isFS():
+                <span class="cov8" title="1">err = fn.mkdirAll(np)</span>
+        default:
                 <span class="cov8" title="1">err = os.MkdirAll(np, 0775)</span>
         }
         <span class="cov8" title="1">if err != nil </span>{
@@ -102588,53 +102658,103 @@ import (
 
         "cogentcore.org/core/base/dirsort"
         "cogentcore.org/core/base/fsx"
+        "github.com/hack-pad/hackpadfs"
 )
 
-// WriteFS is an [fs.FS] that a file tree can change, such as an in-memory
-// filesystem, with the file operations of its context menu, drag and drop,
-// and copy and paste (see [Tree.FS]). Its paths are those of an fs.FS,
-// separated by /. A tree of an fs.FS that is not a WriteFS is read-only.
-type WriteFS interface {
+// The files of a [Tree.FS] are changed with the interfaces of hackpadfs
+// for each operation, which extend those of [io/fs], as the os functions:
+// [hackpadfs.MkdirAllFS] (or MkdirFS) for New folder, [hackpadfs.RenameFS]
+// for Rename, [hackpadfs.RemoveAllFS] (or RemoveFS) for Delete,
+// [hackpadfs.WriteFileFS] (or OpenFileFS) for New file, and [CopyFS], or
+// else those of making directories and writing files, for copying, as in
+// Duplicate, drag and drop, and copy and paste. Those that an FS does not
+// have are disabled, as for a read-only FS. A [hackpadfs.MountFS] can
+// have any of them, in its mounted filesystems.
+
+// CopyFS is an [fs.FS] that copies its own files and directories, as for
+// those that are more than their bytes, such as typed data. Those of
+// another FS are copied by reading and writing them (see [Tree.FS]).
+type CopyFS interface {
         fs.FS
-
-        // MkdirAll makes the directory at the given path, with any of its
-        // parent directories that do not exist yet.
-        MkdirAll(path string) error
-
-        // Rename renames (moves) the file or directory at the old path to the
-        // new path, which does not exist.
-        Rename(oldpath, newpath string) error
-
-        // RemoveAll removes the file or directory at the given path, with all
-        // that it contains.
-        RemoveAll(path string) error
 
         // CopyPath copies the file or directory at the source path to the
         // destination path, replacing anything there.
         CopyPath(dst, src string) error
 }
 
-// errReadOnly is the error of a change to a read-only [Tree.FS].
-var errReadOnly = errors.New("the files cannot be changed: their filesystem is read-only")
+// errUnsupported is the error of a change to the files of a [Tree.FS] that
+// it does not support, as for a read-only one.
+var errUnsupported = errors.New("the filesystem of the files does not support this change")
 
-// writeFS returns the [WriteFS] of the tree of the node, or nil if it is
-// that of the operating system, or the error of a read-only [Tree.FS].
-func (fn *Node) writeFS() (WriteFS, error) {
-        <span class="cov8" title="1">fsys := fn.FileRoot().FS
-        if fsys == nil </span>{
-                <span class="cov8" title="1">return nil, nil
+// fsErr returns the given error of an operation of hackpadfs, with
+// [errUnsupported] for an operation that the FS does not have.
+func fsErr(err error) error {
+        <span class="cov8" title="1">if errors.Is(err, hackpadfs.ErrNotImplemented) </span>{
+                <span class="cov0" title="0">return fmt.Errorf("%w: %w", errUnsupported, err)
 </span>        }
-        <span class="cov8" title="1">if wfs, ok := fsys.(WriteFS); ok </span>{
-                <span class="cov8" title="1">return wfs, nil
-</span>        }
-        <span class="cov8" title="1">return nil, errReadOnly</span>
+        <span class="cov8" title="1">return err</span>
 }
 
-// canWrite returns whether the files of the tree of the node can be
-// changed: those of the operating system, and of a [WriteFS].
-func (fn *Node) canWrite() bool {
-        <span class="cov8" title="1">_, err := fn.writeFS()
-        return err == nil
+// fsHas returns whether the [Tree.FS] of the node has any of the
+// interfaces of the given values, or is a [hackpadfs.MountFS], which can
+// have them in its mounted filesystems. It is true for the os.
+func fsHas(fn *Node, has ...func(fs.FS) bool) bool {
+        <span class="cov8" title="1">fsys := fn.FileRoot().FS
+        if fsys == nil </span>{
+                <span class="cov0" title="0">return true
+</span>        }
+        <span class="cov8" title="1">if _, ok := fsys.(hackpadfs.MountFS); ok </span>{
+                <span class="cov0" title="0">return true
+</span>        }
+        <span class="cov8" title="1">for _, h := range has </span>{
+                <span class="cov8" title="1">if h(fsys) </span>{
+                        <span class="cov8" title="1">return true
+</span>                }
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+// is returns whether the given FS has the interface T.
+func is[T any](fsys fs.FS) bool {
+        <span class="cov8" title="1">_, ok := fsys.(T)
+        return ok
+</span>}
+
+// canMkdir, canRename, canRemove, canCreate, and canCopy return whether
+// the files of the tree of the node can be changed with the operations of
+// those names (see [CopyFS]), as those of the os can.
+func (fn *Node) canMkdir() bool {
+        <span class="cov8" title="1">return fsHas(fn, is[hackpadfs.MkdirAllFS], is[hackpadfs.MkdirFS])
+</span>}
+
+func (fn *Node) canRename() bool {
+        <span class="cov8" title="1">return fsHas(fn, is[hackpadfs.RenameFS])
+</span>}
+
+func (fn *Node) canRemove() bool {
+        <span class="cov8" title="1">return fsHas(fn, is[hackpadfs.RemoveAllFS], is[hackpadfs.RemoveFS])
+</span>}
+
+func (fn *Node) canCreate() bool {
+        <span class="cov8" title="1">return fsHas(fn, is[hackpadfs.WriteFileFS], is[hackpadfs.OpenFileFS])
+</span>}
+
+func (fn *Node) canCopy() bool {
+        <span class="cov8" title="1">return fsHas(fn, is[CopyFS]) || (fn.canMkdir() &amp;&amp; fn.canCreate())
+</span>}
+
+// mkdirAll, rename, and removeAll do those operations of hackpadfs on the
+// [Tree.FS] of the node.
+func (fn *Node) mkdirAll(p string) error {
+        <span class="cov8" title="1">return fsErr(hackpadfs.MkdirAll(fn.FileRoot().FS, p, 0o775))
+</span>}
+
+func (fn *Node) rename(oldpath, newpath string) error {
+        <span class="cov8" title="1">return fsErr(hackpadfs.Rename(fn.FileRoot().FS, oldpath, newpath))
+</span>}
+
+func (fn *Node) removeAll(p string) error {
+        <span class="cov8" title="1">return fsErr(hackpadfs.RemoveAll(fn.FileRoot().FS, p))
 </span>}
 
 // isFS returns whether the tree of the node is of a [Tree.FS].
@@ -102688,16 +102808,37 @@ func (fn *Node) isDirPath(p string) bool {
 }
 
 // copyPath copies the file or directory at the source path to the
-// destination path, in the tree of the node.
+// destination path, in the tree of the node: with [CopyFS] in a
+// [Tree.FS] that has it, and otherwise by reading and writing the files.
 func (fn *Node) copyPath(dst, src string) error {
-        <span class="cov8" title="1">wfs, err := fn.writeFS()
-        switch </span>{
-        case err != nil:
-                <span class="cov0" title="0">return err</span>
-        case wfs != nil:
-                <span class="cov8" title="1">return wfs.CopyPath(dst, src)</span>
-        }
-        <span class="cov8" title="1">return fsx.CopyPath(dst, src)</span>
+        <span class="cov8" title="1">fsys := fn.FileRoot().FS
+        if fsys == nil </span>{
+                <span class="cov8" title="1">return fsx.CopyPath(dst, src)
+</span>        }
+        <span class="cov8" title="1">if cfs, ok := fsys.(CopyFS); ok </span>{
+                <span class="cov8" title="1">return cfs.CopyPath(dst, src)
+</span>        }
+        <span class="cov8" title="1">if !fn.canCopy() </span>{
+                <span class="cov8" title="1">return errUnsupported
+</span>        }
+        <span class="cov8" title="1">return fs.WalkDir(fsys, src, func(p string, d fs.DirEntry, err error) error </span>{
+                <span class="cov8" title="1">if err != nil </span>{
+                        <span class="cov0" title="0">return err
+</span>                }
+                <span class="cov8" title="1">to := dst + p[len(src):]
+                info, err := d.Info()
+                if err != nil </span>{
+                        <span class="cov0" title="0">return err
+</span>                }
+                <span class="cov8" title="1">if d.IsDir() </span>{
+                        <span class="cov8" title="1">return fsErr(hackpadfs.MkdirAll(fsys, to, info.Mode().Perm()|0o700))
+</span>                }
+                <span class="cov8" title="1">b, err := fs.ReadFile(fsys, p)
+                if err != nil </span>{
+                        <span class="cov0" title="0">return err
+</span>                }
+                <span class="cov8" title="1">return fsErr(hackpadfs.WriteFullFile(fsys, to, b, info.Mode().Perm()))</span>
+        })
 }
 
 // duplicatePath copies the file or directory at the given path to a new
@@ -102835,18 +102976,18 @@ func (fn *Node) contextMenu(m *core.Scene, pos image.Point) {
         <span class="cov8" title="1">if fn.HasSelection() &amp;&amp; !fn.IsDir() &amp;&amp; !fn.isFS() </span>{
                 <span class="cov0" title="0">core.OpenWithMenuItems(m, string(fn.Filepath))
 </span>        }
-        <span class="cov8" title="1">write := fn.HasSelection() &amp;&amp; fn.canWrite()
+        <span class="cov8" title="1">sel := fn.HasSelection()
 </span>
         <span class="cov8" title="1">core.NewSeparator(m)
 </span>
         <span class="cov8" title="1">core.NewFuncButton(m).SetFunc(fn.duplicateFiles).SetText("Duplicate").
-                SetIcon(icons.Copy).SetKey(keymap.Duplicate).SetEnabled(write)
+                SetIcon(icons.Copy).SetKey(keymap.Duplicate).SetEnabled(sel &amp;&amp; fn.canCopy())
 </span>
         <span class="cov8" title="1">core.NewFuncButton(m).SetFunc(fn.This.(Filer).DeleteFiles).SetText("Delete").
-                SetIcon(icons.Delete).SetKey(keymap.Delete).SetEnabled(write)
+                SetIcon(icons.Delete).SetKey(keymap.Delete).SetEnabled(sel &amp;&amp; fn.canRemove())
 </span>
         <span class="cov8" title="1">core.NewFuncButton(m).SetFunc(fn.This.(Filer).RenameFiles).SetText("Rename").
-                SetIcon(icons.NewLabel).SetEnabled(write)
+                SetIcon(icons.NewLabel).SetEnabled(sel &amp;&amp; fn.canRename())
 </span>
         <span class="cov8" title="1">core.NewSeparator(m)
 </span>
@@ -102867,11 +103008,11 @@ func (fn *Node) contextMenu(m *core.Scene, pos image.Point) {
         <span class="cov8" title="1">core.NewSeparator(m)
 </span>
         <span class="cov8" title="1">fb := core.NewFuncButton(m).SetFunc(fn.newFiles)
-        fb.SetText("New file").SetIcon(icons.OpenInNew).SetEnabled(fn.HasSelection() &amp;&amp; !fn.isFS())
+        fb.SetText("New file").SetIcon(icons.OpenInNew).SetEnabled(sel &amp;&amp; fn.canCreate())
         fb.Args[1].SetValue(true) // todo: not working
 </span>
         <span class="cov8" title="1">core.NewFuncButton(m).SetFunc(fn.newFolders).SetText("New folder").
-                SetIcon(icons.CreateNewFolder).SetEnabled(write)
+                SetIcon(icons.CreateNewFolder).SetEnabled(sel &amp;&amp; fn.canMkdir())
 </span>
         <span class="cov8" title="1">core.NewSeparator(m)
 </span>
@@ -102888,13 +103029,13 @@ func (fn *Node) contextMenu(m *core.Scene, pos image.Point) {
                 SetKey(keymap.Copy).SetEnabled(fn.HasSelection())
 </span>
         <span class="cov8" title="1">core.NewFuncButton(m).SetFunc(fn.Cut).SetIcon(icons.Cut).
-                SetKey(keymap.Cut).SetEnabled(write)
+                SetKey(keymap.Cut).SetEnabled(sel &amp;&amp; fn.canCopy())
 </span>
         <span class="cov8" title="1">paste := core.NewFuncButton(m).SetFunc(fn.Paste).
-                SetIcon(icons.Paste).SetKey(keymap.Paste).SetEnabled(write)
+                SetIcon(icons.Paste).SetKey(keymap.Paste).SetEnabled(sel &amp;&amp; fn.canCopy())
 </span>
         <span class="cov8" title="1">cb := fn.Events().Clipboard()
-        if cb != nil &amp;&amp; write </span>{
+        if cb != nil &amp;&amp; sel &amp;&amp; fn.canCopy() </span>{
                 <span class="cov8" title="1">paste.SetState(cb.IsEmpty(), states.Disabled)
 </span>        }
 }
@@ -103581,7 +103722,8 @@ type Tree struct {
         AppsAsDirs bool
 
         // FS is the file system we are browsing, if it is an FS (nil = os filesystem).
-        // Its files can be changed, as those of the os, if it is a [WriteFS],
+        // Its files can be changed, as those of the os, with the operations
+        // that it has, with the interfaces of hackpadfs (see [CopyFS]),
         // and otherwise it is read-only.
         FS fs.FS
 
@@ -198478,11 +198620,23 @@ func (sh *Shaper) wrapOutputs(outs []shaping.Output, txt []rune, cfg shaping.Wra
         <span class="cov8" title="1">lines, truncated := sh.wrapParagraph(cfg, maxSize, txt, outs, seg)
         if adjust != nil </span>{
                 <span class="cov0" title="0">for _, ln := range lines </span>{
-                        <span class="cov0" title="0">adjust(ln)
-</span>                }
+                        // the truncator (…) that ends a line that is cut is not of the
+                        // text, whose runes adjust measures (its glyphs indexed it out
+                        // of range, panicking on the web)
+                        <span class="cov0" title="0">if n := len(ln); truncated &gt; 0 &amp;&amp; n &gt; 0 &amp;&amp; isTruncator(ln[n-1], cfg.Truncator) </span>{
+                                <span class="cov0" title="0">ln = ln[:n-1]
+</span>                        }
+                        <span class="cov0" title="0">adjust(ln)</span>
+                }
         }
         <span class="cov8" title="1">return lines, truncated</span>
 }
+
+// isTruncator returns whether the given output is the given truncator,
+// which the line wrapper adds to the end of a line that is cut.
+func isTruncator(o, truncator shaping.Output) bool {
+        <span class="cov0" title="0">return len(o.Glyphs) &gt; 0 &amp;&amp; len(truncator.Glyphs) &gt; 0 &amp;&amp; &amp;o.Glyphs[0] == &amp;truncator.Glyphs[0]
+</span>}
 
 // segmenter returns the segmenter of the entry, initialized with its text
 // (the given runes) the first time.
@@ -218021,13 +218175,13 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov8" title="1">continue</span>
+                        <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
 </span>                }
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // AllowedEnumTypes are the types that can be used for enums
