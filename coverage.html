@@ -297,7 +297,7 @@
 				
 				<option value="file120">cogentcore.org/core/cli/commands/cmd.go (91.7%)</option>
 				
-				<option value="file121">cogentcore.org/core/cli/commands/commands.go (93.2%)</option>
+				<option value="file121">cogentcore.org/core/cli/commands/commands.go (92.8%)</option>
 				
 				<option value="file122">cogentcore.org/core/cli/commands/gui.go (88.5%)</option>
 				
@@ -399,7 +399,7 @@
 				
 				<option value="file171">cogentcore.org/core/cmd/run.go (0.0%)</option>
 				
-				<option value="file172">cogentcore.org/core/cmd/setup.go (18.4%)</option>
+				<option value="file172">cogentcore.org/core/cmd/setup.go (23.2%)</option>
 				
 				<option value="file173">cogentcore.org/core/cmd/setupwindows.go (17.9%)</option>
 				
@@ -599,7 +599,7 @@
 				
 				<option value="file271">cogentcore.org/core/core/icon.go (82.9%)</option>
 				
-				<option value="file272">cogentcore.org/core/core/idle.go (92.9%)</option>
+				<option value="file272">cogentcore.org/core/core/idle.go (90.5%)</option>
 				
 				<option value="file273">cogentcore.org/core/core/image.go (63.2%)</option>
 				
@@ -645,7 +645,7 @@
 				
 				<option value="file294">cogentcore.org/core/core/rendersource.go (96.3%)</option>
 				
-				<option value="file295">cogentcore.org/core/core/renderwindow.go (72.0%)</option>
+				<option value="file295">cogentcore.org/core/core/renderwindow.go (72.5%)</option>
 				
 				<option value="file296">cogentcore.org/core/core/scene.go (86.1%)</option>
 				
@@ -825,7 +825,7 @@
 				
 				<option value="file384">cogentcore.org/core/filetree/watch.go (79.9%)</option>
 				
-				<option value="file385">cogentcore.org/core/filetree/watch_fswatcher.go (94.3%)</option>
+				<option value="file385">cogentcore.org/core/filetree/watch_fswatcher.go (92.5%)</option>
 				
 				<option value="file386">cogentcore.org/core/gpu/buffer.go (84.0%)</option>
 				
@@ -1569,7 +1569,7 @@
 				
 				<option value="file756">cogentcore.org/core/text/parse/languages/golang/builtin.go (92.3%)</option>
 				
-				<option value="file757">cogentcore.org/core/text/parse/languages/golang/complete.go (78.7%)</option>
+				<option value="file757">cogentcore.org/core/text/parse/languages/golang/complete.go (79.0%)</option>
 				
 				<option value="file758">cogentcore.org/core/text/parse/languages/golang/expr.go (70.7%)</option>
 				
@@ -23013,7 +23013,7 @@ func (cs *Commands) Cmd(cmd string, reparse bool) (*Cmd, error) {
                         <span class="cov8" title="1">cm.Macros, cm.Scripts, cm.Choosers = old.Macros, old.Scripts, old.Choosers
                         for i, sc := range cm.SubCmds </span>{
                                 <span class="cov8" title="1">if osc := old.SubCmd(sc.Name); osc != nil &amp;&amp; osc.IsParsed() &amp;&amp; !sc.IsParsed() </span>{
-                                        <span class="cov8" title="1">cm.SubCmds[i] = osc
+                                        <span class="cov0" title="0">cm.SubCmds[i] = osc
 </span>                                }
                         }
                 }
@@ -27615,6 +27615,15 @@ type Config struct { //types:add
         // which build apps to JavaScript, and tsrs, the TypeScript type checker
         // that core test js uses.
         JS bool `cmd:"setup"`
+
+        // Print prints (setup) the system packages that setup installs for the
+        // current platform, separated by spaces, without installing anything:
+        // on Linux, the packages for the package manager of its distribution
+        // (nothing on other platforms). Continuous integration workflows use
+        // it to install and cache the packages (as the setup-core action of
+        // the cogentcore/core repository does), so that the list is only
+        // defined here. Use it with -q, so that only the packages are printed.
+        Print bool `cmd:"setup"`
 
         // the configuration options for the build, install, run, and pack commands
         // (and the target platform of the test command)
@@ -35587,7 +35596,13 @@ import (
 // [web.SetupJS]).
 // With the androidsim option, it also installs the Android SDK and makes
 // an Android virtual device for the emulator (see [mobile.SetupAndroidSim]).
+// With the print option, it only prints the system packages that it
+// installs for the current platform (see [SetupPackages]).
 func Setup(c *config.Config) error { //types:add
+        <span class="cov0" title="0">if c.Print </span>{
+                <span class="cov0" title="0">fmt.Println(strings.Join(SetupPackages(), " "))
+                return nil
+</span>        }
         <span class="cov0" title="0">err := setupPlatform()
         if c.Video </span>{
                 <span class="cov0" title="0">if verr := setupFFmpeg(false); verr != nil </span>{
@@ -35629,29 +35644,46 @@ func setupPlatform() error {
 </span>                }
                 <span class="cov0" title="0">return nil</span>
         case "linux":
-                <span class="cov0" title="0">for _, ld := range linuxDistros </span>{
-                        <span class="cov0" title="0">_, err := exec.LookPath(ld.tool)
+                <span class="cov0" title="0">ld := findLinuxDistro()
+                if ld == nil </span>{
+                        <span class="cov0" title="0">return errors.New("unknown Linux distro; please file a bug report at https://github.com/cogentcore/core/issues")
+</span>                }
+                <span class="cov0" title="0">if ld.tool == "apt" </span>{ // special case for apt
+                        <span class="cov0" title="0">err := vc.Run("sudo", "apt", "update")
                         if err != nil </span>{
-                                <span class="cov0" title="0">continue</span> // package manager not found
-                        }
-                        <span class="cov0" title="0">if ld.tool == "apt" </span>{ // special case for apt
-                                <span class="cov0" title="0">err := vc.Run("sudo", "apt", "update")
-                                if err != nil </span>{
-                                        <span class="cov0" title="0">return err
-</span>                                }
-                        }
-                        <span class="cov0" title="0">cmd, args := ld.cmd()
-                        err = vc.Run(cmd, args...)
-                        if err != nil </span>{
-                                <span class="cov0" title="0">return err // package installation failed
+                                <span class="cov0" title="0">return err
 </span>                        }
-                        <span class="cov0" title="0">return nil</span> // success
                 }
-                <span class="cov0" title="0">return errors.New("unknown Linux distro; please file a bug report at https://github.com/cogentcore/core/issues")</span>
+                <span class="cov0" title="0">cmd, args := ld.cmd()
+                return vc.Run(cmd, args...)</span>
         case "windows":
                 <span class="cov0" title="0">return setupWindows(vc)</span>
         }
         <span class="cov0" title="0">return fmt.Errorf("platform %q not supported for core setup", runtime.GOOS)</span>
+}
+
+// SetupPackages returns the system packages that setup installs for the
+// current platform: on Linux, the packages for the package manager of its
+// distribution, and nil on other platforms or an unknown distribution.
+func SetupPackages() []string {
+        <span class="cov0" title="0">if runtime.GOOS != "linux" </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        <span class="cov0" title="0">if ld := findLinuxDistro(); ld != nil </span>{
+                <span class="cov0" title="0">return ld.packages
+</span>        }
+        <span class="cov0" title="0">return nil</span>
+}
+
+// findLinuxDistro returns the supported Linux distribution whose package
+// manager is installed, or nil if there is none.
+func findLinuxDistro() *linuxDistro {
+        <span class="cov8" title="1">for _, ld := range linuxDistros </span>{
+                <span class="cov8" title="1">if _, err := exec.LookPath(ld.tool); err == nil </span>{
+                        <span class="cov8" title="1">return ld
+</span>                }
+        }
+        <span class="cov8" title="1">return nil</span>
 }
 
 // linuxDistro represents the data needed to install dependencies for a specific Linux
@@ -56940,7 +56972,7 @@ func (w *renderWindow) goIdle() {
 </span>        }
         <span class="cov8" title="1">sw.PaintIdle()
         if w.paintWanted.Load() </span>{
-                <span class="cov8" title="1">sw.PaintWake()
+                <span class="cov0" title="0">sw.PaintWake()
 </span>        }
 }
 
@@ -69379,7 +69411,7 @@ func (w *renderWindow) renderWindow() {
         }
 
         <span class="cov8" title="1">if winScene == nil </span>{ // the window was closed, leaving other stages such as a dialog
-                <span class="cov0" title="0">w.SystemWindow.Unlock()
+                <span class="cov8" title="1">w.SystemWindow.Unlock()
                 return
 </span>        }
 
@@ -97659,7 +97691,7 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
                 <span class="cov8" title="1">select </span>{
                 case &lt;-ready:<span class="cov8" title="1"></span>
                 case &lt;-ctx.Done():
-                        <span class="cov8" title="1">return</span>
+                        <span class="cov0" title="0">return</span>
                 }
                 <span class="cov8" title="1">for </span>{
                         <span class="cov8" title="1">select </span>{
@@ -188876,7 +188908,7 @@ func (gl *GoLang) Lookup(fss *parse.FileStates, str string, pos textpos.Pos) (ld
                         <span class="cov8" title="1">for _, mt := range typ.Meths </span>{
                                 <span class="cov8" title="1">nm := mt.Name
                                 if !strings.HasPrefix(nm, lststr) </span>{
-                                        <span class="cov0" title="0">continue</span>
+                                        <span class="cov8" title="1">continue</span>
                                 }
                                 <span class="cov8" title="1">if mt.Filename != "" </span>{
                                         <span class="cov8" title="1">ld.SetFile(mt.Filename, mt.Region.Start.Line, mt.Region.End.Line)
