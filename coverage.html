@@ -579,7 +579,7 @@
 				
 				<option value="file261">cogentcore.org/core/core/dragwindow.go (30.0%)</option>
 				
-				<option value="file262">cogentcore.org/core/core/events.go (87.3%)</option>
+				<option value="file262">cogentcore.org/core/core/events.go (87.2%)</option>
 				
 				<option value="file263">cogentcore.org/core/core/filepicker.go (78.8%)</option>
 				
@@ -1231,9 +1231,9 @@
 				
 				<option value="file587">cogentcore.org/core/paint/renderers/rasterx/glyphcache.go (90.2%)</option>
 				
-				<option value="file588">cogentcore.org/core/paint/renderers/rasterx/layer.go (93.3%)</option>
+				<option value="file588">cogentcore.org/core/paint/renderers/rasterx/layer.go (96.6%)</option>
 				
-				<option value="file589">cogentcore.org/core/paint/renderers/rasterx/renderer.go (88.7%)</option>
+				<option value="file589">cogentcore.org/core/paint/renderers/rasterx/renderer.go (89.0%)</option>
 				
 				<option value="file590">cogentcore.org/core/paint/renderers/rasterx/scan/scan.go (96.7%)</option>
 				
@@ -1755,7 +1755,7 @@
 				
 				<option value="file849">cogentcore.org/core/text/terminal/terminal.go (93.0%)</option>
 				
-				<option value="file850">cogentcore.org/core/text/terminal/view.go (81.6%)</option>
+				<option value="file850">cogentcore.org/core/text/terminal/view.go (82.0%)</option>
 				
 				<option value="file851">cogentcore.org/core/text/terminal/vt/cell.go (97.5%)</option>
 				
@@ -1893,9 +1893,9 @@
 				
 				<option value="file918">cogentcore.org/core/video/media.go (100.0%)</option>
 				
-				<option value="file919">cogentcore.org/core/video/media_notjs.go (86.3%)</option>
+				<option value="file919">cogentcore.org/core/video/media_notjs.go (86.0%)</option>
 				
-				<option value="file920">cogentcore.org/core/video/playback.go (89.0%)</option>
+				<option value="file920">cogentcore.org/core/video/playback.go (89.5%)</option>
 				
 				<option value="file921">cogentcore.org/core/video/render_notjs.go (84.8%)</option>
 				
@@ -53783,7 +53783,7 @@ func (em *Events) startRepeatClickTimer() {
 </span>                }
                 <span class="cov8" title="1">defer em.scene.AsyncUnlock()
                 if tree.IsNil(em.repeatClick) || !em.repeatClick.AsWidget().IsVisible() </span>{
-                        <span class="cov8" title="1">return
+                        <span class="cov0" title="0">return
 </span>                }
                 <span class="cov8" title="1">em.repeatClick.AsWidget().Send(events.Click)
                 em.startRepeatClickTimer()</span>
@@ -153286,7 +153286,7 @@ type layer struct {
 // is to a new layer until it is popped.
 func (rs *Renderer) pushContext(ctx *render.Context) {
         <span class="cov8" title="1">if !ctx.IsLayer() </span>{
-                <span class="cov0" title="0">rs.layers = append(rs.layers, layer{})
+                <span class="cov8" title="1">rs.layers = append(rs.layers, layer{})
                 return
 </span>        }
         <span class="cov8" title="1">region := ctx.Bounds.Rect.ToRect().Intersect(rs.image.Bounds())
@@ -153327,7 +153327,7 @@ func (rs *Renderer) popContext() {
         <span class="cov8" title="1">ly := rs.layers[n-1]
         rs.layers = rs.layers[:n-1]
         if ly.under == nil </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">rs.setImage(ly.under)
         if !ly.region.Empty() </span>{
@@ -153533,7 +153533,11 @@ func (rs *Renderer) RenderPath(pt *render.Path) {
                 <span class="cov0" title="0">p = p.ReplaceArcs()
 </span>        }
         <span class="cov8" title="1">pc := &amp;pt.Context
-        rs.Scanner.SetClip(pc.Bounds.Rect.ToRect())
+        clip := pc.Bounds.Rect.ToRect()
+        if clip.Empty() </span>{ // all clipped (the scanner does not clip with an empty clip)
+                <span class="cov8" title="1">return
+</span>        }
+        <span class="cov8" title="1">rs.Scanner.SetClip(clip)
         PathToRasterx(&amp;rs.Path, p, pt.Context.Cumulative, math32.Vector2{})
         rs.Fill(pt)
         rs.Stroke(pt)
@@ -155535,7 +155539,11 @@ func (rs *Renderer) TextLines(ctx *render.Context, lns *shaped.Lines, pos math32
         <span class="cov8" title="1">m := ctx.Cumulative
         identity := m == math32.Identity2()
         off := pos.Add(lns.Offset)
-        rs.Scanner.SetClip(ctx.Bounds.Rect.ToRect())
+        clip := ctx.Bounds.Rect.ToRect()
+        if clip.Empty() </span>{ // all clipped (the scanner does not clip with an empty clip)
+                <span class="cov8" title="1">return
+</span>        }
+        <span class="cov8" title="1">rs.Scanner.SetClip(clip)
 </span>        // tbb := lns.Bounds.Translate(off)
         // rs.StrokeBounds(ctx, tbb, colors.Red)
         <span class="cov8" title="1">clr := colors.Uniform(lns.Color)
@@ -210907,7 +210915,7 @@ func (vw *View) inputPos() (textpos.Pos, bool) {
                 <span class="cov0" title="0">return textpos.Pos{}, false
 </span>        }
         <span class="cov8" title="1">if vw.isGrid </span>{
-                <span class="cov0" title="0">return tm.gridCursor, tm.altShown
+                <span class="cov8" title="1">return tm.gridCursor, tm.altShown
 </span>        }
         <span class="cov8" title="1">return tm.linesCursor, !tm.altShown &amp;&amp; tm.linesCursor.Line &gt;= 0</span>
 }
@@ -228312,7 +228320,7 @@ func (d *decoder) runInput(in *input, sink decodeSink) error {
                         <span class="cov0" title="0">return fmt.Errorf("video: flushing decoder: %w", err)
 </span>                }
                 <span class="cov8" title="1">if ok, err := d.receive(s, sink); !ok || err != nil </span>{
-                        <span class="cov8" title="1">return err
+                        <span class="cov0" title="0">return err
 </span>                }
         }
         <span class="cov8" title="1">return nil</span>
@@ -228776,7 +228784,7 @@ func (p *Playback) run(done chan struct{}, frames &lt;-chan Frame, errs &lt;-cha
                 }
                 <span class="cov8" title="1">select </span>{
                 case &lt;-done:
-                        <span class="cov0" title="0">return</span>
+                        <span class="cov8" title="1">return</span>
                 default:<span class="cov8" title="1"></span>
                 }
                 <span class="cov8" title="1">p.mu.Lock()
