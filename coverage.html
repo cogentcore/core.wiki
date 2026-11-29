@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/cli/commands/cmd.go (91.7%)</option>
 				
-				<option value="file122">cogentcore.org/core/cli/commands/commands.go (93.2%)</option>
+				<option value="file122">cogentcore.org/core/cli/commands/commands.go (93.6%)</option>
 				
 				<option value="file123">cogentcore.org/core/cli/commands/gui.go (88.5%)</option>
 				
@@ -625,7 +625,7 @@
 				
 				<option value="file284">cogentcore.org/core/core/layoutintrinsic.go (92.7%)</option>
 				
-				<option value="file285">cogentcore.org/core/core/list.go (87.9%)</option>
+				<option value="file285">cogentcore.org/core/core/list.go (87.8%)</option>
 				
 				<option value="file286">cogentcore.org/core/core/mainstage.go (73.3%)</option>
 				
@@ -651,7 +651,7 @@
 				
 				<option value="file297">cogentcore.org/core/core/rendersource.go (96.3%)</option>
 				
-				<option value="file298">cogentcore.org/core/core/renderwindow.go (72.7%)</option>
+				<option value="file298">cogentcore.org/core/core/renderwindow.go (73.9%)</option>
 				
 				<option value="file299">cogentcore.org/core/core/scene.go (86.5%)</option>
 				
@@ -709,7 +709,7 @@
 				
 				<option value="file326">cogentcore.org/core/core/textselect.go (92.5%)</option>
 				
-				<option value="file327">cogentcore.org/core/core/timepicker.go (85.5%)</option>
+				<option value="file327">cogentcore.org/core/core/timepicker.go (85.6%)</option>
 				
 				<option value="file328">cogentcore.org/core/core/toolbar.go (89.3%)</option>
 				
@@ -1451,7 +1451,7 @@
 				
 				<option value="file697">cogentcore.org/core/system/driver/offscreen/notify.go (92.9%)</option>
 				
-				<option value="file698">cogentcore.org/core/system/driver/offscreen/window.go (66.7%)</option>
+				<option value="file698">cogentcore.org/core/system/driver/offscreen/window.go (57.1%)</option>
 				
 				<option value="file699">cogentcore.org/core/system/examples/basic/basic.go (0.0%)</option>
 				
@@ -1613,7 +1613,7 @@
 				
 				<option value="file778">cogentcore.org/core/text/parse/languages/golang/builtin.go (92.3%)</option>
 				
-				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (79.0%)</option>
+				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (78.7%)</option>
 				
 				<option value="file780">cogentcore.org/core/text/parse/languages/golang/expr.go (70.7%)</option>
 				
@@ -1627,7 +1627,7 @@
 				
 				<option value="file785">cogentcore.org/core/text/parse/languages/golang/typeinfer.go (69.9%)</option>
 				
-				<option value="file786">cogentcore.org/core/text/parse/languages/golang/typeinfo.go (92.3%)</option>
+				<option value="file786">cogentcore.org/core/text/parse/languages/golang/typeinfo.go (100.0%)</option>
 				
 				<option value="file787">cogentcore.org/core/text/parse/languages/golang/types.go (86.9%)</option>
 				
@@ -1769,7 +1769,7 @@
 				
 				<option value="file856">cogentcore.org/core/text/terminal/examples/basic/main.go (0.0%)</option>
 				
-				<option value="file857">cogentcore.org/core/text/terminal/input.go (96.4%)</option>
+				<option value="file857">cogentcore.org/core/text/terminal/input.go (89.3%)</option>
 				
 				<option value="file858">cogentcore.org/core/text/terminal/keyfunc.go (100.0%)</option>
 				
@@ -23882,7 +23882,7 @@ func (cs *Commands) ParseAll() {
         }
         <span class="cov8" title="1">cs.updateViews(nil)
         for _, full := range nested </span>{
-                <span class="cov0" title="0">parse(full)
+                <span class="cov8" title="1">parse(full)
 </span>        }
         <span class="cov8" title="1">cs.updateViews(nil)</span>
 }
@@ -63954,6 +63954,10 @@ type ListBase struct { //core:no-new
         // currently hovered row
         hoverRow int
 
+        // dropIndex is the index of the item highlighted as the target of a
+        // drop in progress, or -1 (see [ListBase.SetDropIndex]).
+        dropIndex int
+
         // draggedIndexes are the indexes of the items being dragged from
         // the list, which are deleted after a move (see [ListBase.dragStart]).
         draggedIndexes []int
@@ -64018,6 +64022,7 @@ func (lb *ListBase) Init() {
         lb.AddContextMenu(lb.contextMenu)
         lb.InitSelectedIndex = -1
         lb.hoverRow = -1
+        lb.dropIndex = -1
         lb.MinRows = 4
         lb.ReadOnlyKeyNav = true
 </span>
@@ -65030,6 +65035,24 @@ func (lb *ListBase) selectFocusedRow() {
 }
 
 // indexIsSelected returns the selected status of given slice index
+// SetDropIndex highlights the item at the given index as the target of
+// a drop in progress, as for a folder that dragged files would be dropped
+// into, or no item for -1.
+func (lb *ListBase) SetDropIndex(idx int) {
+        <span class="cov8" title="1">if lb.dropIndex == idx </span>{
+                <span class="cov0" title="0">return
+</span>        }
+        <span class="cov8" title="1">lb.dropIndex = idx
+        lb.NeedsRender()</span>
+}
+
+// rowBackgroundOf returns the background of the row of the given item, at
+// the given row of the grid.
+func (lg *ListGrid) rowBackgroundOf(ls *ListBase, si, row int) image.Image {
+        <span class="cov8" title="1">drop := si == ls.dropIndex
+        return lg.rowBackground(ls.indexIsSelected(si) || drop, si%2 == 1, row == ls.hoverRow || drop)
+</span>}
+
 func (lb *ListBase) indexIsSelected(idx int) bool {
         <span class="cov8" title="1">if lb.IsReadOnly() &amp;&amp; !lb.ReadOnlyMultiSelect </span>{
                 <span class="cov8" title="1">return idx == lb.SelectedIndex
@@ -66168,7 +66191,7 @@ func (lg *ListGrid) ChildBackground(child Widget) image.Image {
         lg.updateBackgrounds()
         row, _ := ls.widgetIndex(child)
         si := row + ls.StartIndex
-        return lg.rowBackground(ls.indexIsSelected(si), si%2 == 1, row == ls.hoverRow)
+        return lg.rowBackgroundOf(ls, si, row)
 </span>}
 
 func (lg *ListGrid) renderStripes() {
@@ -66183,12 +66206,10 @@ func (lg *ListGrid) renderStripes() {
         rows := lg.layout.Shape.Y
         cols := lg.layout.Shape.X
         st := pos
-        offset := 0
         ls := lg.list()
         startIndex := 0
         if ls != nil </span>{
                 <span class="cov8" title="1">startIndex = ls.StartIndex
-                offset = startIndex % 2
 </span>        }
         <span class="cov8" title="1">for r := range rows </span>{
                 <span class="cov8" title="1">si := r + startIndex
@@ -66207,8 +66228,7 @@ func (lg *ListGrid) renderStripes() {
                 <span class="cov8" title="1">st.Y = miny
                 ssz := sz
                 ssz.Y = ht
-                stripe := (r+offset)%2 == 1
-                sbg := lg.rowBackground(ls.indexIsSelected(si), stripe, r == ls.hoverRow)
+                sbg := lg.rowBackgroundOf(ls, si, r)
                 pc.BlitBox(st, ssz, sbg)
                 st.Y += ht</span>
         }
@@ -70497,7 +70517,7 @@ func (w *renderWindow) isClosed() bool {
 // isVisible is the main visibility check; don't do any window updates if not visible!
 func (w *renderWindow) isVisible() bool {
         <span class="cov8" title="1">if w == nil || w.SystemWindow == nil || w.isClosed() || w.flags.HasFlag(winClosing) || !w.SystemWindow.IsVisible() </span>{
-                <span class="cov0" title="0">return false
+                <span class="cov8" title="1">return false
 </span>        }
         <span class="cov8" title="1">return true</span>
 }
@@ -70628,11 +70648,11 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
                                 <span class="cov8" title="1">w.closed()
 </span>                        }
                 case events.WinMinimize:
-                        <span class="cov0" title="0">e.SetHandled()
+                        <span class="cov8" title="1">e.SetHandled()
 </span>                        // On mobile, the app goes into the background, where it is
                         // often closed, so the edits in progress, as in a text field,
                         // are completed, as when the focus leaves them.
-                        <span class="cov0" title="0">if TheApp.SystemPlatform().IsMobile() </span>{
+                        <span class="cov8" title="1">if TheApp.SystemPlatform().IsMobile() </span>{
                                 <span class="cov0" title="0">if st := w.mains.top(); st != nil &amp;&amp; st.Scene != nil </span>{
                                         <span class="cov0" title="0">st.Scene.Events.focusClear()
 </span>                                }
@@ -70828,6 +70848,22 @@ func (w *renderWindow) renderWindow() {
                 return
 </span>        }
 
+        // A hidden (closed with HideOnClose) or minimized window is not updated:
+        // an update renders the scenes into their painters, whose render lists
+        // are only taken (and reset) when the window is drawn, so they would
+        // grow with every update until it is shown again, and then be drawn all
+        // at once (taking minutes, for an app updated for hours while hidden).
+        // The updates stay pending (in the flags of the scenes and widgets)
+        // until it is shown again.
+        <span class="cov8" title="1">if !w.isVisible() || w.SystemWindow.Is(system.Minimized) </span>{
+                <span class="cov8" title="1">if DebugSettings.WindowRenderTrace </span>{
+                        <span class="cov0" title="0">log.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
+</span>                }
+                // it is woken by the events of being shown again
+                <span class="cov8" title="1">w.goIdle()
+                return</span>
+        }
+
         <span class="cov8" title="1">rc := w.renderContext()
         rc.Lock()
         defer func() </span>{
@@ -70840,7 +70876,7 @@ func (w *renderWindow) renderWindow() {
         <span class="cov8" title="1">stageMods, sceneMods := w.mains.updateAll() // handles all Scene / Widget updates!
         top := w.mains.top()
         if top == nil || w.mains.stack.Len() == 0 </span>{
-                <span class="cov8" title="1">w.goIdle()
+                <span class="cov0" title="0">w.goIdle()
                 return
 </span>        }
         <span class="cov8" title="1">spriteMods := top.Sprites.IsModified()
@@ -70867,14 +70903,6 @@ func (w *renderWindow) renderWindow() {
 </span>                        }
                         <span class="cov8" title="1">return</span>
                 }
-        }
-        <span class="cov8" title="1">if !w.isVisible() || w.SystemWindow.Is(system.Minimized) </span>{
-                <span class="cov0" title="0">if DebugSettings.WindowRenderTrace </span>{
-                        <span class="cov0" title="0">log.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
-</span>                }
-                // it is woken by the events of being shown again
-                <span class="cov0" title="0">w.goIdle()
-                return</span>
         }
 
         <span class="cov8" title="1">if DebugSettings.WindowRenderTrace </span>{
@@ -80172,6 +80200,7 @@ import (
         "slices"
         "strconv"
         "strings"
+        "unicode"
         "unicode/utf8"
 
         "cogentcore.org/core/base/elide"
@@ -80802,10 +80831,11 @@ func (tx *Text) minContentWidth() float32 {
 
 // longestWordWidth returns the width of the longest word (by its number of
 // characters) of the given text in the given style, which is the
-// min-content width of the text when it wraps.
+// min-content width of the text when it wraps. Words are separated by the
+// spaces that lines break at: no-break spaces join them.
 func longestWordWidth(sc *Scene, st *styles.Style, txt string) float32 {
         <span class="cov8" title="1">longest := ""
-        for w := range strings.FieldsSeq(txt) </span>{
+        for w := range strings.FieldsFuncSeq(txt, isBreakSpace) </span>{
                 <span class="cov8" title="1">if utf8.RuneCountInString(w) &gt; utf8.RuneCountInString(longest) </span>{
                         <span class="cov8" title="1">longest = w
 </span>                }
@@ -80816,6 +80846,16 @@ func longestWordWidth(sc *Scene, st *styles.Style, txt string) float32 {
         <span class="cov8" title="1">sty, tsty := st.NewRichText()
         lines := sc.TextShaper().WrapLines(rich.NewText(sty, []rune(longest)), sty, tsty, math32.Vec2(1e6, 1e6))
         return math32.Ceil(lines.Bounds.Size().X)</span>
+}
+
+// isBreakSpace returns whether the rune is a space that lines can break at,
+// which is not a no-break space.
+func isBreakSpace(r rune) bool {
+        <span class="cov8" title="1">switch r </span>{
+        case '\u00a0', '\u2007', '\u202f': // no-break, figure, and narrow no-break
+                <span class="cov8" title="1">return false</span>
+        }
+        <span class="cov8" title="1">return unicode.IsSpace(r)</span>
 }
 
 // wrapsToWidth returns whether the text is laid out in the width that it
@@ -83876,7 +83916,7 @@ func (ti *TimeInput) Init() {
                                         if ti.Time.IsZero() </span>{
                                                 <span class="cov8" title="1">w.SetText("")
 </span>                                        } else {
-                                                <span class="cov8" title="1">w.SetText(ti.Time.Format(SystemSettings.TimeFormat()))
+                                                <span class="cov8" title="1">w.SetText(timeText(ti.Time))
 </span>                                        }
                                 })
                                 <span class="cov8" title="1">w.SetValidator(func() error </span>{
@@ -83888,7 +83928,7 @@ func (ti *TimeInput) Init() {
                                                 ti.SendChange()
                                                 return nil</span>
                                         }
-                                        <span class="cov8" title="1">t, err := time.Parse(SystemSettings.TimeFormat(), w.Text())
+                                        <span class="cov8" title="1">t, err := time.Parse(SystemSettings.TimeFormat(), strings.ReplaceAll(w.Text(), "\u00a0", " "))
                                         if err != nil </span>{
                                                 <span class="cov0" title="0">return err
 </span>                                        }
@@ -83987,6 +84027,16 @@ var durationUnitsMap = map[string]time.Duration{
         "months":       30 * 24 * time.Hour,
         "years":        365 * 24 * time.Hour,
 }
+
+// timeText returns the text of the time of the given time, in the time
+// format of the system settings, with no-break spaces, so that it is not
+// split onto two lines (as in a narrow column of a table, which would make
+// its row taller than the others), while its field can still be narrower
+// than it prefers, down to the width of the time, as when a table is just
+// too narrow.
+func timeText(t time.Time) string {
+        <span class="cov8" title="1">return strings.ReplaceAll(t.Format(SystemSettings.TimeFormat()), " ", "\u00a0")
+</span>}
 </pre>
 		
 		<pre class="file" id="file328" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -174515,6 +174565,7 @@ func (nt *Notifier) ClearShown() {
 package offscreen
 
 import (
+        "cogentcore.org/core/events"
         "cogentcore.org/core/system"
         "cogentcore.org/core/system/composer"
         "cogentcore.org/core/system/driver/base"
@@ -174556,6 +174607,7 @@ func (w *Window) IsClosed() bool {
 // [system.Minimized], as there is nothing to show, for testing.
 func (w *Window) Hide() {
         <span class="cov0" title="0">w.Flgs.SetFlag(true, system.Minimized)
+        w.Events().Window(events.WinMinimize)
 </span>}
 
 // Minimize minimizes the window, as [Window.Hide].
@@ -174566,6 +174618,7 @@ func (w *Window) Minimize() {
 // Raise shows the window again, after [Window.Hide] or [Window.Minimize].
 func (w *Window) Raise() {
         <span class="cov0" title="0">w.Flgs.SetFlag(false, system.Minimized)
+        w.Events().Window(events.WinShow) // (wakes it, to render what is pending)
 </span>}
 </pre>
 		
@@ -192405,7 +192458,7 @@ func (gl *GoLang) Lookup(fss *parse.FileStates, str string, pos textpos.Pos) (ld
                         <span class="cov8" title="1">for _, mt := range typ.Meths </span>{
                                 <span class="cov8" title="1">nm := mt.Name
                                 if !strings.HasPrefix(nm, lststr) </span>{
-                                        <span class="cov8" title="1">continue</span>
+                                        <span class="cov0" title="0">continue</span>
                                 }
                                 <span class="cov8" title="1">if mt.Filename != "" </span>{
                                         <span class="cov8" title="1">ld.SetFile(mt.Filename, mt.Region.Start.Line, mt.Region.End.Line)
@@ -194602,7 +194655,7 @@ func (gl *GoLang) FuncParams(fsym *syms.Symbol) []string {
         <span class="cov8" title="1">slices.SortFunc(params, func(a, b *syms.Symbol) int </span>{
                 <span class="cov8" title="1">switch </span>{
                 case a.Region.Start.IsLess(b.Region.Start):
-                        <span class="cov0" title="0">return -1</span>
+                        <span class="cov8" title="1">return -1</span>
                 case b.Region.Start.IsLess(a.Region.Start):
                         <span class="cov8" title="1">return 1</span>
                 }
@@ -211180,7 +211233,7 @@ func (iq *inputQueue) write(w io.Writer) {
                 iq.queue = iq.queue[1:]
                 iq.mu.Unlock()
                 if _, err := w.Write(b); err != nil </span>{
-                        <span class="cov8" title="1">iq.stop()
+                        <span class="cov0" title="0">iq.stop()
                         return
 </span>                }
         }
