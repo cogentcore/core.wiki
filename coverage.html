@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/cli/commands/cmd.go (91.7%)</option>
 				
-				<option value="file122">cogentcore.org/core/cli/commands/commands.go (93.6%)</option>
+				<option value="file122">cogentcore.org/core/cli/commands/commands.go (93.2%)</option>
 				
 				<option value="file123">cogentcore.org/core/cli/commands/gui.go (88.5%)</option>
 				
@@ -625,7 +625,7 @@
 				
 				<option value="file284">cogentcore.org/core/core/layoutintrinsic.go (92.7%)</option>
 				
-				<option value="file285">cogentcore.org/core/core/list.go (87.8%)</option>
+				<option value="file285">cogentcore.org/core/core/list.go (87.9%)</option>
 				
 				<option value="file286">cogentcore.org/core/core/mainstage.go (73.3%)</option>
 				
@@ -697,7 +697,7 @@
 				
 				<option value="file320">cogentcore.org/core/core/testing.go (92.2%)</option>
 				
-				<option value="file321">cogentcore.org/core/core/text.go (93.5%)</option>
+				<option value="file321">cogentcore.org/core/core/text.go (93.2%)</option>
 				
 				<option value="file322">cogentcore.org/core/core/textcursor.go (77.3%)</option>
 				
@@ -1613,7 +1613,7 @@
 				
 				<option value="file778">cogentcore.org/core/text/parse/languages/golang/builtin.go (92.3%)</option>
 				
-				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (78.7%)</option>
+				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (79.0%)</option>
 				
 				<option value="file780">cogentcore.org/core/text/parse/languages/golang/expr.go (70.7%)</option>
 				
@@ -1769,7 +1769,7 @@
 				
 				<option value="file856">cogentcore.org/core/text/terminal/examples/basic/main.go (0.0%)</option>
 				
-				<option value="file857">cogentcore.org/core/text/terminal/input.go (89.3%)</option>
+				<option value="file857">cogentcore.org/core/text/terminal/input.go (96.4%)</option>
 				
 				<option value="file858">cogentcore.org/core/text/terminal/keyfunc.go (100.0%)</option>
 				
@@ -1909,7 +1909,7 @@
 				
 				<option value="file926">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file927">cogentcore.org/core/types/typegen/generator.go (87.0%)</option>
+				<option value="file927">cogentcore.org/core/types/typegen/generator.go (86.6%)</option>
 				
 				<option value="file928">cogentcore.org/core/types/types.go (46.2%)</option>
 				
@@ -23882,7 +23882,7 @@ func (cs *Commands) ParseAll() {
         }
         <span class="cov8" title="1">cs.updateViews(nil)
         for _, full := range nested </span>{
-                <span class="cov8" title="1">parse(full)
+                <span class="cov0" title="0">parse(full)
 </span>        }
         <span class="cov8" title="1">cs.updateViews(nil)</span>
 }
@@ -66033,7 +66033,12 @@ func (lg *ListGrid) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2
 </span>        // fmt.Println("VisRows:", sg.VisRows, "rh:", sg.RowHeight, "ht:", minHt)
         // visHt := sg.RowHeight * float32(sg.VisRows)
         <span class="cov8" title="1">csz.Y = minHt
-        return csz</span>
+</span>        // room for the vertical scrollbar, which would otherwise be taken from
+        // the width of the rows, which then overflow (see [Frame.ManageOverflow])
+        <span class="cov8" title="1">if lg.HasScroll[math32.Y] </span>{
+                <span class="cov8" title="1">csz.X += math32.Ceil(lg.Styles.ScrollbarWidth.Dots)
+</span>        }
+        <span class="cov8" title="1">return csz</span>
 }
 
 // ColumnWidther is implemented by lists with columns whose widths
@@ -80458,7 +80463,7 @@ func (tx *Text) Init() {
 </span>        })
         <span class="cov8" title="1">tx.OnFocusLost(func(e events.Event) </span>{
                 <span class="cov8" title="1">if tx.Scene.selectedText == nil || e.HasAnyModifier(key.Shift, key.Meta) </span>{
-                        <span class="cov8" title="1">tx.selectReset()
+                        <span class="cov0" title="0">tx.selectReset()
 </span>                }
         })
         <span class="cov8" title="1">tx.OnKeyChord(func(e events.Event) </span>{
@@ -192458,7 +192463,7 @@ func (gl *GoLang) Lookup(fss *parse.FileStates, str string, pos textpos.Pos) (ld
                         <span class="cov8" title="1">for _, mt := range typ.Meths </span>{
                                 <span class="cov8" title="1">nm := mt.Name
                                 if !strings.HasPrefix(nm, lststr) </span>{
-                                        <span class="cov0" title="0">continue</span>
+                                        <span class="cov8" title="1">continue</span>
                                 }
                                 <span class="cov8" title="1">if mt.Filename != "" </span>{
                                         <span class="cov8" title="1">ld.SetFile(mt.Filename, mt.Region.Start.Line, mt.Region.End.Line)
@@ -211233,7 +211238,7 @@ func (iq *inputQueue) write(w io.Writer) {
                 iq.queue = iq.queue[1:]
                 iq.mu.Unlock()
                 if _, err := w.Write(b); err != nil </span>{
-                        <span class="cov0" title="0">iq.stop()
+                        <span class="cov8" title="1">iq.stop()
                         return
 </span>                }
         }
@@ -228193,7 +228198,7 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov8" title="1">continue</span>
+                        <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
