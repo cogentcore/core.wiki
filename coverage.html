@@ -985,7 +985,7 @@
 				
 				<option value="file464">cogentcore.org/core/htmlcore/css/selector.go (0.0%)</option>
 				
-				<option value="file465">cogentcore.org/core/htmlcore/css/sheet.go (33.7%)</option>
+				<option value="file465">cogentcore.org/core/htmlcore/css/sheet.go (63.4%)</option>
 				
 				<option value="file466">cogentcore.org/core/htmlcore/css/split.go (26.7%)</option>
 				
@@ -1613,7 +1613,7 @@
 				
 				<option value="file778">cogentcore.org/core/text/parse/languages/golang/builtin.go (92.3%)</option>
 				
-				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (78.7%)</option>
+				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (79.0%)</option>
 				
 				<option value="file780">cogentcore.org/core/text/parse/languages/golang/expr.go (70.7%)</option>
 				
@@ -1627,7 +1627,7 @@
 				
 				<option value="file785">cogentcore.org/core/text/parse/languages/golang/typeinfer.go (69.9%)</option>
 				
-				<option value="file786">cogentcore.org/core/text/parse/languages/golang/typeinfo.go (92.3%)</option>
+				<option value="file786">cogentcore.org/core/text/parse/languages/golang/typeinfo.go (100.0%)</option>
 				
 				<option value="file787">cogentcore.org/core/text/parse/languages/golang/types.go (86.9%)</option>
 				
@@ -1769,7 +1769,7 @@
 				
 				<option value="file856">cogentcore.org/core/text/terminal/examples/basic/main.go (0.0%)</option>
 				
-				<option value="file857">cogentcore.org/core/text/terminal/input.go (89.3%)</option>
+				<option value="file857">cogentcore.org/core/text/terminal/input.go (96.4%)</option>
 				
 				<option value="file858">cogentcore.org/core/text/terminal/keyfunc.go (100.0%)</option>
 				
@@ -1787,7 +1787,7 @@
 				
 				<option value="file865">cogentcore.org/core/text/terminal/terminal.go (93.0%)</option>
 				
-				<option value="file866">cogentcore.org/core/text/terminal/view.go (82.0%)</option>
+				<option value="file866">cogentcore.org/core/text/terminal/view.go (81.6%)</option>
 				
 				<option value="file867">cogentcore.org/core/text/terminal/vt/cell.go (97.5%)</option>
 				
@@ -1909,7 +1909,7 @@
 				
 				<option value="file926">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file927">cogentcore.org/core/types/typegen/generator.go (86.6%)</option>
+				<option value="file927">cogentcore.org/core/types/typegen/generator.go (87.0%)</option>
 				
 				<option value="file928">cogentcore.org/core/types/types.go (46.2%)</option>
 				
@@ -113244,6 +113244,7 @@ import (
 
         douceur "github.com/aymerick/douceur/css"
         "github.com/aymerick/douceur/parser"
+        "github.com/gorilla/css/scanner"
 )
 
 // ImportURL returns the URL and the media query list of the given
@@ -113344,14 +113345,14 @@ const (
 
 // parseCSSText parses the given style sheet (see [parseCSS]).
 func parseCSSText(style string) *douceur.Stylesheet {
-        <span class="cov8" title="1">style = RemoveStray(style)
-</span>        // (the condition of an @container rule is kept, after containerMark)
+        // (the condition of an @container rule is kept, after containerMark)
         <span class="cov8" title="1">style = containerRule.ReplaceAllString(style, "@supports "+ContainerMark+"$1{")
         style = unknownGroupingRule.ReplaceAllString(style, "@supports$1{")
+        style = RemoveStray(style) // last: the parser must get what it leaves
         if ss, err := parser.Parse(style); err == nil </span>{
                 <span class="cov8" title="1">return ss
 </span>        }
-        <span class="cov0" title="0">ss := douceur.NewStylesheet()
+        <span class="cov8" title="1">ss := douceur.NewStylesheet()
         for _, block := range topLevelBlocks(style) </span>{
                 <span class="cov0" title="0">bs, err := parser.Parse(block)
                 if err != nil </span>{
@@ -113359,7 +113360,7 @@ func parseCSSText(style string) *douceur.Stylesheet {
                 }
                 <span class="cov0" title="0">ss.Rules = append(ss.Rules, bs.Rules...)</span>
         }
-        <span class="cov0" title="0">return ss</span>
+        <span class="cov8" title="1">return ss</span>
 }
 
 // unknownGroupingRule matches the start of the block of a grouping
@@ -113384,49 +113385,53 @@ var groupingRules = []string{"@media", "@supports", "@layer", "@container", "@do
 // rule where rules are expected (at the top level and in the blocks of
 // grouping at-rules such as @media): statements that end with a semicolon
 // but are not at-rules (as "a;b{...}"), and blocks without a selector
-// (as "{a:b}", which CSS-in-JS libraries can make). The parser does not
-// end on these (it does not skip a semicolon in a selector).
+// (as "{a:b}", which CSS-in-JS libraries can make). It also removes blocks
+// in declarations (nested rules, as made by an @media rule cut short by a
+// semicolon in its condition). The parser does not support any of these,
+// and loops forever on a semicolon where a rule is expected. The style
+// sheet is read in the tokens of the parser's own scanner, so that what
+// is in a string, a comment, a url or an escape is never taken for the
+// structure of the style sheet. It ends where the scanner fails, where
+// the parser stops.
 func RemoveStray(style string) string {
         <span class="cov8" title="1">if !strings.ContainsAny(style, ";{") </span>{
                 <span class="cov0" title="0">return style
 </span>        }
         <span class="cov8" title="1">type level struct {
-                rules           bool // whether rules are expected (not declarations)
-                stmtIn, stmtOut int  // the start of the current statement in style and out
+                rules   bool   // whether rules are expected (not declarations)
+                stmtOut int    // the start of the current statement in out
+                stmt    []byte // the current statement, without comments
 </span>        }
         <span class="cov8" title="1">out := make([]byte, 0, len(style))
         levels := []level{{rules: true}}
-        var quote byte
-        for i := 0; i &lt; len(style); i++ </span>{
-                <span class="cov8" title="1">ch := style[i]
-                lv := &amp;levels[len(levels)-1]
-                switch </span>{
-                case quote != 0:
-                        <span class="cov0" title="0">if ch == '\\' &amp;&amp; i+1 &lt; len(style) </span>{
-                                <span class="cov0" title="0">out = append(out, ch)
-                                i++
-                                ch = style[i]
-</span>                        } else <span class="cov0" title="0">if ch == quote </span>{
-                                <span class="cov0" title="0">quote = 0
-</span>                        }
-                case ch == '"' || ch == '\'':
-                        <span class="cov0" title="0">quote = ch</span>
-                case ch == '/' &amp;&amp; i+1 &lt; len(style) &amp;&amp; style[i+1] == '*':
-                        <span class="cov0" title="0">end := strings.Index(style[i+2:], "*/")
-                        if end &lt; 0 </span>{
-                                <span class="cov0" title="0">end = len(style) - i - 2
-</span>                        } else {
-                                <span class="cov0" title="0">end += 2
-</span>                        }
-                        <span class="cov0" title="0">out = append(out, style[i:i+2+end]...)
-                        i += 1 + end
-                        continue</span>
-                case ch == '{':
-                        <span class="cov8" title="1">prelude := strings.TrimSpace(withoutComments(style[lv.stmtIn:i]))
-                        if lv.rules &amp;&amp; prelude == "" </span>{ // skip the block
-                                <span class="cov0" title="0">i = blockEnd(style, i)
+        skip := 0 // the depth in a block being removed
+        sc := scanner.New(style)
+        for </span>{
+                <span class="cov8" title="1">tok := sc.Next()
+                if tok.Type == scanner.TokenEOF || tok.Type == scanner.TokenError </span>{
+                        <span class="cov8" title="1">break</span>
+                }
+                <span class="cov8" title="1">lv := &amp;levels[len(levels)-1]
+                brace := ""
+                if tok.Type == scanner.TokenChar </span>{
+                        <span class="cov8" title="1">brace = tok.Value
+</span>                }
+                <span class="cov8" title="1">if skip &gt; 0 </span>{
+                        <span class="cov8" title="1">switch brace </span>{
+                        case "{":
+                                <span class="cov0" title="0">skip++</span>
+                        case "}":
+                                <span class="cov8" title="1">skip--</span>
+                        }
+                        <span class="cov8" title="1">continue</span>
+                }
+                <span class="cov8" title="1">switch brace </span>{
+                case "{":
+                        <span class="cov8" title="1">prelude := strings.TrimSpace(string(lv.stmt))
+                        if !lv.rules || prelude == "" </span>{ // a nested rule, or no selector
+                                <span class="cov8" title="1">skip = 1
                                 out = out[:lv.stmtOut]
-                                lv.stmtIn, lv.stmtOut = i+1, len(out)
+                                lv.stmt = lv.stmt[:0]
                                 continue</span>
                         }
                         <span class="cov8" title="1">rules := false
@@ -113435,123 +113440,76 @@ func RemoveStray(style string) string {
                                         <span class="cov8" title="1">rules = true
 </span>                                }
                         }
-                        <span class="cov8" title="1">out = append(out, ch)
-                        levels = append(levels, level{rules: rules, stmtIn: i + 1, stmtOut: len(out)})
-                        continue</span>
-                case ch == '}':
-                        <span class="cov8" title="1">if len(levels) &gt; 1 </span>{
-                                <span class="cov8" title="1">levels = levels[:len(levels)-1]
+                        <span class="cov8" title="1">out = append(out, tok.Value...)
+                        levels = append(levels, level{rules: rules, stmtOut: len(out)})</span>
+                case "}":
+                        <span class="cov8" title="1">if lv.rules &amp;&amp; strings.TrimSpace(string(lv.stmt)) != "" </span>{
+                                <span class="cov8" title="1">out = out[:lv.stmtOut] // a rule without a block
 </span>                        }
-                        <span class="cov8" title="1">out = append(out, ch)
+                        <span class="cov8" title="1">if len(levels) == 1 </span>{ // a stray brace
+                                <span class="cov8" title="1">lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]
+                                continue</span>
+                        }
+                        <span class="cov8" title="1">levels = levels[:len(levels)-1]
+                        out = append(out, tok.Value...)
                         lv = &amp;levels[len(levels)-1]
-                        lv.stmtIn, lv.stmtOut = i+1, len(out)
-                        continue</span>
-                case ch == ';':
-                        <span class="cov8" title="1">if lv.rules &amp;&amp; !strings.HasPrefix(strings.TrimSpace(withoutComments(style[lv.stmtIn:i])), "@") </span>{
-                                <span class="cov0" title="0">out = out[:lv.stmtOut] // a stray statement
+                        lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]</span>
+                case ";":
+                        <span class="cov8" title="1">if lv.rules &amp;&amp; !isAtRule(string(lv.stmt)) </span>{
+                                <span class="cov8" title="1">out = out[:lv.stmtOut] // a stray statement
 </span>                        } else {
-                                <span class="cov8" title="1">out = append(out, ch)
+                                <span class="cov8" title="1">out = append(out, tok.Value...)
 </span>                        }
-                        <span class="cov8" title="1">lv.stmtIn, lv.stmtOut = i+1, len(out)
-                        continue</span>
+                        <span class="cov8" title="1">lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]</span>
+                default:
+                        <span class="cov8" title="1">out = append(out, tok.Value...)
+                        if tok.Type != scanner.TokenComment </span>{
+                                <span class="cov8" title="1">lv.stmt = append(lv.stmt, tok.Value...)
+</span>                        }
                 }
-                <span class="cov8" title="1">out = append(out, ch)</span>
         }
         <span class="cov8" title="1">return string(out)</span>
 }
 
-// withoutComments returns the given CSS without its comments.
-func withoutComments(s string) string {
-        <span class="cov8" title="1">for </span>{
-                <span class="cov8" title="1">i := strings.Index(s, "/*")
-                if i &lt; 0 </span>{
-                        <span class="cov8" title="1">return s
-</span>                }
-                <span class="cov0" title="0">end := strings.Index(s[i+2:], "*/")
-                if end &lt; 0 </span>{
-                        <span class="cov0" title="0">return s[:i]
-</span>                }
-                <span class="cov0" title="0">s = s[:i] + " " + s[i+2+end+2:]</span>
-        }
-}
-
-// blockEnd returns the index of the brace that closes the block that
-// starts at the given index of the given CSS (or the last index).
-func blockEnd(style string, start int) int {
-        <span class="cov0" title="0">depth := 0
-        var quote byte
-        for i := start; i &lt; len(style); i++ </span>{
-                <span class="cov0" title="0">ch := style[i]
-                switch </span>{
-                case quote != 0:
-                        <span class="cov0" title="0">switch ch </span>{
-                        case '\\':
-                                <span class="cov0" title="0">i++</span>
-                        case quote:
-                                <span class="cov0" title="0">quote = 0</span>
-                        }
-                case ch == '"' || ch == '\'':
-                        <span class="cov0" title="0">quote = ch</span>
-                case ch == '/' &amp;&amp; i+1 &lt; len(style) &amp;&amp; style[i+1] == '*':
-                        <span class="cov0" title="0">end := strings.Index(style[i+2:], "*/")
-                        if end &lt; 0 </span>{
-                                <span class="cov0" title="0">return len(style) - 1
-</span>                        }
-                        <span class="cov0" title="0">i += end + 3</span>
-                case ch == '{':
-                        <span class="cov0" title="0">depth++</span>
-                case ch == '}':
-                        <span class="cov0" title="0">depth--
-                        if depth == 0 </span>{
-                                <span class="cov0" title="0">return i
-</span>                        }
-                }
-        }
-        <span class="cov0" title="0">return len(style) - 1</span>
-}
+// isAtRule returns whether the given CSS statement is an at-rule: an @
+// followed by a name, as the parser's scanner reads it.
+func isAtRule(stmt string) bool {
+        <span class="cov8" title="1">return scanner.New(strings.TrimSpace(stmt)).Next().Type == scanner.TokenAtKeyword
+</span>}
 
 // topLevelBlocks splits the given style sheet into its top-level rules,
 // at the closing braces (or semicolons of at-rules without blocks) that
-// are not nested, in strings, or in comments.
+// are not nested, read in the tokens of the parser's scanner (see
+// [RemoveStray]).
 func topLevelBlocks(style string) []string {
-        <span class="cov0" title="0">var blocks []string
+        <span class="cov8" title="1">var blocks []string
+        var block []byte
         depth := 0
-        start := 0
-        var quote byte
-        for i := 0; i &lt; len(style); i++ </span>{
-                <span class="cov0" title="0">ch := style[i]
-                switch </span>{
-                case quote != 0:
-                        <span class="cov0" title="0">switch ch </span>{
-                        case '\\':
-                                <span class="cov0" title="0">i++</span>
-                        case quote:
-                                <span class="cov0" title="0">quote = 0</span>
-                        }
-                case ch == '"' || ch == '\'':
-                        <span class="cov0" title="0">quote = ch</span>
-                case ch == '/' &amp;&amp; i+1 &lt; len(style) &amp;&amp; style[i+1] == '*':
-                        <span class="cov0" title="0">end := strings.Index(style[i+2:], "*/")
-                        if end &lt; 0 </span>{
-                                <span class="cov0" title="0">i = len(style)
-</span>                        } else {
-                                <span class="cov0" title="0">i += end + 3
-</span>                        }
-                case ch == '{':
-                        <span class="cov0" title="0">depth++</span>
-                case ch == '}':
+        sc := scanner.New(style)
+        for </span>{
+                <span class="cov8" title="1">tok := sc.Next()
+                if tok.Type == scanner.TokenEOF || tok.Type == scanner.TokenError </span>{
+                        <span class="cov8" title="1">break</span>
+                }
+                <span class="cov8" title="1">block = append(block, tok.Value...)
+                if tok.Type != scanner.TokenChar </span>{
+                        <span class="cov0" title="0">continue</span>
+                }
+                <span class="cov8" title="1">switch </span>{
+                case tok.Value == "{":
+                        <span class="cov8" title="1">depth++</span>
+                case tok.Value == "}":
                         <span class="cov0" title="0">depth--
                         if depth &lt;= 0 </span>{
-                                <span class="cov0" title="0">blocks = append(blocks, style[start:i+1])
-                                start = i + 1
-                                depth = 0
+                                <span class="cov0" title="0">blocks = append(blocks, string(block))
+                                block, depth = block[:0], 0
 </span>                        }
-                case ch == ';' &amp;&amp; depth == 0:
-                        <span class="cov0" title="0">blocks = append(blocks, style[start:i+1])
-                        start = i + 1</span>
+                case tok.Value == ";" &amp;&amp; depth == 0:
+                        <span class="cov0" title="0">blocks = append(blocks, string(block))
+                        block = block[:0]</span>
                 }
         }
-        <span class="cov0" title="0">return blocks</span>
+        <span class="cov8" title="1">return blocks</span>
 }
 </pre>
 		
@@ -192495,7 +192453,7 @@ func (gl *GoLang) Lookup(fss *parse.FileStates, str string, pos textpos.Pos) (ld
                         <span class="cov8" title="1">for _, mt := range typ.Meths </span>{
                                 <span class="cov8" title="1">nm := mt.Name
                                 if !strings.HasPrefix(nm, lststr) </span>{
-                                        <span class="cov0" title="0">continue</span>
+                                        <span class="cov8" title="1">continue</span>
                                 }
                                 <span class="cov8" title="1">if mt.Filename != "" </span>{
                                         <span class="cov8" title="1">ld.SetFile(mt.Filename, mt.Region.Start.Line, mt.Region.End.Line)
@@ -194694,7 +194652,7 @@ func (gl *GoLang) FuncParams(fsym *syms.Symbol) []string {
                 case a.Region.Start.IsLess(b.Region.Start):
                         <span class="cov8" title="1">return -1</span>
                 case b.Region.Start.IsLess(a.Region.Start):
-                        <span class="cov0" title="0">return 1</span>
+                        <span class="cov8" title="1">return 1</span>
                 }
                 <span class="cov8" title="1">return a.Index - b.Index</span>
         })
@@ -211270,7 +211228,7 @@ func (iq *inputQueue) write(w io.Writer) {
                 iq.queue = iq.queue[1:]
                 iq.mu.Unlock()
                 if _, err := w.Write(b); err != nil </span>{
-                        <span class="cov0" title="0">iq.stop()
+                        <span class="cov8" title="1">iq.stop()
                         return
 </span>                }
         }
@@ -213164,7 +213122,7 @@ func (vw *View) inputPos() (textpos.Pos, bool) {
                 <span class="cov0" title="0">return textpos.Pos{}, false
 </span>        }
         <span class="cov8" title="1">if vw.isGrid </span>{
-                <span class="cov8" title="1">return tm.gridCursor, tm.altShown
+                <span class="cov0" title="0">return tm.gridCursor, tm.altShown
 </span>        }
         <span class="cov8" title="1">return tm.linesCursor, !tm.altShown &amp;&amp; tm.linesCursor.Line &gt;= 0</span>
 }
@@ -228241,7 +228199,7 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov0" title="0">continue</span>
+                        <span class="cov8" title="1">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
