@@ -299,7 +299,7 @@
 				
 				<option value="file121">cogentcore.org/core/cli/commands/cmd.go (91.7%)</option>
 				
-				<option value="file122">cogentcore.org/core/cli/commands/commands.go (93.2%)</option>
+				<option value="file122">cogentcore.org/core/cli/commands/commands.go (92.9%)</option>
 				
 				<option value="file123">cogentcore.org/core/cli/commands/gui.go (89.9%)</option>
 				
@@ -605,7 +605,7 @@
 				
 				<option value="file274">cogentcore.org/core/core/icon.go (82.9%)</option>
 				
-				<option value="file275">cogentcore.org/core/core/idle.go (90.5%)</option>
+				<option value="file275">cogentcore.org/core/core/idle.go (92.9%)</option>
 				
 				<option value="file276">cogentcore.org/core/core/image.go (64.4%)</option>
 				
@@ -697,7 +697,7 @@
 				
 				<option value="file320">cogentcore.org/core/core/testing.go (92.2%)</option>
 				
-				<option value="file321">cogentcore.org/core/core/text.go (93.5%)</option>
+				<option value="file321">cogentcore.org/core/core/text.go (93.2%)</option>
 				
 				<option value="file322">cogentcore.org/core/core/textcursor.go (77.3%)</option>
 				
@@ -833,9 +833,9 @@
 				
 				<option value="file388">cogentcore.org/core/filetree/vcslog.go (69.7%)</option>
 				
-				<option value="file389">cogentcore.org/core/filetree/watch.go (79.9%)</option>
+				<option value="file389">cogentcore.org/core/filetree/watch.go (80.9%)</option>
 				
-				<option value="file390">cogentcore.org/core/filetree/watch_fswatcher.go (92.5%)</option>
+				<option value="file390">cogentcore.org/core/filetree/watch_fswatcher.go (78.2%)</option>
 				
 				<option value="file391">cogentcore.org/core/gpu/buffer.go (84.0%)</option>
 				
@@ -1607,13 +1607,13 @@
 				
 				<option value="file775">cogentcore.org/core/text/parse/languages/bibtex/lexer.go (100.0%)</option>
 				
-				<option value="file776">cogentcore.org/core/text/parse/languages/bibtex/scanner.go (91.6%)</option>
+				<option value="file776">cogentcore.org/core/text/parse/languages/bibtex/scanner.go (90.3%)</option>
 				
 				<option value="file777">cogentcore.org/core/text/parse/languages/bibtex/token.go (100.0%)</option>
 				
 				<option value="file778">cogentcore.org/core/text/parse/languages/golang/builtin.go (92.3%)</option>
 				
-				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (79.0%)</option>
+				<option value="file779">cogentcore.org/core/text/parse/languages/golang/complete.go (78.7%)</option>
 				
 				<option value="file780">cogentcore.org/core/text/parse/languages/golang/expr.go (70.7%)</option>
 				
@@ -1909,7 +1909,7 @@
 				
 				<option value="file926">cogentcore.org/core/types/typegen/generate.go (79.3%)</option>
 				
-				<option value="file927">cogentcore.org/core/types/typegen/generator.go (87.0%)</option>
+				<option value="file927">cogentcore.org/core/types/typegen/generator.go (86.3%)</option>
 				
 				<option value="file928">cogentcore.org/core/types/types.go (46.2%)</option>
 				
@@ -1927,7 +1927,7 @@
 				
 				<option value="file935">cogentcore.org/core/video/media_notjs.go (85.0%)</option>
 				
-				<option value="file936">cogentcore.org/core/video/playback.go (89.5%)</option>
+				<option value="file936">cogentcore.org/core/video/playback.go (89.0%)</option>
 				
 				<option value="file937">cogentcore.org/core/video/render_notjs.go (84.8%)</option>
 				
@@ -23699,7 +23699,7 @@ func (cs *Commands) Cmd(cmd string, reparse ReparseMode) (*Cmd, error) {
                         <span class="cov8" title="1">cm.Macros, cm.Scripts, cm.Choosers = old.Macros, old.Scripts, old.Choosers
                         for i, sc := range cm.SubCmds </span>{
                                 <span class="cov8" title="1">if osc := old.SubCmd(sc.Name); osc != nil &amp;&amp; osc.IsParsed() &amp;&amp; !sc.IsParsed() </span>{
-                                        <span class="cov8" title="1">cm.SubCmds[i] = osc
+                                        <span class="cov0" title="0">cm.SubCmds[i] = osc
 </span>                                }
                         }
                 }
@@ -56211,14 +56211,15 @@ import (
         "log/slog"
         "time"
 
-        "github.com/sgtdi/fswatcher"
+        "github.com/sgtdi/fswatcher/v2"
 )
 
 // watchFilePickerDir watches the files directly within the given
 // directory until ctx is canceled, calling changed from another
 // goroutine after changes, which are collected for 200ms.
 func watchFilePickerDir(ctx context.Context, dir string, changed func()) error {
-        <span class="cov8" title="1">w, err := fswatcher.New(fswatcher.WithPath(dir, fswatcher.WithDepth(fswatcher.WatchTopLevel)))
+        <span class="cov8" title="1">w, err := fswatcher.New(fswatcher.WithHidden(), // as the picker can show them
+                fswatcher.WithPath(dir, fswatcher.WithDepth(fswatcher.WatchTopLevel)))
         if err != nil </span>{
                 <span class="cov0" title="0">return err
 </span>        }
@@ -58355,7 +58356,7 @@ func (w *renderWindow) goIdle() {
 </span>        }
         <span class="cov8" title="1">sw.PaintIdle()
         if w.paintWanted.Load() </span>{
-                <span class="cov0" title="0">sw.PaintWake()
+                <span class="cov8" title="1">sw.PaintWake()
 </span>        }
 }
 
@@ -80484,7 +80485,7 @@ func (tx *Text) Init() {
 </span>        })
         <span class="cov8" title="1">tx.OnFocusLost(func(e events.Event) </span>{
                 <span class="cov8" title="1">if tx.Scene.selectedText == nil || e.HasAnyModifier(key.Shift, key.Meta) </span>{
-                        <span class="cov8" title="1">tx.selectReset()
+                        <span class="cov0" title="0">tx.selectReset()
 </span>                }
         })
         <span class="cov8" title="1">tx.OnKeyChord(func(e events.Event) </span>{
@@ -99799,8 +99800,25 @@ func (ft *Tree) nodeToUpdate(fc FileChange, update map[*Node]bool) {
         <span class="cov8" title="1">if fc.Path == string(ft.Filepath) </span>{
                 <span class="cov0" title="0">return
 </span>        }
-        <span class="cov8" title="1">dn := ft.dirNode(filepath.Dir(fc.Path))
-        if dn == nil || !ft.isDirOpen(dn.Filepath) </span>{
+        <span class="cov8" title="1">dir := filepath.Dir(fc.Path)
+        dn := ft.dirNode(dir)
+        if dn == nil </span>{
+                // within a new directory, whose own change can be missed, as when a
+                // directory is made again soon after it was renamed or removed: the
+                // nearest directory in the tree is updated, to add it
+                <span class="cov8" title="1">if fc.Removed </span>{
+                        <span class="cov0" title="0">return
+</span>                }
+                <span class="cov8" title="1">for dn == nil &amp;&amp; isWithin(dir, string(ft.Filepath)) </span>{
+                        <span class="cov8" title="1">dir = filepath.Dir(dir)
+                        dn = ft.dirNode(dir)
+</span>                }
+                <span class="cov8" title="1">if dn != nil &amp;&amp; ft.isDirOpen(dn.Filepath) </span>{
+                        <span class="cov8" title="1">update[dn] = true
+</span>                }
+                <span class="cov8" title="1">return</span>
+        }
+        <span class="cov8" title="1">if !ft.isDirOpen(dn.Filepath) </span>{
                 <span class="cov0" title="0">return
 </span>        }
         <span class="cov8" title="1">cn := dn.ChildByName(filepath.Base(fc.Path), 0)
@@ -99861,7 +99879,7 @@ func (ft *Tree) dirNode(path string) *Node {
         <span class="cov8" title="1">for name := range strings.SplitSeq(rp, string(filepath.Separator)) </span>{
                 <span class="cov8" title="1">c := n.ChildByName(name, 0)
                 if c == nil </span>{
-                        <span class="cov0" title="0">return nil
+                        <span class="cov8" title="1">return nil
 </span>                }
                 <span class="cov8" title="1">n = AsNode(c)
                 if !n.IsDir() </span>{
@@ -99883,19 +99901,29 @@ package filetree
 import (
         "context"
         "log/slog"
+        "maps"
         "slices"
         "sync"
 
-        "github.com/sgtdi/fswatcher"
+        "github.com/sgtdi/fswatcher/v2"
 )
 
-// watchDirs starts watching the files directly within the given
-// directories, until ctx is canceled. ready is closed when watching
-// has started. The changes in version control directories are
-// filtered by [Tree.applyChanges], as it watches git directories.
-func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchBackend, error) {
+// fsWatcher is a running [fswatcher.Watcher], which sends the changed
+// paths to the events of its [watchBackend] until it is canceled.
+type fsWatcher struct {
+        w      fswatcher.Watcher
+        cancel context.CancelFunc
+}
+
+// newFSWatcher starts an [fswatcher.Watcher] of the files directly within
+// the given directories, which sends the changed paths to the given
+// channel until ctx is canceled. ready is closed when watching has started.
+// The paths of the events have their symbolic links resolved, as do the
+// paths of the nodes of the tree.
+func newFSWatcher(ctx context.Context, dirs []string, paths chan&lt;- string, ready chan struct{}) (*fsWatcher, error) {
         <span class="cov8" title="1">opts := []fswatcher.WatcherOpt{
                 fswatcher.WithReadyChannel(ready),
+                fswatcher.WithHidden(), // as the tree can show them
 </span>        }
         <span class="cov8" title="1">for _, d := range dirs </span>{
                 <span class="cov8" title="1">opts = append(opts, fswatcher.WithPath(d, fswatcher.WithDepth(fswatcher.WatchTopLevel)))
@@ -99904,27 +99932,77 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
         if err != nil </span>{
                 <span class="cov0" title="0">return nil, err
 </span>        }
-        <span class="cov8" title="1">go func() </span>{
+        <span class="cov8" title="1">ctx, cancel := context.WithCancel(ctx)
+        go func() </span>{
                 <span class="cov8" title="1">if err := w.Watch(ctx); err != nil </span>{
                         <span class="cov0" title="0">slog.Error("filetree: file watcher failed", "err", err)
 </span>                }
         }()
-
-        <span class="cov8" title="1">paths := make(chan string, 256)
-        go func() </span>{
-                <span class="cov8" title="1">defer close(paths)
-                for ev := range w.Events() </span>{
-                        <span class="cov8" title="1">path := ev.Path
-                        if slices.Contains(ev.Types, fswatcher.EventOverflow) </span>{
-                                <span class="cov0" title="0">path = ""
-</span>                        }
+        <span class="cov8" title="1">go func() </span>{
+                <span class="cov8" title="1">for </span>{
                         <span class="cov8" title="1">select </span>{
-                        case paths &lt;- path:<span class="cov8" title="1"></span>
+                        case ev, ok := &lt;-w.Events():
+                                <span class="cov8" title="1">if !ok </span>{
+                                        <span class="cov0" title="0">return
+</span>                                }
+                                <span class="cov8" title="1">path := ev.Path
+                                if slices.Contains(ev.Types, fswatcher.EventOverflow) </span>{
+                                        <span class="cov0" title="0">path = ""
+</span>                                }
+                                <span class="cov8" title="1">select </span>{
+                                case paths &lt;- path:<span class="cov8" title="1"></span>
+                                case &lt;-ctx.Done():
+                                        <span class="cov0" title="0">return</span>
+                                }
                         case &lt;-ctx.Done():
                                 <span class="cov8" title="1">return</span>
                         }
                 }
         }()
+        <span class="cov8" title="1">return &amp;fsWatcher{w: w, cancel: cancel}, nil</span>
+}
+
+// watchDirs starts watching the files directly within the given
+// directories, until ctx is canceled. ready is closed when watching
+// has started. The changes in version control directories are
+// filtered by [Tree.applyChanges], as it watches git directories.
+func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchBackend, error) {
+        <span class="cov8" title="1">paths := make(chan string, 256)
+        fw, err := newFSWatcher(ctx, dirs, paths, ready)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
+        // the directories being watched, only used by the operations
+        <span class="cov8" title="1">current := make(map[string]bool)
+        for _, d := range dirs </span>{
+                <span class="cov8" title="1">current[d] = true
+</span>        }
+
+        // restart replaces the watcher with a new one of the current
+        // directories, if it cannot drop a directory, which it would then
+        // keep watching (as fswatcher v1 did for a directory that was renamed
+        // or removed, on Linux), dropping the events of a new directory with
+        // its path. The events can be lost while it restarts, so it sends
+        // that they were lost.
+        <span class="cov8" title="1">restart := func() </span>{
+                <span class="cov0" title="0">fw.cancel()
+                nready := make(chan struct{})
+                nfw, err := newFSWatcher(ctx, slices.Sorted(maps.Keys(current)), paths, nready)
+                if err != nil </span>{
+                        <span class="cov0" title="0">slog.Error("filetree: could not restart the file watcher", "err", err)
+                        return
+</span>                }
+                <span class="cov0" title="0">fw = nfw
+                select </span>{
+                case &lt;-nready:<span class="cov0" title="0"></span>
+                case &lt;-ctx.Done():
+                        <span class="cov0" title="0">return</span>
+                }
+                <span class="cov0" title="0">select </span>{
+                case paths &lt;- "":<span class="cov0" title="0"></span>
+                case &lt;-ctx.Done():<span class="cov0" title="0"></span>
+                }
+        }
 
         // Directories can only be added and dropped while the watcher is
         // running, so the operations are queued and run in order once it is.
@@ -99945,7 +100023,7 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
                 <span class="cov8" title="1">select </span>{
                 case &lt;-ready:<span class="cov8" title="1"></span>
                 case &lt;-ctx.Done():
-                        <span class="cov0" title="0">return</span>
+                        <span class="cov8" title="1">return</span>
                 }
                 <span class="cov8" title="1">for </span>{
                         <span class="cov8" title="1">select </span>{
@@ -99970,10 +100048,18 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
                 events: paths,
                 // errors are expected for directories that were just deleted
                 add: func(dir string) </span>{
-                        <span class="cov8" title="1">push(func() </span>{ <span class="cov8" title="1">w.AddPath(dir, fswatcher.WithDepth(fswatcher.WatchTopLevel)) }</span>)
+                        <span class="cov8" title="1">push(func() </span>{
+                                <span class="cov8" title="1">current[dir] = true
+                                fw.w.AddPath(dir, fswatcher.WithDepth(fswatcher.WatchTopLevel))
+</span>                        })
                 },
                 drop: func(dir string) {
-                        <span class="cov8" title="1">push(func() </span>{ <span class="cov8" title="1">w.DropPath(dir) }</span>)
+                        <span class="cov8" title="1">push(func() </span>{
+                                <span class="cov8" title="1">delete(current, dir)
+                                if fw.w.DropPath(dir) != nil </span>{
+                                        <span class="cov0" title="0">restart()
+</span>                                }
+                        })
                 },
                 busy: func() bool {
                         <span class="cov8" title="1">mu.Lock()
@@ -191772,7 +191858,7 @@ func (s *Scanner) read() rune {
 func (s *Scanner) unread() {
         <span class="cov8" title="1">_ = s.r.UnreadRune()
         if s.pos.Char == 0 </span>{
-                <span class="cov8" title="1">s.pos.Char = s.pos.Lines[len(s.pos.Lines)-1]
+                <span class="cov0" title="0">s.pos.Char = s.pos.Lines[len(s.pos.Lines)-1]
                 s.pos.Lines = s.pos.Lines[:len(s.pos.Lines)-1]
 </span>        } else {
                 <span class="cov8" title="1">s.pos.Char--
@@ -192453,7 +192539,7 @@ func (gl *GoLang) Lookup(fss *parse.FileStates, str string, pos textpos.Pos) (ld
                         <span class="cov8" title="1">for _, mt := range typ.Meths </span>{
                                 <span class="cov8" title="1">nm := mt.Name
                                 if !strings.HasPrefix(nm, lststr) </span>{
-                                        <span class="cov8" title="1">continue</span>
+                                        <span class="cov0" title="0">continue</span>
                                 }
                                 <span class="cov8" title="1">if mt.Filename != "" </span>{
                                         <span class="cov8" title="1">ld.SetFile(mt.Filename, mt.Region.Start.Line, mt.Region.End.Line)
@@ -228199,13 +228285,13 @@ func findPackage(pkg *packages.Package, path string, visited map[*packages.Packa
         <span class="cov8" title="1">visited[pkg] = true
         for _, ip := range pkg.Imports </span>{
                 <span class="cov8" title="1">if visited[ip] </span>{
-                        <span class="cov8" title="1">continue</span>
+                        <span class="cov0" title="0">continue</span>
                 }
                 <span class="cov8" title="1">if fp := findPackage(ip, path, visited); fp != nil </span>{
                         <span class="cov8" title="1">return fp
 </span>                }
         }
-        <span class="cov8" title="1">return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // AllowedEnumTypes are the types that can be used for enums
@@ -231072,7 +231158,7 @@ func (p *Playback) run(done chan struct{}, frames &lt;-chan Frame, errs &lt;-cha
                 }
                 <span class="cov8" title="1">select </span>{
                 case &lt;-done:
-                        <span class="cov8" title="1">return</span>
+                        <span class="cov0" title="0">return</span>
                 default:<span class="cov8" title="1"></span>
                 }
                 <span class="cov8" title="1">p.mu.Lock()
